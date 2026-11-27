@@ -150,7 +150,7 @@ export function PricingPackages() {
           transition={{ duration: 0.8, delay: 0.6 }}
           className="text-center mt-12 text-[#6F6F6F]"
         >
-          <p>✨ Tất cả các gói đều được tối ưu cho mọi thiết bị và trình duyệt</p>
+          <p>Tất cả các gói đều được tối ưu cho điện thoại, máy tính bảng và máy tính.</p>
         </motion.div>
       </div>
     </section>

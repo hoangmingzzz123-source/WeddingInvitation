@@ -8,7 +8,7 @@ import { weddingTemplates } from '../data/templates';
 
 export function HeroSection() {
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center px-4 md:px-16 pt-28 pb-16 overflow-hidden">
+    <section id="home" className="home-hero relative min-h-screen flex items-center justify-center px-4 md:px-16 pt-28 pb-16 overflow-hidden">
       {/* Animated Background Gradient */}
       <motion.div 
         className="absolute inset-0 z-0"
@@ -53,13 +53,13 @@ export function HeroSection() {
       </div>
       
       {/* Content Container */}
-      <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div className="home-hero__layout relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Content */}
         <motion.div
           initial={{ opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="space-y-6 text-center lg:text-left"
+          className="home-hero__copy space-y-6 text-center lg:text-left"
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -219,19 +219,19 @@ export function HeroSection() {
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
-          className="relative"
+          className="home-hero__visual relative"
         >
           <motion.div
             animate={{ 
               y: [0, -12, 0],
-              rotate: [8, 10, 8],
+              rotate: [2, 3, 2],
             }}
             transition={{
               duration: 6,
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            className="relative z-10"
+            className="home-hero__card relative z-10"
           >
             <div className="relative">
               <motion.div
@@ -249,7 +249,9 @@ export function HeroSection() {
               />
               <ImageWithFallback
                 src={HERO_IMAGES.banner}
+                
                 alt="Mẫu thiệp cưới online hiển thị trên điện thoại"
+               
                 className="relative w-full h-auto rounded-3xl shadow-2xl"
               />
             </div>

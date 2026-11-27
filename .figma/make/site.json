@@ -1,0 +1,18 @@
+{
+  "title": "Wedding Invitation MP | Thiệp cưới online",
+  "description": "Thiệp cưới online cá nhân hóa với album ảnh, RSVP, bản đồ, âm nhạc và đường link riêng dành cho khách mời.",
+  "language": "vi",
+  "icons": {
+    "icon": "/icon.svg"
+  },
+  "openGraph": {
+    "image": "/images/wedding-hero-768.webp"
+  },
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

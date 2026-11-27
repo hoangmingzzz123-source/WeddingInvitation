@@ -1151,7 +1151,7 @@ export function AdminDashboardPage() {
   const [studioOpen, setStudioOpen] = useState(false);
   const [templateUploading, setTemplateUploading] = useState(false);
   const zipInputRef = useRef<HTMLInputElement>(null);
-  const publishAttempt = useRef<{ fingerprint: string; id: string }>();
+  const publishAttempt = useRef<{ fingerprint: string; id: string } | undefined>(undefined);
   const publishing = useRef(false);
 
   const selectedCustomer = customers.find((customer) => customer.id === selectedCustomerId) ?? null;

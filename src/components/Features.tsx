@@ -12,8 +12,8 @@ import {
 const features = [
   {
     icon: UserCheck,
-    title: 'Xác nhận khách mời Thông Minh',
-    description: 'Xác nhận khách mời tự động, gửi email thông báo ngay lập tức',
+    title: 'Xác nhận tham dự thông minh',
+    description: 'Thu thập số khách, nhu cầu xe đưa đón và chế độ ăn trong cùng một biểu mẫu',
   },
   {
     icon: ImageIcon,
@@ -23,22 +23,22 @@ const features = [
   {
     icon: Video,
     title: 'Video Cưới',
-    description: 'Nhúng video Youtube hoặc upload trực tiếp file MP4',
+    description: 'Kết hợp video cưới với hình ảnh và âm nhạc trong cùng một trải nghiệm',
   },
   {
     icon: QrCode,
     title: 'QR Mừng Cưới',
-    description: 'Khách mời dễ dàng gửi lời chúc và mừng cưới qua QR Banking',
+    description: 'Hiển thị thông tin mừng cưới rõ ràng theo lựa chọn của cô dâu và chú rể',
   },
   {
     icon: MessageSquare,
     title: 'Guestbook',
-    description: 'Sổ lưu bút với sticker & avatar cho khách mời gửi lời chúc',
+    description: 'Một góc nhỏ để khách mời gửi lời chúc và lưu lại kỷ niệm trong ngày vui',
   },
   {
     icon: Share2,
     title: 'Chia Sẻ Dễ Dàng',
-    description: 'Chia sẻ ngay qua Zalo, Messenger, Facebook một cú nhấp chuột',
+    description: 'Đường link gọn nhẹ, thuận tiện gửi qua Zalo, Messenger hoặc mạng xã hội',
   },
 ];
 

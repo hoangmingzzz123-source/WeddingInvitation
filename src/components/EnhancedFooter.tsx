@@ -1,6 +1,20 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { Phone, Mail, MapPin, Facebook, Send, Heart, Shield, Award, Clock } from 'lucide-react';
+import {
+  Award,
+  Clock,
+  CreditCard,
+  Facebook,
+  Heart,
+  Landmark,
+  Mail,
+  MapPin,
+  Phone,
+  QrCode,
+  Send,
+  Shield,
+  WalletCards,
+} from 'lucide-react';
 
 export function EnhancedFooter() {
   const currentYear = new Date().getFullYear();
@@ -20,10 +34,10 @@ export function EnhancedFooter() {
   ];
 
   const paymentMethods = [
-    { name: 'Momo', icon: '💳' },
-    { name: 'ZaloPay', icon: '💰' },
-    { name: 'Banking', icon: '🏦' },
-    { name: 'VNPay', icon: '💵' },
+    { name: 'Momo', icon: WalletCards },
+    { name: 'ZaloPay', icon: QrCode },
+    { name: 'Banking', icon: Landmark },
+    { name: 'VNPay', icon: CreditCard },
   ];
 
   return (
@@ -77,8 +91,8 @@ export function EnhancedFooter() {
               Thiệp Cưới Online
             </h3>
             <p className="text-sm text-gray-300 leading-relaxed">
-              Tạo thiệp cưới online đẹp lung linh với hàng trăm mẫu thiết kế sang trọng, 
-              hiện đại. Gửi lời mời đến mọi người thật dễ dàng và ý nghĩa.
+              Tạo thiệp cưới online tinh tế với nhiều phong cách được tuyển chọn.
+              Gửi lời mời đến những người quan trọng thật dễ dàng và ý nghĩa.
             </p>
 
             {/* Trust Badges */}
@@ -217,16 +231,19 @@ export function EnhancedFooter() {
           <div className="text-center mb-4">
             <h5 className="text-sm text-gray-400 mb-4">Phương thức thanh toán</h5>
             <div className="flex flex-wrap justify-center gap-4">
-              {paymentMethods.map((method, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ scale: 1.05, y: -2 }}
-                  className="flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-sm rounded-lg border border-white/10"
-                >
-                  <span className="text-2xl">{method.icon}</span>
-                  <span className="text-sm text-gray-300">{method.name}</span>
-                </motion.div>
-              ))}
+              {paymentMethods.map((method) => {
+                const Icon = method.icon;
+                return (
+                  <motion.div
+                    key={method.name}
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    className="flex items-center gap-2 px-4 py-2 bg-white/5 backdrop-blur-sm rounded-lg border border-white/10"
+                  >
+                    <Icon className="h-5 w-5 text-[#C29B43]" aria-hidden="true" />
+                    <span className="text-sm text-gray-300">{method.name}</span>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </motion.div>
@@ -246,7 +263,7 @@ export function EnhancedFooter() {
             </span>
           </p>
           <p className="text-xs text-gray-500 mt-2">
-            Designed & Developed with ❤️ for your special day
+            Được thiết kế dành riêng cho những ngày thật đặc biệt.
           </p>
         </motion.div>
       </div>

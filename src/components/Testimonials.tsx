@@ -8,6 +8,14 @@ import { TESTIMONIAL_AVATARS } from '../utils/imageConstants';
 const testimonials = [
   {
     id: 1,
+    name: 'Huyền Lê',
+    wedding: 'Đám cưới 24/11/2026',
+    avatar: TESTIMONIAL_AVATARS.couple_1,
+    rating: 5,
+    content: 'Thiệp ok nha. Giao diện đẹp, thân thiện, dễ sử dụng.',
+  },
+  {
+    id: 2,
     name: 'Nguyễn Thị Lan Anh',
     wedding: 'Đám cưới 15/08/2024',
     avatar: TESTIMONIAL_AVATARS.bride_1,
@@ -15,7 +23,7 @@ const testimonials = [
     content: 'Thiệp cưới online quá đẹp và sang trọng! Khách mời ai cũng khen ngợi. Giao diện dễ sử dụng, hiệu ứng mượt mà. Đội ngũ hỗ trợ nhiệt tình. Rất đáng tiền!',
   },
   {
-    id: 2,
+    id: 3,
     name: 'Trần Minh Đức',
     wedding: 'Đám cưới 22/09/2024',
     avatar: TESTIMONIAL_AVATARS.groom_1,
@@ -23,12 +31,12 @@ const testimonials = [
     content: 'Tính năng xác nhận tham dự và QR mừng cưới rất tiện lợi. Giúp mình quản lý khách mời dễ dàng hơn nhiều. Mẫu thiệp đa dạng, hiệu ứng 3D cực kỳ ấn tượng!',
   },
   {
-    id: 3,
+    id: 4,
     name: 'Lê Thu Hà & Phạm Tuấn Anh',
     wedding: 'Đám cưới 10/10/2024',
     avatar: TESTIMONIAL_AVATARS.couple_1,
     rating: 5,
-    content: 'Chúng mình chọn gói Diamond Premium và hoàn toàn hài lòng! Album ảnh không giới hạn, video nhúng mượt mà, guestbook đẹp lung linh. Recommend cho các cặp đôi!',
+    content: 'Chúng mình chọn gói Diamond Premium và hoàn toàn hài lòng! Album ảnh không giới hạn, video nhúng mượt mà, guestbook đẹp lung linh. Recommend cho các cặp đôi!',
   },
 ];
 
@@ -61,7 +69,7 @@ export function Testimonials() {
             Khách Hàng Nói Gì Về Chúng Tôi
           </h2>
           <p className="text-xl text-[#4A4A4A] max-w-2xl mx-auto">
-            Hơn 50 cặp đôi đã tin tưởng và hài lòng
+            Những trải nghiệm đáng nhớ khi lời mời được gửi đến đúng người.
           </p>
         </motion.div>
 
@@ -96,9 +104,8 @@ export function Testimonials() {
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    {/* Gold Ring */}
                     <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-[#C29B43] rounded-full flex items-center justify-center border-4 border-white">
-                      <span className="text-white text-xs">💍</span>
+                      <Star className="h-3.5 w-3.5 fill-white text-white" aria-hidden="true" />
                     </div>
                   </motion.div>
 
