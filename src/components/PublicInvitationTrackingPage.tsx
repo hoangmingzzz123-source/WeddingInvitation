@@ -1,3 +1,6 @@
+import { PublishedGuestLinks } from './admin/PublishedGuestLinks';
+import type { InvitationStudioConfig } from '../types/admin';
+import { downloadReport } from '../utils/financeExport';
 import { useEffect, useState } from 'react';
 import { AlertCircle, CalendarDays, CheckCircle2, Heart, MessageCircleHeart, Users } from 'lucide-react';
 
@@ -21,6 +24,8 @@ interface TrackingWish {
 
 interface InvitationTrackingResult {
   couple: string;
+  packageTier?: string;
+  guestManager?: {slug:string;active:boolean;guests:Array<InvitationStudioConfig['guests'][number]&{attending?:'yes'|'no';guestCount?:number}>};
   responses: TrackingResponse[];
   wishes: TrackingWish[];
 }
@@ -29,14 +34,19 @@ const answerLabels: Record<string, string> = { transport: 'Xe đưa đón', meal
 const sideLabel = (side?: 'groom' | 'bride' | null) => side === 'groom' ? 'Thiệp nhà trai' : side === 'bride' ? 'Thiệp nhà gái' : '';
 
 export function PublicInvitationTrackingPage({ token }: { token: string }) {
+  const ownerProof=new URLSearchParams(window.location.hash.slice(1)).get('owner');
   const [result, setResult] = useState<InvitationTrackingResult | null>(null);
   const [activeTab, setActiveTab] = useState<'wishes' | 'rsvp'>('wishes');
   const [sideFilter, setSideFilter] = useState<'all' | 'groom' | 'bride'>('all');
   const [error, setError] = useState('');
+  const [search, setSearch]=useState('');
+  const [attendance,setAttendance]=useState<'all'|'yes'|'no'>('all');
+  const [refresh,setRefresh]=useState(0);
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/customer-media?action=invitation-tracking-share&token=${encodeURIComponent(token)}`)
+    (ownerProof?fetch('/api/customer-media?action=invitation-owner-dashboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,ownerProof})}):
+      fetch(`/api/customer-media?action=invitation-tracking-share&token=${encodeURIComponent(token)}`))
       .then(async (response) => {
         const payload = await response.json().catch(() => null);
         if (!response.ok) throw new Error(payload?.message || 'Không thể mở link theo dõi.');
@@ -47,7 +57,7 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
         if (active) setError(requestError instanceof Error ? requestError.message : 'Không thể mở link theo dõi.');
       });
     return () => { active = false; };
-  }, [token]);
+  }, [token,refresh,ownerProof]);
 
   useEffect(() => {
     if (result) document.title = `Lời chúc & RSVP · ${result.couple}`;
@@ -72,7 +82,7 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
     sideFilter === 'all' ? items : items.filter((item) => item.side === sideFilter)
   );
   const wishes = filterBySide(result.wishes);
-  const responses = filterBySide(result.responses);
+  const responses = filterBySide(result.responses).filter(r=>(attendance==='all'||r.attending===attendance)&&r.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
   const yesCount = responses.filter((response) => response.attending === 'yes').length;
   const guestCount = responses.reduce((total, response) => total + (response.attending === 'yes' ? response.guestCount : 0), 0);
 
@@ -82,6 +92,7 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
         <p><MessageCircleHeart aria-hidden="true" /> THE WEDDING GUESTBOOK</p>
         <h1>{result.couple}</h1>
       </header>
+      {result.guestManager&&<section className="mp-owner-guest-panel"><h2>Danh sách khách mời của hai bạn</h2>{result.guestManager.active?<PublishedGuestLinks owner baseUrl={new URL('/invite/'+result.guestManager.slug,window.location.origin).href} guests={result.guestManager.guests}/>:<p>Link thiệp đã hết hạn. Vui lòng liên hệ đội ngũ để gia hạn trước khi gửi thêm lời mời.</p>}<p>Phản hồi bằng link chung vẫn hiển thị trong phần RSVP, nhưng không tự gán vào danh sách khách riêng.</p><button type="button" className="mp-text-link" onClick={()=>setRefresh(v=>v+1)}>Cập nhật trạng thái khách</button></section>}
       <div className="public-tracking-share__filters" role="group" aria-label="Lọc theo bên gia đình">
         <span>Lọc theo</span>
         {([
@@ -123,6 +134,8 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
         </section>
       ) : (
         <section id="tracking-panel-rsvp" role="tabpanel" aria-labelledby="tracking-tab-rsvp" className="public-tracking-share__panel">
+          <div className="mp-tracking-tools"><input aria-label="Tìm khách mời" placeholder="Tìm khách mời" value={search} onChange={e=>setSearch(e.target.value)}/><select aria-label="Trạng thái tham dự" value={attendance} onChange={e=>setAttendance(e.target.value as typeof attendance)}><option value="all">Mọi phản hồi</option><option value="yes">Tham dự</option><option value="no">Không tham dự</option></select><button type="button" onClick={()=>{setError('');setRefresh(v=>v+1)}}>Làm mới</button></div>
+          {result.packageTier==='199k'&&<div className="mp-tracking-tools"><button type="button" onClick={()=>downloadReport([['Tên','Bên','Tham dự','Số khách','Xe đưa đón','Chế độ ăn','Thời gian'],...responses.map(r=>[r.name,r.side==='bride'?'Nhà gái':r.side==='groom'?'Nhà trai':'Chung',r.attending==='yes'?'Có':'Không',r.guestCount,r.answers?.transport??'',r.answers?.meal??'',new Date(r.submittedAt).toLocaleString('vi-VN')])],'hoi-dap-khach-moi','xlsx')}>Tải Excel (.xlsx)</button><button type="button" onClick={()=>downloadReport([['Tên','Bên','Tham dự','Số khách','Xe đưa đón','Chế độ ăn','Thời gian'],...responses.map(r=>[r.name,r.side??'',r.attending==='yes'?'Có':'Không',r.guestCount,r.answers?.transport??'',r.answers?.meal??'',r.submittedAt])],'hoi-dap-khach-moi','csv')}>Tải CSV</button></div>}
           <div className="public-rsvp-share__stats">
             <span><CheckCircle2 aria-hidden="true" /> {yesCount} sẽ tham dự</span>
             <span><Users aria-hidden="true" /> {guestCount} khách xác nhận</span>
@@ -149,7 +162,7 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
           </ol> : <p className="public-rsvp-share__empty">Không có hồi đáp phù hợp bộ lọc.</p>}
         </section>
       )}
-      <footer>Chế độ chỉ xem</footer>
+      <footer>{result.guestManager?'Link quản lý riêng · Không chia sẻ công khai':'Chế độ chỉ xem'}</footer>
     </main>
   );
 }

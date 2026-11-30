@@ -1,3 +1,4 @@
+import { marketingSource } from '../utils/marketingSource';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
 import { navigateTo } from '../Router';
@@ -8,7 +9,7 @@ import { clearUploadDraft, mediaRequest, newUploadIdentity, readUploadDraft, sav
 
 const initialForm = {
   fullName: '', email: '', phone: '', brideName: '', groomName: '', weddingDate: '', weddingTime: '18:00',
-  venue: '', address: '', message: '', selectedTemplateId: '', coverUrl: '', company: '',
+  venue: '', address: '', message: '', selectedTemplateId: '', coverUrl: '', company: '', source: '',
 };
 
 async function getRequestChallenge(identity: UploadIdentity) {
@@ -19,7 +20,7 @@ async function getRequestChallenge(identity: UploadIdentity) {
 
 export function CustomerRequestPage() {
   const defaultTemplate = useMemo(() => new URLSearchParams(window.location.search).get('template') ?? '', []);
-  const [form, setForm] = useState({ ...initialForm, selectedTemplateId: defaultTemplate });
+  const [form, setForm] = useState({ ...initialForm, selectedTemplateId: defaultTemplate, source:marketingSource() });
   const [phase, setPhase] = useState<'prepare' | 'upload' | 'validate'>();
   const submitting = Boolean(phase);
   const [submitted, setSubmitted] = useState(false);
@@ -32,6 +33,8 @@ export function CustomerRequestPage() {
   const [restoring, setRestoring] = useState(true);
   const [draft, setDraft] = useState<SavedPhotoUpload>();
   const [receipt, setReceipt] = useState<UploadReceipt>();
+  const [trackingLink,setTrackingLink]=useState('');
+  const [copied,setCopied]=useState(false);
   const busy = useRef(false);
   useEffect(() => {
     let active = true;
@@ -40,7 +43,7 @@ export function CustomerRequestPage() {
       setDraft(saved);
       setPhotos(saved.photos);
       setCover(saved.cover);
-      setForm({ ...initialForm, ...saved.form });
+      setForm({ ...initialForm, source:marketingSource(), ...saved.form });
       setConsent(true);
       setProgress(Object.fromEntries(saved.completed.map((index) => [index, 100])));
     }).catch(() => {}).finally(() => { if (active) setRestoring(false); });
@@ -113,6 +116,9 @@ export function CustomerRequestPage() {
         completed = await mediaRequest<UploadReceipt>('complete', current.identity);
       }
       setReceipt(completed);
+      const trackingUrl = new URL('/tra-cuu',window.location.origin);
+      trackingUrl.hash = new URLSearchParams({id:current.identity.idempotencyKey,token:current.identity.submissionToken}).toString();
+      setTrackingLink(trackingUrl.href);
       await clearUploadDraft().catch(() => {});
       setSubmitted(true);
     } catch (submitError) {
@@ -137,6 +143,7 @@ export function CustomerRequestPage() {
         <h1>Cảm ơn bạn, đội ngũ sẽ liên hệ sớm</h1>
         <span>Thông tin đã được chuyển vào hệ thống quản trị để tạo bản demo phù hợp.</span>
         {receipt && <span>{receipt.received > 0 && `Đã nhận ${receipt.received} ảnh · `}Mã yêu cầu <strong>{receipt.requestCode}</strong>.</span>}
+        {trackingLink&&<div className="mp-request-receipt"><strong>Giữ link tra cứu riêng này</strong><p>Link có mã truy cập riêng, không gửi công khai. Bạn có thể xem trạng thái đơn mà không cần nhập số điện thoại.</p><a href={trackingLink}>Tra cứu yêu cầu →</a><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(trackingLink);setCopied(true)}catch{window.prompt('Sao chép link tra cứu riêng:',trackingLink)}}}>{copied?'Đã sao chép':'Sao chép link'}</button></div>}
         <button type="button" onClick={() => navigateTo('/templates')}>Tiếp tục xem mẫu</button>
       </main>
     );

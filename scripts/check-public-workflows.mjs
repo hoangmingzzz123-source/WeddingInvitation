@@ -1,0 +1,110 @@
+// Offline integration regression: all network requests are mocked. No real
+// customer, Supabase record, or published RSVP is read or modified.
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { createServer } from 'vite';
+
+const vite=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});
+const originalFetch=globalThis.fetch;
+const originalUrl=process.env.SUPABASE_URL,originalKey=process.env.SUPABASE_SECRET_KEY,originalAbuse=process.env.UPLOAD_ABUSE_SECRET;
+try {
+  const {default:handler}=await vite.ssrLoadModule('/api/customer-media.ts');
+  const {guestRsvpId,findInvitationGuest}=await vite.ssrLoadModule('/server/invitationGuests.ts');
+  const {selectedPhotos}=await vite.ssrLoadModule('/server/customerMedia.ts');
+  const {parseGuestRows}=await vite.ssrLoadModule('/src/utils/guestImport.ts');
+  const {saveWeddingDate}=await vite.ssrLoadModule('/src/components/demos/WeddingGuestDetails.tsx');
+  const {normalizeMarketingSource}=await vite.ssrLoadModule('/src/utils/marketingSource.ts');
+  process.env.SUPABASE_URL='https://supabase-test.invalid';
+  process.env.SUPABASE_SECRET_KEY='test-only';
+  process.env.UPLOAD_ABUSE_SECRET='test-owner-only';
+  const guestId='a0000000-0000-4000-8000-000000000001';
+  const secondGuest='a0000000-0000-4000-8000-000000000002';
+  const demoId='b0000000-0000-4000-8000-000000000001';
+  const customerId='c0000000-0000-4000-8000-000000000001';
+  const token='a'.repeat(64);
+  const shareToken='d0000000-0000-4000-8000-000000000001';
+  const ownerProof=createHmac('sha256','test-owner-only').update('tracking-owner-v1:'+shareToken).digest('hex');
+  const data={brideName:'Test bride',groomName:'Test groom',weddingDate:'2027-03-20',weddingTime:'18:00',venue:'Test venue',address:'Test address',
+    studio:{packageTier:'199k',guests:[{id:guestId,name:'Khách kiểm thử',greeting:'formal',side:'bride'},{id:secondGuest,name:'Không công khai',greeting:'friendly'}],
+      familyNote:'Gia đình kiểm thử',guestGuide:'Thông tin thử nghiệm'}};
+  const writes=[];
+  let customerStatus='confirmed';
+  const photoRows=Array.from({length:30},(_,i)=>({id:'photo-'+i,customer_id:customerId,web_storage_path:'web/'+i+'.webp'}));
+  globalThis.fetch=async (input,init={})=>{
+    const url=new URL(String(input));
+    assert.equal(url.origin,'https://supabase-test.invalid','Unexpected network request during test');
+    const path=url.pathname.split('/').at(-1);
+    if(path==='published_invitations')return Response.json([{slug:'test-wedding',customer_id:customerId,demo_id:demoId,expires_at:null}]);
+    if(path==='invitation_demos')return Response.json([{id:demoId,template_id:'sealed-with-love',payload:data}]);
+    if(path==='customers')return Response.json([{status:customerStatus,request_code:'REQ-TEST',photo_sync_status:'ready',updated_at:'2026-11-30T00:00:00Z'}]);
+    if(path==='invitation_wishes')return Response.json([]);
+    if(path==='invitation_rsvp_shares') return Response.json([{demo_id:demoId}]);
+    if(path==='invitation_rsvps'&&(!init.method||init.method==='GET'))return Response.json(writes.length?[writes.at(-1).body]:[]);
+    if(path==='photo_upload_sessions')return Response.json([{customer_id:customerId,completed_at:'2026-11-30T00:00:00Z',expires_at:'2026-12-01T00:00:00Z'}]);
+    if(path==='customer_photos')return Response.json(photoRows);
+    if(path==='invitation_rsvps'&&init.method==='POST'){writes.push({url,headers:init.headers,body:JSON.parse(init.body)});return new Response(null,{status:201});}
+    throw new Error('Unexpected mock path '+path);
+  };
+  const post=(action,body)=>handler.fetch(new Request('https://test.invalid/api/customer-media?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
+  const common=await post('invitation',{slug:'test-wedding'});
+  assert.equal(common.status,200);
+  const commonJson=await common.json();
+  assert(!JSON.stringify(commonJson).includes('Không công khai'));
+  assert(!('guests' in commonJson.payload.studio));
+  const invited=await post('invitation',{slug:'test-wedding',guestId});
+  assert.equal(invited.status,200);
+  const personalized=await invited.json();
+  assert.equal(personalized.guest.name,'Khách kiểm thử');
+  assert.equal(personalized.guest.side,'bride');
+  assert(!JSON.stringify(personalized).includes(secondGuest));
+  assert.equal((await post('invitation',{slug:'test-wedding',guestId:'invalid'})).status,404);
+  assert.equal(findInvitationGuest({packageTier:'109k',guests:data.studio.guests},guestId),undefined);
+  const response={slug:'test-wedding',guestId,name:'not the guest',attending:'yes',guestCount:2,side:'groom'};
+  assert.equal((await post('submit-invitation-rsvp',response)).status,200);
+  assert.equal((await post('submit-invitation-rsvp',{...response,attending:'no',guestCount:0})).status,200);
+  assert.equal(writes[0].body.id,writes[1].body.id);
+  assert.equal(writes[0].body.id,guestRsvpId(demoId,guestId));
+  assert.equal(writes[0].body.guest_name,'Khách kiểm thử');
+  assert.equal(writes[0].body.side,'bride');
+  assert.equal(writes[1].body.attending,'no');
+  assert(writes[0].url.searchParams.get('on_conflict')==='id');
+  assert.notEqual(guestRsvpId(demoId,guestId),guestRsvpId(demoId,secondGuest));
+  assert.equal((await post('submit-invitation-rsvp',{...response,guestId:'invalid'})).status,404);
+  assert.equal(writes.length,2);
+  const normalTracking=await handler.fetch(new Request('https://test.invalid/api/customer-media?action=invitation-tracking-share&token='+shareToken));
+  assert.equal(normalTracking.status,200);assert(!('guestManager' in await normalTracking.json()));
+  assert.equal((await post('invitation-owner-dashboard',{token:shareToken,ownerProof:'wrong'})).status,403);
+  const owner=await post('invitation-owner-dashboard',{token:shareToken,ownerProof});
+  assert.equal(owner.status,200);
+  const manager=await owner.json();
+  assert.equal(manager.guestManager.guests.length,2);
+  assert.equal(manager.guestManager.guests[0].attending,'no');
+  assert.equal(manager.guestManager.guests[1].attending,undefined);
+  customerStatus='new';
+  assert.equal((await post('submit-invitation-rsvp',response)).status,404);
+  customerStatus='confirmed';
+  const receipt=await post('status',{idempotencyKey:demoId,submissionToken:token});
+  assert.equal(receipt.status,200);
+  const progress=await receipt.json();
+  assert.equal(progress.requestCode,'REQ-TEST');
+  assert.equal(progress.orderStatus,'confirmed');
+  assert(!('phone' in progress)&&!('email' in progress));
+  const refs=photoRows.map((p,i)=>({photoId:p.id,role:i===0?'cover':'gallery',order:i}));
+  assert.equal((await selectedPhotos(customerId,refs)).length,30);
+  await assert.rejects(selectedPhotos(customerId,[...refs,{photoId:'extra',role:'gallery',order:30}]));
+  const importRows=parseGuestRows('Tên khách\tNhóm\tBên\nChị Lan\tBạn bè\tNhà gái\nAnh An\tĐồng nghiệp\tNhà trai');
+  assert.equal(importRows.length,2);assert.equal(importRows[0].side,'bride');assert.equal(importRows[1].group,'Đồng nghiệp');
+  assert.equal(parseGuestRows('"Lan, Linh","Bạn bè","Nhà trai"')[0].name,'Lan, Linh');
+  const date=saveWeddingDate('2028-02-29','A & B','Địa chỉ, Việt Nam');
+  assert(date);assert(decodeURIComponent(date.ics).includes('DTEND;VALUE=DATE:20280301'));
+  assert.equal(saveWeddingDate('2027-02-29','A','B'),null);
+  assert.equal(normalizeMarketingSource(' Facebook '),'facebook');
+  assert.equal(normalizeMarketingSource('private-account'),undefined);
+  console.log('PASS: official guest isolation, owner-only guest management, stable RSVP upsert, invalid guest rejection, published status, private tracking receipt, 30-photo limit, Excel/CSV paste, calendar leap-day handling and channel whitelist.');
+} finally {
+  globalThis.fetch=originalFetch;
+  if(originalUrl===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=originalUrl;
+  if(originalKey===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=originalKey;
+  if(originalAbuse===undefined)delete process.env.UPLOAD_ABUSE_SECRET;else process.env.UPLOAD_ABUSE_SECRET=originalAbuse;
+  await vite.close();
+}

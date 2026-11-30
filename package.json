@@ -10,7 +10,8 @@
     "format": "oxfmt",
     "typecheck": "tsc --noEmit && tsc --noEmit --module ESNext --moduleResolution Bundler --target ES2022 --skipLibCheck --jsx react-jsx src/vite-env.d.ts api/customer-media.ts api/export-invitation.ts api/share-preview.ts api/reviews.ts api/studio-images.ts server/signatureExport.tsx",
     "check:assets": "node scripts/check-demo-assets.mjs",
-    "test:templates": "node scripts/check-invitation-render.mjs"
+    "test:templates": "node scripts/check-invitation-render.mjs",
+    "test:workflows": "node scripts/check-public-workflows.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.3.1",

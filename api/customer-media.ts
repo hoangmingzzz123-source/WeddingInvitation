@@ -3,6 +3,8 @@ import { unzipSync } from 'fflate';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, ORIGINALS, MediaError, db, photosFor, requireAdmin, selectedPhotos, signAsset, supabase, supabaseUrl, type PhotoRef } from '../server/customerMedia.js';
 import { checkDrive, syncDrive, cleanupUploads, deleteDriveCustomer } from '../server/driveSync.js';
 import { isSupportedWeddingMusicUrl, weddingMusicTracks } from '../src/data/weddingMusic.js';
+import { normalizeMarketingSource } from '../src/utils/marketingSource.js';
+import { findInvitationGuest, guestRsvpId } from '../server/invitationGuests.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
 
 const MiB = 1024 * 1024;
@@ -512,14 +514,21 @@ async function deleteCustomerDemo(body: Record<string, unknown>) {
 
 async function submitInvitationRsvp(body: Record<string, unknown>) {
   const slug = invitationSlug(body.slug);
-  const [published] = await db<Array<{ demo_id: string; expires_at: string | null }>>(
-    `published_invitations?slug=eq.${encodeURIComponent(slug)}&select=demo_id,expires_at&limit=1`,
+  const [published] = await db<Array<{ demo_id: string; customer_id: string; expires_at: string | null }>>(
+    `published_invitations?slug=eq.${encodeURIComponent(slug)}&select=demo_id,customer_id,expires_at&limit=1`,
   );
   if (!published) throw new MediaError(404, 'Thiệp không tồn tại hoặc chưa được xuất bản.');
   if (published.expires_at && Date.parse(published.expires_at) <= Date.now()) {
     throw new MediaError(410, 'Thiệp đã hết hạn.');
   }
-  const name = clean(body.name, 120);
+  const [[demo], [customerRow]] = await Promise.all([
+    db<Array<{ payload: Record<string, unknown> }>>(`invitation_demos?id=eq.${published.demo_id}&select=payload&limit=1`),
+    db<Array<{ status: string }>>(`customers?id=eq.${published.customer_id}&select=status&limit=1`),
+  ]);
+  if (!demo || !customerRow || !['confirmed', 'completed'].includes(customerRow.status)) throw new MediaError(404, 'Thiệp không còn được xuất bản.');
+  const guest = body.guestId == null || body.guestId === '' ? undefined : findInvitationGuest(demo.payload?.studio, body.guestId);
+  if (body.guestId && !guest) throw new MediaError(404, 'Link khách mời không còn hợp lệ.');
+  const name = guest?.name || clean(body.name, 120);
   if (!name) throw new MediaError(400, 'Vui lòng nhập họ tên.');
   const attending = body.attending === 'no' ? 'no' : body.attending === 'yes' ? 'yes' : '';
   if (!attending) throw new MediaError(400, 'Trạng thái tham dự không hợp lệ.');
@@ -533,8 +542,8 @@ async function submitInvitationRsvp(body: Record<string, unknown>) {
     const value = clean(rawAnswers[key], 40);
     return value ? [[key, value]] : [];
   }));
-  const side = body.side === 'groom' || body.side === 'bride' ? body.side : null;
-  await db('invitation_rsvps', {
+  const side = guest?.side ?? (body.side === 'groom' || body.side === 'bride' ? body.side : null);
+  const response = {
     demo_id: published.demo_id,
     side,
     guest_name: name,
@@ -543,7 +552,15 @@ async function submitInvitationRsvp(body: Record<string, unknown>) {
     email: clean(body.email, 254) || null,
     message: clean(body.message, 1000) || null,
     answers,
-  });
+  };
+  if (guest) {
+    await supabase('/rest/v1/invitation_rsvps?on_conflict=id', {
+      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: guestRsvpId(published.demo_id, guest.id), ...response, created_at: new Date().toISOString() }),
+    });
+  } else {
+    await db('invitation_rsvps', response);
+  }
   return json({ ok: true });
 }
 
@@ -671,14 +688,20 @@ async function createInvitationTrackingShare(body: Record<string, unknown>) {
     headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
     body: JSON.stringify({ demo_id: demoId, token }),
   });
-  return json({ token });
+  return json({ token, ownerProof: uploadDigest('tracking-owner-v1', token) });
 }
 
-async function publicInvitationTracking(tokenValue: unknown) {
+async function publicInvitationTracking(tokenValue: unknown, ownerProofValue?: unknown) {
   if (typeof tokenValue !== 'string' || !/^[a-f0-9-]{36}$/i.test(tokenValue)) {
     throw new MediaError(404, 'Link theo dõi không hợp lệ.');
   }
   const token = tokenValue.toLowerCase();
+  const owner = ownerProofValue !== undefined;
+  if (owner) {
+    const proof = typeof ownerProofValue==='string'?ownerProofValue:'';
+    const expected=uploadDigest('tracking-owner-v1',token);
+    if(!/^[a-f0-9]{64}$/.test(proof)||!timingSafeEqual(Buffer.from(proof),Buffer.from(expected))) throw new MediaError(403,'Link quản lý khách mời không hợp lệ.');
+  }
   const [share] = await db<Array<{ demo_id: string }>>(
     `invitation_rsvp_shares?token=eq.${encodeURIComponent(token)}&select=demo_id&limit=1`,
   );
@@ -692,7 +715,24 @@ async function publicInvitationTracking(tokenValue: unknown) {
       `invitation_wishes?demo_id=eq.${share.demo_id}&select=id,guest_name,message,side,created_at&order=created_at.desc`,
     ),
   ]);
+  let guestManager: {slug:string; guests:Array<Record<string,unknown>>; active:boolean}|undefined;
+  const config=demo?.payload?.studio as Record<string,unknown>|undefined;
+  if(owner&&config&&['159k','199k'].includes(String(config.packageTier))&&!demo?.payload?.customTemplateId) {
+    const [live]=await db<Array<{slug:string;expires_at:string|null}>>(`published_invitations?demo_id=eq.${share.demo_id}&select=slug,expires_at&limit=1`);
+    if(live){
+      const guests=(Array.isArray(config.guests)?config.guests:[]).flatMap(raw=>{
+        const guest=findInvitationGuest(config,raw?.id);
+        if(!guest)return [];
+        const rsvpId=guestRsvpId(share.demo_id,guest.id);
+        const response=responses.find(r=>r.id===rsvpId);
+        return [{...guest,group:clean(raw?.group,60),...(response?{attending:response.attending,guestCount:response.guest_count}:{})}];
+      });
+      guestManager={slug:live.slug,guests,active:!live.expires_at||Date.parse(live.expires_at)>Date.now()};
+    }
+  }
   return json({
+    ...(guestManager?{guestManager}:{}),
+    packageTier: (demo?.payload?.studio as Record<string, unknown> | undefined)?.packageTier,
     couple: `${String(demo?.payload?.brideName ?? 'Cô dâu')} & ${String(demo?.payload?.groomName ?? 'Chú rể')}`,
     responses: responses.map((row) => ({
       id: row.id, name: row.guest_name, attending: row.attending, guestCount: row.guest_count,
@@ -736,6 +776,7 @@ function publicStudio(value: unknown) {
   const qrAccounts = sanitizeWeddingQrAccounts(config.qrAccounts);
   return {
     ...Object.fromEntries(publicStudioKeys.filter((key) => key in config).map((key) => [key, config[key]])),
+    ...Object.fromEntries(['familyNote','scheduleNote','dressCode','guestGuide','contactPhone','thankYouNote'].map(key=>[key,clean(config[key],key==='contactPhone'?24:1500)]).filter(([,value])=>value)),
     ...(qrAccounts ? { qrAccounts } : {}),
     ...(musicUrl ? { musicUrl } : {}),
     ...(videoLink ? { videoLink } : {}),
@@ -829,8 +870,8 @@ async function session(id: string, token: string) {
 }
 
 async function customer(id: string) {
-  const [row] = await db<{ request_code: string; drive_folder_id: string | null; photo_sync_status: string }[]>(
-    `customers?id=eq.${id}&select=request_code,drive_folder_id,photo_sync_status`,
+  const [row] = await db<{ request_code: string; drive_folder_id: string | null; photo_sync_status: string; status: string; updated_at: string }[]>(
+    `customers?id=eq.${id}&select=request_code,drive_folder_id,photo_sync_status,status,updated_at`,
   );
   if (!row) throw new MediaError(404, 'Không tìm thấy hồ sơ.');
   return row;
@@ -881,6 +922,8 @@ async function init(request: Request, body: Record<string, unknown>) {
   let customerId = existing?.customer_id;
   if (!customerId) {
     customerId = await db<string>('rpc/init_photo_request_limited', { ...args, p_photos: photos });
+    const channel = normalizeMarketingSource(raw.source);
+    if(channel) await db(`customers?id=eq.${customerId}&source=eq.website-form`,{source:channel},'PATCH').catch(()=>{});
   }
   const uploads = await Promise.all((await photosFor(customerId)).map(async (photo) => {
     const response = await supabase(`/storage/v1/object/upload/sign/${ORIGINALS}/${photo.original_storage_path}`, {
@@ -975,7 +1018,7 @@ async function publicDemo(token: string) {
     ...ref, url: await signAsset(ASSETS, path, ttl),
   })));
   const publicFields = ['brideName', 'groomName', 'weddingDate', 'weddingTime', 'venue', 'address', 'message', 'coverUrl'];
-  const invitation = Object.fromEntries(publicFields.map((key) => [key, String(payload[key] ?? (key === 'weddingTime' ? '18:00' : ''))]));
+  const invitation = Object.fromEntries(publicFields.map((key) => [key, String(payload[key] ?? '')]));
   const studio = publicStudio(payload.studio);
   return json({ ...details, customTemplate: await customTemplateForPayload(payload), payload: { ...invitation, photos, studio, customTemplateId: payload.customTemplateId } });
 }
@@ -997,8 +1040,8 @@ async function publishInvitation(body: Record<string, unknown>) {
   const [customerRow] = await db<Array<{ id: string; status: string; bride_name: string; groom_name: string }>>(
     `customers?id=eq.${customerId}&select=id,status,bride_name,groom_name&limit=1`,
   );
-  const [demo] = await db<Array<{ id: string; customer_id: string }>>(
-    `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=id,customer_id&limit=1`,
+  const [demo] = await db<Array<{ id: string; customer_id: string; payload: Record<string,unknown> }>>(
+    `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=id,customer_id,payload&limit=1`,
   );
   if (!customerRow || !demo) throw new MediaError(404, 'Không tìm thấy hồ sơ hoặc demo đã chọn.');
   if (!['confirmed', 'completed'].includes(customerRow.status)) {
@@ -1011,6 +1054,13 @@ async function publishInvitation(body: Record<string, unknown>) {
   const [published] = await existing();
   if (published) return json({ slug: published.slug, expiresAt: published.expires_at });
 
+  const payload = demo.payload ?? {};
+  const config = (payload.studio ?? {}) as Record<string,unknown>;
+  if (!clean(payload.brideName,120) || !clean(payload.groomName,120)
+    || ![payload.weddingDate,config.brideWeddingDate,config.groomWeddingDate].some(v=>clean(v,10))
+    || ![payload.venue,payload.address,config.brideAddress,config.groomAddress,config.brideVenue,config.groomVenue].some(v=>clean(v,300))) {
+    throw new MediaError(422, 'Vui lòng lưu đầy đủ tên hai bạn, ngày cưới, địa điểm và địa chỉ trong Studio trước khi bàn giao.');
+  }
   const baseSlug = slugifyInvitation(`${customerRow.bride_name}-${customerRow.groom_name}`);
   const [collision] = await db<Array<{ demo_id: string }>>(
     `published_invitations?slug=eq.${encodeURIComponent(baseSlug)}&select=demo_id&limit=1`,
@@ -1028,7 +1078,7 @@ async function publishInvitation(body: Record<string, unknown>) {
   return json({ slug: created.slug, expiresAt: created.expires_at });
 }
 
-async function publicInvitation(slugValue: unknown) {
+async function publicInvitation(slugValue: unknown, guestId?: unknown) {
   const slug = invitationSlug(slugValue);
   const [published] = await db<Array<{ customer_id: string; demo_id: string; expires_at: string | null }>>(
     `published_invitations?slug=eq.${encodeURIComponent(slug)}&select=customer_id,demo_id,expires_at&limit=1`,
@@ -1047,6 +1097,9 @@ async function publicInvitation(slugValue: unknown) {
     throw new MediaError(404, 'Thiệp này không còn được xuất bản.');
   }
   const payload = demo.payload ?? {};
+  const guest = guestId == null || guestId === '' ? undefined : findInvitationGuest(payload.studio, guestId);
+  if (guestId && !guest) throw new MediaError(404, 'Link khách mời không còn hợp lệ. Vui lòng xin lại link thiệp.');
+
   const refs = (Array.isArray(payload.photos) ? payload.photos : []) as PhotoRef[];
   const selected = await selectedPhotos(published.customer_id, refs);
   const photos = selected.map(({ ref }) => ({
@@ -1060,9 +1113,9 @@ async function publicInvitation(slugValue: unknown) {
     id: row.id, name: row.guest_name, message: row.message, side: row.side, submittedAt: row.created_at,
   }));
   const publicFields = ['brideName', 'groomName', 'weddingDate', 'weddingTime', 'venue', 'address', 'message', 'coverUrl'];
-  const invitation = Object.fromEntries(publicFields.map((key) => [key, String(payload[key] ?? (key === 'weddingTime' ? '18:00' : ''))]));
+  const invitation = Object.fromEntries(publicFields.map((key) => [key, String(payload[key] ?? '')]));
   const studio = publicStudio(payload.studio);
-  return json({ templateId: demo.template_id, customTemplate: await customTemplateForPayload(payload), payload: { ...invitation, studio, photos, wishes: publicWishes, customTemplateId: payload.customTemplateId } });
+  return json({ templateId: demo.template_id, ...(guest ? { guest: {name: guest.name, greeting: guest.greeting, side: guest.side} } : {}), customTemplate: await customTemplateForPayload(payload), payload: { ...invitation, studio, photos, wishes: publicWishes, customTemplateId: payload.customTemplateId } });
 }
 
 async function publicInvitationPhoto(slugValue: unknown, photoIdValue: unknown) {
@@ -1162,10 +1215,13 @@ export default {
         const row = await session(id, token);
         if (!row) throw new MediaError(403, 'Phiên tải ảnh không hợp lệ.');
         const details = await customer(row.customer_id);
-        return json({ requestCode: details.request_code, status: details.photo_sync_status });
+        if (!row.completed_at && Date.parse(row.expires_at) <= Date.now()) throw new MediaError(410, 'Phiên gửi yêu cầu đã hết hạn.');
+        return json({ requestCode: details.request_code, status: details.photo_sync_status,
+          ...(row.completed_at ? { orderStatus: details.status, updatedAt: details.updated_at } : {}) });
       }
       if (action === 'demo') return await publicDemo(clean(body.token, 64));
-      if (action === 'invitation') return await publicInvitation(body.slug);
+      if (action === 'invitation') return await publicInvitation(body.slug, body.guestId);
+      if (action === 'invitation-owner-dashboard') return await publicInvitationTracking(body.token,body.ownerProof??'');
       if (action === 'submit-invitation-rsvp') return await submitInvitationRsvp(body);
       if (action === 'submit-invitation-wish') return await submitInvitationWish(body);
       await requireAdmin(request);

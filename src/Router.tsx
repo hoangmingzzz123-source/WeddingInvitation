@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { rememberMarketingSource } from './utils/marketingSource';
+import { guideArticles } from './data/weddingGuide';
 import { REAL_WEDDING_TEMPLATE_ID, REAL_WEDDING_URL, weddingTemplates } from './data/templates';
 
 const productionUrl = 'https://wedding-invitation-mp.vercel.app';
@@ -17,6 +19,9 @@ function updateMeta(selector: string, attribute: string, value: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute(attribute, value);
 }
 
+const GuidePage = lazy(() => import('./components/ServiceContent').then(m=>({default:m.GuidePage})));
+const PricingPage = lazy(() => import('./components/ServiceContent').then(m=>({default:m.PricingPage})));
+const RequestTrackingPage = lazy(() => import('./components/RequestTrackingPage').then(m=>({default:m.RequestTrackingPage})));
 const ReviewsPage = lazy(() => import('./components/ReviewPages').then(m=>({default:m.ReviewsPage})));
 const ReviewSubmitPage = lazy(() => import('./components/ReviewPages').then(m=>({default:m.ReviewSubmitPage})));
 const PoliciesPage = lazy(() => import('./components/PoliciesPage').then((module) => ({ default: module.PoliciesPage })));
@@ -105,12 +110,18 @@ export function Router() {
   }, []);
 
   useEffect(() => {
+    if (!/^\/(admin|invite|preview|tracking|rsvp|wishes|tra-cuu)(\/|$)/.test(currentRoute)) rememberMarketingSource();
     const demoTemplate = weddingTemplates.find((template) => template.route === currentRoute);
     const invitationSlug = /^\/invite\/([a-z0-9-]+)$/i.exec(currentRoute)?.[1];
     let title = 'Wedding Invitation MP | Thiệp cưới online';
     let description = 'Thư viện thiệp cưới online cá nhân hóa, tối ưu điện thoại với album, RSVP, bản đồ và âm nhạc.';
 
-    if (currentRoute === '/') {
+    const guide = guideArticles.find(a => currentRoute === '/huong-dan/' + a.slug);
+    if (guide) { title = guide.title + ' | Wedding Invitation MP'; description = guide.description;
+    } else if (currentRoute === '/huong-dan') {title='Cẩm nang & hướng dẫn thiệp cưới | Wedding MP';description='Cách tạo thiệp online, chuẩn bị ảnh, gửi thiệp và quản lý khách mời.';
+    } else if (currentRoute === '/bang-gia') {title='Bảng giá thiệp cưới online 109k–199k | Wedding MP';description='So sánh gói Basic, Premium và Diamond; lựa chọn phù hợp với ngày vui.';
+    } else if (currentRoute === '/tra-cuu') {title='Tra cứu yêu cầu | Wedding MP';description='Theo dõi yêu cầu thiết kế bằng link riêng.';
+    } else if (currentRoute === '/') {
       title = 'Wedding Invitation MP | Thiệp cưới online';
     } else if (['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)) {
       title = `${currentRoute === '/dieu-khoan' ? 'Điều khoản sử dụng' : currentRoute === '/chinh-sach-bao-mat' ? 'Chính sách bảo mật' : 'Thanh toán & hỗ trợ'} | Wedding Invitation MP`;
@@ -165,7 +176,7 @@ export function Router() {
     updateMeta('meta[property="og:url"]', 'content', publicUrl);
     updateMeta('meta[name="twitter:title"]', 'content', title);
     updateMeta('meta[name="twitter:description"]', 'content', description);
-    const isIndexableRoute = currentRoute === '/'
+    const isIndexableRoute = Boolean(guide) || ['/huong-dan','/bang-gia'].includes(currentRoute) || currentRoute === '/'
       || ['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)
       || currentRoute === '/danh-gia'
       || currentRoute === '/templates'
@@ -188,6 +199,10 @@ export function Router() {
   ) as Record<string, ReactNode>;
 
   const routes: Record<string, ReactNode> = {
+    '/bang-gia': <PricingPage />,
+    '/huong-dan': <GuidePage />,
+    '/tra-cuu': <RequestTrackingPage />,
+    ...Object.fromEntries(guideArticles.map(a=>['/huong-dan/'+a.slug,<GuidePage key={a.slug} article={a}/>])),
     '/danh-gia': <ReviewsPage />,
     '/danh-gia/gui': <ReviewSubmitPage />,
     '/': <HomePage />,

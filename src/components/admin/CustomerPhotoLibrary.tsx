@@ -14,8 +14,8 @@ const labels: Record<string, string> = {
   storage_ready: 'Đã lưu ảnh trên Supabase', queued: 'Chờ đồng bộ', syncing: 'Đang đồng bộ', retrying: 'Chờ thử lại', failed: 'Lỗi đồng bộ', ready: 'Đã lưu Drive',
 };
 
-function defaultSelection(photos: Library['photos']): DemoPhoto[] {
-  const available = photos.slice(0, 7);
+function defaultSelection(photos: Library['photos'], limit = 30): DemoPhoto[] {
+  const available = photos.slice(0, limit);
   const cover = available.find((photo) => photo.preferredCover) ?? available[0];
   if (!cover) return [];
   return [cover, ...available.filter((photo) => photo.id !== cover.id)].map((photo, order) => ({
@@ -32,13 +32,14 @@ function orderedSelection(photos: DemoPhoto[]) {
     .map((photo, order) => ({ ...photo, order }));
 }
 
-export function CustomerPhotoLibrary({ customerId, accessToken, selection, onSelect, onLoad, disabled }: {
+export function CustomerPhotoLibrary({ customerId, accessToken, selection, onSelect, onLoad, disabled, selectionLimit = 30 }: {
   customerId: string;
   accessToken: string;
   selection: DemoPhoto[];
   onSelect: (photos: DemoPhoto[]) => void;
   onLoad: (customerId: string, photos: DemoPhoto[]) => void;
   disabled: boolean;
+  selectionLimit?: number;
 }) {
   const [library, setLibrary] = useState<Library>();
   const [error, setError] = useState('');
@@ -55,7 +56,7 @@ export function CustomerPhotoLibrary({ customerId, accessToken, selection, onSel
         if (!active) return;
         setLibrary(result);
         setError('');
-        onLoad(customerId, defaultSelection(result.photos));
+        onLoad(customerId, defaultSelection(result.photos, selectionLimit));
       })
       .catch((error) => { if (active) setError(error.message); });
     void refresh();
@@ -107,8 +108,8 @@ export function CustomerPhotoLibrary({ customerId, accessToken, selection, onSel
       onSelect(orderedSelection(selection.filter((item) => item.photoId !== id)));
       return;
     }
-    if (!current && selection.length >= 7) {
-      setError('Mỗi demo hiện hỗ trợ tối đa 7 ảnh: 1 ảnh bìa và 6 ảnh album.');
+    if (!current && selection.length >= selectionLimit) {
+      setError(`Gói này hỗ trợ tối đa ${selectionLimit} ảnh được chọn, gồm ảnh bìa.`);
       return;
     }
     const specialRole = role === 'cover' || role === 'main' || role === 'video';
@@ -153,7 +154,7 @@ export function CustomerPhotoLibrary({ customerId, accessToken, selection, onSel
         {library?.driveEnabled && ['failed','retrying'].includes(library?.status ?? '') && (busy
           ? <span className="admin-studio-tooltip" title="Đang xử lý thao tác khác trong thư viện ảnh." aria-label="Đang xử lý thao tác khác trong thư viện ảnh." tabIndex={0}><button type="button" disabled>Đồng bộ lại</button></span>
           : <button type="button" title="Thử đồng bộ lại ảnh lên Google Drive." onClick={() => void run('retry')}>Đồng bộ lại</button>)}
-        {!!library?.photos.length && <button type="button" title="Chọn tối đa 7 ảnh, gồm ảnh bìa và album." onClick={() => onSelect(defaultSelection(library.photos))}>Dùng tối đa 7 ảnh cho demo</button>}
+        {!!library?.photos.length && <button type="button" title={`Chọn tối đa ${selectionLimit} ảnh, gồm ảnh bìa và album.`} onClick={() => onSelect(defaultSelection(library.photos, selectionLimit))}>Dùng tối đa {selectionLimit} ảnh cho demo</button>}
         {error && <button type="button" title="Tải lại danh sách ảnh khách hàng." onClick={() => setVersion((value) => value + 1)}>Tải lại ảnh</button>}
         {!!selection.length && <button type="button" title="Xóa toàn bộ lựa chọn ảnh cho demo." onClick={() => onSelect([])}>Bỏ lựa chọn</button>}
       </div>
@@ -167,8 +168,8 @@ export function CustomerPhotoLibrary({ customerId, accessToken, selection, onSel
             <strong title={photo.name}>{photo.name}</strong>
             <label>Vị trí ảnh
               <select aria-label={`Vị trí ảnh ${photo.name}`} value={selected?.role ?? ''}
-                disabled={!selected && selection.length >= 7}
-                title={!selected && selection.length >= 7 ? 'Đã chọn đủ 7 ảnh. Hãy bỏ một ảnh trước khi thêm ảnh này.' : 'Chọn vai trò của ảnh trong thiệp.'}
+                disabled={!selected && selection.length >= selectionLimit}
+                title={!selected && selection.length >= selectionLimit ? `Đã chọn đủ ${selectionLimit} ảnh. Hãy bỏ một ảnh trước khi thêm.` : 'Chọn vai trò của ảnh trong thiệp.'}
                 onChange={(event) => choose(photo.id, event.target.value as DemoPhoto['role'] | '')}>
                 <option value="">Không sử dụng</option>
                 <option value="cover">Ảnh bìa</option>

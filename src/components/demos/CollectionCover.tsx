@@ -17,17 +17,18 @@ interface CollectionCoverProps {
   showRsvp: boolean;
   disclaimer?: string;
   optimizeImages?: boolean;
+  official?: boolean;
 }
 
 const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard', 'cover-issue', 'memory-journal']);
 
 export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
-  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true,
+  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false,
 }: CollectionCoverProps) {
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
   const hasSecondary = dualPhotoLayouts.has(design.layout) && secondary;
-  const mobile = optimizeImages ? weddingMobileImage(hero) : undefined;
+  const mobile = optimizeImages && hero ? weddingMobileImage(hero) : undefined;
   return (
     <section className="collection-cover" id="trang-chu" aria-label="Thiệp mời cưới" data-cover-layout={design.layout} data-motion={design.motion}>
       <div className="collection-cover__texture" aria-hidden="true" />
@@ -41,7 +42,7 @@ export function CollectionCover({
           {design.layout==='memory-journal'&&<><i className="journal-tape journal-tape--one" aria-hidden="true"/><i className="journal-tape journal-tape--two" aria-hidden="true"/></>}
 
           <div className="collection-cover__photo">
-            <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới minh họa của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture>
+            {hero ? <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới ${official ? "" : "minh họa "}của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture> : <div className="collection-cover__stationery" aria-label="Thiệp mời cưới không ảnh"><span>{design.motif}</span><strong>{initials}</strong><small>THE WEDDING DAY</small></div>}
           </div>
           {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} alt="" decoding="async" loading="lazy" fetchPriority="low" /></div>}
           <span className="collection-cover__mark" aria-hidden="true">{design.motif}</span>

@@ -80,6 +80,8 @@ export function PublicDemoPage({ token }: { token: string }) {
     city: studio?.city ?? 'Việt Nam',
     headerMonogramText: studio?.headerMonogramText,
     story: payload?.message,
+    familyNote:studio?.familyNote,scheduleNote:studio?.scheduleNote,dressCode:studio?.dressCode,
+    guestGuide:studio?.guestGuide,contactPhone:studio?.contactPhone,thankYouNote:studio?.thankYouNote,
     ceremonyTitle: familyVariant?.ceremonyTitle ?? studio?.ceremonyTitle,
     receptionTitle: familyVariant?.receptionTitle ?? studio?.receptionTitle,
     heroKicker: familyVariant?.heroKicker ?? studio?.heroKicker,

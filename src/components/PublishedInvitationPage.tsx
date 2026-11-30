@@ -16,6 +16,7 @@ interface PublishedPayload extends InvitationPayload {
 
 interface PublishedInvitation {
   templateId: string;
+  guest?: { name: string; greeting: 'formal' | 'friendly'; side?: 'bride' | 'groom' };
   payload: PublishedPayload;
   customTemplate?: CustomInvitationTemplate | null;
 }
@@ -32,18 +33,19 @@ function position(photo?: DemoPhoto) {
 }
 
 export function PublishedInvitationPage({ slug }: { slug: string }) {
+  const guestId = new URLSearchParams(window.location.search).get('guest') || undefined;
   const [invitation, setInvitation] = useState<PublishedInvitation | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    mediaRequest<PublishedInvitation>('invitation', { slug })
+    mediaRequest<PublishedInvitation>('invitation', { slug, guestId })
       .then((result) => { if (active) setInvitation(result); })
       .catch((requestError: unknown) => {
         if (active) setError(requestError instanceof Error ? requestError.message : 'Không thể mở thiệp.');
       });
     return () => { active = false; };
-  }, [slug]);
+  }, [slug, guestId]);
 
   useEffect(() => {
     if (!invitation) return;
@@ -79,7 +81,7 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
   const galleryPhotos = selectedPhotos.filter((photo) => photo.role === 'gallery');
   const selectedGallery = galleryPhotos;
   const templateTier = weddingTemplates.find((item) => item.id === templateId)?.tier ?? '109k';
-  const familyVariant = resolveInvitationSide(studio);
+  const familyVariant = resolveInvitationSide(studio, invitation.guest?.side);
   const customization: SignatureDemoCustomization = {
     tier: studio?.packageTier ?? templateTier,
     bride: payload.brideName,
@@ -99,6 +101,8 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
     city: studio?.city ?? 'Việt Nam',
     headerMonogramText: studio?.headerMonogramText,
     story: payload.message,
+    familyNote:studio?.familyNote,scheduleNote:studio?.scheduleNote,dressCode:studio?.dressCode,
+    guestGuide:studio?.guestGuide,contactPhone:studio?.contactPhone,thankYouNote:studio?.thankYouNote,
     ceremonyTitle: familyVariant?.ceremonyTitle ?? studio?.ceremonyTitle,
     receptionTitle: familyVariant?.receptionTitle ?? studio?.receptionTitle,
     heroKicker: familyVariant?.heroKicker ?? studio?.heroKicker,
@@ -125,15 +129,15 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
   };
 
   const submitRsvp = async (payload: SignatureRsvpPayload) => {
-    await mediaRequest<{ ok: boolean }>('submit-invitation-rsvp', { slug, ...payload });
+    await mediaRequest<{ ok: boolean }>('submit-invitation-rsvp', { slug, ...payload, guestId });
   };
   const submitWish = async (payload: SignatureWishPayload) => {
-    await mediaRequest<{ ok: boolean }>('submit-invitation-wish', { slug, ...payload });
+    await mediaRequest<{ ok: boolean }>('submit-invitation-wish', { slug, ...payload, side:invitation.guest?.side??payload.side });
   };
 
   return <div className="demo-page-content demo-page-content--signature" data-template={templateId}>
     <SignatureDemo id={templateId} customization={customization} rsvpQuestions={studio?.rsvpQuestions ?? []}
-      showPhotoDisclaimer={false} initialWishes={payload.wishes ?? []}
+      official sideOverride={invitation.guest?.side} showPhotoDisclaimer={false} guestName={invitation.guest?.name} guestGreeting={invitation.guest?.greeting} editableRsvp={Boolean(invitation.guest)} initialWishes={payload.wishes ?? []}
       onRsvpSubmit={submitRsvp} onWishSubmit={submitWish} />
   </div>;
 }

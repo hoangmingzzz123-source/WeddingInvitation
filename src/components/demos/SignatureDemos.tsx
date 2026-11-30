@@ -13,6 +13,7 @@ import {
 import { CollectionCover } from './CollectionCover';
 import { InvitationOpening } from './InvitationOpening';
 import { WeddingDateCalendar } from './WeddingDateCalendar';
+import { WeddingCalendarActions, WeddingGuestDetails, type GuestDetails } from './WeddingGuestDetails';
 import { getTemplateDesign } from '../../data/templateDesigns';
 import { InvitationMusic } from './InvitationMusic';
 import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, InvitationRsvp, SectionIntro } from './InvitationSections';
@@ -20,7 +21,7 @@ import { weddingMusicTracks, isSupportedWeddingMusicUrl } from '../../data/weddi
 import { weddingTemplates, type TemplateTier } from '../../data/templates';
 import type { InvitationHiddenSection } from '../../types/admin';
 import { isGroomInvitationSide, orderedInvitationNames, currentInvitationSide } from '../../utils/invitationSide';
-import { type WeddingQrAccount, type WeddingQrAccounts } from '../../data/vietQr';
+import { weddingQrAccountHasDetails, type WeddingQrAccount, type WeddingQrAccounts } from '../../data/vietQr';
 import {
   VIETNAM_WEDDING_THEMES,
   type VietnamWeddingTheme,
@@ -31,7 +32,7 @@ export type SignatureTheme = 'template' | 'champagne' | 'blush' | 'emerald';
 export type SignatureFont = 'template' | 'editorial' | 'modern' | 'classic';
 export type SignatureRsvpQuestion = 'transport' | 'meal';
 
-export interface SignatureDemoCustomization {
+export interface SignatureDemoCustomization extends GuestDetails {
   tier?: TemplateTier;
   bride?: string;
   groom?: string;
@@ -102,6 +103,9 @@ interface SignatureDemoProps {
   showPhotoDisclaimer?: boolean;
   startMusicOnFirstInteraction?: boolean;
   staticExport?: boolean;
+  official?: boolean;
+  editableRsvp?: boolean;
+  sideOverride?: 'groom' | 'bride';
   guestName?: string;
   guestGreeting?: 'formal' | 'friendly';
   rsvpQuestions?: SignatureRsvpQuestion[];
@@ -356,6 +360,9 @@ export function SignatureDemo({
   showPhotoDisclaimer = true,
   startMusicOnFirstInteraction = false,
   staticExport = false,
+  official = false,
+  editableRsvp = false,
+  sideOverride,
   guestName,
   guestGreeting = 'formal',
   rsvpQuestions = [],
@@ -370,17 +377,17 @@ export function SignatureDemo({
   const demo: SignatureDemoContent = {
     ...baseDemo,
     tier: customization?.tier ?? baseDemo.tier,
-    bride: customization?.bride || baseDemo.bride,
-    groom: customization?.groom || baseDemo.groom,
-    date: customization?.date || baseDemo.date,
-    dateLabel: customization?.dateLabel || baseDemo.dateLabel,
-    time: customization?.time || baseDemo.time,
-    venue: customization?.venue || baseDemo.venue,
-    address: customization?.address || baseDemo.address,
-    city: customization?.city || baseDemo.city,
-    story: customization?.story || baseDemo.story,
-    hero: customization?.hero || design.cover || photos.hero,
-    gallery: customization?.gallery?.length ? customization.gallery : photos.gallery,
+    bride: customization?.bride?.trim() || (official ? "Cô dâu" : baseDemo.bride),
+    groom: customization?.groom?.trim() || (official ? "Chú rể" : baseDemo.groom),
+    date: customization?.date || (official ? '' : baseDemo.date),
+    dateLabel: customization?.dateLabel || (official ? 'Ngày cưới sẽ được cập nhật' : baseDemo.dateLabel),
+    time: customization?.time || (official ? '' : baseDemo.time),
+    venue: customization?.venue || (official ? '' : baseDemo.venue),
+    address: customization?.address || (official ? '' : baseDemo.address),
+    city: customization?.city || (official ? 'Việt Nam' : baseDemo.city),
+    story: customization?.story || (official ? '' : baseDemo.story),
+    hero: customization?.hero || (official ? customization?.mainPhoto || customization?.gallery?.[0] || "" : design.cover || photos.hero),
+    gallery: official ? (customization?.gallery ?? []).filter(Boolean).slice(0,(customization?.tier??baseDemo.tier)==='109k'?10:30) : customization?.gallery?.length ? customization.gallery.slice(0,(customization?.tier??baseDemo.tier)==='109k'?10:30) : photos.gallery,
   };
   const designRef = useRef<HTMLElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -412,13 +419,21 @@ export function SignatureDemo({
   const youtubeId = videoLink ? youtubeVideoId(videoLink) : undefined;
   const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
   const directionsLink = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
-  const coupleNames = orderedInvitationNames(demo.bride, demo.groom);
+  const coupleNames = orderedInvitationNames(demo.bride, demo.groom, sideOverride);
   const couple = `${coupleNames[0]} & ${coupleNames[1]}`;
   const locationLabel = demo.city.toLocaleLowerCase('vi') === 'việt nam' ? 'Việt Nam' : `${demo.city} · Việt Nam`;
   const premium = demo.tier !== '109k';
   const diamond = demo.tier === '199k';
-  const isSectionVisible = (section: InvitationHiddenSection) => !customization?.hiddenSections?.includes(section);
-  const qrSide = currentInvitationSide();
+  const isSectionVisible = (section: InvitationHiddenSection) => {
+    if (customization?.hiddenSections?.includes(section)) return false;
+    if (!official) return true;
+    if (section === 'album') return albumPhotos.length > 0;
+    if (section === 'story') return Boolean(demo.story.trim());
+    if (section === 'video') return Boolean(videoLink || albumPhotos.length);
+    if (section === 'venue') return Boolean(mapAddress.trim());
+    return true;
+  };
+  const qrSide = currentInvitationSide(sideOverride);
   const giftCards: Array<{ key: 'shared' | 'groom' | 'bride'; title: string; account?: WeddingQrAccount }> =
     customization?.qrSeparateSides
       ? qrSide
@@ -431,11 +446,11 @@ export function SignatureDemo({
   const firstSectionTarget = premium && isSectionVisible('story') ? '#cau-chuyen'
     : isSectionVisible('events') ? '#su-kien'
       : isSectionVisible('album') ? '#album'
-        : isSectionVisible('venue') ? '#dia-diem' : '#trang-chu';
+        : isSectionVisible('venue') ? '#dia-diem' : isSectionVisible('rsvp') ? '#xac-nhan' : '#trang-chu';
   const ceremonyTitle = customization?.ceremonyTitle || 'Lễ thành hôn';
   const receptionTitle = customization?.receptionTitle || 'Tiệc mừng thân mật';
   const headerMonogramText = customization?.headerMonogramText?.trim();
-  const orderedHeaderMonogramText = headerMonogramText && isGroomInvitationSide() && headerMonogramText.includes('&')
+  const orderedHeaderMonogramText = headerMonogramText && isGroomInvitationSide(sideOverride) && headerMonogramText.includes('&')
     ? (() => {
       const [left, ...right] = headerMonogramText.split('&');
       return `${right.join('&').trim()} & ${left.trim()}`;
@@ -563,6 +578,7 @@ export function SignatureDemo({
           ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
           : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined}
         optimizeImages={!staticExport}
+        official={official}
       />
 
       {!premium && customization?.mainPhoto && (
@@ -572,45 +588,45 @@ export function SignatureDemo({
       )}
 
       {premium && isSectionVisible('story') && (
-        <section className="signature-story" id="cau-chuyen" aria-labelledby="signature-story-title">
+        <section className="signature-story" data-no-photo={official&&!customization?.mainPhoto&&!demo.gallery.length&&!demo.hero} id="cau-chuyen" aria-labelledby="signature-story-title">
           <div className="signature-story__copy">
             <SmallLabel>OUR STORY</SmallLabel>
             <h2 id="signature-story-title">{design.storyTitle}<br /><em>{design.storySubtitle}</em></h2>
             <p>{demo.story}</p>
           </div>
-          <figure className="signature-story__photo">
+          {(!official || customization?.mainPhoto || demo.gallery.length || demo.hero) && <figure className="signature-story__photo">
             <img src={customization?.mainPhoto || demo.gallery[1] || demo.gallery[0] || demo.hero} alt={`${couple} trong buổi chụp ảnh cưới`} loading="lazy" style={customization?.mainPhotoPosition ? { objectPosition: customization.mainPhotoPosition } : customization?.galleryPositions?.[1] ? { objectPosition: customization.galleryPositions[1] } : undefined} />
             <figcaption>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</figcaption>
-          </figure>
+          </figure>}
         </section>
       )}
 
       {isSectionVisible('events') && <section className="signature-events" id="su-kien" aria-labelledby="signature-events-title">
         <SectionIntro id="signature-events-title" kicker="SAVE THE DATE / 02" title="Hẹn gặp bạn trong ngày vui" subtitle="Một ngày thật đẹp sẽ trọn vẹn hơn khi có bạn ở bên." design={design} />
         <div className="signature-save-date">
-          <WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel} />
+          <div className="mp-date-column"><WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel}/><WeddingCalendarActions date={demo.date} couple={couple} location={[demo.venue,mapAddress].filter(Boolean).join(", ")}/></div>
           <div className="signature-event-grid">
             <article className="signature-event-card signature-event-card--primary">
               <span className="signature-event-card__number">01 / CEREMONY</span>
               <CalendarDays aria-hidden="true" />
               <h3>{ceremonyTitle}</h3>
               <p>{customization?.ceremonyDateLabel || demo.dateLabel}</p>
-              <span><Clock3 aria-hidden="true" /> {customization?.timeLabel ? `${customization.timeLabel}: ` : ''}{customization?.ceremonyTime || demo.time}</span>
-              <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue}</span>
+              <span><Clock3 aria-hidden="true" /> {customization?.timeLabel ? `${customization.timeLabel}: ` : ''}{customization?.ceremonyTime || demo.time || "Giờ sẽ cập nhật"}</span>
+              <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue || "Địa điểm sẽ cập nhật"}</span>
             </article>
             <article className="signature-event-card">
               <span className="signature-event-card__number">02 / RECEPTION</span>
               <Heart aria-hidden="true" />
               <h3>{receptionTitle}</h3>
               <p>{customization?.receptionDateLabel || demo.dateLabel}</p>
-              <span><Clock3 aria-hidden="true" /> {customization?.receptionTime || demo.time} · Đón khách</span>
-              <span><MapPin aria-hidden="true" /> {customization?.receptionAddress || demo.venue}</span>
+              <span><Clock3 aria-hidden="true" /> {customization?.receptionTime || demo.time || "Giờ sẽ cập nhật"} · Đón khách</span>
+              <span><MapPin aria-hidden="true" /> {customization?.receptionAddress || demo.venue || "Địa điểm sẽ cập nhật"}</span>
             </article>
           </div>
         </div>
       </section>}
 
-      {demo.visualStyle === 'playful-handdrawn' && isSectionVisible('timeline') && (
+      {!official && demo.visualStyle === 'playful-handdrawn' && isSectionVisible('timeline') && (
         <section className="signature-playful-guide" aria-labelledby="signature-playful-guide-title">
           <header className="signature-section-heading">
             <SmallLabel>NHỚ NHA!</SmallLabel>
@@ -650,7 +666,7 @@ export function SignatureDemo({
       {isSectionVisible('album') && <InvitationAlbum key={id} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} />}
       {diamond && isSectionVisible('video') && <InvitationFilm key={id} cover={customization?.videoBackground || demo.gallery[2] || demo.gallery[0] || demo.hero}
         position={customization?.videoBackgroundPosition || customization?.galleryPositions?.[2]} photos={albumPhotos} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
-      {diamond && isSectionVisible('qr') && <InvitationGifts cards={giftCards} design={design} />}
+      {diamond && isSectionVisible('qr') && (!official || giftCards.some(c=>weddingQrAccountHasDetails(c.account))) && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}
       {diamond && isSectionVisible('guestbook') && <InvitationWishes key={id} couple={couple} design={design} initialWishes={initialWishes} onSubmit={onWishSubmit} staticExport={staticExport} />}
 
       {isSectionVisible('venue') && <section className="signature-venue" id="dia-diem" aria-labelledby="signature-venue-title">
@@ -670,8 +686,9 @@ export function SignatureDemo({
         </div>
       </section>}
 
-      {isSectionVisible('rsvp') && <InvitationRsvp key={id} couple={couple} design={design} deadline={replyDeadline(demo.date)}
-        guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
+      {customization && <WeddingGuestDetails details={customization} design={design}/>}
+      {isSectionVisible('rsvp') && <InvitationRsvp key={id} couple={couple} design={design} deadline={demo.date ? replyDeadline(demo.date) : ''}
+        guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} editable={editableRsvp} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
 
       <footer className="signature-footer">
         <span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span>

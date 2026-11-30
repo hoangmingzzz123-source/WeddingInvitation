@@ -175,9 +175,9 @@ export function InvitationWishes({ couple, design, initialWishes, onSubmit, stat
   </section>
 }
 
-export function InvitationRsvp({ couple, design, deadline, guestName, premium, diamond, questions, existingSubmitted, onSubmit, staticExport }: {
+export function InvitationRsvp({ couple, design, deadline, guestName, premium, diamond, questions, existingSubmitted, editable = false, onSubmit, staticExport }: {
   couple:string;design:TemplateDesign;deadline:string;guestName?:string;premium:boolean;diamond:boolean;questions:SignatureRsvpQuestion[];
-  existingSubmitted:boolean;onSubmit?: (p:SignatureRsvpPayload)=>void|Promise<void>;staticExport:boolean;
+  existingSubmitted:boolean;editable?:boolean;onSubmit?: (p:SignatureRsvpPayload)=>void|Promise<void>;staticExport:boolean;
 }) {
   const [attending,setAttending]=useState<'yes'|'no'>('yes'),[count,setCount]=useState(1);
   const [submitted,setSubmitted]=useState(existingSubmitted),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -199,9 +199,9 @@ export function InvitationRsvp({ couple, design, deadline, guestName, premium, d
   };
   return <section className="signature-rsvp experience-section experience-rsvp" id="xac-nhan" aria-labelledby="signature-rsvp-title">
     <div className="experience-rsvp__intro">
-      <SectionIntro id="signature-rsvp-title" kicker="R.S.V.P. / 07" title="Hẹn gặp bạn trong ngày vui" subtitle={`Vui lòng hồi đáp trước ngày ${deadline} để ${couple} chuẩn bị thật chu đáo.`} design={design}/>
+      <SectionIntro id="signature-rsvp-title" kicker="R.S.V.P. / 07" title="Hẹn gặp bạn trong ngày vui" subtitle={deadline ? `Vui lòng hồi đáp trước ngày ${deadline} để ${couple} chuẩn bị thật chu đáo.` : `Vui lòng hồi đáp để ${couple} chuẩn bị thật chu đáo.`} design={design}/>
     </div>
-    {submitted?<div className="signature-rsvp__success experience-rsvp__success" role="status"><span className="experience-rsvp__check"><Check/></span><div className="experience-celebration" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div><h3>Cảm ơn bạn!</h3><p>{onSubmit?'Đã nhận lời hồi đáp của bạn.':'Đã ghi nhận hồi đáp trong bản demo này.'} {attending==='yes'?'Rất mong được gặp bạn!':'Cảm ơn bạn đã gửi lời chúc tới hai chúng mình.'}</p></div>:
+    {submitted?<div className="signature-rsvp__success experience-rsvp__success" role="status"><span className="experience-rsvp__check"><Check/></span><div className="experience-celebration" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div><h3>Cảm ơn bạn!</h3><p>{onSubmit?'Đã nhận lời hồi đáp của bạn.':'Đã ghi nhận hồi đáp trong bản demo này.'} {attending==='yes'?'Rất mong được gặp bạn!':'Cảm ơn bạn đã gửi lời chúc tới hai chúng mình.'}</p>{editable && <button type="button" className="experience-button experience-button--outline" onClick={()=>setSubmitted(false)}>Cập nhật hồi đáp</button>}</div>:
       <form className="experience-rsvp__form" onSubmit={submit}>
         <div className="experience-rsvp__fields">
           <label className="experience-rsvp__name">Họ và tên <span aria-hidden="true">*</span><div className="experience-input-icon"><UserRound/><input name="name" required maxLength={80} autoComplete="name" defaultValue={guestName} readOnly={Boolean(guestName)} placeholder="Nhập tên của bạn"/></div></label>

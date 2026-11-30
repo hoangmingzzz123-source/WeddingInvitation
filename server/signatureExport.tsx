@@ -13,6 +13,8 @@ export function renderSignatureInvitation(
     rsvpQuestions,
     embedded: true,
     staticExport: true,
+    official: Boolean(customization.bride || customization.groom),
+    showPhotoDisclaimer: !(customization.bride || customization.groom),
   }));
   return `<div id="root"><div class="demo-page-content demo-page-content--signature" data-template="${templateId}">${content}</div></div>`;
 }

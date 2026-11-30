@@ -38,8 +38,26 @@ try {
     if (template.tier === '199k') {
       for (const section of ['video', 'mung-cuoi', 'loi-chuc']) assert(html.includes(`id="${section}"`), `Missing premium section ${section}: ${id}`);
     }
+    const official = renderToStaticMarkup(createElement(SignatureDemo,{id,embedded:true,official:true,showPhotoDisclaimer:false,
+      customization:{bride:'Cô dâu kiểm thử',groom:'Chú rể kiểm thử',gallery:[]}}));
+    assert(!official.includes('id="album"') && !official.includes('id="video"') && !official.includes('id="dia-diem"'), `Official empty data rendered placeholder sections: ${id}`);
+    assert(!/src="\/images\//.test(official), `Official invitation contains sample photos: ${id}`);
+    assert(official.includes('collection-cover__stationery'), `Missing photo-free fallback: ${id}`);
+    assert(!official.includes('id="mung-cuoi"'), `Official invitation contains unconfigured QR: ${id}`);
     console.log(`PASS ${id.padEnd(30)} ${style}`);
   }
+  const { guideArticles,weddingFaq }=await vite.ssrLoadModule('/src/data/weddingGuide.ts');
+  const {PricingComparison,ServiceFaq,GuidePreview}=await vite.ssrLoadModule('/src/components/ServiceContent.tsx');
+  const {readFileSync}=await import('node:fs');
+  const sitemap=readFileSync('public/sitemap.xml','utf8');
+  assert.equal(guideArticles.length,8);assert.equal(weddingFaq.length,10);
+  for(const article of guideArticles){
+    assert(internal.some(t=>t.id===article.templateId),`Unrecognized guide template: ${article.templateId}`);
+    assert(sitemap.includes('/huong-dan/'+article.slug),`Missing guide sitemap: ${article.slug}`);
+  }
+  assert(renderToStaticMarkup(createElement(PricingComparison)).includes('199.000đ'));
+  assert(renderToStaticMarkup(createElement(ServiceFaq)).includes('Link thiệp hoạt động trong bao lâu?'));
+  assert(renderToStaticMarkup(createElement(GuidePreview)).includes('/huong-dan/cach-tao-thiep-cuoi-online'));
   assert.equal(covers.size, internal.length, 'Every template must have a distinct cover layout');
   assert.equal(styles.size, 12, 'Expected 12 individual entrance directions');
   console.log(`Passed ${internal.length} templates in demo, studio and static-export modes; ${styles.size} entrance styles.`);

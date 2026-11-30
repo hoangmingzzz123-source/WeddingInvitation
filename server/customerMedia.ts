@@ -80,9 +80,9 @@ export function photosFor(customerId: string) {
 }
 
 export async function selectedPhotos(customerId: string, refs: PhotoRef[]) {
-  if (!Array.isArray(refs) || refs.length > 7 || refs.some((ref) => !ref || typeof ref.photoId !== 'string'
+  if (!Array.isArray(refs) || refs.length > 30 || refs.some((ref) => !ref || typeof ref.photoId !== 'string'
     || !['cover', 'main', 'video', 'gallery'].includes(ref.role) || !Number.isInteger(ref.order)
-    || ref.order < 0 || ref.order > 6)
+    || ref.order < 0 || ref.order > 29)
     || new Set(refs.map(({ photoId }) => photoId)).size !== refs.length
     || (refs.length > 0 && refs.filter(({ role }) => role === 'cover').length !== 1)
     || (['main', 'video'] as const).some((role) => refs.filter((ref) => ref.role === role).length > 1)) {

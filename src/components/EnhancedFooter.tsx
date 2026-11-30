@@ -20,11 +20,13 @@ export function EnhancedFooter() {
   const currentYear = new Date().getFullYear();
 
   const quickLinks = [
-    { label: 'Trang chủ', href: '#home' },
-    { label: 'Gói thiệp', href: '#packages' },
-    { label: 'Mẫu thiệp', href: '#templates' },
-    { label: 'Video demo', href: '#video-section-pointer' },
+    { label: 'Trang chủ', href: '/' },
+    { label: 'Gói thiệp', href: '/bang-gia' },
+    { label: 'Mẫu thiệp', href: '/templates' },
+    { label: 'Video demo', href: '/#video-section-pointer' },
     { label: 'Đánh giá xác thực', href: '/danh-gia' },
+    { label: 'Cẩm nang & hướng dẫn', href: '/huong-dan' },
+    { label: 'Tra cứu yêu cầu', href: '/tra-cuu' },
   ];
 
   const commitments = [
@@ -184,7 +186,7 @@ export function EnhancedFooter() {
                 <Phone className="w-4 h-4 mt-0.5 text-[#C29B43] flex-shrink-0" />
                 <div>
                   <p> <a href='https://www.facebook.com/profile.php?id=61585450214107'>Facebook</a></p>
-                  <p className="text-xs text-gray-400">Hỗ trợ 24/7</p>
+                  <p className="text-xs text-gray-400">Liên hệ tư vấn</p>
                 </div>
               </li>
               <li className="flex items-start gap-3 text-sm text-gray-300">

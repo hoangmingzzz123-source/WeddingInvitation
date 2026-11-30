@@ -11,5 +11,6 @@
   import "./styles/invitation-experience.css";
   import "./styles/site-refinement.css";
   import "./styles/invitation-opening.css";
+  import "./styles/service-content.css";
 
   createRoot(document.getElementById("root")!).render(<App />);

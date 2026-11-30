@@ -52,6 +52,12 @@ export interface InvitationStudioConfig {
   brideVenue?: string;
   groomVenue?: string;
   signatureText: string;
+  familyNote?: string;
+  scheduleNote?: string;
+  dressCode?: string;
+  guestGuide?: string;
+  contactPhone?: string;
+  thankYouNote?: string;
   hiddenSections?: InvitationHiddenSection[];
   theme: 'template' | 'champagne' | 'blush' | 'emerald';
   fontStyle: 'template' | 'editorial' | 'modern' | 'classic';
@@ -61,7 +67,7 @@ export interface InvitationStudioConfig {
   videoLink?: string;
   qrSeparateSides?: boolean;
   qrAccounts?: WeddingQrAccounts;
-  guests: Array<{ id: string; name: string; greeting: 'formal' | 'friendly' }>;
+  guests: Array<{ id: string; name: string; greeting: 'formal' | 'friendly'; side?: 'groom' | 'bride'; group?: string }>;
   rsvpQuestions: Array<'transport' | 'meal'>;
 }
 

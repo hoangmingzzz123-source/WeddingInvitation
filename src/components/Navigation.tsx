@@ -22,9 +22,10 @@ export function Navigation() {
   const isHomePage = window.location.pathname === '/';
   const navItems = [
     { label: 'Trang chủ', href: isHomePage ? '#home' : '/' },
-    { label: 'Gói thiệp', href: isHomePage ? '#packages' : '/#packages' },
+    { label: 'Bảng giá', href: '/bang-gia' },
     { label: 'Mẫu thiệp', href: isHomePage ? '#templates' : '/templates' },
     { label: 'Tính năng', href: '/tinh-nang' },
+    { label: 'Hướng dẫn', href: '/huong-dan' },
     { label: 'Đánh giá', href: '/danh-gia' },
   ];
 

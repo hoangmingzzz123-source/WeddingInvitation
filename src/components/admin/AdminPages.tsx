@@ -1,3 +1,7 @@
+import { OrderKanban } from './OrderKanban';
+import { MarketingInsights } from './MarketingInsights';
+import { PublishedGuestLinks } from './PublishedGuestLinks';
+import { parseGuestRows } from '../../utils/guestImport';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   Archive,
@@ -345,7 +349,7 @@ function AdminStudioEditor({
   ];
   const addGuest = () => {
     const name = guestName.trim();
-    if (!name) return;
+    if (!name || config.guests.length >= 250) return;
     updateConfig('guests', [...config.guests, {
       id: crypto.randomUUID(), name, greeting: 'friendly',
     }]);
@@ -468,6 +472,11 @@ function AdminStudioEditor({
           <label className="is-wide">Story / lời mời<textarea rows={5} value={customer.message} onChange={(event) => onCustomerChange('message', event.target.value)} /></label>
           <label>Tiêu đề lễ<input value={config.ceremonyTitle} onChange={(event) => updateConfig('ceremonyTitle', event.target.value)} /></label>
           <label>Tiêu đề tiệc<input value={config.receptionTitle} onChange={(event) => updateConfig('receptionTitle', event.target.value)} /></label>
+          <details className="mp-extra-fields is-wide"><summary>Thông tin bổ sung dành cho khách mời (tùy chọn)</summary><div className="admin-form-grid">
+            {([{key:'familyNote',label:'Giới thiệu hai bên gia đình',placeholder:'Tên cha mẹ và lời mời của gia đình'},{key:'scheduleNote',label:'Timeline ngày cưới',placeholder:'17:00 | Đón khách\n18:00 | Khai tiệc'},{key:'dressCode',label:'Dress code',placeholder:'Gam màu và trang phục gợi ý'},{key:'guestGuide',label:'Hướng dẫn di chuyển / gửi xe',placeholder:'Bãi đỗ xe, lối vào, lưu ý'},{key:'thankYouNote',label:'Lời cảm ơn cuối thiệp',placeholder:'Một lời nhắn thật chân thành'}] as const).map(field=><label className="is-wide" key={field.key}>{field.label}<textarea rows={3} maxLength={1500} value={config[field.key]??''} onChange={e=>updateConfig(field.key,e.target.value)} placeholder={field.placeholder}/></label>)}
+            <label className="is-wide">Số liên hệ trong ngày cưới<input type="tel" maxLength={24} value={config.contactPhone??''} onChange={e=>updateConfig('contactPhone',e.target.value)} placeholder="Số liên hệ được phép công khai"/></label>
+            <p className="admin-studio-editor__hint is-wide">Chỉ nhập nội dung đã được khách hàng xác nhận công khai; bỏ trống sẽ không hiển thị.</p>
+          </div></details>
           <fieldset className="admin-studio-sections is-wide"><legend>Hiển thị trên thiệp</legend><div>
             {sectionOptions.map(({ id, label, available }) => <label key={id}>
               <input type="checkbox" checked={!config.hiddenSections?.includes(id)} disabled={!available}
@@ -518,7 +527,8 @@ function AdminStudioEditor({
           <div><button type="button" title="Chuyển sang gói Premium để mở danh sách khách và RSVP nâng cao." onClick={() => updateConfig('packageTier', '159k')}>Chọn 159K Premium</button><button type="button" title="Chuyển sang gói Diamond để mở đầy đủ quyền lợi." onClick={() => updateConfig('packageTier', '199k')}>Chọn 199K Diamond</button></div>
         </div> : <div className="admin-studio-guests">
           <div className="admin-studio-guests__add"><label htmlFor="admin-studio-guest">Thêm khách mời</label><div><input id="admin-studio-guest" value={guestName} onChange={(event) => setGuestName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addGuest(); } }} placeholder="Tên khách" />{guestName.trim() ? <button type="button" title="Thêm tên này vào danh sách khách mời." onClick={addGuest}><Users aria-hidden="true" /> Thêm</button> : <span className="admin-studio-tooltip" title="Nhập tên khách mời trước khi thêm." aria-label="Nhập tên khách mời trước khi thêm." tabIndex={0}><button type="button" disabled><Users aria-hidden="true" /> Thêm</button></span>}</div></div>
-          <div className="admin-studio-guests__list">{config.guests.map((guest) => <div key={guest.id}><span>{guest.name}</span><select aria-label={`Lời chào cho ${guest.name}`} value={guest.greeting} onChange={(event) => updateConfig('guests', config.guests.map((item) => item.id === guest.id ? { ...item, greeting: event.target.value as 'formal' | 'friendly' } : item))}><option value="friendly">Thân mời</option><option value="formal">Trân trọng kính mời</option></select><button type="button" title={`Xóa ${guest.name} khỏi danh sách khách mời.`} aria-label={`Xóa ${guest.name}`} onClick={() => updateConfig('guests', config.guests.filter((item) => item.id !== guest.id))}>×</button></div>)}</div>
+          <details className="mp-import-guests"><summary>Nhập danh sách từ Excel hoặc CSV</summary><p>Dán tối đa 250 khách vào 3 cột: Tên khách, Nhóm, Nhà trai/nhà gái. Có thể chỉ nhập cột tên.</p><textarea rows={4} placeholder={'Tên khách\tNhóm\tBên\nChị Lan\tBạn bè\tNhà gái'} aria-label="Dán danh sách khách mời" id="mp-guest-import-text"/><button type="button" onClick={()=>{const field=document.getElementById('mp-guest-import-text') as HTMLTextAreaElement|null; if(!field)return;try{const imported=parseGuestRows(field.value);const key=(g:{name:string;side?:string})=>g.name.toLocaleLowerCase('vi')+'|'+(g.side??'');const seen=new Set(config.guests.map(key));const next=imported.filter(g=>{const k=key(g);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,Math.max(0,250-config.guests.length));updateConfig('guests',[...config.guests,...next.map(g=>({...g,id:crypto.randomUUID()}))]);field.value='';}catch(e){window.alert(e instanceof Error?e.message:'Không đọc được danh sách.');}}}>Nhập khách mời</button></details>
+          <div className="admin-studio-guests__list">{config.guests.map((guest) => <div key={guest.id}><span>{guest.name}</span><select aria-label={`Lời chào cho ${guest.name}`} value={guest.greeting} onChange={(event) => updateConfig('guests', config.guests.map((item) => item.id === guest.id ? { ...item, greeting: event.target.value as 'formal' | 'friendly' } : item))}><option value="friendly">Thân mời</option><option value="formal">Trân trọng kính mời</option></select><select aria-label={`Bên gia đình của ${guest.name}`} value={guest.side??''} onChange={event=>updateConfig('guests',config.guests.map(item=>item.id===guest.id?{...item,side:event.target.value==='bride'?'bride':event.target.value==='groom'?'groom':undefined}:item))}><option value="">Chung</option><option value="bride">Nhà gái</option><option value="groom">Nhà trai</option></select><button type="button" title={`Xóa ${guest.name} khỏi danh sách khách mời.`} aria-label={`Xóa ${guest.name}`} onClick={() => updateConfig('guests', config.guests.filter((item) => item.id !== guest.id))}>×</button></div>)}</div>
           <fieldset className="admin-studio-rsvp"><legend>Câu hỏi RSVP</legend><label><input type="checkbox" checked={config.rsvpQuestions.includes('transport')} onChange={() => updateConfig('rsvpQuestions', config.rsvpQuestions.includes('transport') ? config.rsvpQuestions.filter((item) => item !== 'transport') : [...config.rsvpQuestions, 'transport'])} /> Xe đưa đón</label><label><input type="checkbox" checked={config.rsvpQuestions.includes('meal')} onChange={() => updateConfig('rsvpQuestions', config.rsvpQuestions.includes('meal') ? config.rsvpQuestions.filter((item) => item !== 'meal') : [...config.rsvpQuestions, 'meal'])} /> Chế độ ăn</label></fieldset>
         </div>)}
         {step === 8 && <div className="admin-form-grid">
@@ -966,6 +976,7 @@ function AdminDemoWishesPanel({ demoId, accessToken }: { demoId: string; accessT
 
 function AdminDemoTrackingPanel({ demoId, accessToken }: { demoId: string; accessToken: string }) {
   const [shareLink, setShareLink] = useState('');
+  const [ownerLink,setOwnerLink]=useState('');
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [creating, setCreating] = useState(false);
@@ -973,6 +984,7 @@ function AdminDemoTrackingPanel({ demoId, accessToken }: { demoId: string; acces
   useEffect(() => {
     try {
       setShareLink(window.localStorage.getItem(shareLinkCacheKey(demoId)) ?? '');
+      setOwnerLink(window.localStorage.getItem(shareLinkCacheKey(demoId)+':owner')??'');
     } catch (cacheError) {
       setError(cacheError instanceof Error ? `Không tải được link theo dõi đã lưu: ${cacheError.message}` : 'Không tải được link theo dõi đã lưu.');
     }
@@ -983,11 +995,14 @@ function AdminDemoTrackingPanel({ demoId, accessToken }: { demoId: string; acces
     setStatus('');
     setError('');
     try {
-      const { token } = await mediaRequest<{ token: string }>('create-invitation-tracking-share', { demoId }, accessToken);
+      const { token,ownerProof } = await mediaRequest<{ token: string;ownerProof?:string }>('create-invitation-tracking-share', { demoId }, accessToken);
       const link = `${window.location.origin}/tracking/${token}`;
       setShareLink(link);
+      const managerLink=ownerProof?link+'#owner='+encodeURIComponent(ownerProof):'';
+      setOwnerLink(managerLink);
       try {
         window.localStorage.setItem(shareLinkCacheKey(demoId), link);
+        window.localStorage.setItem(shareLinkCacheKey(demoId)+':owner',managerLink);
       } catch (cacheError) {
         setError(cacheError instanceof Error ? `Không lưu được link theo dõi vào bộ nhớ trình duyệt: ${cacheError.message}` : 'Không lưu được link theo dõi vào bộ nhớ trình duyệt.');
       }
@@ -1032,6 +1047,7 @@ function AdminDemoTrackingPanel({ demoId, accessToken }: { demoId: string; acces
           <a href={shareLink} target="_blank" rel="noreferrer" aria-label="Mở link theo dõi"><ExternalLink aria-hidden="true" /></a>
         </div>
       </label>}
+      {ownerLink&&<label className="admin-demo-rsvp__share-link"><span>Link quản lý riêng của cô dâu/chú rể (không gửi cho khách mời)</span><div><input readOnly value={ownerLink} aria-label="Link quản lý riêng"/><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(ownerLink);setStatus('Đã sao chép link quản lý riêng.')}catch{setError('Không thể sao chép, hãy chọn đường link.')}}} aria-label="Sao chép link quản lý riêng"><Clipboard/></button><a href={ownerLink} target="_blank" rel="noopener noreferrer" aria-label="Mở link quản lý riêng"><ExternalLink/></a></div></label>}
     </section>
   );
 }
@@ -1193,6 +1209,8 @@ export function AdminDashboardPage() {
     city: studioConfig.city,
     headerMonogramText: studioConfig.headerMonogramText,
     story: editor.message,
+    familyNote:studioConfig.familyNote,scheduleNote:studioConfig.scheduleNote,dressCode:studioConfig.dressCode,
+    guestGuide:studioConfig.guestGuide,contactPhone:studioConfig.contactPhone,thankYouNote:studioConfig.thankYouNote,
     hiddenSections: studioConfig.hiddenSections,
     ceremonyTitle: studioConfig.ceremonyTitle,
     receptionTitle: studioConfig.receptionTitle,
@@ -1824,6 +1842,8 @@ export function AdminDashboardPage() {
         </section>
 
         {session&&<OrderDashboard customers={customers} demos={demos} session={session} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
+        {session&&<OrderKanban customers={customers} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
+        {session&&<MarketingInsights customers={customers}/>}
         {session&&<ReviewManager session={session} customers={customers}/>}
         <section className="admin-workspace">
           <div className="admin-customer-list">
@@ -1881,7 +1901,7 @@ export function AdminDashboardPage() {
                   <label className="is-wide">Địa điểm<input value={editor.venue} onChange={(e) => updateEditor('venue', e.target.value)} /></label>
                   <label className="is-wide">Địa chỉ<input value={editor.address} onChange={(e) => updateEditor('address', e.target.value)} /></label>
                   <label className="is-wide">Lời mời<textarea rows={3} value={editor.message} onChange={(e) => updateEditor('message', e.target.value)} /></label>
-                  <label className="is-wide">Ảnh cover URL<input type="url" value={editor.coverUrl} onChange={(e) => updateEditor('coverUrl', e.target.value)} placeholder="Để trống để dùng thumbnail của mẫu" /></label>
+                  <label className="is-wide">Ảnh cover URL<input type="url" value={editor.coverUrl} onChange={(e) => updateEditor('coverUrl', e.target.value)} placeholder="Dùng ảnh đã chọn hoặc URL ảnh khách đã xác nhận" /></label>
                   <label>Mẫu thiệp
                     <select value={editor.selectedTemplateId} onChange={(e) => updateEditor('selectedTemplateId', e.target.value)}>
                       <option value="">Chọn mẫu</option>
@@ -1929,7 +1949,7 @@ export function AdminDashboardPage() {
               customTemplates={customTemplates}
               onTemplateUpload={(file) => void uploadTemplatePackage(file)}
               templateUploading={templateUploading}
-              mediaLibrary={session ? <CustomerPhotoLibrary key={selectedCustomer.id} customerId={selectedCustomer.id}
+              mediaLibrary={session ? <CustomerPhotoLibrary selectionLimit={studioConfig.packageTier==='109k'?11:30} key={selectedCustomer.id} customerId={selectedCustomer.id}
                 accessToken={session.accessToken} selection={demoPhotos} onLoad={loadCustomerPhotos} disabled={Boolean(actionLoading)}
                 onSelect={(photos) => setMediaSelection({ customerId: selectedCustomer.id, photos })} /> : null}
               mediaCount={demoPhotos.length}
@@ -1967,9 +1987,19 @@ export function AdminDashboardPage() {
                 return (
                   <article key={demo.id}>
                     <span className={demo.status === 'published' ? 'is-live' : ''}><i /> {demo.status === 'published' ? 'Đang hoạt động' : 'Đã khóa'}</span>
-                    <div><b>{weddingTemplates.find((item) => item.id === demo.templateId)?.name ?? customTemplates.find((item) => item.id === demo.templateId)?.name ?? demo.templateId}</b><small>Tạo {formatDate(demo.createdAt)}{demo.expiresAt ? ` · Hết hạn ${formatDate(demo.expiresAt)}` : ''}</small></div>
+                    <div><b>{weddingTemplates.find((item) => item.id === demo.templateId)?.name ?? customTemplates.find((item) => item.id === demo.templateId)?.name ?? demo.templateId}</b><small>Tạo {formatDate(demo.createdAt)}{demo.updatedAt? ` · Sửa ${formatDate(demo.updatedAt)}`: ''}{demo.expiresAt ? ` · Hết hạn ${formatDate(demo.expiresAt)}` : ''}</small></div>
                     <label><input readOnly value={previewUrl} /><button type="button" onClick={() => void copyPreviewLink(demo.publicToken)} aria-label="Sao chép link"><Clipboard /></button><a href={previewUrl} target="_blank" rel="noreferrer" aria-label="Mở preview"><ExternalLink /></a></label>
                     {publishedSlug && <label className="admin-demo-live-link"><input readOnly value={invitationUrl} aria-label="Link thiệp chính thức" /><button type="button" onClick={() => void copyInvitationLink(publishedSlug)} aria-label="Sao chép link thiệp"><Clipboard /></button><a href={invitationUrl} target="_blank" rel="noreferrer" aria-label="Mở thiệp chính thức"><ExternalLink /></a></label>}
+                    <details className="mp-preflight"><summary>Checklist trước bàn giao</summary><ul>{[
+                      ['Tên cô dâu/chú rể',Boolean(demo.payload.brideName?.trim()&&demo.payload.groomName?.trim())],
+                      ['Ngày cưới',Boolean(demo.payload.weddingDate)],
+                      ['Giờ đón khách',Boolean(demo.payload.weddingTime)],
+                      ['Địa điểm & địa chỉ',Boolean(demo.payload.venue&&demo.payload.address)],
+                      ['Ảnh thật hoặc thiết kế không ảnh',Boolean(demo.payload.photos?.some(p=>p.role==='cover')||demo.payload.coverUrl)],
+                      ['Khách xác nhận đơn',canExport],
+                      ['Đã có link thiệp chính thức',Boolean(publishedSlug)],
+                    ].map(([label,ok])=><li key={String(label)} data-ok={Boolean(ok)}><span>{ok?'✓':'○'}</span>{label}{!ok&&<small>Kiểm tra lại</small>}</li>)}</ul><p>Kiểm tra link trên điện thoại và vị trí ảnh; chỉ sử dụng thông tin khách đã duyệt.</p></details>
+                    {publishedSlug && !demo.payload.customTemplateId && demo.payload.studio && demo.payload.studio.packageTier !== '109k' && <PublishedGuestLinks baseUrl={invitationUrl} guests={demo.payload.studio.guests??[]}/>}
                     {publishedInvitation && session && <PublishedInvitationExpiry
                       demoId={demo.id}
                       accessToken={session.accessToken}
@@ -2113,11 +2143,11 @@ export function AdminGuidePage() {
                 <li><b>Thời gian:</b> nhập ngày chung và giờ làm lễ/đón khách. Có thể đặt ngày riêng cho đầu thiệp, lễ và tiệc ở mỗi bên; ngày trống sẽ dùng ngày chung/ngày đầu thiệp bên đó.</li>
                 <li><b>Địa điểm:</b> nhập địa chỉ chung dự phòng và địa chỉ/địa điểm riêng nhà trai, nhà gái. Link có <code>?side=groom</code> hoặc <code>?side=bride</code> sẽ hiển thị thông tin phía tương ứng.</li>
                 <li><b>Nội dung:</b> viết lời mời, chỉnh tiêu đề và chọn các phần hiện trên thiệp. Mục chưa có trong gói/mẫu sẽ bị khóa; tooltip cho biết lý do.</li>
-                <li><b>Ảnh & album:</b> chọn tối đa 7 ảnh: một cover bắt buộc, tối đa một ảnh main, một video và các ảnh gallery. Có thể đổi vai trò, thứ tự gallery và điểm lấy nét.</li>
+                <li><b>Ảnh & album:</b> hồ sơ gửi ban đầu 5–7 ảnh, thư viện tối đa 30 ảnh. Chọn theo gói: một cover bắt buộc, tối đa một ảnh main, một video và các ảnh gallery. Có thể đổi vai trò, thứ tự gallery và điểm lấy nét.</li>
                 <li><b>Khách mời & RSVP:</b> gói 109K dùng RSVP cơ bản; gói cao hơn cho phép nhập danh sách khách và chọn câu hỏi xe/ăn.</li>
                 <li><b>Phong cách:</b> chọn bảng màu; font tùy chỉnh dành cho gói Premium/Diamond.</li>
                 <li><b>Nhạc nền:</b> gói Basic dùng nhạc mặc định. Gói cao hơn có nhạc thư viện hoặc URL trực tiếp tới MP3 HTTPS; không dùng link trang YouTube.</li>
-                <li><b>QR mừng cưới:</b> nhập tài khoản dùng chung hoặc bật <b>2 thiệp</b> để cấu hình riêng nhà trai/nhà gái. QR chỉ hiện trong gói Diamond; nếu chưa cấu hình hoặc dịch vụ QR lỗi, thiệp dùng QR minh họa theo thiết kế.</li>
+                <li><b>QR mừng cưới:</b> nhập tài khoản dùng chung hoặc bật <b>2 thiệp</b> để cấu hình riêng nhà trai/nhà gái. QR chỉ hiện trong gói Diamond; nếu chưa cấu hình, thiệp chính thức sẽ không hiển thị QR mẫu.</li>
                 <li><b>Xem lại:</b> kiểm tra thông tin và nhấn <b>Lưu cấu hình vào demo</b>.</li>
               </ol>
               <p className="admin-guide__note">Khi mở lại thư viện ảnh, vai trò và thứ tự đã lưu trong demo được giữ nguyên; thao tác tải ảnh mới chỉ cập nhật URL ảnh.</p>

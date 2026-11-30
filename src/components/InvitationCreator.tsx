@@ -84,6 +84,12 @@ interface InvitationDraft {
   ceremonyTitle: string;
   receptionTitle: string;
   message: string;
+  familyNote?: string;
+  scheduleNote?: string;
+  dressCode?: string;
+  guestGuide?: string;
+  contactPhone?: string;
+  thankYouNote?: string;
   theme: InvitationTheme;
   fontStyle: InvitationFont;
   cover: string;
@@ -199,7 +205,7 @@ function isUploadedImage(value: unknown): value is string {
 function getAlbumPhotoLimit(tier: TemplateTier) {
   if (tier === '109k') return 10;
   if (tier === '159k') return 30;
-  return Number.POSITIVE_INFINITY;
+  return 30;
 }
 
 function normalizeAlbumPhotos(value: unknown, availableChars: number) {
@@ -239,6 +245,7 @@ function normalizeDraft(value: Partial<InvitationDraft> | null | undefined): Inv
     venue: text('venue', 180),
     address: text('address', 300),
     message: text('message', 1000),
+    ...Object.fromEntries(['familyNote','scheduleNote','dressCode','guestGuide','contactPhone','thankYouNote'].map(key=>[key,typeof value?.[key as keyof InvitationDraft]==='string'?String(value[key as keyof InvitationDraft]).slice(0,key==='contactPhone'?24:1000):''])),
     id: typeof value?.id === 'string' && value.id ? value.id : createId('wedding'),
     templateId: editableTemplates.some((template) => template.id === templateId)
       ? templateId!
@@ -254,7 +261,7 @@ function normalizeDraft(value: Partial<InvitationDraft> | null | undefined): Inv
       ? value.receptionTitle.trim().slice(0, 80)
       : defaultDraft.receptionTitle,
     cover,
-    albumPhotos: normalizeAlbumPhotos(value?.albumPhotos, MAX_EMBEDDED_IMAGE_CHARS - coverChars),
+    albumPhotos: normalizeAlbumPhotos(value?.albumPhotos, MAX_EMBEDDED_IMAGE_CHARS - coverChars).slice(0,getAlbumPhotoLimit(isTemplateTier(value?.packageTier)?value.packageTier:defaultDraft.packageTier)),
     guests: Array.isArray(value?.guests)
       ? value.guests
         .filter((guest): guest is InvitationGuest => Boolean(guest && typeof guest.id === 'string' && typeof guest.name === 'string'))
@@ -419,6 +426,7 @@ function signatureCustomizationForDraft(draft: InvitationDraft): SignatureDemoCu
     address: draft.address || undefined,
     city: draft.city || 'Việt Nam',
     story: draft.message || undefined,
+    familyNote:draft.familyNote,scheduleNote:draft.scheduleNote,dressCode:draft.dressCode,guestGuide:draft.guestGuide,contactPhone:draft.contactPhone,thankYouNote:draft.thankYouNote,
     ceremonyTitle: draft.ceremonyTitle || undefined,
     receptionTitle: draft.receptionTitle || undefined,
     theme: draft.theme,
@@ -581,14 +589,14 @@ function InvitationPreview({
           <p className="generated-invitation__section-label">OUR STORY</p>
           <h3>Một hành trình, nhiều kỷ niệm</h3>
           <p className="generated-invitation__story-copy">Từ ngày đầu gặp gỡ đến lời hẹn trăm năm, mỗi khoảnh khắc đều đáng được lưu giữ.</p>
-          <div className="generated-invitation__gallery" aria-label={`Album ảnh, tối đa ${isDiamond ? 'không giới hạn' : '30'} hình`}>
+          <div className="generated-invitation__gallery" aria-label={`Album ảnh, tối đa 30 hình`}>
             {(compact ? gallery.slice(0, 4) : gallery).map((src, index) => (
               <button key={`${index}-${src.slice(0, 32)}`} type="button" onClick={() => setActivePhoto(index)} aria-label={`Xem ảnh ${index + 1}`}>
                 <img src={src} alt={`Ảnh cưới ${index + 1}`} loading="lazy" />
               </button>
             ))}
           </div>
-          <span className="generated-invitation__gallery-limit">Album {isDiamond ? 'không giới hạn' : 'tối đa 30 ảnh'}</span>
+          <span className="generated-invitation__gallery-limit">Album · tối đa 30 ảnh bản nháp</span>
           {!compact && <button type="button" className="generated-invitation__share" onClick={shareInvitation}><ExternalLink aria-hidden="true" /> Chia sẻ thiệp</button>}
         </section>
       )}
@@ -1153,7 +1161,10 @@ export function InvitationCreatorPage() {
                   <textarea autoFocus rows={4} maxLength={180} value={draft.message} onChange={(event) => updateDraft('message', event.target.value)} placeholder="Viết vài dòng theo cách của hai bạn..." />
                   <small>{draft.message.length}/180 ký tự</small>
                 </label>
-                <div className="creator-message-ideas" aria-label="Gợi ý lời mời">
+                <details className="mp-extra-fields"><summary>Nội dung bổ sung cho khách mời (tùy chọn)</summary>
+                  {([{key:'familyNote',label:'Hai bên gia đình'},{key:'scheduleNote',label:'Lịch trình · mỗi dòng một mốc'},{key:'dressCode',label:'Dress code'},{key:'guestGuide',label:'Hướng dẫn di chuyển / gửi xe'},{key:'thankYouNote',label:'Lời cảm ơn'}] as const).map(field=><label key={field.key}>{field.label}<textarea rows={2} maxLength={1000} value={draft[field.key]??''} onChange={e=>updateDraft(field.key,e.target.value)}/></label>)}
+                  <label>Số liên hệ được phép công khai<input type="tel" maxLength={24} value={draft.contactPhone??''} onChange={e=>updateDraft('contactPhone',e.target.value)}/></label>
+                </details><div className="creator-message-ideas" aria-label="Gợi ý lời mời">
                   <span>Gợi ý nhanh</span>
                   {invitationMessageIdeas.map((idea, index) => (
                     <button type="button" key={idea} onClick={() => updateDraft('message', idea)}>
