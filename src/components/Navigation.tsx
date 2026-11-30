@@ -14,7 +14,8 @@ export function Navigation() {
       setIsScrolled(window.scrollY > 50);
     };
 
-    window.addEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -40,7 +41,7 @@ export function Navigation() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 md:px-8">
-        <div className="flex items-center justify-between h-20 md:h-24">
+        <div className="site-nav__inner flex items-center justify-between">
           {/* Logo */}
           <motion.a
             whileHover={{ scale: 1.05 }}
@@ -51,12 +52,12 @@ export function Navigation() {
             <img 
               src={logoWeb} 
               alt="Thiệp Cưới Online Logo" 
-              className="h-16 md:h-20 w-auto object-contain"
+              className="site-nav__logo"
             />
           </motion.a>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="site-nav__desktop">
             {navItems.map((item) => (
               <a
                 key={item.label}
@@ -83,7 +84,7 @@ export function Navigation() {
           {/* Mobile Menu Button */}
           <button
             type="button"
-            className="md:hidden w-10 h-10 flex items-center justify-center text-[#C29B43]"
+            className="site-nav__toggle"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label={isMobileMenuOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={isMobileMenuOpen}
@@ -102,7 +103,7 @@ export function Navigation() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t border-[#C29B43]/20"
+            className="site-nav__mobile bg-white border-t border-[#C29B43]/20"
           >
             <div className="px-4 py-4 space-y-4">
               {navItems.map((item) => (

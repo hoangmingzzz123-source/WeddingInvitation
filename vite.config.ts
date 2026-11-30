@@ -10,16 +10,20 @@ import siteConfiguration from './.figma/make/site.json'
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === 'development'
+  const siteIndexable = process.env.VERCEL_ENV === 'production' ||
+    (mode === 'production' && process.env.VERCEL_ENV !== 'preview' && siteConfiguration.robots?.index !== false)
 
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : '/',
+    define: { __SITE_INDEXABLE__: JSON.stringify(siteIndexable) },
     build: {
+      outDir: 'dist',
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
     },
     plugins: [
 react(),
-      figmaSiteConfiguration(siteConfiguration),
+      figmaSiteConfiguration({ ...siteConfiguration, robots: { index: siteIndexable } }),
       figmaErrorOverlayReplay(),
       figmaReactRefreshBoundaryFallback(),
       figmaMakeKitPlugin({ storiesGlob: '/src/**/*.stories.{ts,tsx,js,jsx}' }),
@@ -92,6 +96,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   // support SVG favicons, even though browsers do.
   const favicon = config.icons?.icon ?? '/favicon.png'
   const socialImage = config.openGraph?.image ?? ''
+  const siteUrl = 'https://wedding-invitation-mp.vercel.app'
   const language = sanitizeHtmlValue(config.language) || 'en'
   const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId)
   const headStart = config.customScripts?.headStart ?? ''
@@ -134,9 +139,11 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         if (description) {
           tags.push({ tag: 'meta', attrs: { name: 'description', content: description }, injectTo: 'head' })
         }
-        if (config.robots?.index === false) {
-          tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' })
-        }
+        tags.push({
+          tag: 'meta',
+          attrs: { name: 'robots', content: config.robots?.index === false ? 'noindex, nofollow' : 'index, follow, max-image-preview:large' },
+          injectTo: 'head',
+        })
         if (favicon) {
           tags.push({ tag: 'link', attrs: { rel: 'icon', href: favicon }, injectTo: 'head' })
         }
@@ -146,11 +153,20 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         if (description) {
           tags.push({ tag: 'meta', attrs: { property: 'og:description', content: description }, injectTo: 'head' })
         }
+        tags.push(
+          { tag: 'meta', attrs: { property: 'og:type', content: 'website' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { property: 'og:locale', content: 'vi_VN' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { property: 'og:site_name', content: 'Wedding Invitation MP' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { property: 'og:url', content: siteUrl + '/' }, injectTo: 'head' },
+          { tag: 'meta', attrs: { name: 'twitter:title', content: title }, injectTo: 'head' },
+          { tag: 'meta', attrs: { name: 'twitter:description', content: description }, injectTo: 'head' },
+          { tag: 'link', attrs: { rel: 'canonical', href: siteUrl + '/' }, injectTo: 'head' },
+        )
         if (socialImage) {
           tags.push(
-            { tag: 'meta', attrs: { property: 'og:image', content: socialImage }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:image', content: new URL(socialImage, siteUrl).href }, injectTo: 'head' },
             { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
-            { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'twitter:image', content: new URL(socialImage, siteUrl).href }, injectTo: 'head' },
           )
         }
 

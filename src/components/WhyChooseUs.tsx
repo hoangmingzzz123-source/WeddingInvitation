@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { weddingTemplates } from '../data/templates';
+import { ImageWithFallback } from './figma/ImageWithFallback';
 
 const values = [
   {
@@ -43,10 +44,11 @@ export function WhyChooseUs() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7 }}
           >
-            <img
+            <ImageWithFallback
               src="/images/editorial/bride-portrait.webp"
-              alt="Cô dâu trong tà áo dài cưới màu trắng"
+              alt="Cô dâu trong váy cưới trắng tại một khu vườn cổ điển"
               loading="lazy"
+              decoding="async"
             />
             <figcaption>Khoảnh khắc của riêng hai bạn</figcaption>
           </motion.figure>
@@ -58,10 +60,11 @@ export function WhyChooseUs() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.7, delay: 0.12 }}
           >
-            <img
+            <ImageWithFallback
               src="/images/editorial/reception-table.webp"
               alt="Bàn tiệc cưới trang nhã với hoa trắng và ánh nến"
               loading="lazy"
+              decoding="async"
             />
           </motion.figure>
 
@@ -72,10 +75,11 @@ export function WhyChooseUs() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.65, delay: 0.2 }}
           >
-            <img
+            <ImageWithFallback
               src="/images/editorial/ring-detail.webp"
               alt="Khoảnh khắc trao nhẫn cưới"
               loading="lazy"
+              decoding="async"
             />
           </motion.figure>
         </div>

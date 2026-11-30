@@ -10,7 +10,7 @@ function getCurrentRoute() {
     const slug = hostname.slice(0, -(invitationDomain.length + 1));
     if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return `/invite/${slug}`;
   }
-  return window.location.pathname;
+  return window.location.pathname.replace(/\/+$/, '') || '/';
 }
 
 function updateMeta(selector: string, attribute: string, value: string) {
@@ -69,17 +69,39 @@ function NotFoundPage() {
   );
 }
 
+function getLocationKey() {
+  return window.location.pathname + window.location.search + window.location.hash;
+}
+
+// Wait for a lazy page to mount before jumping to an anchor from another route.
+function RouteScroll({ locationKey }: { locationKey: string }) {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const hash = window.location.hash.slice(1);
+      const target = hash && !hash.includes('=') ? document.getElementById(hash) : null;
+      if (target) target.scrollIntoView({ behavior: 'instant' });
+      else if (!hash || hash.startsWith('data=')) window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [locationKey]);
+  return null;
+}
+
 export function Router() {
-  const [currentRoute, setCurrentRoute] = useState(getCurrentRoute);
+  const [locationKey, setLocationKey] = useState(getLocationKey);
+  const currentRoute = getCurrentRoute();
 
   useEffect(() => {
-    const handlePopState = () => setCurrentRoute(getCurrentRoute());
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    const syncLocation = () => setLocationKey(getLocationKey());
+    window.addEventListener('popstate', syncLocation);
+    window.addEventListener('hashchange', syncLocation);
+    return () => {
+      window.removeEventListener('popstate', syncLocation);
+      window.removeEventListener('hashchange', syncLocation);
+    };
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
     const demoTemplate = weddingTemplates.find((template) => template.route === currentRoute);
     const invitationSlug = /^\/invite\/([a-z0-9-]+)$/i.exec(currentRoute)?.[1];
     let title = 'Wedding Invitation MP | Thiệp cưới online';
@@ -108,6 +130,9 @@ export function Router() {
     } else if (invitationSlug) {
       title = 'Thiệp cưới | Wedding Invitation MP';
       description = 'Thiệp cưới cá nhân hóa dành cho khách mời.';
+    } else if (/^\/(rsvp|wishes|tracking)\//.test(currentRoute)) {
+      title = 'Theo dõi phản hồi | Wedding Invitation MP';
+      description = 'Khu vực theo dõi phản hồi và lời chúc dành riêng cho cô dâu và chú rể.';
     } else if (currentRoute.startsWith('/admin')) {
       title = 'Quản trị | Wedding Invitation MP';
       description = 'Khu vực quản trị nội bộ.';
@@ -140,7 +165,7 @@ export function Router() {
     updateMeta(
       'meta[name="robots"]',
       'content',
-      isIndexableRoute ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
+      __SITE_INDEXABLE__ && isIndexableRoute ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
     );
   }, [currentRoute]);
 
@@ -152,15 +177,15 @@ export function Router() {
 
   const routes: Record<string, ReactNode> = {
     '/': <HomePage />,
-    '/templates': <TemplatesPage />,
+    '/templates': <TemplatesPage key={locationKey} />,
     '/tinh-nang': <FeaturesPage />,
     '/tao-thiep': new URLSearchParams(window.location.search).get('template') === REAL_WEDDING_TEMPLATE_ID
       ? <RealWeddingRedirect />
-      : <InvitationCreatorPage />,
+      : <InvitationCreatorPage key={locationKey} />,
     '/demo/ha-phuong-hoang-minh-2026': <RealWeddingRedirect />,
     '/tao-thiep/live': <LiveInvitationPreviewPage />,
-    '/tao-thiep/preview': <GeneratedInvitationPage />,
-    '/yeu-cau-thiep': <CustomerRequestPage />,
+    '/tao-thiep/preview': <GeneratedInvitationPage key={locationKey} />,
+    '/yeu-cau-thiep': <CustomerRequestPage key={locationKey} />,
     '/admin/login': <AdminLoginPage />,
     '/admin/setup-password': <AdminSetPasswordPage />,
     '/admin': <AdminDashboardPage />,
@@ -183,6 +208,7 @@ export function Router() {
 
   return (
     <Suspense fallback={<RouteLoader />}>
+      <RouteScroll locationKey={locationKey} />
       {currentRoute.startsWith('/demo/') ? <DemoShell route={currentRoute}>{page}</DemoShell> : page}
     </Suspense>
   );

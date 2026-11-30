@@ -16,9 +16,11 @@ Website giới thiệu dịch vụ và thư viện mẫu thiệp cưới online,
 
 ## Chạy dự án
 
-Yêu cầu Node.js 18+.
+Yêu cầu Node.js 22.12+ (Vite 8) và Git LFS.
 
 ```bash
+git lfs install
+git lfs pull
 npm ci
 npm run dev
 ```
@@ -26,11 +28,12 @@ npm run dev
 Kiểm tra trước khi deploy:
 
 ```bash
+npm run check:assets
 npm run typecheck
 npm run build
 ```
 
-Thư mục build là `build/` và được tạo tự động, không commit vào Git.
+Thư mục build là `dist/` và được tạo tự động, không commit vào Git.
 
 ## Cấu trúc quan trọng
 
@@ -51,7 +54,7 @@ src/
 ## Luồng tạo demo online
 
 - `/tao-thiep`: nhập thông tin, chọn phong cách và xem trước theo thời gian thực.
-- `/tao-thiep/preview?data=...`: bản demo có thể chia sẻ bằng link, không cần backend.
+- `/tao-thiep/preview#data=...`: bản demo có thể chia sẻ bằng link, không cần backend.
 - Link riêng có `guestId` và tên người nhận; dữ liệu danh sách khách không được nhúng vào link của khách.
 - Bản nháp, danh sách khách và RSVP được lưu trong `localStorage` trên trình duyệt hiện tại. RSVP từ thiết bị khác chưa đồng bộ; cần kết nối API/cơ sở dữ liệu trước khi dùng như dịch vụ thực tế.
 - Gói 159K mở link khách riêng, số người và câu hỏi RSVP thêm. Gói 199K có thêm xuất CSV.
@@ -116,4 +119,8 @@ Renderer từ repository này **chưa được tích hợp vào Studio**. Khi t�
 Repository đã có `vercel.json` để mọi route SPA được rewrite về `index.html`. Kết nối repository với Vercel và sử dụng:
 
 - Build command: `npm run build`
-- Output directory: `build`
+- Output directory: `dist`
+
+Bảo đảm môi trường deploy đã tải nội dung Git LFS (ảnh, nhạc, font), không chỉ các pointer. Build sẽ dừng với thông báo rõ ràng nếu thiếu asset.
+
+Preview Figma giữ thiết lập không lập chỉ mục; production Vercel lập chỉ mục các trang giới thiệu và catalog, còn trang quản trị/preview/theo dõi cá nhân được đánh dấu noindex.

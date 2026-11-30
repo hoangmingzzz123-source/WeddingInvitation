@@ -1,12 +1,12 @@
 import React from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Button } from './ui/button';
 import { Sparkles, Heart, Play } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { HERO_IMAGES } from '../utils/imageConstants';
 import { weddingTemplates } from '../data/templates';
 
 export function HeroSection() {
+  const reduceMotion = useReducedMotion();
   return (
     <section id="home" className="home-hero relative min-h-screen flex items-center justify-center px-4 md:px-16 pt-28 pb-16 overflow-hidden">
       {/* Animated Background Gradient */}
@@ -56,13 +56,13 @@ export function HeroSection() {
       <div className="home-hero__layout relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Content */}
         <motion.div
-          initial={{ opacity: 0, x: -50 }}
+          initial={reduceMotion ? false : { opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           className="home-hero__copy space-y-6 text-center lg:text-left"
         >
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFF4D3] rounded-full shadow-lg"
@@ -72,9 +72,9 @@ export function HeroSection() {
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.6 }}
+            transition={{ duration: 0.8, delay: 0.1 }}
             className="text-5xl md:text-7xl text-[#C29B43] tracking-wide"
             style={{ 
               fontFamily: '"Playfair Display", serif',
@@ -100,9 +100,9 @@ export function HeroSection() {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.8 }}
+            transition={{ duration: 0.8, delay: 0.15 }}
             className="text-xl md:text-2xl text-[#4A4A4A]"
             style={{ 
               fontFamily: '"Poppins", sans-serif',
@@ -114,9 +114,9 @@ export function HeroSection() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.2 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
             className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
           >
             {/* Main CTA with Glow */}
@@ -181,7 +181,7 @@ export function HeroSection() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.4 }}
+            transition={{ delay: 0.3 }}
             className="flex flex-wrap gap-3 justify-center lg:justify-start pt-4"
           >
             {[
@@ -216,15 +216,15 @@ export function HeroSection() {
 
         {/* Right Content - Mockup */}
         <motion.div
-          initial={{ opacity: 0, x: 50 }}
+          initial={reduceMotion ? false : { opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
           className="home-hero__visual relative"
         >
           <motion.div
             animate={{ 
-              y: [0, -12, 0],
-              rotate: [2, 3, 2],
+              y: reduceMotion ? 0 : [0, -12, 0],
+              rotate: reduceMotion ? 0 : [2, 3, 2],
             }}
             transition={{
               duration: 6,
@@ -248,11 +248,15 @@ export function HeroSection() {
                 }}
               />
               <ImageWithFallback
-                src={HERO_IMAGES.banner}
-                
-                alt="Mẫu thiệp cưới online hiển thị trên điện thoại"
-               
-                className="relative w-full h-auto rounded-3xl shadow-2xl"
+                src="/images/wedding-hero-768.webp"
+                srcSet="/images/wedding-hero-576.webp 576w, /images/wedding-hero-768.webp 768w"
+                sizes="(max-width: 544px) 74vw, (max-width: 1024px) 368px, 432px"
+                width={768}
+                height={1152}
+                fetchPriority="high"
+                decoding="async"
+                alt="Cô dâu và chú rể trong không gian lễ cưới với hoa trắng"
+                className="home-hero__image relative rounded-3xl shadow-2xl"
               />
             </div>
           </motion.div>

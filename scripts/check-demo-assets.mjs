@@ -9,6 +9,21 @@ const files = [
   'src/components/InvitationCreator.tsx',
   'src/components/figma/ImageWithFallback.tsx',
 ];
+// File existence alone cannot detect an unhydrated Git LFS checkout.
+const mediaFiles = [...walk('public'), ...walk('src/asset')]
+  .filter(path => /\.(webp|png|jpe?g|ttf|mp3)$/i.test(path));
+for (const file of mediaFiles) {
+  const data = readFileSync(file);
+  assert(!data.subarray(0, 64).toString().startsWith('version https://git-lfs.github.com/spec/v1'),
+    `Unhydrated Git LFS asset: ${file}. Run git lfs install && git lfs pull before building.`);
+  assert(data.length > 0, `Empty media file: ${file}`);
+  if (file.endsWith('.webp')) {
+    assert(data.subarray(0, 4).toString() === 'RIFF' && data.subarray(8, 12).toString() === 'WEBP',
+      `Invalid WebP: ${file}`);
+  }
+}
+console.log(`Verified ${mediaFiles.length} hydrated media assets.`);
+
 let references = 0;
 for (const path of files.filter(p => /\.(tsx?|css)$/.test(p))) {
   const text = readFileSync(path, 'utf8');

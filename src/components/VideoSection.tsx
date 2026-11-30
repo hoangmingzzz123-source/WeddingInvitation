@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Play, X } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { HERO_IMAGES } from '../utils/imageConstants';
@@ -79,6 +80,7 @@ export function VideoSection() {
           <motion.button
             type="button"
             aria-label="Phát video giới thiệu"
+            aria-haspopup="dialog"
             onClick={() => setIsVideoOpen(true)}
             className="absolute inset-0 flex cursor-pointer items-center justify-center"
             whileHover={{ scale: 1.1 }}
@@ -104,45 +106,31 @@ export function VideoSection() {
         </motion.div>
 
         {/* Video Modal */}
-        <AnimatePresence>
-          {isVideoOpen && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-              onClick={() => setIsVideoOpen(false)}
-            >
-              <motion.div
-                initial={{ scale: 0.9 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0.9 }}
-                className={`relative w-full bg-black overflow-hidden shadow-2xl ${isMobileViewport
-                  ? 'max-w-[min(100%,28rem)] aspect-[9/16] max-h-[82svh] rounded-xl'
-                  : 'max-w-5xl aspect-video rounded-2xl'}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                {/* Close Button */}
-                <button
-                  type="button"
-                  onClick={() => setIsVideoOpen(false)}
-                  aria-label="Đóng video"
-                  className="absolute top-4 right-4 z-10 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm transition-all"
-                >
-                  <X className="w-6 h-6 text-white" />
-                </button>
-                <iframe
-                  src={embedUrl}
-                  title="Video giới thiệu thiệp cưới online"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  className="w-full h-full"
-                />
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <Dialog.Root open={isVideoOpen} onOpenChange={setIsVideoOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="home-video-modal__overlay" />
+            <Dialog.Content className="home-video-modal" onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              document.querySelector<HTMLButtonElement>('[aria-label="Phát video giới thiệu"]')?.focus({ preventScroll: true });
+            }}>
+              <div className="home-video-modal__header">
+                <Dialog.Title>Video giới thiệu</Dialog.Title>
+                <Dialog.Close asChild>
+                  <button type="button" aria-label="Đóng video"><X aria-hidden="true" /></button>
+                </Dialog.Close>
+              </div>
+              <Dialog.Description className="visually-hidden">Xem video giới thiệu hoặc mở trực tiếp trên YouTube.</Dialog.Description>
+              <iframe
+                src={embedUrl}
+                title="Video giới thiệu thiệp cưới online"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+              <a href={isMobileViewport ? mobileVideoUrl : desktopVideoUrl} target="_blank" rel="noopener noreferrer">Không phát được? Mở trên YouTube</a>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
     </section>
   );
