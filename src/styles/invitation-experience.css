@@ -378,3 +378,41 @@
 .experience-static-lightbox button{border:1px solid #fff6;border-radius:50%;width:3rem;height:3rem;background:#151820c0;color:white;font-size:1.8rem;}
 .experience-static-lightbox>button{position:absolute;top:50%;left:1.1rem;translate:0 -50%;}
 .experience-static-lightbox>button:last-child{left:auto;right:1.1rem;}
+
+/* Compact, resolution-conscious album. Maintain each concept's layout without
+   stretching the 656–768px demo sources across the full desktop invitation. */
+.demo-page-content .collection-design .experience-album__meta,
+.demo-page-content .collection-design .experience-album__grid {max-width:54rem;width:100%;margin-inline:auto;}
+.demo-page-content .collection-design .experience-album__grid {gap:clamp(.65rem,1.6vw,1.15rem);}
+.demo-page-content .collection-design .experience-album__grid button {aspect-ratio:4/4.6;max-height:24rem;}
+.demo-page-content .collection-design[data-gallery="wide"] .experience-album__grid button:first-child {width:min(100%,36rem);justify-self:center;aspect-ratio:16/10;max-height:20rem;}
+.demo-page-content .collection-design[data-gallery="diptych"] .experience-album__grid button {max-width:23rem;justify-self:center;max-height:25rem;}
+.demo-page-content .collection-design[data-gallery="diptych"] .experience-album__grid button:nth-child(3):last-child {width:min(100%,36rem);max-width:36rem;aspect-ratio:16/10;max-height:20rem;}
+.demo-page-content .collection-design[data-gallery="mosaic"] .experience-album__grid button:first-child {min-height:0;max-height:25rem;aspect-ratio:4/5;align-self:stretch;}
+.demo-page-content .collection-design[data-gallery="mosaic"] .experience-album__grid button:nth-child(2),
+.demo-page-content .collection-design[data-gallery="mosaic"] .experience-album__grid button:nth-child(3) {aspect-ratio:16/10;max-height:12.4rem;}
+.demo-page-content .collection-design[data-gallery="postcards"] .experience-album__grid button {aspect-ratio:1;max-height:19rem;}
+.demo-page-content .collection-design .experience-album__grid[data-count="1"] {grid-template-columns:1fr!important;max-width:24rem;}
+.demo-page-content .collection-design .experience-album__grid[data-count="1"] button {grid-column:1!important;grid-row:auto!important;justify-self:center;max-width:100%;min-height:0!important;aspect-ratio:4/5!important;height:auto;}
+.demo-page-content .collection-design .experience-album__grid[data-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:42rem;}
+.demo-page-content .collection-design .experience-album__grid[data-count="2"] button {grid-column:span 1!important;grid-row:auto!important;min-height:0!important;max-width:100%;aspect-ratio:4/5!important;height:auto;}
+.demo-page-content .collection-design .experience-album__grid button:hover img {transform:scale(1.025);}
+.demo-page-content .collection-design .experience-album__grid button img {image-rendering:auto;}
+.demo-page-content .collection-design .signature-story__photo {width:min(100%,25rem);justify-self:center;margin-inline:auto;}
+.demo-page-content .collection-design .signature-story__photo img {width:100%;height:auto;aspect-ratio:4/4.5;object-fit:cover;}
+.demo-page-content .collection-design .signature-main-photo {width:min(calc(100% - 2rem),29rem);}
+.experience-static-lightbox>img {width:auto;max-width:100%;height:auto;max-height:100%;justify-self:center;align-self:center;}
+@container (max-width:650px) {
+  .demo-page-content .collection-design .experience-album__grid {max-width:29rem;gap:.65rem;}
+  .demo-page-content .collection-design .experience-album__grid button {max-height:16.5rem;}
+  .demo-page-content .collection-design[data-gallery="wide"] .experience-album__grid button:first-child,
+  .demo-page-content .collection-design[data-gallery="mosaic"] .experience-album__grid button:first-child,
+  .demo-page-content .collection-design[data-gallery="diptych"] .experience-album__grid button:nth-child(3):last-child {width:min(100%,23rem);max-height:15rem;justify-self:center;}
+  .demo-page-content .collection-design[data-gallery="strip"] .experience-album__grid {max-width:24rem;}
+  .demo-page-content .collection-design[data-gallery="strip"] .experience-album__grid button {max-height:14rem;}
+  .demo-page-content .collection-design .experience-album__grid[data-count="1"] {max-width:19rem;}
+  .demo-page-content .collection-design .experience-album__grid[data-count="1"] button {max-height:23rem;}
+  .demo-page-content .collection-design .signature-story__photo {width:min(100%,19rem);}
+  .demo-page-content .collection-design .signature-main-photo {width:min(calc(100% - 2rem),21rem);}
+}
+@media (hover:none) {.demo-page-content .collection-design .experience-album__grid button:hover img {transform:none;}}

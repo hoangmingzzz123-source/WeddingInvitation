@@ -219,9 +219,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
   const musicUrl = studio.packageTier === '109k' ? undefined
     : studio.musicTrack === 'custom' ? safeMusicUrl(studio.customMusicUrl)
       : safeMusicUrl(resolvedTrackUrl);
-  const repeatedGallery = gallery.length
-    ? Array.from({ length: Math.max(4, gallery.length) }, (_, index) => gallery[index % gallery.length])
-    : [];
+  const selectedGallery = gallery;
   const dateValue = String(payload.weddingDate || customer.wedding_date || '');
   const dateParts = dateValue.split('-');
   const dateLabel = dateParts.length === 3 ? `${dateParts[2]} · ${dateParts[1]} · ${dateParts[0]}` : dateValue;
@@ -265,8 +263,8 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     mainPhotoPosition: mainPhoto ? position(mainPhoto) : undefined,
     videoBackground: videoPhoto?.src,
     videoBackgroundPosition: videoPhoto ? position(videoPhoto) : undefined,
-    gallery: repeatedGallery.map((photo) => photo.src),
-    galleryPositions: repeatedGallery.map((photo) => position(photo)),
+    gallery: selectedGallery.map((photo) => photo.src),
+    galleryPositions: selectedGallery.map((photo) => position(photo)),
   };
   const rawQuestions = Array.isArray(studio.rsvpQuestions) ? studio.rsvpQuestions : [];
   const rsvpQuestions = rawQuestions.filter((question): question is SignatureRsvpQuestion => question === 'transport' || question === 'meal');

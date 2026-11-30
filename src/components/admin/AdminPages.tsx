@@ -1175,9 +1175,7 @@ export function AdminDashboardPage() {
   const studioMainPhoto = demoPhotos.find((photo) => photo.role === 'main' && photo.url);
   const studioVideoPhoto = demoPhotos.find((photo) => photo.role === 'video' && photo.url);
   const studioGallery = demoPhotos.filter((photo) => photo.role === 'gallery' && photo.url).sort((a, b) => a.order - b.order);
-  const repeatedStudioGallery = studioGallery.length
-    ? Array.from({ length: Math.max(4, studioGallery.length) }, (_, index) => studioGallery[index % studioGallery.length])
-    : [];
+  const selectedStudioGallery = studioGallery;
   const studioPreviewCustomization: SignatureDemoCustomization = {
     tier: studioConfig.packageTier,
     bride: editor.brideName,
@@ -1214,8 +1212,8 @@ export function AdminDashboardPage() {
     mainPhotoPosition: studioMainPhoto ? photoPosition(studioMainPhoto) : undefined,
     videoBackground: studioVideoPhoto?.url,
     videoBackgroundPosition: studioVideoPhoto ? photoPosition(studioVideoPhoto) : undefined,
-    gallery: repeatedStudioGallery.map((photo) => photo.url!).filter(Boolean),
-    galleryPositions: repeatedStudioGallery.map((photo) => photoPosition(photo)),
+    gallery: selectedStudioGallery.map((photo) => photo.url!).filter(Boolean),
+    galleryPositions: selectedStudioGallery.map((photo) => photoPosition(photo)),
   };
   const studioPreview = selectedCustomTemplate ? <CustomTemplateRenderer
     compact

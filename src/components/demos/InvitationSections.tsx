@@ -41,9 +41,9 @@ export function InvitationAlbum({ photos, couple, title, design, staticExport }:
   return <section className="signature-gallery experience-section experience-album" id="album" aria-labelledby="signature-gallery-title">
     <SectionIntro id="signature-gallery-title" kicker="THE ALBUM / 03" title={title || 'Những khoảnh khắc thương'} subtitle="Chạm vào từng khung hình để xem trọn vẹn những kỷ niệm của chúng mình." design={design} />
     <div className="experience-album__meta"><span><Image aria-hidden="true" /> {photos.length} khoảnh khắc</span><span>Chọn ảnh để phóng to <ZoomIn aria-hidden="true" /></span></div>
-    <div className="signature-gallery__grid experience-album__grid">
+    <div className="signature-gallery__grid experience-album__grid" data-count={shown.length}>
       {shown.map((photo, index) => <button key={`${index}-${photo.src}`} type="button" data-photo-index={index} onClick={event => { opener.current = event.currentTarget; setSelected(index); }} aria-label={`Phóng to ảnh ${index + 1}`}>
-        <img src={photo.src} alt={`Khoảnh khắc ${index + 1} của ${couple}`} loading="lazy" decoding="async" style={photo.position ? { objectPosition: photo.position } : undefined} />
+        <img src={photo.src} alt={`Khoảnh khắc ${index + 1} của ${couple}`} loading="lazy" decoding="async" fetchPriority="low" style={photo.position ? { objectPosition: photo.position } : undefined} />
         <span className="experience-album__index">{String(index + 1).padStart(2, '0')} <ZoomIn aria-hidden="true" /></span>
       </button>)}
     </div>

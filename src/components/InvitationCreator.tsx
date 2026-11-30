@@ -241,10 +241,15 @@ function compressInvitationImage(file: File, maxDimension: number) {
         }
         context.fillStyle = '#fff';
         context.fillRect(0, 0, canvas.width, canvas.height);
+        context.imageSmoothingEnabled = true;
+        context.imageSmoothingQuality = 'high';
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-        for (const quality of [0.78, 0.68, 0.58]) {
-          const result = canvas.toDataURL('image/jpeg', quality);
+        // WebP preserves detail at a smaller share-link size than the old JPEG ladder.
+        // Keep the original per-photo and total URL budgets, without upsampling.
+        for (const quality of [0.88, 0.82, 0.76]) {
+          const webp = canvas.toDataURL('image/webp', quality);
+          const result = webp.startsWith('data:image/webp;') ? webp : canvas.toDataURL('image/jpeg', quality);
           if (result.length <= MAX_SINGLE_IMAGE_CHARS) {
             resolve(result);
             return;
@@ -449,13 +454,10 @@ function formatSignatureDate(value: string) {
 
 function signatureCustomizationForDraft(draft: InvitationDraft): SignatureDemoCustomization {
   const fallbackGallery = galleryForTemplate(draft.templateId);
-  const selectedGallery = draft.albumPhotos.length
-    ? [draft.cover, ...draft.albumPhotos]
-    : fallbackGallery;
-  const gallery = Array.from(
-    { length: Math.max(4, selectedGallery.length) },
-    (_, index) => selectedGallery[index] ?? fallbackGallery[index % fallbackGallery.length],
-  );
+  // A real album must show only the images selected by its owner, not filler photos.
+  const gallery = draft.albumPhotos.length
+    ? draft.albumPhotos
+    : draft.cover.startsWith('data:image/') ? [draft.cover] : fallbackGallery;
 
   return {
     tier: draft.packageTier,
@@ -1506,7 +1508,7 @@ export function LiveInvitationPreviewPage() {
     setBusy(true);setPhotoNotice('Đang tối ưu ảnh…');
     try {
       const limit=album?Math.max(0,getAlbumPhotoLimit(draft.packageTier)-draft.albumPhotos.length):1;
-      const photos:string[]=[];for(const file of files.slice(0,limit))photos.push(await compressInvitationImage(file,album?900:1600));
+      const photos:string[]=[];for(const file of files.slice(0,limit))photos.push(await compressInvitationImage(file,album?1200:1600));
       if(!photos.length)throw new Error('Đã đạt giới hạn số ảnh.');
       const next=normalizeDraft(album?{...draft,albumPhotos:[...draft.albumPhotos,...photos]}:{...draft,cover:photos[0]});
       if(album&&next.albumPhotos.length<draft.albumPhotos.length+photos.length)throw new Error('Ảnh vượt dung lượng bản demo. Hãy chọn ít ảnh hơn.');
