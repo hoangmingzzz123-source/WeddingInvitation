@@ -12,7 +12,7 @@ export const signatureStaticScript = String.raw`
   }));
   const photos = [...root.querySelectorAll('.experience-album__grid button img')];
   if (photos.length) {
-    let selected = 0, opener;
+    let selected = 0, opener, timer;
     const modal = document.createElement('dialog');
     modal.className = 'experience-static-lightbox';
     const top = document.createElement('div');
@@ -21,15 +21,22 @@ export const signatureStaticScript = String.raw`
     const previous = document.createElement('button');
     const next = document.createElement('button');
     const close = document.createElement('button');
+    const slideshow = root.querySelector('[data-export-slideshow]');
+    const play = document.createElement('button');
+    play.type='button';play.textContent='▶';play.setAttribute('aria-label','Phát trình chiếu');
     previous.textContent = '‹'; previous.setAttribute('aria-label','Ảnh trước');
     next.textContent = '›'; next.setAttribute('aria-label','Ảnh tiếp theo');
     close.textContent = '×'; close.setAttribute('aria-label','Đóng ảnh');
-    top.append(count,close); modal.append(top,img,previous,next);document.body.append(modal);
+    top.append(count);if(slideshow&&photos.length>1&&!reduced)top.append(play);top.append(close);modal.append(top,img,previous,next);document.body.append(modal);
     function show(index) { selected=(index+photos.length)%photos.length;img.src=photos[selected].src;img.alt=photos[selected].alt;count.textContent=(selected+1)+' / '+photos.length; }
+    const pause=()=>{clearInterval(timer);timer=undefined;play.textContent='▶';play.setAttribute('aria-label','Phát trình chiếu');};
+    const start=()=>{pause();if(reduced||photos.length<2)return;timer=setInterval(()=>show(selected+1),3500);play.textContent='❚❚';play.setAttribute('aria-label','Tạm dừng trình chiếu');};
+    play.addEventListener('click',()=>timer?pause():start());
+    slideshow?.addEventListener('click',event=>{opener=event.currentTarget;show(0);modal.showModal();start();});
     photos.forEach((image,index)=>image.closest('button').addEventListener('click',event=>{opener=event.currentTarget;show(index);modal.showModal();}));
     previous.addEventListener('click',()=>show(selected-1));next.addEventListener('click',()=>show(selected+1));close.addEventListener('click',()=>modal.close());
     modal.addEventListener('keydown',event=>{if(event.key==='ArrowLeft')show(selected-1);if(event.key==='ArrowRight')show(selected+1);});
-    modal.addEventListener('close',()=>opener?.focus());modal.addEventListener('click',event=>{if(event.target===modal)modal.close()});
+    modal.addEventListener('close',()=>{pause();opener?.focus()});modal.addEventListener('click',event=>{if(event.target===modal)modal.close()});
   }
   const rsvp=root.querySelector('.experience-rsvp__form');
   if (rsvp) {
@@ -45,23 +52,20 @@ export const signatureStaticScript = String.raw`
     refresh();
     rsvp.addEventListener('submit',event=>{event.preventDefault();const notice=document.createElement('p');notice.className='experience-success';notice.setAttribute('role','status');notice.textContent='Đây là bản thiệp tĩnh. Hồi đáp chưa được gửi đến cô dâu chú rể.';rsvp.append(notice);});
   }
+  const staticNotice=(form,text)=>{
+    let notice=form.querySelector('[data-static-notice]');
+    if(!notice){notice=document.createElement('p');notice.dataset.staticNotice='true';notice.className='experience-success';notice.setAttribute('role','status');form.append(notice);}
+    notice.textContent=text;
+  };
   const wishes=root.querySelector('.experience-wishes__composer form');
   if(wishes){
     wishes.querySelectorAll('[data-wish-idea]').forEach(button=>button.addEventListener('click',()=>{wishes.querySelector('textarea').value=button.dataset.wishIdea;}));
-    wishes.addEventListener('submit',event=>{event.preventDefault();const notice=document.createElement('p');notice.className='experience-success';notice.setAttribute('role','status');notice.textContent='Thiệp tĩnh chưa kết nối sổ lưu bút trực tuyến.';wishes.append(notice);});
+    wishes.addEventListener('submit',event=>{event.preventDefault();staticNotice(wishes,'Thiệp tĩnh chưa kết nối sổ lưu bút trực tuyến.');});
   }
   root.querySelectorAll('[data-copy-account]').forEach(button=>button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(button.dataset.copyAccount);button.textContent='Đã sao chép';}catch{button.textContent='Hãy sao chép số tài khoản từ thông tin bên trên';}}));
   const film = root.querySelector('[data-export-video]');
   if(film)film.addEventListener('click',()=>{
-    const link=film.dataset.exportVideo,screen=film.closest('.experience-film__screen');
-    if(link!=='reel') { window.open(link,'_blank','noopener,noreferrer'); return; }
-    if(!photos.length) return;
-    const img=screen.querySelector('img');let i=0,timer;
-    film.hidden=true;
-    const control=document.createElement('button');control.type='button';control.className='experience-film__close';control.textContent='×';control.setAttribute('aria-label','Đóng trình chiếu');screen.append(control);
-    const advance=()=>{img.src=photos[i].src;i=(i+1)%photos.length;};
-    advance();if(!reduced)timer=setInterval(advance,3500);else control.addEventListener('dblclick',advance);
-    control.addEventListener('click',()=>{clearInterval(timer);control.remove();film.hidden=false;});
+    if(film.dataset.exportVideo)window.open(film.dataset.exportVideo,'_blank','noopener,noreferrer');
   });
 })();
 `;

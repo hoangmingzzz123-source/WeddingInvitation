@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CollectionCover } from './CollectionCover';
 import { InvitationOpening } from './InvitationOpening';
+import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
 import { WeddingDateCalendar } from './WeddingDateCalendar';
 import { WeddingCalendarActions, WeddingGuestDetails, type GuestDetails } from './WeddingGuestDetails';
 import { getTemplateDesign } from '../../data/templateDesigns';
@@ -412,7 +413,7 @@ export function SignatureDemo({
     designRef.current?.querySelector<HTMLElement>('.collection-cover h1')?.focus({ preventScroll: true });
   }, [phase]);
 
-  const albumPhotos = demo.gallery.map((src, index) => ({ src, position: customization?.galleryPositions?.[index] }));
+  const albumPhotos = uniqueAlbumPhotos(demo.gallery.map((src, index) => ({ src, position: customization?.galleryPositions?.[index] })));
   const mapAddress = customization?.receptionAddress || demo.address || demo.venue;
   const mapQuery = encodeURIComponent([mapAddress, demo.city].filter(Boolean).join(', '));
   const videoLink = safeHttpsUrl(customization?.videoLink);
@@ -426,10 +427,10 @@ export function SignatureDemo({
   const diamond = demo.tier === '199k';
   const isSectionVisible = (section: InvitationHiddenSection) => {
     if (customization?.hiddenSections?.includes(section)) return false;
-    if (!official) return true;
     if (section === 'album') return albumPhotos.length > 0;
+    if (section === 'video') return Boolean(videoLink);
+    if (!official) return true;
     if (section === 'story') return Boolean(demo.story.trim());
-    if (section === 'video') return Boolean(videoLink || albumPhotos.length);
     if (section === 'venue') return Boolean(mapAddress.trim());
     return true;
   };
@@ -663,11 +664,11 @@ export function SignatureDemo({
         </section>
       )}
 
-      {isSectionVisible('album') && <InvitationAlbum key={id} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} />}
-      {diamond && isSectionVisible('video') && <InvitationFilm key={id} cover={customization?.videoBackground || demo.gallery[2] || demo.gallery[0] || demo.hero}
-        position={customization?.videoBackgroundPosition || customization?.galleryPositions?.[2]} photos={albumPhotos} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
+      {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
+      {diamond && videoLink && isSectionVisible('video') && <InvitationFilm key={id+'-film'} cover={customization?.videoBackground}
+        position={customization?.videoBackgroundPosition} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
       {diamond && isSectionVisible('qr') && (!official || giftCards.some(c=>weddingQrAccountHasDetails(c.account))) && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}
-      {diamond && isSectionVisible('guestbook') && <InvitationWishes key={id} couple={couple} design={design} initialWishes={initialWishes} onSubmit={onWishSubmit} staticExport={staticExport} />}
+      {diamond && isSectionVisible('guestbook') && <InvitationWishes key={id+'-wishes'} couple={couple} design={design} initialWishes={initialWishes} onSubmit={onWishSubmit} staticExport={staticExport} />}
 
       {isSectionVisible('venue') && <section className="signature-venue" id="dia-diem" aria-labelledby="signature-venue-title">
         <div>
@@ -687,8 +688,8 @@ export function SignatureDemo({
       </section>}
 
       {customization && <WeddingGuestDetails details={customization} design={design}/>}
-      {isSectionVisible('rsvp') && <InvitationRsvp key={id} couple={couple} design={design} deadline={demo.date ? replyDeadline(demo.date) : ''}
-        guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} editable={editableRsvp} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
+      {isSectionVisible('rsvp') && <InvitationRsvp key={id+'-rsvp'} couple={couple} design={design} deadline={demo.date ? replyDeadline(demo.date) : ''}
+        guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} editable={editableRsvp} hasGuestbook={diamond && isSectionVisible('guestbook')} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
 
       <footer className="signature-footer">
         <span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span>

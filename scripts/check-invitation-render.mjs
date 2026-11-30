@@ -36,7 +36,15 @@ try {
     assert(html.includes('wedding-date-calendar__selected'), `Missing calendar date: ${id}`);
     assert(html.includes('<audio') && !html.includes('class="invitation-gate"'), `Static export must remain accessible: ${id}`);
     if (template.tier === '199k') {
-      for (const section of ['video', 'mung-cuoi', 'loi-chuc']) assert(html.includes(`id="${section}"`), `Missing premium section ${section}: ${id}`);
+      for (const section of ['mung-cuoi', 'loi-chuc']) assert(html.includes(`id="${section}"`), `Missing premium section ${section}: ${id}`);
+      assert(!html.includes('id="video"'), `Duplicate slideshow chapter without video: ${id}`);
+      assert(html.includes('data-export-slideshow="true"'), `Missing integrated album slideshow: ${id}`);
+      assert(!html.includes('class="experience-rsvp__message"'), `Duplicate guestbook field: ${id}`);
+      const withVideo=renderSignatureInvitation(id,{videoLink:'https://example.invalid/video.mp4'},[]);
+      assert.equal((withVideo.match(/id="video"/g)||[]).length,1,`Configured video must render once: ${id}`);
+      assert(!withVideo.includes('data-export-slideshow="true"'),`Extra photo reel beside actual video: ${id}`);
+      const noGuestbook=renderSignatureInvitation(id,{hiddenSections:['guestbook']},[]);
+      assert(!noGuestbook.includes('id="loi-chuc"')&&noGuestbook.includes('class="experience-rsvp__message"'),`Hidden guestbook RSVP regression: ${id}`);
     }
     const official = renderToStaticMarkup(createElement(SignatureDemo,{id,embedded:true,official:true,showPhotoDisclaimer:false,
       customization:{bride:'Cô dâu kiểm thử',groom:'Chú rể kiểm thử',gallery:[]}}));
@@ -44,8 +52,34 @@ try {
     assert(!/src="\/images\//.test(official), `Official invitation contains sample photos: ${id}`);
     assert(official.includes('collection-cover__stationery'), `Missing photo-free fallback: ${id}`);
     assert(!official.includes('id="mung-cuoi"'), `Official invitation contains unconfigured QR: ${id}`);
+    for (const markup of [interactive,studio,html,official]) {
+      for (const section of ['album','video','loi-chuc','xac-nhan']) assert((markup.match(new RegExp('id="'+section+'"','g'))||[]).length<=1,`Repeated section ${section}: ${id}`);
+    }
     console.log(`PASS ${id.padEnd(30)} ${style}`);
   }
+  const { InvitationAlbum,InvitationWishes }=await vite.ssrLoadModule('/src/components/demos/InvitationSections.tsx');
+  const {uniqueAlbumPhotos,distinctWishes}=await vite.ssrLoadModule('/src/utils/invitationMedia.ts');
+  const {ReviewExamples}=await vite.ssrLoadModule('/src/components/Testimonials.tsx');
+  const examples=renderToStaticMarkup(createElement(ReviewExamples));
+  assert.equal((examples.match(/class="review-example"/g)||[]).length,3);
+  assert(!examples.includes('verified-badge')&&!examples.includes('review-stars'),'Illustrations must never represent verified customers or ratings');
+  const baselineDesign=getTemplateDesign('the-wedding-journal');
+  const photoSources=Array.from({length:30},(_,i)=>({src:'/test/'+i+'.webp',position:'center'}));
+  for (const gallery of ['mosaic','strip','portrait','postcards','wide','polaroid','diptych']) {
+    for (const count of [1,2,3,4,5,6,7,10,30]) {
+      const list=photoSources.slice(0,count);
+      const markup=renderToStaticMarkup(createElement(InvitationAlbum,{photos:[...list,list[0]],couple:'Kiểm thử',design:{...baselineDesign,gallery},staticExport:true,slideshow:true}));
+      assert(markup.includes('data-count="'+count+'"'), 'Album count must match unique photos');
+      assert.equal((markup.match(/data-photo-index=/g)||[]).length,count,`Unexpected tile count ${gallery}/${count}`);
+      assert(markup.includes('data-album-style="'+gallery+'"'));
+    }
+  }
+  assert.equal(uniqueAlbumPhotos([{src:'a'},{src:' a ',position:'top'},{src:'b'},{src:''}]).length,2);
+  const wishes=[{id:'1',name:'Bạn A',message:'Chúc mừng!',side:'bride',submittedAt:'2026-11-30'},{id:'2',name:' Bạn A ',message:'chúc mừng!',side:'bride',submittedAt:'2026-11-30'},{id:'3',name:'Bạn A',message:'Chúc mừng!',side:'groom',submittedAt:'2026-11-30'}];
+  assert.equal(distinctWishes(wishes).length,2);
+  const wishHtml=renderToStaticMarkup(createElement(InvitationWishes,{couple:'Kiểm thử',design:baselineDesign,initialWishes:wishes,staticExport:true}));
+  assert.equal((wishHtml.match(/class="experience-wish-avatar"/g)||[]).length,2,'Repeated wishes displayed');
+  console.log('PASS: 63 gallery layout/count combinations, unique photos, single media chapters, deduplicated wishes and clearly labelled example reviews.');
   const { guideArticles,weddingFaq }=await vite.ssrLoadModule('/src/data/weddingGuide.ts');
   const {PricingComparison,ServiceFaq,GuidePreview}=await vite.ssrLoadModule('/src/components/ServiceContent.tsx');
   const {readFileSync}=await import('node:fs');

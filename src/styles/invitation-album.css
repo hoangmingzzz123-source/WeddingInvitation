@@ -1,0 +1,152 @@
+/* The album has its own geometry. Use the section's actual inline width (also
+   works in the Studio phone frame) instead of competing viewport overrides. */
+.demo-page-content .collection-design section.experience-album {
+  container-name: wedding-album;
+  container-type:inline-size;
+  min-width:0;
+}
+.experience-album__meta {
+  width:min(100%,68rem);margin:0 auto 1.1rem;padding:.7rem 0;
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  flex-wrap:wrap;border-bottom:1px solid var(--xp-line);color:var(--sig-muted);
+  font-size:.86rem;line-height:1.4;
+}
+.experience-album__meta span,.experience-album__tools {display:flex;align-items:center;gap:.5rem;}
+.experience-album__tools{flex-wrap:wrap;justify-content:flex-end;}
+.experience-album__meta svg{flex:none;width:1rem;height:1rem;}
+.experience-album__slideshow {
+  display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  min-height:2.75rem;border:1px solid var(--xp-line);border-radius:999px;
+  padding:.55rem .9rem;background:var(--sig-ink);color:var(--sig-paper);font-size:.8rem!important;font-weight:600;
+  transition:opacity .2s ease,transform .2s ease;
+}
+.experience-album__slideshow:hover{opacity:.85;transform:translateY(-2px);}
+.experience-album__slideshow:active{transform:scale(.97);}
+.demo-page-content .collection-design .experience-album__grid {
+  --album-gap:clamp(.75rem,1.6cqi,1.35rem);
+  --album-basis:calc((100% - 2 * var(--album-gap))/3);
+  --album-max:20.5rem;
+  --album-ratio:4/5;
+  width:min(100%,68rem);margin-inline:auto;
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:var(--album-gap);
+}
+.demo-page-content .collection-design .experience-album__grid > button {
+  flex:0 0 var(--album-basis);width:var(--album-basis);max-width:var(--album-max);min-width:0;min-height:0;
+  align-self:flex-start;position:relative;display:block;padding:0;margin:0;
+  height:auto;border:1px solid var(--xp-line);border-radius:var(--xp-radius);
+  background:var(--xp-surface);overflow:hidden;isolation:isolate;
+  box-shadow:0 8px 23px #0000000e;cursor:zoom-in;transition:box-shadow .25s,translate .25s;
+}
+.experience-album__image {position:relative;width:100%;aspect-ratio:var(--album-ratio);overflow:hidden;border-radius:inherit;background:var(--collection-support);}
+.experience-album__image img {display:block;width:100%;height:100%;object-fit:cover;image-rendering:auto;transition:transform .4s cubic-bezier(.2,.75,.2,1);}
+.experience-album__grid > button:hover {translate:0 -3px;box-shadow:0 16px 32px #0002;}
+.experience-album__grid > button:hover img {transform:scale(1.025);}
+.experience-album__grid > button:active {translate:0 0;}
+.experience-album__index {position:absolute;z-index:2;inset:auto .6rem .6rem auto;display:flex;align-items:center;gap:.35rem;padding:.4rem .65rem;background:#171c25af;border:1px solid #fff6;border-radius:999px;color:white;font:600 .68rem/1 'Wedding Sans',sans-serif;}
+.experience-album__index svg {width:.9rem;height:.9rem;}
+.experience-album__more {display:flex;margin:1.7rem auto 0;width:max-content;max-width:100%;}
+
+/* Seven gallery art directions — keep the same media inventory and viewer. */
+.demo-page-content .collection-design .experience-album__grid[data-album-style="portrait"] > button {
+  border-radius:48% 48% .7rem .7rem;
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="mosaic"] {
+  --album-ratio:4/4.6;
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="mosaic"][data-count="4"] {
+  --album-basis:calc((100% - var(--album-gap))/2);--album-max:25rem;--album-ratio:5/4;max-width:52rem;
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="mosaic"][data-count="3"] {
+  --album-basis:calc((100% - 2 * var(--album-gap))/3);--album-ratio:4/5;
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="wide"] {
+  --album-basis:calc((100% - var(--album-gap))/2);--album-max:28rem;--album-ratio:16/10;max-width:58rem;
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="diptych"] {
+  --album-basis:calc((100% - var(--album-gap))/2);--album-max:23rem;--album-ratio:4/5;max-width:50rem;
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="strip"] {
+  --album-ratio:5/4;--album-max:19rem;
+  padding:1.15rem .65rem;
+  background:var(--sig-ink);
+  border-block:.55rem solid var(--sig-ink);
+  box-shadow:inset 0 1px var(--sig-accent),inset 0 -1px var(--sig-accent);
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="strip"] > button {border-radius:0;border-color:var(--sig-accent);}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="polaroid"] {
+  --album-ratio:1;--album-gap:clamp(1rem,2.2cqi,1.7rem);
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="polaroid"] > button {
+  border:0;border-radius:0;background:#fffaf0;color:#45382a;padding:.55rem .55rem 2.2rem;box-shadow:0 10px 24px #0002;transform:rotate(-1.35deg);
+}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="polaroid"] > button:nth-child(even){transform:rotate(1.35deg);}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="postcards"] {--album-ratio:5/4;--album-gap:clamp(.9rem,2cqi,1.5rem);}
+.demo-page-content .collection-design .experience-album__grid[data-album-style="postcards"] > button {
+  border:0;border-radius:.15rem;background:#fffaf0;padding:.45rem .45rem 1.8rem;box-shadow:0 8px 20px #0002;
+}
+.experience-album__grid:is([data-album-style="postcards"],[data-album-style="polaroid"]) .experience-album__index {
+  inset:auto .5rem .32rem auto;background:transparent;border:0;color:#6b5845;font-size:.68rem;
+}
+/* Larger canvas: four compact photographs where the layout supports it.
+   Incomplete rows stay centered and photos never stretch excessively. */
+@container wedding-album (min-width:960px) {
+  .demo-page-content .collection-design .experience-album__grid:is([data-album-style="portrait"],[data-album-style="strip"],[data-album-style="postcards"],[data-album-style="polaroid"]):not([data-count="1"]):not([data-count="2"]):not([data-count="3"]) {
+    --album-basis:calc((100% - 3 * var(--album-gap))/4);
+  }
+}
+@container wedding-album (min-width:681px) and (max-width:959px) {
+  .demo-page-content .collection-design .experience-album__grid[data-count="4"] {
+    --album-basis:calc((100% - var(--album-gap))/2);
+  }
+}
+@container wedding-album (max-width:680px) {
+  .demo-page-content .collection-design .experience-album__grid,
+  .demo-page-content .collection-design .experience-album__grid[data-album-style="mosaic"][data-count="3"] {
+    --album-basis:calc((100% - var(--album-gap))/2);--album-gap:.8rem;--album-max:17rem;
+  }
+  .demo-page-content .collection-design .experience-album__grid[data-album-style="wide"] {
+    --album-max:19rem;
+  }
+  .demo-page-content .collection-design .experience-album__grid[data-album-style="diptych"] {
+    --album-max:16rem;
+  }
+  .experience-album__hint {display:none!important;}
+  .experience-album__meta {font-size:.78rem;}
+  .experience-album__slideshow {min-height:2.5rem;font-size:.75rem!important;}
+}
+@container wedding-album (max-width:380px) {
+  .demo-page-content .collection-design .experience-album__grid {--album-gap:.5rem;}
+  .demo-page-content .collection-design .experience-album__grid:is([data-album-style="wide"],[data-album-style="strip"]) {
+    --album-basis:100%;--album-max:20rem;--album-ratio:16/10;
+  }
+  .demo-page-content .collection-design .experience-album__grid[data-album-style="polaroid"] > button {padding:.3rem .3rem 1.7rem;transform:none;}
+  .demo-page-content .collection-design .experience-album__grid[data-album-style="postcards"] > button {padding:.3rem .3rem 1.6rem;}
+  .experience-album__index {inset:auto .35rem .35rem auto;padding:.35rem;}
+}
+.demo-page-content .collection-design .experience-album__grid[data-count="1"] {
+  --album-basis:100%;--album-max:21rem;--album-ratio:4/5;
+}
+.demo-page-content .collection-design .experience-album__grid[data-count="2"] {
+  --album-basis:calc((100% - var(--album-gap))/2);--album-max:20rem;--album-ratio:4/5;
+}
+.experience-lightbox__footer {display:flex;align-items:center;justify-content:center;gap:1rem;}
+.experience-lightbox__footer button {width:2.5rem;}
+.experience-film__poster {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.8rem;background:radial-gradient(ellipse at 50% 0%,#46443d,#202020 55%,#111318);color:#fbf2df;text-align:center;padding:1rem;}
+.experience-film__poster::before{content:"";position:absolute;inset:1rem;border:1px solid #d7ba804a;pointer-events:none;}
+.experience-film__poster>svg{transform:translateY(clamp(-5rem,-7vw,-2.5rem));opacity:.55;}
+.experience-wishes__ideas-toggle{width:max-content;max-width:100%;justify-content:space-between;}
+.experience-wishes__ideas-toggle[aria-expanded="true"] svg {rotate:90deg;}
+@media (hover:none),(prefers-reduced-motion:reduce){
+  .experience-album__grid > button:hover {translate:none;}
+  .experience-album__grid > button:hover img {transform:none;}
+  .experience-album__slideshow:hover {transform:none;}
+}
+@media(prefers-reduced-motion:reduce){.experience-album__grid *, .experience-album__slideshow{transition:none!important;animation:none!important;}}
+/* Example cards are visually and semantically separate from verified reviews. */
+.review-example-intro{width:min(100%,45rem);margin:0 auto 1.35rem;text-align:center;display:grid;gap:.5rem;}
+.review-example-intro strong{font-size:.9rem;color:#836133;}
+.review-example-intro p{font-size:.78rem;line-height:1.65;color:#756b5c;}
+.review-example-grid article.review-example{border:1px dashed #cbb88e;background:#fffcf5;}
+.review-example-badge{display:inline-flex;align-items:center;gap:.45rem;width:max-content;max-width:100%;padding:.35rem .65rem;border-radius:999px;background:#f2e7cf;color:#755d2d;font-size:.72rem;font-weight:600;}
+.review-example h3{font:400 1.45rem/1.25 'Wedding Serif',Georgia,serif;color:#494434;}
+.review-example small{color:#79694d!important;}
