@@ -12,10 +12,9 @@ export const reviewExamples = [
 
 export function ReviewExamples({unavailable=false}:{unavailable?:boolean}) {
   return <>
-    <div className="review-example-intro"><strong>Ví dụ phản hồi minh họa</strong><p>{unavailable?'Chưa tải được đánh giá thật.':'Chưa có đánh giá xác thực được công khai.'} Các nội dung dưới đây chỉ minh họa những tiêu chí khách hàng có thể nhận xét, không phải lời của khách đã sử dụng dịch vụ.</p></div>
+    <div className="review-example-intro"><p>{unavailable?'Chưa tải được đánh giá thật.':'Chưa có đánh giá xác thực được công khai.'} Các nội dung dưới đây chỉ minh họa những tiêu chí khách hàng có thể nhận xét, không phải lời của khách đã sử dụng dịch vụ.</p></div>
     <div className="verified-review-grid review-example-grid">{reviewExamples.map(example=><article key={example.topic} className="review-example">
-      <span className="review-example-badge"><example.icon size={15}/> Ví dụ minh họa</span>
-      <h3>{example.topic}</h3><p>{example.text}</p><small>Không phải đánh giá khách hàng thực tế</small>
+      <h3>{example.topic}</h3><p>{example.text}</p>
     </article>)}</div>
   </>;
 }
