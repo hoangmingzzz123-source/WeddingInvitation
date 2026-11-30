@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]);
 const files = [
   ...walk('src/components/demos'),
@@ -50,6 +51,28 @@ for (const id of ['sen-ngoc','hy-su-do-son','pho-hoi']) {
 
 const internalTemplateIds = [...catalogue.matchAll(/route: '\/demo\/([^']+)'/g)]
   .map(([, id]) => id);
+const designs = readFileSync('src/data/templateDesigns.ts', 'utf8');
+const profiles = [...designs.matchAll(/^\s*'([^']+)': design\('([^']+)'/gm)];
+assert.equal(profiles.length, internalTemplateIds.length, 'Every template needs a design profile');
+assert.equal(new Set(profiles.map(([, , layout]) => layout)).size, profiles.length, 'Cover layouts must be distinct');
+const covers = [...designs.matchAll(/cover:'([^']+)'/g)].map(([, image]) => image);
+assert.equal(covers.length, profiles.length, 'Every concept needs its own cover photograph');
+assert.equal(new Set(covers).size, profiles.length, 'Cover photographs must be distinct');
+const recommendedRanks = [...designs.matchAll(/recommendRank:(\d+)/g)].map(([, rank]) => Number(rank));
+assert.equal(recommendedRanks.length, new Set(recommendedRanks).size, 'Recommend ranks must be unique');
+assert.equal(recommendedRanks.filter(rank => rank <= 9).length, 9, 'Expected nine ranked homepage picks');
+for (const image of covers) assert(existsSync(`public${image}`), `Missing design cover ${image}`);
+const profileIds = new Set(profiles.map(([, id]) => id));
+const previewHashes = new Set();
+for (const id of internalTemplateIds) {
+  assert(profileIds.has(id), `Missing design profile ${id}`);
+  const path = `public/images/collection/${id}.webp`;
+  assert(existsSync(path), `Missing actual cover preview ${path}`);
+  const hash = createHash('sha256').update(readFileSync(path)).digest('hex');
+  assert(!previewHashes.has(hash), `Duplicate cover preview for ${id}`);
+  previewHashes.add(hash);
+}
+
 for (const story of ['ao-dai', 'coast', 'city', 'atelier']) {
   for (const index of ['00', '01', '02', '03']) {
     const path = `public/images/vietnam-modern/${story}-${index}.webp`;

@@ -30,7 +30,7 @@ export function TemplateGallery() {
 
   const visibleTemplates = useMemo(() => {
     if (activeFilter === 'all') {
-      return weddingTemplates.filter((template) => template.homepageFeatured).slice(0, 6);
+      return weddingTemplates.filter((template) => template.homepageFeatured).slice(0, 9);
     }
 
     return weddingTemplates.filter((template) => template.tier === activeFilter).slice(0, 6);
@@ -54,15 +54,15 @@ export function TemplateGallery() {
           <p><Sparkles aria-hidden="true" /> Tuyển chọn đặc sắc</p>
           <h2 id="home-gallery-title">Mỗi mẫu là một thế giới riêng</h2>
           <span>
-            Những thiết kế nổi bật nhất được chọn từ thư viện: điện ảnh, truyền thống Việt,
-            màu nước và cả nét vẽ tay. Xem thiệp thực tế hoặc cá nhân hóa các mẫu demo ngay trong Studio.
+            Những mẫu Recommend được tuyển chọn vì bố cục khác biệt, hiệu ứng đẹp và dễ sử dụng.
+            Từ phong thư monogram đến typography cobalt, thiệp Việt và màn ảnh điện ảnh.
           </span>
         </motion.div>
 
         <div className="home-gallery__filters" aria-label="Lọc mẫu thiệp theo gói">
           {filters.map((filter) => {
             const isActive = filter === activeFilter;
-            const label = filter === 'all' ? 'Nổi bật' : templateTierLabels[filter];
+            const label = filter === 'all' ? 'Recommend' : templateTierLabels[filter];
             return (
               <button
                 key={filter}

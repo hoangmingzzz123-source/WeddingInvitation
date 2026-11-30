@@ -54,7 +54,7 @@ export interface InvitationStudioConfig {
   signatureText: string;
   hiddenSections?: InvitationHiddenSection[];
   theme: 'template' | 'champagne' | 'blush' | 'emerald';
-  fontStyle: 'editorial' | 'modern' | 'classic';
+  fontStyle: 'template' | 'editorial' | 'modern' | 'classic';
   musicTrack?: WeddingMusicTrackId;
   customMusicUrl?: string;
   musicUrl?: string;

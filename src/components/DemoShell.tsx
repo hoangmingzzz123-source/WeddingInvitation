@@ -1,3 +1,4 @@
+import { getTemplateDesign } from '../data/templateDesigns';
 import {
   useCallback,
   useEffect,
@@ -38,36 +39,6 @@ interface DemoSection {
   element: HTMLElement;
   label: string;
 }
-
-const demoAccents: Record<string, string> = {
-  'luxury-gold-cinematic': '#d5ae58',
-  'luxury-gold-frame': '#c99a44',
-  'vintage-film': '#c6a77d',
-  'art-deco-royal': '#d8b762',
-  'art-deco-royal-basic': '#c6a554',
-  'romantic-watercolor': '#c8788d',
-  'cinematic-love-story': '#d36b53',
-  'bloom-crystal-3d': '#9c7ae4',
-  'bloom-crystal-3d-basic': '#8d79c9',
-  'modern-dark-blue': '#668bd7',
-  'minimal-elegant': '#8a9aaa',
-  'minimal-elegant-basic': '#9b8b7c',
-  'minimal-slide-clean': '#3b9a8a',
-  'tropical-sunset': '#ef8666',
-  'classic-minimalist': '#a08062',
-  'blush-floral': '#d78ca8',
-  'soft-fade-floral': '#bd7f98',
-  'vietnamese-traditional': '#d84743',
-  'vintage-grain': '#af7b4f',
-  'green-elegance': '#557d65',
-  'rose-storybook-219k': '#d78ca8',
-  'vietnamese-traditional-219k': '#d84743',
-  'burgundy-cinema-219k': '#c9a24d',
-  'song-hy-contemporary': '#a7413b',
-  'riviera-blue': '#3f88a8',
-  'hoa-moc-editorial': '#748b6e',
-  'summer-postcard': '#cf7952',
-};
 
 function getSectionLabel(section: HTMLElement, index: number) {
   const explicitLabel =
@@ -113,7 +84,7 @@ export function DemoShell({
   const [toastMessage, setToastMessage] = useState('');
   const toastTimer = useRef<number | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const accent = template ? (demoAccents[template.id] ?? '#d9b764') : '#d9b764';
+  const accent = template ? getTemplateDesign(template.id).palette[2] : '#d9b764';
   const shellStyle = { '--demo-accent': accent } as CSSProperties;
 
   const showToast = useCallback((message: string) => {

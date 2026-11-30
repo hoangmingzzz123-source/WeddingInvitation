@@ -253,7 +253,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     venueLabel: typeof studio.venueLabel === 'string' ? studio.venueLabel : undefined,
     signatureText: typeof studio.signatureText === 'string' ? studio.signatureText : undefined,
     theme: ['template', 'champagne', 'blush', 'emerald'].includes(String(studio.theme)) ? studio.theme as SignatureDemoCustomization['theme'] : undefined,
-    fontStyle: studio.packageTier === '109k' ? 'editorial' : ['editorial', 'modern', 'classic'].includes(String(studio.fontStyle)) ? studio.fontStyle as SignatureDemoCustomization['fontStyle'] : undefined,
+    fontStyle: studio.packageTier === '109k' ? 'template' : ['template', 'editorial', 'modern', 'classic'].includes(String(studio.fontStyle)) ? studio.fontStyle as SignatureDemoCustomization['fontStyle'] : undefined,
     musicUrl,
     videoLink: safeUrl(studio.videoLink),
     qrSeparateSides: studio.qrSeparateSides === true,

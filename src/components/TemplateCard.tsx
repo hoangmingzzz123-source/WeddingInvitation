@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ExternalLink, Eye, Heart, Sparkles, WandSparkles } from 'lucide-react';
+import { ExternalLink, Eye, Heart, Sparkles, Star, WandSparkles } from 'lucide-react';
 import { navigateTo } from '../Router';
 import { templateTierLabels, type WeddingTemplate } from '../data/templates';
 import { trackEvent } from '../utils/analytics';
@@ -87,6 +87,8 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
           <div className="template-card__shade" />
 
           <div className="template-card__badges">
+            {template.recommended && <span className="template-card__badge template-card__badge--recommend"><Star aria-hidden="true" fill="currentColor" /> Recommend</span>}
+            {template.isNew && <span className="template-card__badge template-card__badge--new">Mới</span>}
             {template.realWedding && (
               <span className="template-card__badge template-card__badge--real">
                 <Sparkles aria-hidden="true" />
@@ -109,7 +111,7 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
           <h3>{template.name}</h3>
           <p className="template-card__description">{template.description}</p>
           <div className="template-card__features" aria-label="Tính năng nổi bật">
-            {template.features.slice(0, 4).map((feature) => (
+            {[...new Set([...(template.motionEffect ? [template.motionEffect] : []), ...template.features])].slice(0, 4).map((feature) => (
               <span key={feature}>{feature}</span>
             ))}
           </div>

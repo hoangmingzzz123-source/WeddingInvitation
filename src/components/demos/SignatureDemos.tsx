@@ -1,5 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import {
   ArrowUpRight,
   CalendarDays,
@@ -11,6 +10,8 @@ import {
   Play,
   X,
 } from 'lucide-react';
+import { CollectionCover } from './CollectionCover';
+import { getTemplateDesign } from '../../data/templateDesigns';
 import { MusicPlayer } from '../MusicPlayer';
 import { weddingTemplates, type TemplateTier } from '../../data/templates';
 import type { InvitationHiddenSection } from '../../types/admin';
@@ -23,7 +24,7 @@ import {
 
 export type SignatureDemoId = string;
 export type SignatureTheme = 'template' | 'champagne' | 'blush' | 'emerald';
-export type SignatureFont = 'editorial' | 'modern' | 'classic';
+export type SignatureFont = 'template' | 'editorial' | 'modern' | 'classic';
 export type SignatureRsvpQuestion = 'transport' | 'meal';
 
 export interface SignatureDemoCustomization {
@@ -169,7 +170,7 @@ const demos: Record<string, SignatureDemoContent> = {
   },
 
   'art-deco-royal-basic': {
-    id: 'art-deco-royal-basic', tier: '159k', label: 'THE GARDEN EDIT',
+    id: 'art-deco-royal-basic', tier: '159k', label: 'ART NOUVEAU · THE CREST',
     bride: 'Ngọc Hà', groom: 'Bảo Long', date: '2027-03-13', dateLabel: '13 · 03 · 2027', time: '18:00',
     venue: 'The Garden Pavilion', address: '24 Quảng An, Tây Hồ', city: 'Hà Nội',
     story: 'Chúng mình gặp nhau trong một buổi chiều đầy nắng, rồi cùng vun đắp những ngày bình dị thành điều đẹp đẽ. Mong bạn có mặt để mở đầu chương mới ấy cùng chúng mình.',
@@ -465,6 +466,8 @@ export function SignatureDemo({
   onRsvpSubmit,
   onWishSubmit,
 }: SignatureDemoProps) {
+  const design = getTemplateDesign(id);
+  const photos = photoStory(design.photoTheme, design.photoOffset);
   const baseDemo = demos[id] ?? fallbackDemo(id);
   const demo: SignatureDemoContent = {
     ...baseDemo,
@@ -478,9 +481,10 @@ export function SignatureDemo({
     address: customization?.address || baseDemo.address,
     city: customization?.city || baseDemo.city,
     story: customization?.story || baseDemo.story,
-    hero: customization?.hero || baseDemo.hero,
-    gallery: customization?.gallery?.length ? customization.gallery : baseDemo.gallery,
+    hero: customization?.hero || design.cover || photos.hero,
+    gallery: customization?.gallery?.length ? customization.gallery : photos.gallery,
   };
+  const designRef = useRef<HTMLElement>(null);
   const [submitted, setSubmitted] = useState(existingSubmitted);
   const [isSubmittingRsvp, setIsSubmittingRsvp] = useState(false);
   const [rsvpError, setRsvpError] = useState('');
@@ -526,17 +530,52 @@ export function SignatureDemo({
       return `${right.join('&').trim()} & ${left.trim()}`;
     })()
     : headerMonogramText;
+  const [paper, ink, accent, muted, support] = design.palette;
+  const typefaces = { serif: '"Wedding Serif", Georgia, serif', sans: '"Wedding Sans", system-ui, sans-serif', classic: 'Georgia, Times New Roman, serif', italic: '"Wedding Serif", Georgia, serif', mono: '"Courier New", monospace' };
+  const designStyle = {
+    ...(!customization?.theme || customization.theme === 'template' ? {
+      '--sig-paper': paper, '--sig-ink': ink, '--sig-accent': accent, '--sig-muted': muted,
+      '--sig-line': 'color-mix(in srgb, var(--sig-ink) 18%, transparent)',
+    } : {}),
+    ...(!customization?.fontStyle || customization.fontStyle === 'template' ? { '--sig-heading-font': typefaces[design.typeface] } : {}),
+    '--collection-support': support,
+  } as CSSProperties;
   const appearanceClasses = [
-    `signature-demo signature-demo--${demo.id}`,
-    demo.visualStyle ? `signature-demo--${demo.visualStyle}` : '',
+    `signature-demo collection-design signature-demo--${demo.id}`,
     customization?.theme && customization.theme !== 'template' ? `signature-demo--theme-${customization.theme}` : '',
-    customization?.fontStyle ? `signature-demo--font-${customization.fontStyle}` : '',
+    customization?.fontStyle && customization.fontStyle !== 'template' ? `signature-demo--font-${customization.fontStyle}` : '',
     embedded ? 'signature-demo--embedded' : '',
   ].filter(Boolean).join(' ');
 
   useEffect(() => {
     setSubmitted(existingSubmitted);
   }, [existingSubmitted]);
+
+  useEffect(() => {
+    const root = designRef.current;
+    if (!root || staticExport || (embedded && !startMusicOnFirstInteraction) || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sections = [...root.querySelectorAll<HTMLElement>('.signature-story__copy, .signature-story__photo, .signature-event-card, .signature-gallery__grid button, .signature-venue > div, .signature-extras > div')];
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute('data-reveal', 'shown');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .09, rootMargin: '0px 0px 50px 0px' });
+    sections.forEach(section => {
+      // Keep above-the-fold content visible; animations only enhance later sections.
+      if (section.getBoundingClientRect().top < window.innerHeight + 50) return;
+      section.classList.add('collection-reveal-ready');
+      section.setAttribute('data-reveal', 'pending');
+      observer.observe(section);
+    });
+    return () => {
+      observer.disconnect();
+      sections.forEach(section => { section.classList.remove('collection-reveal-ready'); section.removeAttribute('data-reveal'); });
+    };
+  }, [id, staticExport, embedded, startMusicOnFirstInteraction]);
+
 
   const submitRsvp = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -567,7 +606,7 @@ export function SignatureDemo({
   };
 
   return (
-    <main className={appearanceClasses}>
+    <main ref={designRef} className={appearanceClasses} style={designStyle} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface}>
       {(!embedded || showMusicPlayer) && <MusicPlayer autoPlay={false} startOnFirstInteraction={startMusicOnFirstInteraction} showVolumeControl={diamond} allowCustomMusic={premium} musicUrl={premium ? customization?.musicUrl : undefined} />}
 
       <nav className="signature-nav" aria-label="Điều hướng thiệp cưới">
@@ -587,40 +626,26 @@ export function SignatureDemo({
         {isSectionVisible('rsvp') && <a className="signature-nav__rsvp" href="#xac-nhan" aria-label="Hồi âm tham dự">Hồi âm</a>}
       </nav>
 
-      <section className={`signature-hero signature-hero--${demo.visualStyle ?? demo.id}`} id="trang-chu" aria-label="Thiệp mời cưới">
-        <div className="signature-hero__ornament" aria-hidden="true" />
-        <div className="signature-hero__layout">
-          <div className="signature-hero__image">
-            <img src={demo.hero} alt={`Ảnh cưới Việt Nam minh họa cho ${couple}`} fetchPriority="high" style={customization?.heroPosition ? { objectPosition: customization.heroPosition } : undefined} />
-            <span className="signature-hero__image-note">{locationLabel}</span>
-          </div>
-          <motion.div
-            className="signature-hero__content"
-            initial={staticExport ? false : { opacity: 0, y: 20 }}
-            animate={staticExport ? false : { opacity: 1, y: 0 }}
-            transition={staticExport ? undefined : { duration: 0.7 }}
-          >
-            <SmallLabel>{customization?.heroKicker || demo.label}</SmallLabel>
-            <h1><span>{coupleNames[0]}</span><i>&amp;</i><span>{coupleNames[1]}</span></h1>
-            <p className="signature-hero__invitation">
-              {guestName
-                ? `${guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} ${guestName} đến chung vui`
-                : 'Trân trọng kính mời bạn đến chung vui'}
-            </p>
-            <p className="signature-hero__date">{demo.dateLabel}</p>
-            <div className="signature-hero__actions">
-              <a href={firstSectionTarget}>Khám phá thiệp</a>
-              {isSectionVisible('rsvp') && <a href="#xac-nhan">Gửi lời hồi đáp</a>}
-            </div>
-          </motion.div>
-        </div>
-        {showPhotoDisclaimer && <span className="signature-photo-disclaimer">
-          {customization
-            ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
-            : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu'}
-        </span>}
-        <span className="signature-hero__side-note" aria-hidden="true">A day made for us · {demo.dateLabel}</span>
-      </section>
+      <CollectionCover
+        design={design}
+        names={[coupleNames[0], coupleNames[1]]}
+        label={customization?.heroKicker || demo.label}
+        dateLabel={demo.dateLabel}
+        date={demo.date}
+        location={locationLabel}
+        hero={demo.hero}
+        secondary={demo.gallery[0]}
+        heroPosition={customization?.heroPosition}
+        greeting={guestName
+          ? `${guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} ${guestName} đến chung vui`
+          : 'Trân trọng kính mời bạn đến chung vui'}
+        firstSectionTarget={firstSectionTarget}
+        showRsvp={isSectionVisible('rsvp')}
+        disclaimer={showPhotoDisclaimer ? (customization
+          ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
+          : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined}
+        interactive={!staticExport && (!embedded || startMusicOnFirstInteraction)}
+      />
 
       {!premium && customization?.mainPhoto && (
         <section className="signature-main-photo" aria-label="Ảnh chính">
@@ -632,11 +657,11 @@ export function SignatureDemo({
         <section className="signature-story" id="cau-chuyen" aria-labelledby="signature-story-title">
           <div className="signature-story__copy">
             <SmallLabel>OUR STORY</SmallLabel>
-            <h2 id="signature-story-title">Hai trái tim,<br /><em>một hành trình.</em></h2>
+            <h2 id="signature-story-title">{design.storyTitle}<br /><em>{design.storySubtitle}</em></h2>
             <p>{demo.story}</p>
           </div>
           <figure className="signature-story__photo">
-            <img src={customization?.mainPhoto || demo.gallery[1]} alt={`${couple} trong buổi chụp ảnh cưới`} loading="lazy" style={customization?.mainPhotoPosition ? { objectPosition: customization.mainPhotoPosition } : customization?.galleryPositions?.[1] ? { objectPosition: customization.galleryPositions[1] } : undefined} />
+            <img src={customization?.mainPhoto || demo.gallery[1] || demo.gallery[0] || demo.hero} alt={`${couple} trong buổi chụp ảnh cưới`} loading="lazy" style={customization?.mainPhotoPosition ? { objectPosition: customization.mainPhotoPosition } : customization?.galleryPositions?.[1] ? { objectPosition: customization.galleryPositions[1] } : undefined} />
             <figcaption>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</figcaption>
           </figure>
         </section>
@@ -736,7 +761,7 @@ export function SignatureDemo({
                 />
                 : <video className="signature-video-card__player" src={videoLink} controls autoPlay playsInline aria-label="Video cưới" />
               : <>
-                <img src={customization?.videoBackground || demo.gallery[2]} alt="Ảnh bìa video cưới" loading="lazy" style={customization?.videoBackgroundPosition ? { objectPosition: customization.videoBackgroundPosition } : customization?.galleryPositions?.[2] ? { objectPosition: customization.galleryPositions[2] } : undefined} />
+                <img src={customization?.videoBackground || demo.gallery[2] || demo.gallery[0] || demo.hero} alt="Ảnh bìa video cưới" loading="lazy" style={customization?.videoBackgroundPosition ? { objectPosition: customization.videoBackgroundPosition } : customization?.galleryPositions?.[2] ? { objectPosition: customization.galleryPositions[2] } : undefined} />
                 {videoLink
                   ? <button className="signature-video-card__play" type="button" onClick={() => setVideoPlaying(true)} aria-label="Phát video cưới"><Play fill="currentColor" aria-hidden="true" /></button>
                   : isSectionVisible('album') && <button type="button" onClick={() => document.getElementById('album')?.scrollIntoView({ behavior: 'smooth' })} aria-label="Xem album cưới"><Play fill="currentColor" aria-hidden="true" /></button>}

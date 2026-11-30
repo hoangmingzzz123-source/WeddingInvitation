@@ -109,7 +109,7 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
     venueLabel: studio?.venueLabel,
     signatureText: studio?.signatureText,
     theme: studio?.theme,
-    fontStyle: studio?.packageTier === '109k' ? 'editorial' : studio?.fontStyle,
+    fontStyle: studio?.packageTier === '109k' ? 'template' : studio?.fontStyle,
     musicUrl: studio?.packageTier === '109k'
       ? undefined
       : studio?.musicUrl ?? weddingMusicUrlForTrack(studio?.musicTrack, studio?.customMusicUrl),

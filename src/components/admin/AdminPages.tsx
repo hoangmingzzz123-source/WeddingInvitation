@@ -185,7 +185,7 @@ const defaultStudioConfig: InvitationStudioConfig = {
   groomVenue: '',
   signatureText: 'Sự hiện diện của bạn là niềm vui của chúng mình',
   theme: 'template',
-  fontStyle: 'editorial',
+  fontStyle: 'template',
   musicTrack: 'default',
   customMusicUrl: '',
   videoLink: '',
@@ -523,7 +523,7 @@ function AdminStudioEditor({
             <option value="template">Nguyên bản</option><option value="champagne">Champagne</option><option value="blush">Blush Rose</option><option value="emerald">Emerald</option>
           </select></label>
           {config.packageTier === '109k' ? <p className="admin-studio-editor__hint">Tùy chỉnh kiểu chữ là quyền lợi từ gói Premium; lựa chọn hiện tại được giữ lại nếu bạn hạ gói.</p> : <label>Kiểu chữ<select value={config.fontStyle} onChange={(event) => updateConfig('fontStyle', event.target.value as InvitationStudioConfig['fontStyle'])}>
-            <option value="editorial">Editorial</option><option value="modern">Hiện đại</option><option value="classic">Cổ điển</option>
+            <option value="template">Nguyên bản mẫu</option><option value="editorial">Editorial</option><option value="modern">Hiện đại</option><option value="classic">Cổ điển</option>
           </select></label>}
         </div>}
         {step === 9 && (config.packageTier === '109k' ? <div className="admin-studio-guests-locked">
@@ -1196,7 +1196,7 @@ export function AdminDashboardPage() {
     venueLabel: studioConfig.venueLabel,
     signatureText: studioConfig.signatureText,
     theme: studioConfig.theme,
-    fontStyle: studioConfig.packageTier === '109k' ? 'editorial' : studioConfig.fontStyle,
+    fontStyle: studioConfig.packageTier === '109k' ? 'template' : studioConfig.fontStyle,
     musicUrl: musicUrlForStudio(studioConfig),
     videoLink: studioConfig.videoLink,
     qrSeparateSides: studioConfig.qrSeparateSides,

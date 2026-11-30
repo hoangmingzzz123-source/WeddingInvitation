@@ -6,21 +6,19 @@ Website giới thiệu dịch vụ và thư viện mẫu thiệp cưới online,
 
 - Trang giới thiệu dịch vụ, bảng giá và CTA liên hệ.
 - Thư viện mẫu có tìm kiếm, lọc theo gói và responsive trên mobile/desktop.
-- Hơn 20 demo thiệp với nhiều phong cách: tối giản, điện ảnh, truyền thống, Art Deco, 3D.
+- 38 demo thiệp với nhiều phong cách: tối giản, điện ảnh, truyền thống, Art Deco, 3D.
 - Hỗ trợ cả demo nội bộ và sample website bên ngoài.
 - CTA tạo thiệp có hai luồng: gửi yêu cầu vào hệ thống quản trị hoặc tự tạo demo online.
-- Studio demo online hỗ trợ xem trước trực tiếp, 3 theme, ảnh cover tuyển chọn, danh sách khách và link mời cá nhân hóa.
+- Studio demo online hỗ trợ xem trước trực tiếp, phong cách nguyên bản và tùy chỉnh theme, ảnh cover tuyển chọn, danh sách khách và link mời cá nhân hóa.
 - RSVP demo có câu hỏi xe đưa đón/chế độ ăn, bảng phản hồi và xuất CSV ở gói Diamond.
 - Lazy-load từng demo để giảm bundle tải ban đầu.
 - Tôn trọng thiết lập `prefers-reduced-motion` của người dùng.
 
 ## Chạy dự án
 
-Yêu cầu Node.js 22.12+ (Vite 8) và Git LFS.
+Yêu cầu Node.js 22.12+ (Vite 8).
 
 ```bash
-git lfs install
-git lfs pull
 npm ci
 npm run dev
 ```
@@ -72,6 +70,12 @@ Hệ thống có khu vực quản trị nội bộ tại `/admin/login`, dùng S
 
 Xem hướng dẫn cấu hình tại [`ADMIN_SETUP.md`](./ADMIN_SETUP.md). Không commit `.env.local` hoặc Supabase secret key.
 
+## Bộ sưu tập thiết kế
+- `src/data/templateDesigns.ts`: hồ sơ thiết kế độc lập cho từng mã mẫu (bố cục, bảng màu, typography, hiệu ứng, album, motif, nhóm phong cách, thứ hạng Recommend).
+- `src/components/demos/CollectionCover.tsx` và `src/styles/collection-design.css`: lớp trải nghiệm bìa/mở thiệp có hỗ trợ giảm chuyển động, dùng chung với Studio, preview, thiệp xuất bản và ZIP.
+- `public/images/collection/`: ảnh thumbnail được chụp từ chính bìa demo trên điện thoại, không phải ảnh cưới đại diện chung. Giữ thumbnail đồng bộ khi chỉnh thiết kế.
+- Thứ hạng Recommend quyết định nhãn trong thư viện và 9 mẫu trên trang chủ. Người dùng có thể lọc Recommend, phong cách và gói cùng lúc.
+
 ## Thêm một mẫu mới
 
 Khai báo mẫu trong `src/data/templates.ts`.
@@ -87,7 +91,7 @@ Mẫu nội bộ dùng `route`:
 }
 ```
 
-Sau đó thêm lazy import và route tương ứng trong `src/Router.tsx`.
+Khai báo hồ sơ thiết kế trong `src/data/templateDesigns.ts`, tạo thumbnail WebP từ bìa demo và chạy `npm run check:assets`. Router tạo route nội bộ tự động từ catalog.
 
 Sample đã deploy ở nơi khác dùng `externalUrl`:
 
@@ -121,6 +125,6 @@ Repository đã có `vercel.json` để mọi route SPA được rewrite về `i
 - Build command: `npm run build`
 - Output directory: `dist`
 
-Bảo đảm môi trường deploy đã tải nội dung Git LFS (ảnh, nhạc, font), không chỉ các pointer. Build sẽ dừng với thông báo rõ ràng nếu thiếu asset.
+Tài nguyên ảnh, nhạc và font phục vụ website được lưu dưới dạng blob Git thông thường để các checkout tiêu chuẩn có thể build trực tiếp. Build vẫn kiểm tra và báo lỗi nếu gặp con trỏ Git LFS hoặc asset thiếu.
 
 Preview Figma giữ thiết lập không lập chỉ mục; production Vercel lập chỉ mục các trang giới thiệu và catalog, còn trang quản trị/preview/theo dõi cá nhân được đánh dấu noindex.

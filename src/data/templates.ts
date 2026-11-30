@@ -1,3 +1,5 @@
+import { getTemplateDesign, DESIGN_MOTION_LABELS, type DesignFamily } from './templateDesigns';
+
 export type TemplateTier = '109k' | '159k' | '199k';
 
 export const REAL_WEDDING_TEMPLATE_ID = 'ha-phuong-hoang-minh-2026';
@@ -17,6 +19,11 @@ export interface WeddingTemplate {
   featured?: boolean;
   homepageFeatured?: boolean;
   realWedding?: boolean;
+  recommended?: boolean;
+  recommendRank?: number;
+  isNew?: boolean;
+  designFamily?: DesignFamily;
+  motionEffect?: string;
 }
 
 type TemplateDetails = Omit<WeddingTemplate, 'thumbnail' | 'thumbnailSrcSet'> & {
@@ -164,12 +171,12 @@ const templateDetails: TemplateDetails[] = [
   },
   {
     id: 'bloom-crystal-3d-basic',
-    name: 'Bloom Crystal 3D Basic',
-    style: '3D Minimal',
+    name: 'Soft Orbit 3D',
+    style: 'Orbital Minimalism',
     route: '/demo/bloom-crystal-3d-basic',
     tier: '159k',
     features: ['3D', 'Album'],
-    description: 'Phiên bản gọn nhẹ của Bloom Crystal với hiệu ứng 3D vừa đủ.',
+    description: 'Vòng ảnh tròn kiểu quỹ đạo, màu tím xanh nhẹ và hiệu ứng chuyển động quanh tâm ảnh.',
   },
   {
     id: 'modern-dark-blue',
@@ -191,12 +198,12 @@ const templateDetails: TemplateDetails[] = [
   },
   {
     id: 'minimal-elegant-basic',
-    name: 'Minimal Elegant Basic',
-    style: 'Clean Minimal',
+    name: 'Paper Fold',
+    style: 'Folded Stationery',
     route: '/demo/minimal-elegant-basic',
     tier: '159k',
     features: ['Tối giản', 'Album'],
-    description: 'Thiết kế sạch, dễ đọc và phù hợp nhiều phong cách ảnh cưới.',
+    description: 'Gấp giấy thủ công, ảnh in nghiêng và typography giản dị trên giấy kem.',
   },
   {
     id: 'minimal-slide-clean',
@@ -241,7 +248,7 @@ const templateDetails: TemplateDetails[] = [
     route: '/demo/soft-fade-floral',
     tier: '109k',
     features: ['Fade', 'Hoa lá', 'Âm nhạc'],
-    description: 'Chuyển màu nhẹ và hoa văn tinh tế cho cảm giác trong trẻo.',
+    description: 'Bố cục diptych hai ảnh so le, sắc xanh sương mai và chuyển động reveal tinh tế.',
   },
   {
     id: 'vietnamese-traditional',
@@ -254,12 +261,12 @@ const templateDetails: TemplateDetails[] = [
   },
   {
     id: 'vintage-grain',
-    name: 'Vintage Grain',
-    style: 'Retro Film',
+    name: 'Sepia Polaroid',
+    style: 'Retro Polaroid',
     route: '/demo/vintage-grain',
     tier: '109k',
     features: ['Vintage', 'Film grain', 'Retro'],
-    description: 'Hiệu ứng hạt phim tạo cảm giác gần gũi như một thước phim cũ.',
+    description: 'Khung Polaroid nghiêng, bảng màu sepia và ảnh nổi như album kỷ niệm.',
   },
   {
     id: 'green-elegance',
@@ -272,12 +279,12 @@ const templateDetails: TemplateDetails[] = [
   },
   {
     id: 'art-deco-royal-basic',
-    name: 'Olive Garden Editorial · Essential',
-    style: 'Botanical Editorial',
+    name: 'Art Nouveau Crest',
+    style: 'Art Nouveau Crest',
     route: '/demo/art-deco-royal-basic',
     tier: '159k',
     features: ['Ảnh cưới làm trọng tâm', 'Câu chuyện', 'Album', 'RSVP nâng cao'],
-    description: 'Phiên bản tinh gọn theo phong cách vườn olive, có chuyện tình yêu và album.',
+    description: 'Dấu ấn crest cổ điển, ảnh oval và bảng màu tím nâu – vàng đồng mang nét Art Nouveau.',
   },
   {
     id: 'rose-storybook-219k',
@@ -291,13 +298,13 @@ const templateDetails: TemplateDetails[] = [
   },
   {
     id: 'vietnamese-traditional-219k',
-    name: 'Nét Việt Truyền Thống',
-    style: 'Vietnamese Heritage',
+    name: 'Nét Việt Lam Sứ',
+    style: 'Blue Porcelain Heritage',
     route: '/demo/vietnamese-traditional-219k',
     thumbnailId: 'vietnamese-traditional',
     tier: '199k',
     features: ['Song Hỷ', 'Bản đồ', 'Mừng cưới QR', 'Lời chúc'],
-    description: 'Sắc đỏ và vàng trang trọng, kết hợp nghi thức cưới Việt cùng tiện ích khách mời.',
+    description: 'Hoa văn lam sứ, giấy ngà và viền xanh gốm, giữ nghi thức cưới Việt cùng tiện ích khách mời.',
   },
   {
     id: 'burgundy-cinema-219k',
@@ -309,27 +316,27 @@ const templateDetails: TemplateDetails[] = [
     features: ['Mở thiệp điện ảnh', 'Album & video', 'Guestbook', 'RSVP'],
     description: 'Trải nghiệm màu đỏ burgundy như một thước phim, với album, guestbook và RSVP.',
   },
+  { id: 'letterpress-atelier', name: 'Letterpress Atelier', style: 'Quiet Luxury Monogram', description: 'Thiệp giấy ngà mô phỏng dập nổi, monogram riêng và phong thư mở bằng thao tác chạm.', route: '/demo/letterpress-atelier', tier: '159k', features: ["Mở phong thư", "Monogram", "Album vòm", "RSVP"] },
+  { id: 'ribbon-reverie', name: 'Ribbon Reverie', style: 'Lace & Ribbon', description: 'Phong cách ren và nơ lụa tinh tế, ảnh chân dung đóng khung cùng hiệu ứng mở thiệp.', route: '/demo/ribbon-reverie', tier: '199k', features: ["Mở thư", "Ren & nơ", "Album", "Lưu bút"] },
+  { id: 'cobalt-type-club', name: 'Cobalt Type Club', style: 'Graphic Typography', description: 'Cobalt và vàng chanh, typography cực lớn, khối ảnh tương phản theo tinh thần tạp chí đồ họa.', route: '/demo/cobalt-type-club', tier: '109k', features: ["Typography động", "Mảng màu", "Album", "RSVP"] },
+  { id: 'cherry-disco', name: 'Cherry Disco', style: 'Retro Vinyl Party', description: 'Nền hồng đào, đỏ cherry và bìa đĩa vinyl xoay — một lời mời vui nhộn cho tiệc tối.', route: '/demo/cherry-disco', tier: '199k', features: ["Vinyl xoay", "Polaroid", "Video", "Lời chúc"] },
+  { id: 'lunar-promise', name: 'Lunar Promise', style: 'Celestial Romance', description: 'Vòm trời xanh đêm, ánh sao nhẹ và khung ảnh điện ảnh với bố cục lãng mạn.', route: '/demo/lunar-promise', tier: '199k', features: ["Chòm sao", "Hiệu ứng quỹ đạo", "Album", "RSVP"] },
+  { id: 'silk-noir-editorial', name: 'Silk Noir Editorial', style: 'Monochrome Fashion', description: 'Ảnh đen trắng, chữ thanh mảnh và bố cục tạp chí thời trang. Quiet luxury đương đại.', route: '/demo/silk-noir-editorial', tier: '159k', features: ["Reveal ảnh", "Editorial", "Album đôi", "RSVP"] },
 ];
-
-function modernPreviewFor(template: TemplateDetails) {
-  const normalized = template.id.toLocaleLowerCase('vi');
-  const story = /(traditional|song-hy|hy-su|sen-ngoc|pho-hoi)/.test(normalized)
-    ? 'ao-dai'
-    : /(riviera|summer|tropical)/.test(normalized)
-      ? 'coast'
-      : /(cinema|cinematic|dark|gold|vintage)/.test(normalized)
-        ? 'city'
-        : 'atelier';
-  const index = [...template.id].reduce((total, character) => total + character.charCodeAt(0), 0) % 4;
-  return `/images/vietnam-modern/${story}-${String(index).padStart(2, '0')}.webp`;
-}
 
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {
   const { thumbnailId = template.id, ...details } = template;
   if (template.route) {
+    const design = getTemplateDesign(template.id);
     return {
       ...details,
-      thumbnail: modernPreviewFor(template),
+      thumbnail: `/images/collection/${template.id}.webp`,
+      recommended: Boolean(design.recommendRank),
+      recommendRank: design.recommendRank,
+      homepageFeatured: Boolean(design.recommendRank && design.recommendRank <= 9),
+      isNew: design.isNew,
+      designFamily: design.family,
+      motionEffect: DESIGN_MOTION_LABELS[design.motion],
     };
   }
   return {
@@ -337,7 +344,9 @@ export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template
     thumbnail: `/images/templates/${thumbnailId}-800.webp`,
     thumbnailSrcSet: `/images/templates/${thumbnailId}-480.webp 480w, /images/templates/${thumbnailId}-800.webp 800w`,
   };
-});
+}).sort((a, b) => (a.recommendRank ?? 999) - (b.recommendRank ?? 999));
+
+export const recommendedTemplates = weddingTemplates.filter((item) => item.recommended);
 
 export const templateTierLabels: Record<TemplateTier, string> = {
   '109k': 'Gói 109K',

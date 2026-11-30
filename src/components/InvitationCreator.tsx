@@ -34,6 +34,8 @@ import {
 import { navigateTo } from '../Router';
 import { getWeddingPackage, weddingPackages } from '../data/packages';
 import { weddingTemplates, type TemplateTier } from '../data/templates';
+import { getTemplateDesign, templateDesigns } from '../data/templateDesigns';
+import { VIETNAM_WEDDING_THEMES } from '../data/vietnamWeddingPhotos';
 const weddingTrack = '/audio/Le_duong.mp3';
 import {
   SignatureDemo,
@@ -113,27 +115,17 @@ const coverOptions = [
 
 const editableTemplates = weddingTemplates.filter((template) => Boolean(template.route));
 
-function coverForTemplate(templateId: string) {
-  const normalized = templateId.toLocaleLowerCase('vi');
-  if (/(truyen|traditional|song-hy|hy-su|sen-ngoc|pho-hoi)/.test(normalized)) {
-    return '/images/vietnam-modern/ao-dai-00.webp';
-  }
-  if (/(riviera|summer|tropical)/.test(normalized)) {
-    return '/images/vietnam-modern/coast-00.webp';
-  }
-  if (/(cinema|cinematic|dark|gold|vintage)/.test(normalized)) {
-    return '/images/vietnam-modern/city-00.webp';
-  }
-  return '/images/vietnam-modern/atelier-00.webp';
-}
-
+const designCoverOptions = new Set([
+  ...Object.values(VIETNAM_WEDDING_THEMES).flat(),
+  ...Object.values(templateDesigns).flatMap(design => design.cover ? [design.cover] : []),
+]);
 function galleryForTemplate(templateId: string) {
-  const cover = coverForTemplate(templateId);
-  const match = cover.match(/\/(atelier|ao-dai|city|coast)-00\.webp$/);
-  const storyName = match?.[1] ?? 'atelier';
-  return [0, 1, 2, 3].map(
-    (index) => `/images/vietnam-modern/${storyName}-${String(index).padStart(2, '0')}.webp`,
-  );
+  const design = getTemplateDesign(templateId);
+  const photos = VIETNAM_WEDDING_THEMES[design.photoTheme];
+  return photos.map((_, index) => photos[(index + design.photoOffset) % photos.length]);
+}
+function coverForTemplate(templateId: string) {
+  return getTemplateDesign(templateId).cover ?? galleryForTemplate(templateId)[0];
 }
 
 const MAX_EMBEDDED_IMAGE_CHARS = 720_000;
@@ -162,8 +154,8 @@ const defaultDraft: InvitationDraft = {
   receptionTitle: 'Tiệc mừng thân mật',
   message: 'Trân trọng mời bạn đến chung vui trong ngày hạnh phúc của chúng mình.',
   theme: 'template',
-  fontStyle: 'editorial',
-  cover: coverOptions[0].url,
+  fontStyle: 'template',
+  cover: coverForTemplate('classic-minimalist'),
   albumPhotos: [],
   guests: [],
   rsvpQuestions: [],
@@ -194,7 +186,7 @@ function isTemplateTier(value: unknown): value is TemplateTier {
 }
 
 function isInvitationFont(value: unknown): value is InvitationFont {
-  return value === 'editorial' || value === 'modern' || value === 'classic';
+  return value === 'template' || value === 'editorial' || value === 'modern' || value === 'classic';
 }
 
 function isUploadedImage(value: unknown): value is string {
@@ -275,7 +267,7 @@ function normalizeDraft(value: Partial<InvitationDraft> | null | undefined): Inv
   // Preserve those saved previews under the concept's own identity.
   const templateId = value?.templateId === 'ha-phuong-hoang-minh-2026' ? 'verdant-veil' : value?.templateId;
   const allowedQuestions: InvitationQuestion[] = ['transport', 'meal'];
-  const cover = coverOptions.some((option) => option.url === value?.cover)
+  const cover = (typeof value?.cover === 'string' && designCoverOptions.has(value.cover)) || coverOptions.some((option) => option.url === value?.cover)
     ? value!.cover!
     : isUploadedImage(value?.cover) ? value!.cover! : defaultDraft.cover;
   const coverChars = cover.startsWith('data:image/') ? cover.length : 0;
@@ -471,7 +463,7 @@ function signatureCustomizationForDraft(draft: InvitationDraft): SignatureDemoCu
     ceremonyTitle: draft.ceremonyTitle || undefined,
     receptionTitle: draft.receptionTitle || undefined,
     theme: draft.theme,
-    fontStyle: draft.fontStyle,
+    fontStyle: draft.packageTier === '109k' ? 'template' : draft.fontStyle,
     hero: draft.cover || undefined,
     gallery,
   };
@@ -816,6 +808,7 @@ export function InvitationCreatorPage() {
       templateId: requestedTemplate.id,
       packageTier: sameTemplate ? saved.packageTier : requestedTemplate.tier,
       theme: sameTemplate ? saved.theme : 'template',
+      fontStyle: sameTemplate ? saved.fontStyle : 'template',
       cover: sameTemplate || saved.cover.startsWith('data:image/')
         ? saved.cover
         : coverForTemplate(requestedTemplate.id),
@@ -883,6 +876,8 @@ export function InvitationCreatorPage() {
       ...current,
       templateId: template.id,
       packageTier: template.tier,
+      fontStyle: 'template',
+      theme: 'template',
       cover: current.cover.startsWith('data:image/') ? current.cover : coverForTemplate(template.id),
     }));
     setShowTemplatePicker(false);
@@ -1260,6 +1255,7 @@ export function InvitationCreatorPage() {
                     <p>Kiểu chữ trong thiệp</p>
                     <div className="creator-font-grid" role="group" aria-label="Chọn kiểu chữ">
                       {[
+                        { id: 'template', name: 'Nguyên bản', sample: 'Hỷ' },
                         { id: 'editorial', name: 'Thanh lịch', sample: 'Hỷ' },
                         { id: 'modern', name: 'Hiện đại', sample: 'Hỷ' },
                         { id: 'classic', name: 'Cổ điển', sample: 'Hỷ' },
@@ -1287,7 +1283,7 @@ export function InvitationCreatorPage() {
                       <button type="button" onClick={() => updateDraft('cover', coverOptions[0].url)}>Dùng ảnh gợi ý</button>
                     </div>
                   )}
-                  {coverOptions.map((cover) => (
+                  {[{ id: 'template-default', label: 'Ảnh nguyên bản của mẫu', url: coverForTemplate(draft.templateId) }, ...coverOptions.filter(item => item.url !== coverForTemplate(draft.templateId))].map((cover) => (
                     <button
                       type="button"
                       key={cover.id}

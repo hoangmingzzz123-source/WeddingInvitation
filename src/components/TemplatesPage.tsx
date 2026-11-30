@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ArrowUp, Filter, Heart, Search, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Filter, Heart, Search, Sparkles, Star } from 'lucide-react';
 import { motion } from 'motion/react';
 import { navigateTo } from '../Router';
 import {
@@ -7,6 +7,7 @@ import {
   weddingTemplates,
   type TemplateTier,
 } from '../data/templates';
+import { DESIGN_FAMILY_LABELS, type DesignFamily } from '../data/templateDesigns';
 import { TemplateCard } from './TemplateCard';
 import { InvitationCreationLauncher } from './InvitationCreationDialog';
 import { readTemplateFavorites, TEMPLATE_FAVORITES_EVENT } from '../utils/templateFavorites';
@@ -25,6 +26,8 @@ export function TemplatesPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [recommendedOnly, setRecommendedOnly] = useState(new URLSearchParams(window.location.search).get('recommended') === '1');
+  const [family, setFamily] = useState<'all' | DesignFamily>('all');
   const [favoriteIds, setFavoriteIds] = useState(() => readTemplateFavorites());
 
   useEffect(() => {
@@ -48,16 +51,18 @@ export function TemplatesPage() {
     return weddingTemplates.filter((template) => {
       const matchesTier = selectedTier === 'all' || template.tier === selectedTier;
       const matchesFavorite = !favoritesOnly || favoriteIds.includes(template.id);
+      const matchesRecommendation = !recommendedOnly || template.recommended;
+      const matchesFamily = family === 'all' || template.designFamily === family;
       const matchesSearch =
         !normalizedSearch ||
-        [template.name, template.style, template.description, ...template.features]
+        [template.name, template.style, template.description, template.motionEffect ?? '', ...template.features]
           .join(' ')
           .toLocaleLowerCase('vi')
           .includes(normalizedSearch);
 
-      return matchesTier && matchesFavorite && matchesSearch;
+      return matchesTier && matchesFavorite && matchesRecommendation && matchesFamily && matchesSearch;
     });
-  }, [favoriteIds, favoritesOnly, searchTerm, selectedTier]);
+  }, [favoriteIds, favoritesOnly, recommendedOnly, family, searchTerm, selectedTier]);
 
   const selectTier = (tier: TierFilter) => {
     setSelectedTier(tier);
@@ -151,6 +156,9 @@ export function TemplatesPage() {
               Đã lưu
               <span>{favoriteIds.length}</span>
             </button>
+            <button type="button" className={recommendedOnly ? 'is-active' : ''} aria-pressed={recommendedOnly} onClick={() => setRecommendedOnly(value => !value)}>
+              <Star aria-hidden="true" fill={recommendedOnly ? 'currentColor' : 'none'} /> Recommend <span>{weddingTemplates.filter(item => item.recommended).length}</span>
+            </button>
             {tierOrder.map((tier) => {
               const count = tier === 'all'
                 ? weddingTemplates.length
@@ -175,11 +183,19 @@ export function TemplatesPage() {
           </div>
         </div>
 
+        <div className="templates-style-filters" aria-label="Lọc phong cách">
+          <button type="button" aria-pressed={family === 'all'} onClick={() => setFamily('all')}>Mọi phong cách</button>
+          {(Object.entries(DESIGN_FAMILY_LABELS) as [DesignFamily, string][]).map(([id, label]) =>
+            <button type="button" key={id} aria-pressed={family === id} onClick={() => setFamily(id)}>{label}</button>
+          )}
+        </div>
         <div className="templates-results" aria-live="polite">
           <p>
             Hiển thị <strong>{filteredTemplates.length}</strong> mẫu
             {searchTerm && <> cho “{searchTerm.trim()}”</>}
             {favoritesOnly && <> trong danh sách đã lưu</>}
+            {recommendedOnly && <> được đề xuất</>}
+            {family !== 'all' && <> · {DESIGN_FAMILY_LABELS[family]}</>}
           </p>
         </div>
 
@@ -207,6 +223,8 @@ export function TemplatesPage() {
               onClick={() => {
                 setSearchTerm('');
                 setFavoritesOnly(false);
+                setRecommendedOnly(false);
+                setFamily('all');
                 selectTier('all');
               }}
             >
