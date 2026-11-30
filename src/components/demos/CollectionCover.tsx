@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, MailOpen } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import type { TemplateDesign } from '../../data/templateDesigns';
 
@@ -17,7 +16,6 @@ interface CollectionCoverProps {
   firstSectionTarget: string;
   showRsvp: boolean;
   disclaimer?: string;
-  interactive: boolean;
   optimizeImages?: boolean;
 }
 
@@ -25,11 +23,8 @@ const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid',
 
 export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
-  greeting, firstSectionTarget, showRsvp, disclaimer, interactive, optimizeImages = true,
+  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true,
 }: CollectionCoverProps) {
-  const [opened, setOpened] = useState(!design.opening || !interactive);
-  const firstAction = useRef<HTMLAnchorElement>(null);
-  useEffect(() => setOpened(!design.opening || !interactive), [design.layout, design.opening, interactive]);
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
   const hasSecondary = dualPhotoLayouts.has(design.layout) && secondary;
   const mobile = optimizeImages ? weddingMobileImage(hero) : undefined;
@@ -61,31 +56,18 @@ export function CollectionCover({
         <div className="collection-cover__copy">
           <p className="collection-cover__eyebrow">{label}</p>
           {['monogram','seal','crest','classic','lacquer'].includes(design.layout) && <div className="collection-cover__monogram" aria-hidden="true">{initials}</div>}
-          <h1><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>
+          <h1 tabIndex={-1}><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>
           <div className="collection-cover__date"><span aria-hidden="true" /> <time dateTime={date}>{dateLabel}</time> <span aria-hidden="true" /></div>
           <p className="collection-cover__greeting">{greeting}</p>
           <div className="collection-cover__actions">
-            <a ref={firstAction} href={firstSectionTarget}>Khám phá thiệp <ArrowDown aria-hidden="true" /></a>
+            <a href={firstSectionTarget}>Khám phá thiệp <ArrowDown aria-hidden="true" /></a>
             {showRsvp && <a href="#xac-nhan">Hồi âm <ArrowUpRight aria-hidden="true" /></a>}
           </div>
         </div>
         <span className="collection-cover__edition" aria-hidden="true">THE WEDDING EDITION · {design.motif}</span>
       </div>
       {disclaimer && <p className="collection-cover__disclaimer">{disclaimer}</p>}
-      {design.opening && interactive && (
-        <div className={`collection-opening${opened ? ' is-open' : ''}${design.layout==='wax-letter'?' collection-opening--wax':''}`} aria-hidden={opened}>
-          <div className="collection-opening__fold collection-opening__fold--one" aria-hidden="true" />
-          <div className="collection-opening__fold collection-opening__fold--two" aria-hidden="true" />
-          <div className="collection-opening__letter">
-            {design.layout==='wax-letter'&&<div className="wax-address" aria-hidden="true">GỬI BẠN THÂN MẾN<br/>SAVE THE DATE · {dateLabel}</div>}
 
-            <span aria-hidden="true">{design.motif}</span>
-            <p>THIỆP MỜI CƯỚI</p>
-            <strong>{names[0]} &amp; {names[1]}</strong>
-            <button type="button" disabled={opened} onClick={() => { setOpened(true); requestAnimationFrame(() => firstAction.current?.focus({ preventScroll: true })); }}><MailOpen aria-hidden="true" /> {design.layout==='wax-letter'?'Mở dấu sáp':'Mở thiệp'}</button>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

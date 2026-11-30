@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Play, X } from 'lucide-react';
@@ -43,7 +43,7 @@ export function VideoSection() {
           {/* Thumbnail */}
           <ImageWithFallback
             src={videoCover}
-            alt="Video Preview"
+            alt="Ảnh bìa video giới thiệu thiệp cưới"
             className="w-full h-full object-cover"
           />
 
@@ -96,13 +96,16 @@ export function VideoSection() {
               <Dialog.Description className="visually-hidden">Video giới thiệu thiệp cưới online.</Dialog.Description>
               <video
                 src={introVideo}
-                title="Video giới thiệu thiệp cưới online"
+                aria-label="Video giới thiệu thiệp cưới online"
                 poster={videoCover}
                 autoPlay
                 controls
                 playsInline
                 preload="metadata"
-              />
+              >
+                Trình duyệt của bạn chưa hỗ trợ video MP4.
+              </video>
+              <a className="home-video-modal__fallback" href={introVideo} target="_blank" rel="noopener noreferrer">Mở video trực tiếp nếu không phát được</a>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>

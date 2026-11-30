@@ -16,6 +16,7 @@ export function InvitationMusic({ track, customAllowed, autoStart, staticExport,
   const [error, setError] = useState('');
   useEffect(() => { setSource(track); setError(''); interacted.current = false; }, [track]);
   useEffect(() => { if (local.current) local.current.volume = volume; }, [volume, source]);
+  useEffect(() => setPlaying(false), [source]);
   useEffect(() => {
     if (pausedForVideo) { local.current?.pause(); interacted.current = true; }
   }, [pausedForVideo]);

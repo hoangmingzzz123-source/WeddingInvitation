@@ -155,3 +155,6 @@ src/asset/*.jpg -filter -diff -merge -text
 
 # WOFF2 webfont derivatives must be directly available in standard deployments.
 public/fonts/*.woff2 -filter -diff -merge -text
+
+# Intro video must be available in a normal Vercel checkout.
+src/asset/WeddingInvitationMP_Intro.mp4 -filter -diff -merge -text

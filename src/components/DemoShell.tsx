@@ -213,7 +213,12 @@ export function DemoShell({
       if (
         nextPageSections.length === pageSections.length
         && nextPageSections.every((section, index) => section === pageSections[index])
-      ) return;
+      ) {
+        // Opening the invitation reveals the same sections, but their
+        // positions change from hidden to visible without new section nodes.
+        handleScroll();
+        return;
+      }
 
       pageSections = nextPageSections;
       pageSections.forEach((section, index) => {

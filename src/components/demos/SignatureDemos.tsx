@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { CollectionCover } from './CollectionCover';
+import { InvitationOpening } from './InvitationOpening';
+import { WeddingDateCalendar } from './WeddingDateCalendar';
 import { getTemplateDesign } from '../../data/templateDesigns';
 import { InvitationMusic } from './InvitationMusic';
 import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, InvitationRsvp, SectionIntro } from './InvitationSections';
@@ -382,6 +384,27 @@ export function SignatureDemo({
   };
   const designRef = useRef<HTMLElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const openingEnabled = !staticExport && (!embedded || startMusicOnFirstInteraction);
+  const [entrance, setEntrance] = useState<{ id: string; phase: 'closed' | 'opening' | 'open' }>(() => ({ id, phase: typeof window !== 'undefined' && window.location.hash.length > 1 && window.location.hash !== '#trang-chu' ? 'open' : 'closed' }));
+  const phase = !openingEnabled ? 'open' : entrance.id === id ? entrance.phase : 'closed';
+  const focusAfterOpening = useRef(false);
+  function openInvitation(skip = false) {
+    focusAfterOpening.current = true;
+    const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setEntrance({ id, phase: skip || reduced ? 'open' : 'opening' });
+  }
+  useEffect(() => {
+    if (phase !== 'opening') return;
+    const timer = window.setTimeout(() => setEntrance({ id, phase: 'open' }), 720);
+    return () => window.clearTimeout(timer);
+  }, [id, phase]);
+  useEffect(() => {
+    if (phase !== 'open' || !focusAfterOpening.current) return;
+    focusAfterOpening.current = false;
+    designRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    designRef.current?.querySelector<HTMLElement>('.collection-cover h1')?.focus({ preventScroll: true });
+  }, [phase]);
+
   const albumPhotos = demo.gallery.map((src, index) => ({ src, position: customization?.galleryPositions?.[index] }));
   const mapAddress = customization?.receptionAddress || demo.address || demo.venue;
   const mapQuery = encodeURIComponent([mapAddress, demo.city].filter(Boolean).join(', '));
@@ -438,7 +461,7 @@ export function SignatureDemo({
 
   useEffect(() => {
     const root = designRef.current;
-    if (!root || staticExport || (embedded && !startMusicOnFirstInteraction) || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || phase !== 'open' || staticExport || (embedded && !startMusicOnFirstInteraction) || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const sections = [...root.querySelectorAll<HTMLElement>('.signature-story__copy, .signature-story__photo, .signature-event-card, .experience-heading, .experience-album__grid button, .signature-venue > div, .experience-film__screen, .experience-gift-card, .experience-wishes__composer, .experience-wishes__ledger, .experience-rsvp__form')];
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -460,7 +483,7 @@ export function SignatureDemo({
       observer.disconnect();
       sections.forEach(section => { section.classList.remove('collection-reveal-ready'); section.removeAttribute('data-reveal'); });
     };
-  }, [id, staticExport, embedded, startMusicOnFirstInteraction]);
+  }, [id, phase, staticExport, embedded, startMusicOnFirstInteraction]);
 
 
   const track = customization?.musicUrl && premium && (weddingMusicTracks.some(item => item.url === customization.musicUrl) || isSupportedWeddingMusicUrl(customization.musicUrl))
@@ -496,8 +519,11 @@ export function SignatureDemo({
   }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family]);
 
   return (
-    <main ref={designRef} className={appearanceClasses} style={designStyle} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion}>
-      {(!embedded || showMusicPlayer || staticExport) && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={!embedded || startMusicOnFirstInteraction} staticExport={staticExport} pausedForVideo={videoPlaying} root={designRef} />}
+    <main ref={designRef} className={appearanceClasses} style={designStyle} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
+      {phase !== 'open' && <InvitationOpening design={design} names={[coupleNames[0], coupleNames[1]]}
+        date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
+        opening={phase === 'opening'} onOpen={openInvitation} />}
+      {staticExport && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={false} staticExport pausedForVideo={videoPlaying} root={designRef} />}
 
       <nav className="signature-nav" aria-label="Điều hướng thiệp cưới">
         <a className="signature-nav__monogram" href="#trang-chu" aria-label={`Đầu thiệp ${orderedHeaderMonogramText || couple}`}>
@@ -514,6 +540,8 @@ export function SignatureDemo({
           {isSectionVisible('venue') && <a href="#dia-diem">Địa điểm</a>}
         </div>
         {isSectionVisible('rsvp') && <a className="signature-nav__rsvp" href="#xac-nhan" aria-label="Hồi âm tham dự">Hồi âm</a>}
+        {!staticExport && (!embedded || showMusicPlayer || startMusicOnFirstInteraction) && <InvitationMusic key={id} track={track}
+          customAllowed={premium} autoStart={!embedded || startMusicOnFirstInteraction} staticExport={false} pausedForVideo={videoPlaying} root={designRef} />}
       </nav>
 
       <CollectionCover
@@ -534,7 +562,6 @@ export function SignatureDemo({
         disclaimer={showPhotoDisclaimer ? (customization
           ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
           : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined}
-        interactive={!staticExport && (!embedded || startMusicOnFirstInteraction)}
         optimizeImages={!staticExport}
       />
 
@@ -560,23 +587,26 @@ export function SignatureDemo({
 
       {isSectionVisible('events') && <section className="signature-events" id="su-kien" aria-labelledby="signature-events-title">
         <SectionIntro id="signature-events-title" kicker="SAVE THE DATE / 02" title="Hẹn gặp bạn trong ngày vui" subtitle="Một ngày thật đẹp sẽ trọn vẹn hơn khi có bạn ở bên." design={design} />
-        <div className="signature-event-grid">
-          <article className="signature-event-card signature-event-card--primary">
-            <span className="signature-event-card__number">01 / CEREMONY</span>
-            <CalendarDays aria-hidden="true" />
-            <h3>{ceremonyTitle}</h3>
-            <p>{customization?.ceremonyDateLabel || demo.dateLabel}</p>
-            <span><Clock3 aria-hidden="true" /> {customization?.timeLabel ? `${customization.timeLabel}: ` : ''}{customization?.ceremonyTime || demo.time}</span>
-            <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue}</span>
-          </article>
-          <article className="signature-event-card">
-            <span className="signature-event-card__number">02 / RECEPTION</span>
-            <Heart aria-hidden="true" />
-            <h3>{receptionTitle}</h3>
-            <p>{customization?.receptionDateLabel || demo.dateLabel}</p>
-            <span><Clock3 aria-hidden="true" /> {customization?.receptionTime || demo.time} · Đón khách</span>
-            <span><MapPin aria-hidden="true" /> {customization?.receptionAddress || demo.venue}</span>
-          </article>
+        <div className="signature-save-date">
+          <WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel} />
+          <div className="signature-event-grid">
+            <article className="signature-event-card signature-event-card--primary">
+              <span className="signature-event-card__number">01 / CEREMONY</span>
+              <CalendarDays aria-hidden="true" />
+              <h3>{ceremonyTitle}</h3>
+              <p>{customization?.ceremonyDateLabel || demo.dateLabel}</p>
+              <span><Clock3 aria-hidden="true" /> {customization?.timeLabel ? `${customization.timeLabel}: ` : ''}{customization?.ceremonyTime || demo.time}</span>
+              <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue}</span>
+            </article>
+            <article className="signature-event-card">
+              <span className="signature-event-card__number">02 / RECEPTION</span>
+              <Heart aria-hidden="true" />
+              <h3>{receptionTitle}</h3>
+              <p>{customization?.receptionDateLabel || demo.dateLabel}</p>
+              <span><Clock3 aria-hidden="true" /> {customization?.receptionTime || demo.time} · Đón khách</span>
+              <span><MapPin aria-hidden="true" /> {customization?.receptionAddress || demo.venue}</span>
+            </article>
+          </div>
         </div>
       </section>}
 
