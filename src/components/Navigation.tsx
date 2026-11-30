@@ -63,7 +63,7 @@ export function Navigation() {
                 key={item.label}
                 href={item.href}
                 className="text-[#333] hover:text-[#C29B43] transition-colors"
-                style={{ fontFamily: '"Poppins", sans-serif' }}
+                style={{ fontFamily: '"Wedding Sans", sans-serif' }}
               >
                 {item.label}
               </a>
@@ -72,7 +72,7 @@ export function Navigation() {
               {(openOptions) => (
                 <Button
                   className="bg-[#C29B43] hover:bg-[#A88434] text-white px-6 py-2 rounded-full"
-                  style={{ fontFamily: '"Poppins", sans-serif' }}
+                  style={{ fontFamily: '"Wedding Sans", sans-serif' }}
                   onClick={openOptions}
                 >
                   Tạo thiệp ngay
@@ -112,7 +112,7 @@ export function Navigation() {
                   href={item.href}
                   className="block text-[#333] hover:text-[#C29B43] py-2 transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  style={{ fontFamily: '"Poppins", sans-serif' }}
+                  style={{ fontFamily: '"Wedding Sans", sans-serif' }}
                 >
                   {item.label}
                 </a>
@@ -121,7 +121,7 @@ export function Navigation() {
                 {(openOptions) => (
                   <Button
                     className="w-full bg-[#C29B43] hover:bg-[#A88434] text-white px-6 py-3 rounded-full"
-                    style={{ fontFamily: '"Poppins", sans-serif' }}
+                    style={{ fontFamily: '"Wedding Sans", sans-serif' }}
                     onClick={openOptions}
                   >
                     Tạo thiệp ngay

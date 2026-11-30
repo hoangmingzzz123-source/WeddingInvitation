@@ -49,7 +49,7 @@ export function VideoSection() {
           <h2 
             className="text-5xl md:text-6xl text-[#C29B43]"
             id="video-section-pointer"
-            style={{ fontFamily: '"Playfair Display", serif' }}
+            style={{ fontFamily: '"Wedding Serif", serif' }}
           >
             Xem Video Giới Thiệu
           </h2>

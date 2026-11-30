@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import { navigateTo } from '../Router';
+import { PreviewInspector, previewFields, type PreviewPatch } from './PreviewInspector';
 import { getWeddingPackage, weddingPackages } from '../data/packages';
 import { weddingTemplates, type TemplateTier } from '../data/templates';
 import { getTemplateDesign, templateDesigns } from '../data/templateDesigns';
@@ -309,6 +310,13 @@ function normalizeDraft(value: Partial<InvitationDraft> | null | undefined): Inv
       ? [...new Set(value.rsvpQuestions.filter((question): question is InvitationQuestion => allowedQuestions.includes(question)))]
       : [],
   };
+}
+
+export function applyPreviewPatch(draft:InvitationDraft, patch:PreviewPatch):InvitationDraft {
+  const fields:Record<string,string>={};
+  for(const key of previewFields) if(key!=='theme'&&key!=='fontStyle'&&typeof patch[key]==='string') fields[key]=patch[key]!;
+  const {theme,fontStyle}=patch;
+  return normalizeDraft({...draft,...fields,theme:isInvitationTheme(theme)?theme:draft.theme,fontStyle:draft.packageTier!=='109k'&&isInvitationFont(fontStyle)?fontStyle:draft.fontStyle});
 }
 
 function createId(prefix: string) {
@@ -852,16 +860,25 @@ export function InvitationCreatorPage() {
       );
     };
     const receiveReady = (event: MessageEvent) => {
-      if (
-        event.origin === window.location.origin
-        && event.source === livePreviewRef.current?.contentWindow
-        && event.data?.type === 'mp-wedding-preview-ready'
-      ) publishDraft();
+      if (event.origin !== window.location.origin || event.source !== livePreviewRef.current?.contentWindow) return;
+      if (event.data?.type === 'mp-wedding-preview-ready') publishDraft();
+      if (event.data?.type === 'mp-wedding-preview-edit' && event.data.patch && typeof event.data.patch === 'object') {
+        const patch: Record<string, string> = {};
+        for (const key of previewFields) if (typeof event.data.patch[key] === 'string') patch[key] = event.data.patch[key].slice(0,1000);
+        setDraft(current => applyPreviewPatch(current,patch));
+        setErrors([]);
+      }
+      if (event.data?.type === 'mp-wedding-preview-cover' && isUploadedImage(event.data.cover)) {
+        setDraft(current => normalizeDraft({...current, cover: event.data.cover}));
+      }
+      if (event.data?.type === 'mp-wedding-preview-album' && Array.isArray(event.data.photos)) {
+        setDraft(current => normalizeDraft({...current, albumPhotos: [...current.albumPhotos,...event.data.photos.filter(isUploadedImage)].slice(0,getAlbumPhotoLimit(current.packageTier))}));
+      }
     };
 
-    publishDraft();
+    const timeout=window.setTimeout(publishDraft,110);
     window.addEventListener('message', receiveReady);
-    return () => window.removeEventListener('message', receiveReady);
+    return () => {window.clearTimeout(timeout);window.removeEventListener('message', receiveReady);};
   }, [draft]);
 
   const updateDraft = <Key extends keyof InvitationDraft>(key: Key, value: InvitationDraft[Key]) => {
@@ -1449,14 +1466,14 @@ export function InvitationCreatorPage() {
             <iframe
               ref={livePreviewRef}
               src="/tao-thiep/live"
-              title={`Xem trước trực tiếp mẫu ${selectedTemplate.name}`}
+              title={`Chỉnh sửa trực tiếp mẫu ${selectedTemplate.name}`}
               onLoad={() => livePreviewRef.current?.contentWindow?.postMessage(
                 { type: 'mp-wedding-preview-draft', draft },
                 window.location.origin,
               )}
             />
           </motion.div>
-          <p>Mọi thay đổi được hiển thị ngay trên bản xem trước.</p>
+          <p>Chạm vào tên, ngày, lời mời hoặc ảnh để chỉnh ngay trên thiệp. Bản nháp được đồng bộ tự động.</p>
         </aside>
       </div>
     </main>
@@ -1481,18 +1498,24 @@ export function LiveInvitationPreviewPage() {
     return () => window.removeEventListener('message', receiveDraft);
   }, []);
 
-  return (
-    <main className="invitation-live-page">
-      <div className="demo-page-content demo-page-content--signature invitation-live-canvas">
-        <SignatureDemo
-          id={draft.templateId}
-          customization={signatureCustomizationForDraft(draft)}
-          rsvpQuestions={draft.rsvpQuestions}
-          embedded
-        />
-      </div>
-    </main>
-  );
+  const [photoNotice,setPhotoNotice]=useState('');
+  const [busy,setBusy]=useState(false);
+  const send=(type:string,value:object)=>window.parent.postMessage({type,...value},window.location.origin);
+  const commit=(patch:PreviewPatch)=>{setDraft(current=>applyPreviewPatch(current,patch));send('mp-wedding-preview-edit',{patch});};
+  const upload=async(files:File[],album:boolean)=>{
+    setBusy(true);setPhotoNotice('Đang tối ưu ảnh…');
+    try {
+      const limit=album?Math.max(0,getAlbumPhotoLimit(draft.packageTier)-draft.albumPhotos.length):1;
+      const photos:string[]=[];for(const file of files.slice(0,limit))photos.push(await compressInvitationImage(file,album?900:1600));
+      if(!photos.length)throw new Error('Đã đạt giới hạn số ảnh.');
+      const next=normalizeDraft(album?{...draft,albumPhotos:[...draft.albumPhotos,...photos]}:{...draft,cover:photos[0]});
+      if(album&&next.albumPhotos.length<draft.albumPhotos.length+photos.length)throw new Error('Ảnh vượt dung lượng bản demo. Hãy chọn ít ảnh hơn.');
+      if(!album&&next.albumPhotos.length<draft.albumPhotos.length)throw new Error('Ảnh bìa vượt dung lượng bản demo.');
+      setDraft(next);send(album?'mp-wedding-preview-album':'mp-wedding-preview-cover',album?{photos}:{cover:photos[0]});setPhotoNotice('Đã cập nhật ảnh.');
+    }catch(error){setPhotoNotice(error instanceof Error?error.message:'Không thể tải ảnh.');}finally{setBusy(false);}
+  };
+  const body=<div className="demo-page-content demo-page-content--signature invitation-live-canvas"><SignatureDemo id={draft.templateId} customization={signatureCustomizationForDraft(draft)} rsvpQuestions={draft.rsvpQuestions} embedded/></div>;
+  return <main className="invitation-live-page">{window.parent!==window?<PreviewInspector values={draft} onCommit={commit} allowFont={draft.packageTier!=='109k'} photoTools={<div><label>Thay ảnh bìa<input type="file" accept="image/*" disabled={busy} onChange={e=>{if(e.target.files?.[0])void upload([e.target.files[0]],false)}}/></label><label>Thêm ảnh album<input type="file" accept="image/*" multiple disabled={busy} onChange={e=>{if(e.target.files?.length)void upload(Array.from(e.target.files),true)}}/></label><small role="status">{photoNotice}</small></div>}>{body}</PreviewInspector>:body}</main>;
 }
 
 export function GeneratedInvitationPage() {

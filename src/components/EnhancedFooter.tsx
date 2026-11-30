@@ -83,7 +83,7 @@ export function EnhancedFooter() {
             <h3 
               className="text-3xl bg-gradient-to-r from-[#C29B43] to-[#FFD700] bg-clip-text text-transparent"
               style={{ 
-                fontFamily: '"Playfair Display", serif',
+                fontFamily: '"Wedding Serif", serif',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
@@ -122,7 +122,7 @@ export function EnhancedFooter() {
             transition={{ delay: 0.1 }}
             className="space-y-4"
           >
-            <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Poppins", sans-serif' }}>
+            <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Wedding Sans", sans-serif' }}>
               Liên kết nhanh
             </h4>
             <ul className="space-y-2">
@@ -153,7 +153,7 @@ export function EnhancedFooter() {
             transition={{ delay: 0.2 }}
             className="space-y-4"
           >
-            <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Poppins", sans-serif' }}>
+            <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Wedding Sans", sans-serif' }}>
               Điều khoản & chính sách
             </h4>
             <ul className="space-y-2">
@@ -174,7 +174,7 @@ export function EnhancedFooter() {
             transition={{ delay: 0.3 }}
             className="space-y-4"
           >
-            <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Poppins", sans-serif' }}>
+            <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Wedding Sans", sans-serif' }}>
               Liên hệ
             </h4>
             <ul className="space-y-3">

@@ -322,6 +322,11 @@ const templateDetails: TemplateDetails[] = [
   { id: 'cherry-disco', name: 'Cherry Disco', style: 'Retro Vinyl Party', description: 'Nền hồng đào, đỏ cherry và bìa đĩa vinyl xoay — một lời mời vui nhộn cho tiệc tối.', route: '/demo/cherry-disco', tier: '199k', features: ["Vinyl xoay", "Polaroid", "Video", "Lời chúc"] },
   { id: 'lunar-promise', name: 'Lunar Promise', style: 'Celestial Romance', description: 'Vòm trời xanh đêm, ánh sao nhẹ và khung ảnh điện ảnh với bố cục lãng mạn.', route: '/demo/lunar-promise', tier: '199k', features: ["Chòm sao", "Hiệu ứng quỹ đạo", "Album", "RSVP"] },
   { id: 'silk-noir-editorial', name: 'Silk Noir Editorial', style: 'Monochrome Fashion', description: 'Ảnh đen trắng, chữ thanh mảnh và bố cục tạp chí thời trang. Quiet luxury đương đại.', route: '/demo/silk-noir-editorial', tier: '159k', features: ["Reveal ảnh", "Editorial", "Album đôi", "RSVP"] },
+  { id: 'the-wedding-journal', name: 'The Wedding Journal', style: 'Modern Wedding Magazine', description: 'Trang bìa tạp chí với masthead, số phát hành, bố cục ảnh editorial và chương chuyện tình yêu.', route: '/demo/the-wedding-journal', tier: '159k', features: ['Bìa tạp chí','Typography reveal','Album editorial','RSVP'] },
+  { id: 'sealed-with-love', name: 'Sealed with Love', style: 'Interactive Wax Envelope', description: 'Phong thư giấy ngà và con dấu sáp, chạm để mở nắp thư rồi đọc lời mời cá nhân.', route: '/demo/sealed-with-love', tier: '159k', features: ['Chạm mở dấu sáp','Phong thư tương tác','Album','RSVP'] },
+  { id: 'little-memories', name: 'Little Memories', style: 'Handmade Scrapbook', description: 'Nhật ký ảnh dán giấy, băng keo, số trang và ảnh polaroid như cuốn album làm tay.', route: '/demo/little-memories', tier: '199k', features: ['Ảnh polaroid','Băng keo giấy','Video','Lưu bút'] },
+  { id: 'afterglow-premiere', name: 'Afterglow Premiere', style: 'Cinematic Wedding Premiere', description: 'Mở đầu điện ảnh toàn màn hình, khung letterbox, bảng cảnh và album filmstrip.', route: '/demo/afterglow-premiere', tier: '199k', features: ['Cinematic reveal','Filmstrip','Video cưới','QR & lưu bút'] },
+
 ];
 
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {

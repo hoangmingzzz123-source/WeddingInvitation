@@ -422,3 +422,20 @@ export async function getPublicDemo(token: string): Promise<PublicInvitationDemo
     expiresAt: demo.expires_at ?? null, payload: demo.payload, customTemplate: demo.customTemplate ?? null,
   };
 }
+
+// Financial ledger uses the same authenticated Supabase session and admin RLS.
+export interface CustomerOrderFinance { id:string; customer_id:string|null; quoted_amount:number; due_date:string|null; created_at:string; updated_at:string }
+export interface CustomerOrderPayment { id:string; order_id:string; kind:'receipt'|'refund'; amount:number; paid_on:string; note:string; created_at:string }
+export async function listOrderFinance(session:AdminSession) {
+  const orders:CustomerOrderFinance[]=[], payments:CustomerOrderPayment[]=[];
+  // Paginate rather than accidentally undercounting the default PostgREST row limit.
+  for(let offset=0;;offset+=500){const rows=await request<CustomerOrderFinance[]>(`/rest/v1/customer_orders?select=*&order=id.asc&limit=500&offset=${offset}`,{token:session.accessToken});orders.push(...rows);if(rows.length<500)break;}
+  for(let offset=0;;offset+=500){const rows=await request<CustomerOrderPayment[]>(`/rest/v1/customer_order_payments?select=*&order=id.asc&limit=500&offset=${offset}`,{token:session.accessToken});payments.push(...rows);if(rows.length<500)break;}
+  return {orders,payments};
+}
+export async function saveOrderFinance(session:AdminSession,customerId:string,amount:number,dueDate:string|null) {
+  return request<CustomerOrderFinance[]>('/rest/v1/customer_orders?on_conflict=customer_id',{method:'POST',token:session.accessToken,prefer:'resolution=merge-duplicates,return=representation',body:JSON.stringify({customer_id:customerId,quoted_amount:amount,due_date:dueDate,updated_at:new Date().toISOString()})});
+}
+export async function createOrderPayment(session:AdminSession,payment:{id:string;order_id:string;kind:'receipt'|'refund';amount:number;paid_on:string;note:string}) {
+  return request<CustomerOrderPayment[]>('/rest/v1/customer_order_payments?on_conflict=id',{method:'POST',token:session.accessToken,prefer:'resolution=ignore-duplicates,return=representation',body:JSON.stringify(payment)});
+}

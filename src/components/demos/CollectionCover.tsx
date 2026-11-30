@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUpRight, MailOpen } from 'lucide-react';
+import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import type { TemplateDesign } from '../../data/templateDesigns';
 
 interface CollectionCoverProps {
@@ -17,29 +18,37 @@ interface CollectionCoverProps {
   showRsvp: boolean;
   disclaimer?: string;
   interactive: boolean;
+  optimizeImages?: boolean;
 }
 
-const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard']);
+const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard', 'cover-issue', 'memory-journal']);
 
 export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
-  greeting, firstSectionTarget, showRsvp, disclaimer, interactive,
+  greeting, firstSectionTarget, showRsvp, disclaimer, interactive, optimizeImages = true,
 }: CollectionCoverProps) {
   const [opened, setOpened] = useState(!design.opening || !interactive);
   const firstAction = useRef<HTMLAnchorElement>(null);
   useEffect(() => setOpened(!design.opening || !interactive), [design.layout, design.opening, interactive]);
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
   const hasSecondary = dualPhotoLayouts.has(design.layout) && secondary;
+  const mobile = optimizeImages ? weddingMobileImage(hero) : undefined;
   return (
     <section className="collection-cover" id="trang-chu" aria-label="Thiệp mời cưới" data-cover-layout={design.layout} data-motion={design.motion}>
       <div className="collection-cover__texture" aria-hidden="true" />
       <div className="collection-cover__outline" aria-hidden="true" />
       <div className="collection-cover__composition">
+        {design.layout==='cover-issue'&&<div className="issue-masthead" aria-hidden="true"><span>THE WEDDING</span><strong>JOURNAL</strong><small>VOL. 01 · SPECIAL EDITION · {dateLabel}</small></div>}
+        {design.layout==='premiere'&&<div className="premiere-timecode" aria-hidden="true"><span>● REC</span><span>01:00:00:00 &nbsp; 24 FPS</span></div>}
+        {design.layout==='memory-journal'&&<div className="journal-paper" aria-hidden="true"><span>MEMORY BOOK</span><small>PAGE 01 / ∞</small></div>}
+
         <div className="collection-cover__art">
+          {design.layout==='memory-journal'&&<><i className="journal-tape journal-tape--one" aria-hidden="true"/><i className="journal-tape journal-tape--two" aria-hidden="true"/></>}
+
           <div className="collection-cover__photo">
-            <img src={hero} alt={`Ảnh cưới minh họa của ${names[0]} và ${names[1]}`} fetchPriority="high" style={heroPosition ? { objectPosition: heroPosition } : undefined} />
+            <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới minh họa của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture>
           </div>
-          {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} alt="" decoding="async" /></div>}
+          {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} alt="" decoding="async" loading="lazy" fetchPriority="low" /></div>}
           <span className="collection-cover__mark" aria-hidden="true">{design.motif}</span>
           <span className="collection-cover__caption" aria-hidden="true">{location} / {dateLabel}</span>
           {design.layout === 'lace' && <svg className="collection-cover__bow" viewBox="0 0 160 94" aria-hidden="true">
@@ -64,14 +73,16 @@ export function CollectionCover({
       </div>
       {disclaimer && <p className="collection-cover__disclaimer">{disclaimer}</p>}
       {design.opening && interactive && (
-        <div className={`collection-opening${opened ? ' is-open' : ''}`} aria-hidden={opened}>
+        <div className={`collection-opening${opened ? ' is-open' : ''}${design.layout==='wax-letter'?' collection-opening--wax':''}`} aria-hidden={opened}>
           <div className="collection-opening__fold collection-opening__fold--one" aria-hidden="true" />
           <div className="collection-opening__fold collection-opening__fold--two" aria-hidden="true" />
           <div className="collection-opening__letter">
+            {design.layout==='wax-letter'&&<div className="wax-address" aria-hidden="true">GỬI BẠN THÂN MẾN<br/>SAVE THE DATE · {dateLabel}</div>}
+
             <span aria-hidden="true">{design.motif}</span>
             <p>THIỆP MỜI CƯỚI</p>
             <strong>{names[0]} &amp; {names[1]}</strong>
-            <button type="button" disabled={opened} onClick={() => { setOpened(true); requestAnimationFrame(() => firstAction.current?.focus({ preventScroll: true })); }}><MailOpen aria-hidden="true" /> Mở thiệp</button>
+            <button type="button" disabled={opened} onClick={() => { setOpened(true); requestAnimationFrame(() => firstAction.current?.focus({ preventScroll: true })); }}><MailOpen aria-hidden="true" /> {design.layout==='wax-letter'?'Mở dấu sáp':'Mở thiệp'}</button>
           </div>
         </div>
       )}

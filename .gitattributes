@@ -152,3 +152,6 @@ public/audio/*.mp3 -filter -diff -merge -text
 public/fonts/*.ttf -filter -diff -merge -text
 src/asset/*.png -filter -diff -merge -text
 src/asset/*.jpg -filter -diff -merge -text
+
+# WOFF2 webfont derivatives must be directly available in standard deployments.
+public/fonts/*.woff2 -filter -diff -merge -text

@@ -1,28 +1,28 @@
 /* Full Vietnamese glyph sets served locally, including real serif italics. */
 @font-face {
   font-family: "Wedding Sans";
-  src: url("/fonts/wedding-sans-regular.ttf") format("truetype");
+  src: url("/fonts/wedding-sans-regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Wedding Sans";
-  src: url("/fonts/wedding-sans-semibold.ttf") format("truetype");
+  src: url("/fonts/wedding-sans-semibold.woff2") format("woff2");
   font-style: normal;
   font-weight: 500 700;
   font-display: swap;
 }
 @font-face {
   font-family: "Wedding Serif";
-  src: url("/fonts/wedding-serif-regular.ttf") format("truetype");
+  src: url("/fonts/wedding-serif-regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Wedding Serif";
-  src: url("/fonts/wedding-serif-italic.ttf") format("truetype");
+  src: url("/fonts/wedding-serif-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 400;
   font-display: swap;
@@ -97,3 +97,7 @@
   .signature-demo .signature-footer > a { grid-column: auto; grid-row: auto; justify-self: start; }
   .signature-demo .signature-rsvp :is(input, select, textarea) { font-size: 16px !important; }
 }
+
+/* Compatibility for existing layouts that already reference Playfair Display. */
+@font-face {font-family:"Playfair Display";src:url("/fonts/wedding-serif-regular.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face {font-family:"Playfair Display";src:url("/fonts/wedding-serif-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}

@@ -56,7 +56,7 @@ export function Features() {
         >
           <h2 
             className="text-5xl md:text-6xl text-[#C29B43]"
-            style={{ fontFamily: '"Playfair Display", serif' }}
+            style={{ fontFamily: '"Wedding Serif", serif' }}
           >
             Tính Năng Nổi Bật
           </h2>

@@ -1,57 +1,20 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Button } from './ui/button';
 import { Sparkles, Heart, Play } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import { weddingTemplates } from '../data/templates';
 
+const compactQuery='(max-width: 700px), (prefers-reduced-motion: reduce)';
+const subscribeMotion=(notify:()=>void)=>{const q=window.matchMedia(compactQuery);q.addEventListener('change',notify);return()=>q.removeEventListener('change',notify);};
+const compactSnapshot=()=>window.matchMedia(compactQuery).matches;
 export function HeroSection() {
   const reduceMotion = useReducedMotion();
+  const compactMotion=useSyncExternalStore(subscribeMotion,compactSnapshot,()=>true);
   return (
     <section id="home" className="home-hero relative min-h-screen flex items-center justify-center px-4 md:px-16 pt-28 pb-16 overflow-hidden">
-      {/* Animated Background Gradient */}
-      <motion.div 
-        className="absolute inset-0 z-0"
-        animate={{
-          background: [
-            'linear-gradient(135deg, #ffffff 0%, #FFF3F3 100%)',
-            'linear-gradient(135deg, #FFF3F3 0%, #FFF4E6 100%)',
-            'linear-gradient(135deg, #FFF4E6 0%, #ffffff 100%)',
-          ],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-      />
-
-      {/* Floating Golden Particles */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-        {Array.from({ length: 20 }).map((_, i) => (
-          <motion.div
-            key={i}
-            className="absolute w-2 h-2 rounded-full bg-[#C29B43]"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              opacity: Math.random() * 0.3 + 0.1,
-            }}
-            animate={{
-              y: [0, -100, 0],
-              opacity: [0.1, 0.4, 0.1],
-              scale: [1, 1.5, 1],
-            }}
-            transition={{
-              duration: Math.random() * 10 + 10,
-              repeat: Infinity,
-              delay: Math.random() * 5,
-              ease: "easeInOut",
-            }}
-          />
-        ))}
-      </div>
-      
+      <div className="home-hero__static-background absolute inset-0 z-0" aria-hidden="true"/>
+      {!compactMotion && <div className="home-hero__particles absolute inset-0 pointer-events-none z-0" aria-hidden="true">{Array.from({length:6},(_,i)=><i key={i} style={{left:`${(i*37+13)%100}%`,top:`${(i*23+11)%100}%`,animationDelay:`${i*1.5}s`}}/>)}</div>}
       {/* Content Container */}
       <div className="home-hero__layout relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Content */}
@@ -77,7 +40,7 @@ export function HeroSection() {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="text-5xl md:text-7xl text-[#C29B43] tracking-wide"
             style={{ 
-              fontFamily: '"Playfair Display", serif',
+              fontFamily: '"Wedding Serif", serif',
               letterSpacing: '0.5px',
             }}
           >
@@ -91,7 +54,7 @@ export function HeroSection() {
               }}
               transition={{
                 duration: 4,
-                repeat: Infinity,
+                repeat: compactMotion ? 0 : Infinity,
                 ease: "easeInOut",
               }}
             >
@@ -105,7 +68,7 @@ export function HeroSection() {
             transition={{ duration: 0.8, delay: 0.15 }}
             className="text-xl md:text-2xl text-[#4A4A4A]"
             style={{ 
-              fontFamily: '"Poppins", sans-serif',
+              fontFamily: '"Wedding Sans", sans-serif',
               fontWeight: 300,
             }}
           >
@@ -127,7 +90,7 @@ export function HeroSection() {
               <Button 
                 onClick={() => document.getElementById('templates')?.scrollIntoView({ behavior: 'smooth' })}
                 className="relative bg-[#C29B43] hover:bg-[#A88434] text-white px-8 py-6 rounded-full shadow-lg overflow-hidden group"
-                style={{ fontFamily: '"Poppins", sans-serif' }}
+                style={{ fontFamily: '"Wedding Sans", sans-serif' }}
               >
                 {/* Golden Glow Effect */}
                 <motion.div
@@ -145,7 +108,7 @@ export function HeroSection() {
                   }}
                   transition={{
                     duration: 3,
-                    repeat: Infinity,
+                    repeat: compactMotion ? 0 : Infinity,
                     ease: "linear",
                   }}
                 />
@@ -169,7 +132,7 @@ export function HeroSection() {
                 }}
                 variant="outline"
                 className="border-2 border-[#C29B43] text-[#C29B43] hover:bg-[#C29B43] hover:text-white px-8 py-6 rounded-full transition-all group"
-                style={{ fontFamily: '"Poppins", sans-serif' }}
+                style={{ fontFamily: '"Wedding Sans", sans-serif' }}
               >
                 <Play className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
                 Xem Video Demo
@@ -228,7 +191,7 @@ export function HeroSection() {
             }}
             transition={{
               duration: 6,
-              repeat: Infinity,
+              repeat: compactMotion ? 0 : Infinity,
               ease: "easeInOut",
             }}
             className="home-hero__card relative z-10"
@@ -243,7 +206,7 @@ export function HeroSection() {
                 }}
                 transition={{
                   duration: 4,
-                  repeat: Infinity,
+                  repeat: compactMotion ? 0 : Infinity,
                   ease: "easeInOut",
                 }}
               />
@@ -269,7 +232,7 @@ export function HeroSection() {
             }}
             transition={{
               duration: 5,
-              repeat: Infinity,
+              repeat: compactMotion ? 0 : Infinity,
               ease: "easeInOut",
             }}
           />
@@ -280,7 +243,7 @@ export function HeroSection() {
             }}
             transition={{
               duration: 6,
-              repeat: Infinity,
+              repeat: compactMotion ? 0 : Infinity,
               ease: "easeInOut",
             }}
           />

@@ -64,7 +64,7 @@ export function Testimonials() {
         >
           <h2 
             className="text-5xl md:text-6xl text-[#C29B43]"
-            style={{ fontFamily: '"Playfair Display", serif' }}
+            style={{ fontFamily: '"Wedding Serif", serif' }}
           >
             Khách Hàng Nói Gì Về Chúng Tôi
           </h2>

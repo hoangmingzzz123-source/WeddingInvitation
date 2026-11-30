@@ -90,3 +90,10 @@ $job$);
 ```
 
 Worker lấy một hồ sơ mỗi lượt, sử dụng lease và ID Drive được giữ trong DB khi retry. Ảnh gốc đã nhận được giữ nguyên để đối chiếu. Phiên bỏ dở hết hạn sau 24 giờ. Tệp đã tải một phần chỉ được thu gom khi worker chạy, sau thời gian chờ để token upload hết hạn. Với yêu cầu xóa dữ liệu, xác minh mã yêu cầu, thu hồi link demo, xóa bản gốc, bản web và ZIP theo tiền tố UUID trong ba bucket, xóa folder Drive theo ID, rồi xóa hồ sơ theo quy trình của chủ website. Link ảnh đã ký chỉ có hiệu lực ngắn và hết hạn theo thời hạn của demo.
+
+
+## Order progress & revenue (Update-UI)
+
+Run `supabase/migrations/202611300001_order_finance.sql` in the existing project's SQL Editor after the preceding migrations. It creates two new admin-only tables (`customer_orders`, `customer_order_payments`) and a refund validation trigger; no existing record is changed or removed. The CRM continues to work if this migration has not been applied; finance controls remain disabled with an explanatory notice. No secret or service-role key belongs in the client.
+
+In Admin → Đơn hàng & doanh thu, select a customer, enter the actual agreed quote and handover deadline, and save. Record receipts and refunds only after they actually happen. The selected month's total uses transaction dates, not quote dates or package prices. Outstanding balances cover confirmed/completed orders and account for receipts/refunds across all months. Payment history is append-only; corrections use an appropriate refund entry, not silent deletion. Deleting a customer detaches their order instead of erasing the financial ledger.

@@ -12,7 +12,7 @@ const files = [
 ];
 // File existence alone cannot detect an unhydrated Git LFS checkout.
 const mediaFiles = [...walk('public'), ...walk('src/asset')]
-  .filter(path => /\.(webp|png|jpe?g|ttf|mp3)$/i.test(path));
+  .filter(path => /\.(webp|png|jpe?g|ttf|woff2|mp3)$/i.test(path));
 for (const file of mediaFiles) {
   const data = readFileSync(file);
   assert(!data.subarray(0, 64).toString().startsWith('version https://git-lfs.github.com/spec/v1'),
@@ -52,6 +52,8 @@ for (const id of ['sen-ngoc','hy-su-do-son','pho-hoi']) {
 const internalTemplateIds = [...catalogue.matchAll(/route: '\/demo\/([^']+)'/g)]
   .map(([, id]) => id);
 const designs = readFileSync('src/data/templateDesigns.ts', 'utf8');
+const responsive = readFileSync('src/data/responsiveWeddingImages.ts','utf8');
+for (const [src] of responsive.matchAll(/\/images\/mobile\/[\w-]+\.webp/g)) assert(existsSync(`public${src}`), `Missing responsive image ${src}`);
 const profiles = [...designs.matchAll(/^\s*'([^']+)': design\('([^']+)'/gm)];
 assert.equal(profiles.length, internalTemplateIds.length, 'Every template needs a design profile');
 assert.equal(new Set(profiles.map(([, , layout]) => layout)).size, profiles.length, 'Cover layouts must be distinct');

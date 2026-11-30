@@ -11,3 +11,5 @@ The CSS family aliases are `Wedding Sans` and `Wedding Serif`. The original name
 
 Sources: https://fonts.google.com/specimen/Be+Vietnam+Pro and https://fonts.google.com/specimen/Playfair+Display.
 Both fonts use the SIL Open Font License 1.1. Full licenses are included alongside the fonts.
+
+WOFF2 versions use lossless webfont compression of the same licensed glyph data and are the primary browser assets. The original TTF files are retained.

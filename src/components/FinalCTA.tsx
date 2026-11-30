@@ -78,7 +78,7 @@ export function FinalCTA() {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="text-5xl md:text-7xl text-[#C29B43]"
           style={{ 
-            fontFamily: '"Playfair Display", serif',
+            fontFamily: '"Wedding Serif", serif',
           }}
         >
           <motion.span
@@ -167,7 +167,7 @@ export function FinalCTA() {
                   <Button
                     onClick={openOptions}
                     className="bg-[#C29B43] hover:bg-[#A88434] text-white px-10 py-7 rounded-full shadow-2xl text-lg transition-all"
-                    style={{ fontFamily: '"Poppins", sans-serif' }}
+                    style={{ fontFamily: '"Wedding Sans", sans-serif' }}
                   >
                     Bắt Đầu Tạo Thiệp Ngay
                     <ArrowRight className="w-5 h-5 ml-2" />
@@ -185,7 +185,7 @@ export function FinalCTA() {
               onClick={() => window.open('https://www.facebook.com/profile.php?id=61585450214107', '_blank', 'noopener,noreferrer')}
               variant="outline"
               className="border-2 border-[#C29B43] text-[#C29B43] hover:bg-[#C29B43] hover:text-white px-10 py-7 rounded-full text-lg transition-all"
-              style={{ fontFamily: '"Poppins", sans-serif' }}
+              style={{ fontFamily: '"Wedding Sans", sans-serif' }}
             >
               Liên Hệ Tư Vấn
             </Button>

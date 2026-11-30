@@ -535,6 +535,7 @@ export function SignatureDemo({
           ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
           : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined}
         interactive={!staticExport && (!embedded || startMusicOnFirstInteraction)}
+        optimizeImages={!staticExport}
       />
 
       {!premium && customization?.mainPhoto && (

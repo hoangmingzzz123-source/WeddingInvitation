@@ -30,6 +30,8 @@ import {
   X,
 } from 'lucide-react';
 import { navigateTo } from '../../Router';
+import { PreviewInspector } from '../PreviewInspector';
+import { OrderDashboard } from './OrderDashboard';
 import { weddingTemplates } from '../../data/templates';
 import { weddingPackages } from '../../data/packages';
 import { isSupportedWeddingMusicUrl, weddingMusicTracks, weddingMusicUrlForTrack } from '../../data/weddingMusic';
@@ -571,7 +573,9 @@ function AdminStudioEditor({
        </div>
        <aside className="admin-studio-editor__preview" aria-label="Xem trước trực tiếp">
          <div><span><i /> Preview trực tiếp</span><small>{previewLabel}</small></div>
-         {preview}
+         <PreviewInspector values={{...customer,theme:config.theme,fontStyle:config.fontStyle}} allowFont={config.packageTier!=='109k'} customFrame={customTemplates.some(t=>t.id===customer.selectedTemplateId)}
+          onCommit={patch=>{const {theme,fontStyle,...fields}=patch;for(const [key,value] of Object.entries(fields)) if(typeof value==='string')onCustomerChange(key as Parameters<typeof onCustomerChange>[0],value);onConfigChange({...config,...(theme?{theme:theme as InvitationStudioConfig['theme']}:{}),...(fontStyle?{fontStyle:fontStyle as InvitationStudioConfig['fontStyle']}:{})});}}
+          photoTools={<button type="button" onClick={()=>setStep(6)}>Chọn / đổi ảnh trong thư viện ảnh</button>}>{preview}</PreviewInspector>
        </aside>
       </div>
       <footer className="admin-studio-editor__actions">
@@ -1793,6 +1797,7 @@ export function AdminDashboardPage() {
           <button type="button" className={activeSection === "overview" ? "is-active" : ""} onClick={() => { setActiveSection("overview"); window.scrollTo({top:0,behavior:"smooth"}); }}><LayoutDashboard aria-hidden="true" /> Tổng quan</button>
           <button type="button" className={activeSection === "customers" ? "is-active" : ""} onClick={() => { setActiveSection("customers"); document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:"smooth"}); }}><Users aria-hidden="true" /> Khách hàng</button>
           <button type="button" className={activeSection === "demos" ? "is-active" : ""} onClick={() => { setActiveSection("demos"); document.querySelector('.admin-demo-panel')?.scrollIntoView({behavior:"smooth"}); }}><WandSparkles aria-hidden="true" /> Demo khách</button>
+          <button type="button" onClick={() => document.getElementById('order-dashboard')?.scrollIntoView({behavior:'smooth'})}><FileArchive aria-hidden="true" /> Đơn hàng & doanh thu</button>
           <button type="button" onClick={() => navigateTo('/admin/guide')}><BookOpen aria-hidden="true" /> Hướng dẫn sử dụng</button>
         </nav>
         <div className="admin-sidebar__profile">
@@ -1818,6 +1823,7 @@ export function AdminDashboardPage() {
           {([{id:'all',label:'Tổng khách hàng',value:stats.total,icon:Users},{id:'waiting',label:'Đang tư vấn',value:stats.waiting,icon:UserRound},{id:'demo_ready',label:'Đang xem demo',value:stats.demos,icon:WandSparkles},{id:'finished',label:'Đã xác nhận',value:stats.confirmed,icon:FileArchive}] as const).map(item => <article key={item.id} className={statusFilter === item.id ? 'is-selected' : ''}><button type="button" aria-pressed={statusFilter === item.id} onClick={() => { setStatusFilter(item.id); setActiveSection('customers'); }}><span><item.icon/></span><div><small>{item.label}</small><strong>{item.value}</strong></div><ArrowRight className="admin-stat-arrow"/></button></article>)}
         </section>
 
+        {session&&<OrderDashboard customers={customers} demos={demos} session={session} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
         <section className="admin-workspace">
           <div className="admin-customer-list">
             <div className="admin-panel-heading"><div><p>CRM khách hàng</p><h2>Danh sách yêu cầu</h2></div><span>{filteredCustomers.length}</span></div>

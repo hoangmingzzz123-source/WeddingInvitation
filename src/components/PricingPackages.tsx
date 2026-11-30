@@ -25,7 +25,7 @@ export function PricingPackages() {
         >
           <h2 
             className="text-5xl md:text-6xl text-[#C29B43]"
-            style={{ fontFamily: '"Playfair Display", serif' }}
+            style={{ fontFamily: '"Wedding Serif", serif' }}
           >
             Gói Thiệp Cưới
           </h2>
@@ -81,7 +81,7 @@ export function PricingPackages() {
                 {/* Package Name */}
                 <h3 
                   className="text-3xl text-center mb-2 text-[#1A1A1A]"
-                  style={{ fontFamily: '"Cormorant Garamond", serif' }}
+                  style={{ fontFamily: '"Wedding Serif", serif' }}
                 >
                   {pkg.name}
                 </h3>
