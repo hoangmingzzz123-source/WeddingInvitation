@@ -7981,9 +7981,7 @@ body {
 .home-video-modal__header h2 { font-weight: 600; }
 .home-video-modal__header button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: rgba(255,255,255,.13); }
 .home-video-modal__header button svg { width: 1.35rem; }
-.home-video-modal iframe { width: 100%; height: auto; aspect-ratio: 16 / 9; border: 0; background: black; }
-.home-video-modal > a { color: #f3d494; font-size: .84rem; text-align: center; text-decoration: underline; }
+.home-video-modal video { width: 100%; height: auto; max-height: 72dvh; object-fit: contain; background: black; }
 @media (max-width: 767px) {
   .home-video-modal { width: min(92vw, 28rem); }
-  .home-video-modal iframe { aspect-ratio: 9 / 16; max-height: 70dvh; }
 }

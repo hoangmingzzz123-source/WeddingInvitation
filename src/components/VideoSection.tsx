@@ -1,39 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { Play, X } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
-import { HERO_IMAGES } from '../utils/imageConstants';
-
-const desktopVideoUrl = 'https://youtube.com/shorts/1Klof84DNic?si=498FWUmZT18akGNI';
-const mobileVideoUrl = 'https://youtube.com/shorts/1Klof84DNic?si=498FWUmZT18akGNI';
-
-function youtubeEmbedUrl(value: string) {
-  const url = new URL(value);
-  const videoId = url.pathname.match(/\/(?:shorts|embed)\/([\w-]+)/)?.[1] ?? url.searchParams.get('v');
-  if (!videoId || !/^[\w-]{11}$/.test(videoId)) return '';
-  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`;
-}
+import introVideo from '../asset/WeddingInvitationMP_Intro.mp4';
+import videoCover from '../asset/videoCover.png';
 
 export function VideoSection() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(
-    () => window.matchMedia('(max-width: 767px)').matches,
-  );
-
-  useEffect(() => {
-    const viewport = window.matchMedia('(max-width: 767px)');
-    const updateViewport = () => setIsMobileViewport(viewport.matches);
-    updateViewport();
-    viewport.addEventListener('change', updateViewport);
-    window.addEventListener('resize', updateViewport);
-    return () => {
-      viewport.removeEventListener('change', updateViewport);
-      window.removeEventListener('resize', updateViewport);
-    };
-  }, []);
-
-  const embedUrl = youtubeEmbedUrl(isMobileViewport ? mobileVideoUrl : desktopVideoUrl);
 
   return (
     <section className="home-video relative py-24 px-4 md:px-16 bg-gradient-to-b from-[#FAF7F2] to-white overflow-hidden">
@@ -68,7 +42,7 @@ export function VideoSection() {
         >
           {/* Thumbnail */}
           <ImageWithFallback
-            src={HERO_IMAGES.banner}
+            src={videoCover}
             alt="Video Preview"
             className="w-full h-full object-cover"
           />
@@ -119,15 +93,16 @@ export function VideoSection() {
                   <button type="button" aria-label="Đóng video"><X aria-hidden="true" /></button>
                 </Dialog.Close>
               </div>
-              <Dialog.Description className="visually-hidden">Xem video giới thiệu hoặc mở trực tiếp trên YouTube.</Dialog.Description>
-              <iframe
-                src={embedUrl}
+              <Dialog.Description className="visually-hidden">Video giới thiệu thiệp cưới online.</Dialog.Description>
+              <video
+                src={introVideo}
                 title="Video giới thiệu thiệp cưới online"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
+                poster={videoCover}
+                autoPlay
+                controls
+                playsInline
+                preload="metadata"
               />
-              <a href={isMobileViewport ? mobileVideoUrl : desktopVideoUrl} target="_blank" rel="noopener noreferrer">Không phát được? Mở trên YouTube</a>
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
