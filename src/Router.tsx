@@ -17,6 +17,7 @@ function updateMeta(selector: string, attribute: string, value: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute(attribute, value);
 }
 
+const PoliciesPage = lazy(() => import('./components/PoliciesPage').then((module) => ({ default: module.PoliciesPage })));
 const HomePage = lazy(() => import('./components/HomePage').then((module) => ({ default: module.HomePage })));
 const TemplatesPage = lazy(() => import('./components/TemplatesPage').then((module) => ({ default: module.TemplatesPage })));
 const FeaturesPage = lazy(() => import('./components/FeaturesPage').then((module) => ({ default: module.FeaturesPage })));
@@ -109,6 +110,9 @@ export function Router() {
 
     if (currentRoute === '/') {
       title = 'Wedding Invitation MP | Thiệp cưới online';
+    } else if (['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)) {
+      title = `${currentRoute === '/dieu-khoan' ? 'Điều khoản sử dụng' : currentRoute === '/chinh-sach-bao-mat' ? 'Chính sách bảo mật' : 'Thanh toán & hỗ trợ'} | Wedding Invitation MP`;
+      description = 'Thông tin dịch vụ, quyền riêng tư, thanh toán và hỗ trợ của Wedding Invitation MP.';
     } else if (currentRoute === '/templates') {
       title = 'Thư viện mẫu thiệp cưới | Wedding Invitation MP';
       description = `Khám phá ${weddingTemplates.length} mẫu thiệp cưới online hiện đại, responsive và giàu tương tác.`;
@@ -157,6 +161,7 @@ export function Router() {
     updateMeta('meta[name="twitter:title"]', 'content', title);
     updateMeta('meta[name="twitter:description"]', 'content', description);
     const isIndexableRoute = currentRoute === '/'
+      || ['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)
       || currentRoute === '/templates'
       || currentRoute === '/tinh-nang'
       || currentRoute === '/tao-thiep'
@@ -177,6 +182,9 @@ export function Router() {
 
   const routes: Record<string, ReactNode> = {
     '/': <HomePage />,
+    '/dieu-khoan': <PoliciesPage path="/dieu-khoan" />,
+    '/chinh-sach-bao-mat': <PoliciesPage path="/chinh-sach-bao-mat" />,
+    '/chinh-sach-dich-vu': <PoliciesPage path="/chinh-sach-dich-vu" />,
     '/templates': <TemplatesPage key={locationKey} />,
     '/tinh-nang': <FeaturesPage />,
     '/tao-thiep': new URLSearchParams(window.location.search).get('template') === REAL_WEDDING_TEMPLATE_ID

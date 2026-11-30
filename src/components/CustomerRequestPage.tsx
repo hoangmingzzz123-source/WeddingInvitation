@@ -211,7 +211,7 @@ export function CustomerRequestPage() {
           {submitting ? <LoaderCircle className="is-spinning" aria-hidden="true" /> : <Send aria-hidden="true" />}
           {submitting ? 'Đang gửi...' : draft ? 'Tiếp tục gửi ảnh' : 'Gửi yêu cầu tạo demo'}
         </button>
-        <small>Bằng việc gửi form, bạn đồng ý để Wedding Invitation MP liên hệ về yêu cầu này.</small>
+        <small>Bằng việc gửi form, bạn đồng ý để Wedding Invitation MP liên hệ về yêu cầu này. Xem <a href="/dieu-khoan" target="_blank" rel="noopener noreferrer">Điều khoản sử dụng</a> và <a href="/chinh-sach-bao-mat" target="_blank" rel="noopener noreferrer">Chính sách bảo mật</a>.</small>
       </form>
     </main>
   );

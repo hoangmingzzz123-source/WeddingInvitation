@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
   CalendarDays,
@@ -12,11 +12,13 @@ import {
 } from 'lucide-react';
 import { CollectionCover } from './CollectionCover';
 import { getTemplateDesign } from '../../data/templateDesigns';
-import { MusicPlayer } from '../MusicPlayer';
+import { InvitationMusic } from './InvitationMusic';
+import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, InvitationRsvp, SectionIntro } from './InvitationSections';
+import { weddingMusicTracks, isSupportedWeddingMusicUrl } from '../../data/weddingMusic';
 import { weddingTemplates, type TemplateTier } from '../../data/templates';
 import type { InvitationHiddenSection } from '../../types/admin';
 import { isGroomInvitationSide, orderedInvitationNames, currentInvitationSide } from '../../utils/invitationSide';
-import { buildVietQrUrl, isValidWeddingQrAccount, type WeddingQrAccount, type WeddingQrAccounts } from '../../data/vietQr';
+import { type WeddingQrAccount, type WeddingQrAccounts } from '../../data/vietQr';
 import {
   VIETNAM_WEDDING_THEMES,
   type VietnamWeddingTheme,
@@ -304,112 +306,6 @@ function SmallLabel({ children }: { children: string }) {
   return <p className="signature-eyebrow">{children}</p>;
 }
 
-function GuestBook({
-  couple,
-  initialWishes = [],
-  onSubmit,
-}: {
-  couple: string;
-  initialWishes?: SignatureWishEntry[];
-  onSubmit?: (payload: SignatureWishPayload) => void | Promise<void>;
-}) {
-  const [name, setName] = useState('');
-  const [note, setNote] = useState('');
-  const [notes, setNotes] = useState<Array<SignatureWishEntry | SignatureWishPayload>>(() => initialWishes.length
-    ? initialWishes
-    : onSubmit ? [] : [{ name: 'Bạn bè', message: 'Chúc hai bạn mãi hạnh phúc nhé!' }]);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
-
-  const addNote = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!name.trim() || !note.trim() || submitting) return;
-    const wish = { name: name.trim(), message: note.trim(), side: currentInvitationSide() };
-    setSubmitting(true);
-    setError('');
-    try {
-      await onSubmit?.(wish);
-      setNotes((current) => [{ ...wish, id: crypto.randomUUID(), submittedAt: new Date().toISOString() }, ...current]);
-      setName('');
-      setNote('');
-    } catch {
-      setError('Chưa gửi được lời chúc. Vui lòng thử lại.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="signature-guestbook">
-      <div className="signature-guestbook__heading">
-        <MessageCircleHeart aria-hidden="true" />
-        <div><h3>Sổ lưu bút</h3><p>Gửi một lời chúc đến {couple}</p></div>
-      </div>
-      <form onSubmit={addNote}>
-        <label className="visually-hidden" htmlFor="signature-guestbook-name">Tên của bạn</label>
-        <input id="signature-guestbook-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Tên của bạn" maxLength={80} required />
-        <label className="visually-hidden" htmlFor="signature-guestbook-note">Lời chúc</label>
-        <textarea id="signature-guestbook-note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Viết lời chúc của bạn..." maxLength={500} required />
-        <button type="submit" disabled={submitting}>{submitting ? '...' : 'Gửi'}</button>
-      </form>
-      {error && <p className="signature-guestbook__error" role="alert">{error}</p>}
-      <ul aria-label="Danh sách lời chúc">{notes.map((item, index) => (
-        <li key={'id' in item ? item.id : `${item.name}-${item.message}-${index}`}>
-          <span aria-hidden="true">{['🤍', '✨', '🌿'][index % 3]}</span>
-          <span>
-            <strong>{item.name}</strong>
-            {item.message}
-            {item.side && <small>{item.side === 'groom' ? 'Nhà trai' : 'Nhà gái'}</small>}
-            {'submittedAt' in item && <time>{new Date(item.submittedAt).toLocaleString('vi-VN')}</time>}
-          </span>
-        </li>
-      ))}</ul>
-    </div>
-  );
-}
-
-function DemoQrImage({ account, failed, onError }: { account?: WeddingQrAccount; failed: boolean; onError: () => void }) {
-  const qrUrl = isValidWeddingQrAccount(account) ? buildVietQrUrl(account) : '';
-
-  return (
-    <div className="signature-qr" aria-label={qrUrl && !failed ? 'Mã QR chuyển khoản' : 'Mã QR minh họa'}>
-      {qrUrl && !failed
-        ? <img src={qrUrl} alt="Mã QR chuyển khoản qua VietQR" loading="lazy" onError={onError} />
-        : <svg viewBox="0 0 100 100" role="img" aria-hidden="true">
-          <rect width="100" height="100" rx="5" fill="white" />
-          <path d="M6 6h30v30H6zM12 12v18h18V12zM64 6h30v30H64zM70 12v18h18V12zM6 64h30v30H6zM12 70v18h18V70z" fill="currentColor" fillRule="evenodd" />
-          <path d="M44 8h8v8h-8zM48 22h12v8H48zM42 40h8v8h-8zM56 40h8v8h-8zM72 42h8v8h-8zM40 56h10v8H40zM56 54h8v12h-8zM70 58h10v8H70zM88 46h8v8h-8zM42 74h8v8h-8zM56 72h8v8h-8zM70 72h8v8h-8zM84 82h12v10H84zM54 88h10v8H54z" fill="currentColor" />
-        </svg>}
-    </div>
-  );
-}
-
-function SignatureGiftCard({ account, title }: { account?: WeddingQrAccount; title: string }) {
-  const hasAccountDetails = Boolean(account && (account.bankName || account.accountNumber || account.accountName));
-  const isConfigured = isValidWeddingQrAccount(account);
-  const [qrFailed, setQrFailed] = useState(false);
-  const qrUrl = isConfigured ? buildVietQrUrl(account) : '';
-  useEffect(() => setQrFailed(false), [qrUrl]);
-  return (
-    <div className="signature-gift-card">
-      <SmallLabel>A LITTLE WISH</SmallLabel>
-      <h2>Gửi lời chúc &amp; mừng cưới</h2>
-      <p>{title}</p>
-      <DemoQrImage account={account} failed={qrFailed} onError={() => setQrFailed(true)} />
-      {hasAccountDetails && (!isConfigured || qrFailed) && <dl className="signature-gift-card__account">
-        {account?.bankName && <div><dt>Ngân hàng</dt><dd>{account.bankName}</dd></div>}
-        {account?.accountNumber && <div><dt>Số tài khoản</dt><dd>{account.accountNumber}</dd></div>}
-        {account?.accountName && <div><dt>Chủ tài khoản</dt><dd>{account.accountName}</dd></div>}
-      </dl>}
-      <span className="signature-demo-note">{isConfigured
-        ? 'VietQR · Kiểm tra thông tin trước khi chuyển khoản'
-        : hasAccountDetails
-          ? 'QR demo không quét được · vui lòng dùng thông tin tài khoản'
-          : 'QR DEMO · KHÔNG DÙNG ĐỂ CHUYỂN KHOẢN'}</span>
-    </div>
-  );
-}
-
 function replyDeadline(dateValue: string) {
   const deadline = new Date(`${dateValue}T00:00:00`);
   deadline.setDate(deadline.getDate() - 14);
@@ -485,11 +381,8 @@ export function SignatureDemo({
     gallery: customization?.gallery?.length ? customization.gallery : photos.gallery,
   };
   const designRef = useRef<HTMLElement>(null);
-  const [submitted, setSubmitted] = useState(existingSubmitted);
-  const [isSubmittingRsvp, setIsSubmittingRsvp] = useState(false);
-  const [rsvpError, setRsvpError] = useState('');
-  const [lightbox, setLightbox] = useState<number | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const albumPhotos = demo.gallery.map((src, index) => ({ src, position: customization?.galleryPositions?.[index] }));
   const mapAddress = customization?.receptionAddress || demo.address || demo.venue;
   const mapQuery = encodeURIComponent([mapAddress, demo.city].filter(Boolean).join(', '));
   const videoLink = safeHttpsUrl(customization?.videoLink);
@@ -512,11 +405,6 @@ export function SignatureDemo({
           { key: 'bride', title: 'Mã mừng cưới nhà gái', account: customization.qrAccounts?.bride },
         ]
       : [{ key: 'shared', title: 'Mã mừng cưới dùng chung', account: customization?.qrAccounts?.shared }];
-  const visibleExtraCount = Number(diamond && isSectionVisible('video'))
-    + Number(diamond && isSectionVisible('qr'))
-    + Number(diamond && isSectionVisible('guestbook'));
-  const visibleVideoQrCount = Number(diamond && isSectionVisible('video'))
-    + Number(diamond && isSectionVisible('qr'));
   const firstSectionTarget = premium && isSectionVisible('story') ? '#cau-chuyen'
     : isSectionVisible('events') ? '#su-kien'
       : isSectionVisible('album') ? '#album'
@@ -547,14 +435,11 @@ export function SignatureDemo({
     embedded ? 'signature-demo--embedded' : '',
   ].filter(Boolean).join(' ');
 
-  useEffect(() => {
-    setSubmitted(existingSubmitted);
-  }, [existingSubmitted]);
 
   useEffect(() => {
     const root = designRef.current;
     if (!root || staticExport || (embedded && !startMusicOnFirstInteraction) || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const sections = [...root.querySelectorAll<HTMLElement>('.signature-story__copy, .signature-story__photo, .signature-event-card, .signature-gallery__grid button, .signature-venue > div, .signature-extras > div')];
+    const sections = [...root.querySelectorAll<HTMLElement>('.signature-story__copy, .signature-story__photo, .signature-event-card, .experience-heading, .experience-album__grid button, .signature-venue > div, .experience-film__screen, .experience-gift-card, .experience-wishes__composer, .experience-wishes__ledger, .experience-rsvp__form')];
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -563,7 +448,8 @@ export function SignatureDemo({
         }
       });
     }, { threshold: .09, rootMargin: '0px 0px 50px 0px' });
-    sections.forEach(section => {
+    sections.forEach((section, index) => {
+      section.style.setProperty('--entrance-delay', `${(index % 3) * 70}ms`);
       // Keep above-the-fold content visible; animations only enhance later sections.
       if (section.getBoundingClientRect().top < window.innerHeight + 50) return;
       section.classList.add('collection-reveal-ready');
@@ -577,37 +463,41 @@ export function SignatureDemo({
   }, [id, staticExport, embedded, startMusicOnFirstInteraction]);
 
 
-  const submitRsvp = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isSubmittingRsvp) return;
-    const formData = new FormData(event.currentTarget);
-    const attending = formData.get('attending') === 'no' ? 'no' : 'yes';
-    setIsSubmittingRsvp(true);
-    setRsvpError('');
-    try {
-      await onRsvpSubmit?.({
-        name: guestName || String(formData.get('name') || '').trim(),
-        attending,
-        guestCount: attending === 'yes' ? Number(formData.get('guests') || 1) : 0,
-        email: String(formData.get('email') || '').trim(),
-        message: String(formData.get('message') || '').trim(),
-        answers: {
-          ...(rsvpQuestions.includes('transport') ? { transport: String(formData.get('transport') || '') } : {}),
-          ...(rsvpQuestions.includes('meal') ? { meal: String(formData.get('meal') || '') } : {}),
-        },
-        side: currentInvitationSide(),
-      });
-      setSubmitted(true);
-    } catch {
-      setRsvpError('Chưa gửi được lời hồi đáp. Vui lòng thử lại.');
-    } finally {
-      setIsSubmittingRsvp(false);
-    }
-  };
+  const track = customization?.musicUrl && premium && (weddingMusicTracks.some(item => item.url === customization.musicUrl) || isSupportedWeddingMusicUrl(customization.musicUrl))
+    ? customization.musicUrl
+    : weddingMusicTracks[['romantic','editorial','heritage','botanical'].includes(design.family) ? 0 : 1].url;
+
+  // One delegated interaction layer: the shared animation profile determines
+  // the tactile feedback while leaving form submissions and links untouched.
+  useEffect(() => {
+    const root = designRef.current;
+    if (!root || staticExport || (embedded && !showMusicPlayer) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLElement>('button, .collection-cover__actions a, .signature-venue__actions a');
+      if (!button || button.matches(':disabled') || !root.contains(button)) return;
+      if (button.closest('.invitation-music__panel')) return;
+      const rect = button.getBoundingClientRect();
+      const feedback = document.createElement('span');
+      feedback.className = 'invitation-click-feedback';
+      feedback.setAttribute('aria-hidden', 'true');
+      // position in viewport, so overflow-hidden cards never clip the accent
+      feedback.style.left = `${event.clientX || rect.left + rect.width / 2}px`;
+      feedback.style.top = `${event.clientY || rect.top + rect.height / 2}px`;
+      feedback.style.setProperty('--feedback-color', getComputedStyle(root).getPropertyValue('--sig-accent').trim());
+      feedback.dataset.motion = design.motion;
+      feedback.textContent = design.family === 'romantic' || design.family === 'playful' ? '♡' : design.family === 'heritage' ? '✧' : '✦';
+      document.body.appendChild(feedback);
+      feedback.addEventListener('animationend', () => feedback.remove(), { once: true });
+      window.setTimeout(() => feedback.remove(), 1000);
+    };
+    root.addEventListener('click', onClick);
+    return () => root.removeEventListener('click', onClick);
+  }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family]);
 
   return (
-    <main ref={designRef} className={appearanceClasses} style={designStyle} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface}>
-      {(!embedded || showMusicPlayer) && <MusicPlayer autoPlay={false} startOnFirstInteraction={startMusicOnFirstInteraction} showVolumeControl={diamond} allowCustomMusic={premium} musicUrl={premium ? customization?.musicUrl : undefined} />}
+    <main ref={designRef} className={appearanceClasses} style={designStyle} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion}>
+      {(!embedded || showMusicPlayer || staticExport) && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={!embedded || startMusicOnFirstInteraction} staticExport={staticExport} pausedForVideo={videoPlaying} root={designRef} />}
 
       <nav className="signature-nav" aria-label="Điều hướng thiệp cưới">
         <a className="signature-nav__monogram" href="#trang-chu" aria-label={`Đầu thiệp ${orderedHeaderMonogramText || couple}`}>
@@ -668,11 +558,7 @@ export function SignatureDemo({
       )}
 
       {isSectionVisible('events') && <section className="signature-events" id="su-kien" aria-labelledby="signature-events-title">
-        <header className="signature-section-heading">
-          <SmallLabel>SAVE THE DATE</SmallLabel>
-          <h2 id="signature-events-title">Hẹn gặp bạn trong ngày vui</h2>
-          <p>Một ngày thật đẹp sẽ trọn vẹn hơn khi có bạn ở bên.</p>
-        </header>
+        <SectionIntro id="signature-events-title" kicker="SAVE THE DATE / 02" title="Hẹn gặp bạn trong ngày vui" subtitle="Một ngày thật đẹp sẽ trọn vẹn hơn khi có bạn ở bên." design={design} />
         <div className="signature-event-grid">
           <article className="signature-event-card signature-event-card--primary">
             <span className="signature-event-card__number">01 / CEREMONY</span>
@@ -680,7 +566,7 @@ export function SignatureDemo({
             <h3>{ceremonyTitle}</h3>
             <p>{customization?.ceremonyDateLabel || demo.dateLabel}</p>
             <span><Clock3 aria-hidden="true" /> {customization?.timeLabel ? `${customization.timeLabel}: ` : ''}{customization?.ceremonyTime || demo.time}</span>
-            <span><MapPin aria-hidden="true" /> {demo.venue}</span>
+            <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue}</span>
           </article>
           <article className="signature-event-card">
             <span className="signature-event-card__number">02 / RECEPTION</span>
@@ -688,7 +574,7 @@ export function SignatureDemo({
             <h3>{receptionTitle}</h3>
             <p>{customization?.receptionDateLabel || demo.dateLabel}</p>
             <span><Clock3 aria-hidden="true" /> {customization?.receptionTime || demo.time} · Đón khách</span>
-            <span><MapPin aria-hidden="true" /> {demo.venue}</span>
+            <span><MapPin aria-hidden="true" /> {customization?.receptionAddress || demo.venue}</span>
           </article>
         </div>
       </section>}
@@ -730,48 +616,11 @@ export function SignatureDemo({
         </section>
       )}
 
-      {isSectionVisible('album') && <section className="signature-gallery" id="album" aria-labelledby="signature-gallery-title">
-        <header className="signature-section-heading">
-          <SmallLabel>THE ALBUM</SmallLabel>
-          <h2 id="signature-gallery-title">{customization?.albumTitle || 'Những khoảnh khắc thương'}</h2>
-          <p>{diamond ? 'Một album mở rộng để lưu giữ trọn vẹn câu chuyện của chúng mình.' : 'Một vài khung hình yêu thích trước ngày chung đôi.'}</p>
-        </header>
-        <div className="signature-gallery__grid">
-          {demo.gallery.map((src, index) => (
-            <button key={src} type="button" onClick={() => setLightbox(index)} aria-label={`Phóng to ảnh ${index + 1}`}>
-              <img src={src} alt={`Khoảnh khắc ${index + 1} của ${couple}`} loading="lazy" style={customization?.galleryPositions?.[index] ? { objectPosition: customization.galleryPositions[index] } : undefined} />
-              <span>0{index + 1}</span>
-            </button>
-          ))}
-        </div>
-      </section>}
-
-      {diamond && visibleExtraCount > 0 && (
-        <section className={`signature-extras${visibleVideoQrCount === 1 ? ' signature-extras--single-feature' : ''}`} aria-label="Tính năng cao cấp">
-          {isSectionVisible('video') && <div className="signature-video-card">
-            {videoPlaying && videoLink
-              ? youtubeId
-                ? <iframe
-                  className="signature-video-card__player"
-                  src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0`}
-                  title="Video cưới"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                />
-                : <video className="signature-video-card__player" src={videoLink} controls autoPlay playsInline aria-label="Video cưới" />
-              : <>
-                <img src={customization?.videoBackground || demo.gallery[2] || demo.gallery[0] || demo.hero} alt="Ảnh bìa video cưới" loading="lazy" style={customization?.videoBackgroundPosition ? { objectPosition: customization.videoBackgroundPosition } : customization?.galleryPositions?.[2] ? { objectPosition: customization.galleryPositions[2] } : undefined} />
-                {videoLink
-                  ? <button className="signature-video-card__play" type="button" onClick={() => setVideoPlaying(true)} aria-label="Phát video cưới"><Play fill="currentColor" aria-hidden="true" /></button>
-                  : isSectionVisible('album') && <button type="button" onClick={() => document.getElementById('album')?.scrollIntoView({ behavior: 'smooth' })} aria-label="Xem album cưới"><Play fill="currentColor" aria-hidden="true" /></button>}
-                <div><SmallLabel>OUR MOMENTS</SmallLabel><h2>Một câu chuyện bằng những khung hình</h2></div>
-              </>}
-          </div>}
-          {isSectionVisible('qr') && giftCards.map((card) => <SignatureGiftCard key={card.key} account={card.account} title={card.title} />)}
-          {isSectionVisible('guestbook') && <GuestBook couple={couple} initialWishes={initialWishes} onSubmit={onWishSubmit} />}
-        </section>
-      )}
+      {isSectionVisible('album') && <InvitationAlbum key={id} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} />}
+      {diamond && isSectionVisible('video') && <InvitationFilm key={id} cover={customization?.videoBackground || demo.gallery[2] || demo.gallery[0] || demo.hero}
+        position={customization?.videoBackgroundPosition || customization?.galleryPositions?.[2]} photos={albumPhotos} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
+      {diamond && isSectionVisible('qr') && <InvitationGifts cards={giftCards} design={design} />}
+      {diamond && isSectionVisible('guestbook') && <InvitationWishes key={id} couple={couple} design={design} initialWishes={initialWishes} onSubmit={onWishSubmit} staticExport={staticExport} />}
 
       {isSectionVisible('venue') && <section className="signature-venue" id="dia-diem" aria-labelledby="signature-venue-title">
         <div>
@@ -790,47 +639,8 @@ export function SignatureDemo({
         </div>
       </section>}
 
-      {isSectionVisible('rsvp') && <section className="signature-rsvp" id="xac-nhan" aria-labelledby="signature-rsvp-title">
-        {!submitted ? (
-          <form onSubmit={submitRsvp}>
-            <SmallLabel>PLEASE REPLY</SmallLabel>
-            <h2 id="signature-rsvp-title">Bạn sẽ đến chứ?</h2>
-            <p>Vui lòng hồi đáp trước ngày {replyDeadline(demo.date)} để chúng mình chuẩn bị chu đáo.</p>
-            <label>Họ và tên<input name="name" required placeholder="Tên của bạn" autoComplete="name" defaultValue={guestName} readOnly={Boolean(guestName)} /></label>
-            <label>Bạn sẽ tham dự chứ?<select name="attending" defaultValue="yes"><option value="yes">Có, mình sẽ đến</option><option value="no">Rất tiếc, mình bận</option></select></label>
-            {premium ? (
-              <div className="signature-rsvp__fields">
-                <label>Email<input type="email" name="email" placeholder="email@example.com" autoComplete="email" /></label>
-                <label>Số khách<select name="guests" defaultValue="1"><option value="1">1 khách</option><option value="2">2 khách</option><option value="3">3 khách</option><option value="4">4 khách</option></select></label>
-              </div>
-            ) : null}
-            {premium && rsvpQuestions.length > 0 ? (
-              <div className="signature-rsvp__fields signature-rsvp__fields--preferences">
-                {rsvpQuestions.includes('transport') && (
-                  <label>Xe đưa đón<select name="transport" defaultValue="none"><option value="none">Không cần xe</option><option value="outbound">Cần xe lượt đi</option><option value="roundtrip">Cần xe hai chiều</option></select></label>
-                )}
-                {rsvpQuestions.includes('meal') && (
-                  <label>Chế độ ăn<select name="meal" defaultValue="regular"><option value="regular">Thực đơn thông thường</option><option value="vegetarian">Ăn chay</option><option value="allergy">Có dị ứng thực phẩm</option></select></label>
-                )}
-              </div>
-            ) : null}
-            {diamond && (
-              <div className="signature-rsvp__fields">
-                <label className="signature-rsvp__wide">Lời nhắn<textarea name="message" rows={3} placeholder="Gửi đôi bạn một lời chúc..." /></label>
-              </div>
-            )}
-            {rsvpError && <p className="signature-rsvp__error" role="alert">{rsvpError}</p>}
-            <button type="submit" disabled={isSubmittingRsvp}>{isSubmittingRsvp ? 'Đang gửi...' : 'Gửi lời hồi đáp'}</button>
-          </form>
-        ) : (
-          <div className="signature-rsvp__success" role="status">
-            <span><Check aria-hidden="true" /></span>
-            <SmallLabel>WE SAVED YOUR REPLY</SmallLabel>
-            <h2 id="signature-rsvp-title">Cảm ơn bạn!</h2>
-            <p>Chúng mình rất mong được gặp bạn trong ngày vui.</p>
-          </div>
-        )}
-      </section>}
+      {isSectionVisible('rsvp') && <InvitationRsvp key={id} couple={couple} design={design} deadline={replyDeadline(demo.date)}
+        guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
 
       <footer className="signature-footer">
         <span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span>
@@ -838,12 +648,6 @@ export function SignatureDemo({
         <a href="#trang-chu">Về đầu thiệp</a>
       </footer>
 
-      {lightbox !== null && (
-        <div className="signature-lightbox" role="dialog" aria-modal="true" aria-label={`Ảnh ${lightbox + 1}`} onClick={() => setLightbox(null)}>
-          <button type="button" onClick={() => setLightbox(null)} aria-label="Đóng ảnh"><X aria-hidden="true" /></button>
-          <img src={demo.gallery[lightbox]} alt={`Khoảnh khắc ${lightbox + 1} của ${couple}`} style={customization?.galleryPositions?.[lightbox] ? { objectPosition: customization.galleryPositions[lightbox] } : undefined} onClick={(event) => event.stopPropagation()} />
-        </div>
-      )}
 
     </main>
   );

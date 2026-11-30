@@ -133,7 +133,9 @@ export function EnhancedFooter() {
                     className="text-sm text-gray-300 hover:text-[#C29B43] transition-colors duration-200"
                     onClick={(e) => {
                       e.preventDefault();
-                      document.querySelector(link.href)?.scrollIntoView({ behavior: 'smooth' });
+                      const target = document.querySelector(link.href);
+                      if (target) target.scrollIntoView({ behavior: 'smooth' });
+                      else window.location.assign(`/${link.href}`);
                     }}
                   >
                     {link.label}
@@ -152,10 +154,11 @@ export function EnhancedFooter() {
             className="space-y-4"
           >
             <h4 className="text-lg text-[#C29B43]" style={{ fontFamily: '"Poppins", sans-serif' }}>
-              Cam kết dịch vụ
+              Điều khoản & chính sách
             </h4>
             <ul className="space-y-2">
-              {commitments.map((commitment, i) => (
+              {[{label:"Điều khoản sử dụng",href:"/dieu-khoan"},{label:"Chính sách bảo mật",href:"/chinh-sach-bao-mat"},{label:"Thanh toán & hoàn tiền",href:"/chinh-sach-dich-vu"}].map(item => <li key={item.href}><a className="text-sm text-gray-300 hover:text-[#C29B43]" href={item.href}>{item.label}</a></li>)}
+              {commitments.slice(0,2).map((commitment, i) => (
                 <motion.li key={i} whileHover={{ x: 5 }}>
                   <span className="text-sm text-gray-300">{commitment}</span>
                 </motion.li>
@@ -198,7 +201,7 @@ export function EnhancedFooter() {
             <div className="flex gap-3 pt-2">
               {[
                 { icon: Facebook, color: '#1877F2', label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61585450214107' },
-                { icon: Send, color: '#E91E63', label: 'Gửi yêu cầu', href: 'https://forms.gle/2qBNf4tHBiq6vavZ6' },
+                { icon: Send, color: '#E91E63', label: 'Gửi yêu cầu', href: '/yeu-cau-thiep' },
               ].map((social, i) => (
                 <motion.a
                   key={i}

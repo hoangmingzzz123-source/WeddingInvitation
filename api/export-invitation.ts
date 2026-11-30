@@ -1,3 +1,4 @@
+import { signatureStaticScript } from '../server/signatureStaticScript.js';
 import { randomUUID } from 'node:crypto';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, MediaError, db, selectedPhotos, signAsset, supabase, type PhotoRef } from '../server/customerMedia.js';
 import { renderSignatureInvitation } from '../server/signatureExport.js';
@@ -273,10 +274,11 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
   const { css, fonts } = await loadBuiltInvitationStyles(origin);
   const markup = renderSignatureInvitation(templateId, customization, rsvpQuestions)
     .replaceAll('src="/images/', `src="${origin}/images/`)
-    .replaceAll('href="/images/', `href="${origin}/images/`);
+    .replaceAll('href="/images/', `href="${origin}/images/`)
+    .replaceAll('src="/audio/', `src="${origin}/audio/`);
   const title = `${String(payload.brideName || customer.bride_name || 'Cô dâu')} & ${String(payload.groomName || customer.groom_name || 'Chú rể')}`;
   const html = `<!doctype html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Thiệp cưới ${escapeHtml(title)}"><title>${escapeHtml(title)}</title><link rel="stylesheet" href="styles.css"></head><body>${markup}<script src="script.js"></script></body></html>`;
-  const script = `document.querySelectorAll('a[href^="#"]').forEach((link)=>link.addEventListener('click',(event)=>{const target=document.querySelector(link.getAttribute('href'));if(target){event.preventDefault();target.scrollIntoView({behavior:'smooth'});}}));\ndocument.querySelectorAll('.signature-rsvp form').forEach((form)=>form.addEventListener('submit',(event)=>{event.preventDefault();const success=document.createElement('p');success.className='signature-rsvp__success';success.setAttribute('role','status');success.textContent='Cảm ơn bạn đã gửi lời hồi đáp!';form.replaceWith(success);}));`;
+  const script = signatureStaticScript;
   const config = JSON.stringify({ templateId, ...payload, photos: assets.map(({ photoId: _photoId, ...photo }) => photo) }, null, 2);
   const readme = `# Thiệp cưới ${title}\n\nMẫu: ${templateId}\n\nĐây là bản xuất từ renderer của mẫu đã chọn. Sửa styles.css để đổi giao diện hoặc sửa index.html để đổi nội dung/bố cục.\n\n## Chạy thử\n\nMở index.html hoặc chạy npx serve .\n`;
   return [

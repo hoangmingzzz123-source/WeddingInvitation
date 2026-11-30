@@ -591,6 +591,7 @@ function AdminStudioEditor({
 export function AdminLoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -634,7 +635,7 @@ export function AdminLoginPage() {
         {error && <div className="admin-alert is-error" role="alert">{error}</div>}
         <form onSubmit={submit}>
           <label><Mail aria-hidden="true" /> Email<input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
-          <label><LockKeyhole aria-hidden="true" /> Mật khẩu<input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
+          <label><LockKeyhole aria-hidden="true" /> Mật khẩu<span className="admin-password-field"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /><button type="button" aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"} aria-pressed={showPassword} onClick={() => setShowPassword(v => !v)}>{showPassword ? "Ẩn" : "Hiện"}</button></span></label>
           <button type="submit" disabled={loading || !isSupabaseConfigured()}>
             {loading ? <LoaderCircle className="is-spinning" aria-hidden="true" /> : <LockKeyhole aria-hidden="true" />}
             {loading ? 'Đang xác minh...' : 'Đăng nhập quản trị'}
@@ -1134,7 +1135,9 @@ export function AdminDashboardPage() {
   const [editor, setEditor] = useState<CustomerEditor>(emptyCustomer);
   const [isNewCustomer, setIsNewCustomer] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | CustomerStatus>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'waiting' | 'finished' | CustomerStatus>('all');
+  const [sortBy, setSortBy] = useState<'recent' | 'wedding' | 'name'>('recent');
+  const [activeSection, setActiveSection] = useState<'overview' | 'customers' | 'demos'>('overview');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [actionLoading, setActionLoading] = useState('');
@@ -1336,15 +1339,18 @@ export function AdminDashboardPage() {
   }, [selectedCustomerId, demos]);
 
   const filteredCustomers = useMemo(() => {
-    const search = searchTerm.trim().toLocaleLowerCase('vi');
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    const search = normalize(searchTerm.trim());
     return customers.filter((customer) => {
-      const matchesStatus = statusFilter === 'all' || customer.status === statusFilter;
+      const matchesStatus = statusFilter === 'all' || customer.status === statusFilter
+        || (statusFilter === 'waiting' && ['new','contacted'].includes(customer.status))
+        || (statusFilter === 'finished' && ['confirmed','completed'].includes(customer.status));
       const matchesSearch = !search || [
         customer.fullName, customer.brideName, customer.groomName, customer.phone, customer.email,
-      ].join(' ').toLocaleLowerCase('vi').includes(search);
+      ].map(value => normalize(value ?? '')).join(' ').includes(search);
       return matchesStatus && matchesSearch;
-    });
-  }, [customers, searchTerm, statusFilter]);
+    }).sort((a, b) => sortBy === 'name' ? a.fullName.localeCompare(b.fullName, 'vi') : sortBy === 'wedding' ? (a.weddingDate || '9999').localeCompare(b.weddingDate || '9999') : b.createdAt.localeCompare(a.createdAt));
+  }, [customers, searchTerm, statusFilter, sortBy]);
 
   const stats = useMemo(() => ({
     total: customers.length,
@@ -1784,9 +1790,9 @@ export function AdminDashboardPage() {
           <small>Studio Console</small>
         </a>
         <nav aria-label="Điều hướng quản trị">
-          <button type="button" className="is-active"><LayoutDashboard aria-hidden="true" /> Tổng quan</button>
-          <button type="button" onClick={() => document.querySelector('.admin-customer-list')?.scrollIntoView()}><Users aria-hidden="true" /> Khách hàng</button>
-          <button type="button" onClick={() => document.querySelector('.admin-demo-panel')?.scrollIntoView()}><WandSparkles aria-hidden="true" /> Demo khách</button>
+          <button type="button" className={activeSection === "overview" ? "is-active" : ""} onClick={() => { setActiveSection("overview"); window.scrollTo({top:0,behavior:"smooth"}); }}><LayoutDashboard aria-hidden="true" /> Tổng quan</button>
+          <button type="button" className={activeSection === "customers" ? "is-active" : ""} onClick={() => { setActiveSection("customers"); document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:"smooth"}); }}><Users aria-hidden="true" /> Khách hàng</button>
+          <button type="button" className={activeSection === "demos" ? "is-active" : ""} onClick={() => { setActiveSection("demos"); document.querySelector('.admin-demo-panel')?.scrollIntoView({behavior:"smooth"}); }}><WandSparkles aria-hidden="true" /> Demo khách</button>
           <button type="button" onClick={() => navigateTo('/admin/guide')}><BookOpen aria-hidden="true" /> Hướng dẫn sử dụng</button>
         </nav>
         <div className="admin-sidebar__profile">
@@ -1809,10 +1815,7 @@ export function AdminDashboardPage() {
         {error && <div className="admin-alert is-error" role="alert">{error}<button type="button" onClick={() => setError('')}>×</button></div>}
 
         <section className="admin-stats" aria-label="Thống kê khách hàng">
-          <article><span><Users /></span><div><small>Tổng khách hàng</small><strong>{stats.total}</strong></div></article>
-          <article><span><UserRound /></span><div><small>Đang tư vấn</small><strong>{stats.waiting}</strong></div></article>
-          <article><span><WandSparkles /></span><div><small>Đang xem demo</small><strong>{stats.demos}</strong></div></article>
-          <article><span><FileArchive /></span><div><small>Đã xác nhận</small><strong>{stats.confirmed}</strong></div></article>
+          {([{id:'all',label:'Tổng khách hàng',value:stats.total,icon:Users},{id:'waiting',label:'Đang tư vấn',value:stats.waiting,icon:UserRound},{id:'demo_ready',label:'Đang xem demo',value:stats.demos,icon:WandSparkles},{id:'finished',label:'Đã xác nhận',value:stats.confirmed,icon:FileArchive}] as const).map(item => <article key={item.id} className={statusFilter === item.id ? 'is-selected' : ''}><button type="button" aria-pressed={statusFilter === item.id} onClick={() => { setStatusFilter(item.id); setActiveSection('customers'); }}><span><item.icon/></span><div><small>{item.label}</small><strong>{item.value}</strong></div><ArrowRight className="admin-stat-arrow"/></button></article>)}
         </section>
 
         <section className="admin-workspace">
@@ -1820,11 +1823,13 @@ export function AdminDashboardPage() {
             <div className="admin-panel-heading"><div><p>CRM khách hàng</p><h2>Danh sách yêu cầu</h2></div><span>{filteredCustomers.length}</span></div>
             <div className="admin-list-tools">
               <label><Search aria-hidden="true" /><input placeholder="Tìm tên, SĐT, email..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></label>
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'all' | CustomerStatus)}>
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}>
                 <option value="all">Tất cả trạng thái</option>
+                <option value="waiting">Đang tư vấn (tất cả)</option><option value="finished">Đã xác nhận / hoàn thành</option>
                 {customerStatuses.map((status) => <option key={status} value={status}>{customerStatusLabels[status]}</option>)}
               </select>
             </div>
+            <div className="admin-result-tools"><span>{filteredCustomers.length} / {customers.length} hồ sơ</span><label>Sắp xếp <select aria-label="Sắp xếp khách hàng" value={sortBy} onChange={e=>setSortBy(e.target.value as typeof sortBy)}><option value="recent">Mới nhất</option><option value="wedding">Ngày cưới</option><option value="name">Theo tên</option></select></label>{(searchTerm || statusFilter !== 'all') && <button type="button" onClick={()=>{setSearchTerm('');setStatusFilter('all')}}>Xóa lọc</button>}</div>
             <div className="admin-customer-list__items">
               {filteredCustomers.map((customer) => (
                 <button

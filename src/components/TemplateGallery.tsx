@@ -55,7 +55,7 @@ export function TemplateGallery() {
           <h2 id="home-gallery-title">Mỗi mẫu là một thế giới riêng</h2>
           <span>
             Những mẫu Recommend được tuyển chọn vì bố cục khác biệt, hiệu ứng đẹp và dễ sử dụng.
-            Từ phong thư monogram đến typography cobalt, thiệp Việt và màn ảnh điện ảnh.
+            Từ phong thư monogram đến phong cách editorial xanh ngà, thiệp Việt và màn ảnh điện ảnh.
           </span>
         </motion.div>
 
