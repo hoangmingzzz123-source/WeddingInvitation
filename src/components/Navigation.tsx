@@ -25,7 +25,7 @@ export function Navigation() {
     { label: 'Gói thiệp', href: isHomePage ? '#packages' : '/#packages' },
     { label: 'Mẫu thiệp', href: isHomePage ? '#templates' : '/templates' },
     { label: 'Tính năng', href: '/tinh-nang' },
-    { label: 'Đánh giá', href: isHomePage ? '#testimonials' : '/#testimonials' },
+    { label: 'Đánh giá', href: '/danh-gia' },
   ];
 
   return (

@@ -24,6 +24,7 @@ export function EnhancedFooter() {
     { label: 'Gói thiệp', href: '#packages' },
     { label: 'Mẫu thiệp', href: '#templates' },
     { label: 'Video demo', href: '#video-section-pointer' },
+    { label: 'Đánh giá xác thực', href: '/danh-gia' },
   ];
 
   const commitments = [
@@ -132,6 +133,7 @@ export function EnhancedFooter() {
                     href={link.href}
                     className="text-sm text-gray-300 hover:text-[#C29B43] transition-colors duration-200"
                     onClick={(e) => {
+                      if (!link.href.startsWith('#')) return;
                       e.preventDefault();
                       const target = document.querySelector(link.href);
                       if (target) target.scrollIntoView({ behavior: 'smooth' });

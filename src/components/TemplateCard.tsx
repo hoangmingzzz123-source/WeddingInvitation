@@ -8,6 +8,7 @@ import {
   TEMPLATE_FAVORITES_EVENT,
   toggleTemplateFavorite,
 } from '../utils/templateFavorites';
+import { TemplateQuickView } from './TemplateQuickView';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 
 interface TemplateCardProps {
@@ -117,6 +118,7 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
           </div>
         </div>
       </a>
+      <TemplateQuickView template={template}/>
       {!isExternal && (
         <button
           type="button"

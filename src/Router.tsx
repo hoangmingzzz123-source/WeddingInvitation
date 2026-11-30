@@ -17,6 +17,8 @@ function updateMeta(selector: string, attribute: string, value: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute(attribute, value);
 }
 
+const ReviewsPage = lazy(() => import('./components/ReviewPages').then(m=>({default:m.ReviewsPage})));
+const ReviewSubmitPage = lazy(() => import('./components/ReviewPages').then(m=>({default:m.ReviewSubmitPage})));
 const PoliciesPage = lazy(() => import('./components/PoliciesPage').then((module) => ({ default: module.PoliciesPage })));
 const HomePage = lazy(() => import('./components/HomePage').then((module) => ({ default: module.HomePage })));
 const TemplatesPage = lazy(() => import('./components/TemplatesPage').then((module) => ({ default: module.TemplatesPage })));
@@ -113,6 +115,9 @@ export function Router() {
     } else if (['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)) {
       title = `${currentRoute === '/dieu-khoan' ? 'Điều khoản sử dụng' : currentRoute === '/chinh-sach-bao-mat' ? 'Chính sách bảo mật' : 'Thanh toán & hỗ trợ'} | Wedding Invitation MP`;
       description = 'Thông tin dịch vụ, quyền riêng tư, thanh toán và hỗ trợ của Wedding Invitation MP.';
+    } else if (currentRoute.startsWith('/danh-gia')) {
+      title = 'Đánh giá khách hàng | Wedding Invitation MP';
+      description = 'Đánh giá xác thực từ khách hàng đã sử dụng dịch vụ.';
     } else if (currentRoute === '/templates') {
       title = 'Thư viện mẫu thiệp cưới | Wedding Invitation MP';
       description = `Khám phá ${weddingTemplates.length} mẫu thiệp cưới online hiện đại, responsive và giàu tương tác.`;
@@ -162,6 +167,7 @@ export function Router() {
     updateMeta('meta[name="twitter:description"]', 'content', description);
     const isIndexableRoute = currentRoute === '/'
       || ['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)
+      || currentRoute === '/danh-gia'
       || currentRoute === '/templates'
       || currentRoute === '/tinh-nang'
       || currentRoute === '/tao-thiep'
@@ -174,13 +180,16 @@ export function Router() {
     );
   }, [currentRoute]);
 
+  const isQuickView=window.parent!==window && new URLSearchParams(window.location.search).get('quick')==='1';
   const demoRoutes = Object.fromEntries(
     weddingTemplates
       .filter((template) => Boolean(template.route))
-      .map((template) => [template.route!, <SignatureDemo key={template.id} id={template.id} />]),
+      .map((template) => [template.route!, <SignatureDemo key={template.id} id={template.id} embedded={isQuickView} startMusicOnFirstInteraction={isQuickView} />]),
   ) as Record<string, ReactNode>;
 
   const routes: Record<string, ReactNode> = {
+    '/danh-gia': <ReviewsPage />,
+    '/danh-gia/gui': <ReviewSubmitPage />,
     '/': <HomePage />,
     '/dieu-khoan': <PoliciesPage path="/dieu-khoan" />,
     '/chinh-sach-bao-mat': <PoliciesPage path="/chinh-sach-bao-mat" />,
@@ -217,7 +226,7 @@ export function Router() {
   return (
     <Suspense fallback={<RouteLoader />}>
       <RouteScroll locationKey={locationKey} />
-      {currentRoute.startsWith('/demo/') ? <DemoShell route={currentRoute}>{page}</DemoShell> : page}
+      {currentRoute.startsWith('/demo/') ? isQuickView ? <div className="demo-page-content demo-page-content--signature quick-demo-canvas">{page}</div> : <DemoShell route={currentRoute}>{page}</DemoShell> : page}
     </Suspense>
   );
 }

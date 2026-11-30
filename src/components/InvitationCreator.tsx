@@ -32,6 +32,7 @@ import {
   X,
 } from 'lucide-react';
 import { navigateTo } from '../Router';
+import { uploadStudioImage, isCloudStudioImage } from '../lib/studioImages';
 import { PreviewInspector, previewFields, type PreviewPatch } from './PreviewInspector';
 import { getWeddingPackage, weddingPackages } from '../data/packages';
 import { weddingTemplates, type TemplateTier } from '../data/templates';
@@ -131,7 +132,6 @@ function coverForTemplate(templateId: string) {
 
 const MAX_EMBEDDED_IMAGE_CHARS = 720_000;
 const MAX_SINGLE_IMAGE_CHARS = 180_000;
-const MAX_IMAGE_FILE_BYTES = 15 * 1024 * 1024;
 
 const themeOptions: Array<{ id: InvitationTheme; name: string; description: string }> = [
   { id: 'template', name: 'Nguyên bản', description: 'Giữ đúng màu của mẫu' },
@@ -191,9 +191,9 @@ function isInvitationFont(value: unknown): value is InvitationFont {
 }
 
 function isUploadedImage(value: unknown): value is string {
-  return typeof value === 'string'
+  return isCloudStudioImage(value) || (typeof value === 'string'
     && /^data:image\/(?:jpeg|png|webp);base64,/i.test(value)
-    && value.length <= MAX_SINGLE_IMAGE_CHARS;
+    && value.length <= MAX_SINGLE_IMAGE_CHARS);
 }
 
 function getAlbumPhotoLimit(tier: TemplateTier) {
@@ -207,66 +207,15 @@ function normalizeAlbumPhotos(value: unknown, availableChars: number) {
   const photos: string[] = [];
   let usedChars = 0;
   for (const photo of value) {
-    if (!isUploadedImage(photo) || usedChars + photo.length > availableChars) continue;
+    if (!isUploadedImage(photo)) continue;
+    const embeddedChars=isCloudStudioImage(photo)?0:photo.length;
+    if(usedChars+embeddedChars>availableChars)continue;
     photos.push(photo);
-    usedChars += photo.length;
+    usedChars += embeddedChars;
   }
   return photos;
 }
 
-function compressInvitationImage(file: File, maxDimension: number) {
-  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-    return Promise.reject(new Error('Hãy chọn ảnh JPG, PNG hoặc WebP.'));
-  }
-  if (file.size > MAX_IMAGE_FILE_BYTES) {
-    return Promise.reject(new Error('Ảnh gốc cần nhỏ hơn 15 MB.'));
-  }
-
-  const objectUrl = URL.createObjectURL(file);
-  return new Promise<string>((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => {
-      URL.revokeObjectURL(objectUrl);
-      const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-      let resizeScale = scale;
-
-      for (let attempt = 0; attempt < 7; attempt += 1) {
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * resizeScale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * resizeScale));
-        const context = canvas.getContext('2d');
-        if (!context) {
-          reject(new Error('Không thể xử lý ảnh trên trình duyệt này.'));
-          return;
-        }
-        context.fillStyle = '#fff';
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.imageSmoothingEnabled = true;
-        context.imageSmoothingQuality = 'high';
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-        // WebP preserves detail at a smaller share-link size than the old JPEG ladder.
-        // Keep the original per-photo and total URL budgets, without upsampling.
-        for (const quality of [0.88, 0.82, 0.76]) {
-          const webp = canvas.toDataURL('image/webp', quality);
-          const result = webp.startsWith('data:image/webp;') ? webp : canvas.toDataURL('image/jpeg', quality);
-          if (result.length <= MAX_SINGLE_IMAGE_CHARS) {
-            resolve(result);
-            return;
-          }
-        }
-        resizeScale *= 0.82;
-      }
-
-      reject(new Error('Ảnh này quá phức tạp để nén. Hãy thử ảnh khác.'));
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      reject(new Error('Không thể mở ảnh này. Hãy thử JPG, PNG hoặc WebP.'));
-    };
-    image.src = objectUrl;
-  });
-}
 
 function normalizeDraft(value: Partial<InvitationDraft> | null | undefined): InvitationDraft {
   // Older drafts used the real wedding's ID for the independent Verdant concept.
@@ -457,7 +406,7 @@ function signatureCustomizationForDraft(draft: InvitationDraft): SignatureDemoCu
   // A real album must show only the images selected by its owner, not filler photos.
   const gallery = draft.albumPhotos.length
     ? draft.albumPhotos
-    : draft.cover.startsWith('data:image/') ? [draft.cover] : fallbackGallery;
+    : isUploadedImage(draft.cover) ? [draft.cover] : fallbackGallery;
 
   return {
     tier: draft.packageTier,
@@ -819,7 +768,7 @@ export function InvitationCreatorPage() {
       packageTier: sameTemplate ? saved.packageTier : requestedTemplate.tier,
       theme: sameTemplate ? saved.theme : 'template',
       fontStyle: sameTemplate ? saved.fontStyle : 'template',
-      cover: sameTemplate || saved.cover.startsWith('data:image/')
+      cover: sameTemplate || isUploadedImage(saved.cover)
         ? saved.cover
         : coverForTemplate(requestedTemplate.id),
     });
@@ -897,21 +846,18 @@ export function InvitationCreatorPage() {
       packageTier: template.tier,
       fontStyle: 'template',
       theme: 'template',
-      cover: current.cover.startsWith('data:image/') ? current.cover : coverForTemplate(template.id),
+      cover: isUploadedImage(current.cover) ? current.cover : coverForTemplate(template.id),
     }));
     setShowTemplatePicker(false);
     setErrors([]);
   };
 
   const uploadCoverPhoto = async (file: File) => {
+    if(!window.confirm("Lưu ảnh gốc vào kho riêng tư Supabase để dùng trong bản nháp 30 ngày? Người có link ảnh có thể xem bản ảnh web."))return;
     setIsUploadingImages(true);
-    setImageUploadStatus('Đang tối ưu ảnh bìa...');
+    setImageUploadStatus('Đang tải ảnh gốc…');
     try {
-      const photo = await compressInvitationImage(file, 1600);
-      const albumChars = draft.albumPhotos.reduce((total, item) => total + item.length, 0);
-      if (photo.length + albumChars > MAX_EMBEDDED_IMAGE_CHARS) {
-        throw new Error('Album đang dùng gần hết dung lượng ảnh. Hãy xóa bớt ảnh rồi thử lại.');
-      }
+      const photo = await uploadStudioImage(file,n=>setImageUploadStatus(`Đang tải ảnh gốc ${n}%…`));
       updateDraft('cover', photo);
       setImageUploadStatus('Đã cập nhật ảnh bìa. Ảnh sẽ hiện trong hero và bản xem trước.');
     } catch (error) {
@@ -922,6 +868,7 @@ export function InvitationCreatorPage() {
   };
 
   const uploadAlbumPhotos = async (files: File[]) => {
+    if(!window.confirm("Lưu ảnh album gốc vào kho riêng tư Supabase để dùng trong bản nháp 30 ngày?"))return;
     const photoLimit = getAlbumPhotoLimit(draft.packageTier);
     const availableCount = Math.max(0, photoLimit - draft.albumPhotos.length);
     if (!availableCount) {
@@ -930,23 +877,16 @@ export function InvitationCreatorPage() {
     }
 
     setIsUploadingImages(true);
-    setImageUploadStatus('Đang tối ưu ảnh album...');
+    setImageUploadStatus('Đang tải ảnh gốc…');
     try {
-      const currentCoverChars = draft.cover.startsWith('data:image/') ? draft.cover.length : 0;
-      let usedChars = currentCoverChars + draft.albumPhotos.reduce((total, item) => total + item.length, 0);
       const nextPhotos = [...draft.albumPhotos];
       const selectedFiles = files.slice(0, availableCount);
       let skipped = files.length - selectedFiles.length;
 
-      for (const [index, file] of selectedFiles.entries()) {
+      for (const file of selectedFiles) {
         try {
-          const photo = await compressInvitationImage(file, 1200);
-          if (usedChars + photo.length > MAX_EMBEDDED_IMAGE_CHARS) {
-            skipped += selectedFiles.length - index;
-            break;
-          }
+          const photo = await uploadStudioImage(file,n=>setImageUploadStatus(`Đang tải ảnh gốc ${n}%…`));
           nextPhotos.push(photo);
-          usedChars += photo.length;
         } catch {
           skipped += 1;
         }
@@ -956,7 +896,7 @@ export function InvitationCreatorPage() {
       if (added) updateDraft('albumPhotos', nextPhotos);
       setImageUploadStatus(added
         ? `Đã thêm ${added} ảnh vào album${skipped ? `; ${skipped} ảnh chưa thêm vì giới hạn gói hoặc dung lượng` : ''}.`
-        : 'Chưa thêm ảnh. Có thể đã hết dung lượng dành cho ảnh trong link demo.');
+        : 'Chưa thêm được ảnh. Kiểm tra định dạng, kết nối hoặc giới hạn kho ảnh.');
     } finally {
       setIsUploadingImages(false);
     }
@@ -1022,7 +962,7 @@ export function InvitationCreatorPage() {
     return true;
   };
 
-  const generateDemo = () => {
+  const generateDemo = async () => {
     const firstMissingStep = !draft.brideName.trim() || !draft.groomName.trim()
       ? 0
       : !draft.weddingDate
@@ -1038,13 +978,22 @@ export function InvitationCreatorPage() {
       return;
     }
 
-    saveDraft(draft);
-    navigateTo(`/tao-thiep/preview?manage=1#data=${encodeURIComponent(encodePublicDraft(draft))}`);
+    // Convert legacy embedded images on explicit share-link creation, without
+    // discarding the previous local draft if upload fails.
+    let shared = draft;
+    const legacy = [...new Set([draft.cover,...draft.albumPhotos].filter(p=>p.startsWith('data:image/')))];
+    if(legacy.length){
+      if(!window.confirm('Bản nháp cũ đang chứa ảnh nén trong link. Chuyển các ảnh này lên Supabase (link xem 30 ngày)? Để có chất lượng tốt nhất, hãy tải lại ảnh gốc ở bước Thiết kế.'))return;
+      setIsUploadingImages(true);setImageUploadStatus('Đang chuyển ảnh bản nháp cũ…');
+      try{const converted=new Map<string,string>();for(const src of legacy){const [header,encoded]=src.split(',',2);const type=header.match(/^data:(image\/(?:jpeg|png|webp));base64$/i)?.[1];if(!type)throw new Error('Ảnh cũ không hợp lệ.');const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const file=new File([bytes],`legacy-${converted.size}.${type.split('/')[1]}`,{type});converted.set(src,await uploadStudioImage(file));}shared={...draft,cover:converted.get(draft.cover)||draft.cover,albumPhotos:draft.albumPhotos.map(p=>converted.get(p)||p)};setDraft(shared);}catch(e){setImageUploadStatus(e instanceof Error?e.message:'Chưa chuyển được ảnh.');setCurrentStep(4);return;}finally{setIsUploadingImages(false);}
+    }
+    saveDraft(shared);
+    navigateTo(`/tao-thiep/preview?manage=1#data=${encodeURIComponent(encodePublicDraft(shared))}`);
   };
 
   const advanceStep = () => {
     if (!validateStep(currentStep)) return;
-    if (currentStep === creationSteps.length - 1) generateDemo();
+    if (currentStep === creationSteps.length - 1) void generateDemo();
     else setCurrentStep((step) => step + 1);
   };
 
@@ -1295,7 +1244,7 @@ export function InvitationCreatorPage() {
 
                 <p className="creator-cover-label">Ảnh bìa</p>
                 <div className="creator-cover-grid">
-                  {draft.cover.startsWith('data:image/') && (
+                  {isUploadedImage(draft.cover) && (
                     <div className="creator-cover-uploaded">
                       <img src={draft.cover} alt="Ảnh bìa đã tải lên" />
                       <span>Ảnh của bạn · đang dùng</span>
@@ -1363,7 +1312,7 @@ export function InvitationCreatorPage() {
                     <p className="creator-album-empty">Tải ảnh cưới lên để xem chúng xuất hiện ngay trong album thiệp.</p>
                   )}
                   {imageUploadStatus && <p className="creator-image-upload-status" role="status" aria-live="polite">{imageUploadStatus}</p>}
-                  <p className="creator-image-upload-status">Ảnh JPG, PNG hoặc WebP · tối đa 15 MB mỗi ảnh · tự nén tổng ảnh tối đa 720 KB cho link demo.</p>
+                  <p className="creator-image-upload-status">Ảnh JPG, PNG hoặc WebP · tối đa 15 MB/ảnh · giữ ảnh gốc trong Supabase, tạo bản web tối đa 2048px · link ảnh có hạn 30 ngày.</p>
                 </div>
               </>
             )}
@@ -1439,7 +1388,7 @@ export function InvitationCreatorPage() {
                   <div><span>Ngày &amp; giờ</span><strong>{formatWeddingDate(draft.weddingDate)} · {draft.weddingTime || '18:00'}</strong><button type="button" onClick={() => setCurrentStep(1)} aria-label="Sửa ngày và giờ"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Địa điểm</span><strong>{draft.venue || 'Chưa thêm địa điểm'}{draft.city ? ` · ${draft.city}` : ''}</strong><button type="button" onClick={() => setCurrentStep(2)} aria-label="Sửa địa điểm"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Mẫu &amp; phong cách</span><strong>{selectedTemplate.name} · {themeOptions.find((theme) => theme.id === draft.theme)?.name}</strong><button type="button" onClick={() => setCurrentStep(4)} aria-label="Sửa mẫu và phong cách"><Pencil aria-hidden="true" /></button></div>
-                  <div><span>Ảnh thiệp</span><strong>{draft.cover.startsWith('data:image/') ? 'Ảnh bìa riêng' : 'Ảnh bìa gợi ý'} · {draft.albumPhotos.length ? `${draft.albumPhotos.length} ảnh album` : 'album gợi ý'}</strong><button type="button" onClick={() => setCurrentStep(4)} aria-label="Sửa ảnh bìa và album"><Pencil aria-hidden="true" /></button></div>
+                  <div><span>Ảnh thiệp</span><strong>{isUploadedImage(draft.cover) ? 'Ảnh bìa riêng' : 'Ảnh bìa gợi ý'} · {draft.albumPhotos.length ? `${draft.albumPhotos.length} ảnh album` : 'album gợi ý'}</strong><button type="button" onClick={() => setCurrentStep(4)} aria-label="Sửa ảnh bìa và album"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Gói thiệp</span><strong>{getWeddingPackage(draft.packageTier).name} · {getWeddingPackage(draft.packageTier).price}</strong><button type="button" onClick={() => document.querySelector('.creator-package-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label="Sửa gói thiệp"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Khách mời</span><strong>{draft.packageTier === '109k' ? 'Link chung' : `${draft.guests.length} lời mời riêng`}</strong><button type="button" onClick={() => setCurrentStep(5)} aria-label="Sửa danh sách khách"><Pencil aria-hidden="true" /></button></div>
                 </div>
@@ -1452,11 +1401,11 @@ export function InvitationCreatorPage() {
             <button type="button" className="creator-step-back" onClick={() => { setErrors([]); setCurrentStep((step) => Math.max(0, step - 1)); }} disabled={currentStep === 0}>
               <ArrowLeft aria-hidden="true" /> Quay lại
             </button>
-            <button type="submit" className="creator-generate">
+            <button type="submit" className="creator-generate" disabled={isUploadingImages}>
               {currentStep === creationSteps.length - 1 ? <><Sparkles aria-hidden="true" /> Xem thiệp &amp; tạo link</> : <>Tiếp tục <ArrowRight aria-hidden="true" /></>}
             </button>
           </div>
-          <p className="creator-privacy">Bản nháp được lưu trên thiết bị này. Link demo chứa nội dung thiệp để bạn gửi người thân xem thử.</p>
+          <p className="creator-privacy">Nội dung bản nháp lưu trên thiết bị. Khi chọn ảnh, ảnh gốc được tải lên kho riêng tư trên Supabase, xem trước qua link ngẫu nhiên trong 30 ngày. Chỉ chia sẻ link với người bạn tin tưởng.</p>
         </form>
 
         <aside className="creator-preview-panel" aria-label="Xem trước thiệp">
@@ -1505,10 +1454,11 @@ export function LiveInvitationPreviewPage() {
   const send=(type:string,value:object)=>window.parent.postMessage({type,...value},window.location.origin);
   const commit=(patch:PreviewPatch)=>{setDraft(current=>applyPreviewPatch(current,patch));send('mp-wedding-preview-edit',{patch});};
   const upload=async(files:File[],album:boolean)=>{
-    setBusy(true);setPhotoNotice('Đang tối ưu ảnh…');
+    if(!window.confirm("Lưu ảnh gốc trong bản nháp Supabase 30 ngày?"))return;
+    setBusy(true);setPhotoNotice('Đang tải ảnh gốc…');
     try {
       const limit=album?Math.max(0,getAlbumPhotoLimit(draft.packageTier)-draft.albumPhotos.length):1;
-      const photos:string[]=[];for(const file of files.slice(0,limit))photos.push(await compressInvitationImage(file,album?1200:1600));
+      const photos:string[]=[];for(const file of files.slice(0,limit))photos.push(await uploadStudioImage(file,n=>setPhotoNotice(`Đang tải ảnh gốc ${n}%…`)));
       if(!photos.length)throw new Error('Đã đạt giới hạn số ảnh.');
       const next=normalizeDraft(album?{...draft,albumPhotos:[...draft.albumPhotos,...photos]}:{...draft,cover:photos[0]});
       if(album&&next.albumPhotos.length<draft.albumPhotos.length+photos.length)throw new Error('Ảnh vượt dung lượng bản demo. Hãy chọn ít ảnh hơn.');

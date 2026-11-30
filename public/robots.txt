@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /tao-thiep/preview
 Disallow: /admin
+Disallow: /danh-gia/gui
+Disallow: /api/
 
 Sitemap: https://wedding-invitation-mp.vercel.app/sitemap.xml

@@ -32,6 +32,7 @@ import {
 import { navigateTo } from '../../Router';
 import { PreviewInspector } from '../PreviewInspector';
 import { OrderDashboard } from './OrderDashboard';
+import { ReviewManager } from './ReviewManager';
 import { weddingTemplates } from '../../data/templates';
 import { weddingPackages } from '../../data/packages';
 import { isSupportedWeddingMusicUrl, weddingMusicTracks, weddingMusicUrlForTrack } from '../../data/weddingMusic';
@@ -1796,6 +1797,7 @@ export function AdminDashboardPage() {
           <button type="button" className={activeSection === "customers" ? "is-active" : ""} onClick={() => { setActiveSection("customers"); document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:"smooth"}); }}><Users aria-hidden="true" /> Khách hàng</button>
           <button type="button" className={activeSection === "demos" ? "is-active" : ""} onClick={() => { setActiveSection("demos"); document.querySelector('.admin-demo-panel')?.scrollIntoView({behavior:"smooth"}); }}><WandSparkles aria-hidden="true" /> Demo khách</button>
           <button type="button" onClick={() => document.getElementById('order-dashboard')?.scrollIntoView({behavior:'smooth'})}><FileArchive aria-hidden="true" /> Đơn hàng & doanh thu</button>
+          <button type="button" onClick={()=>document.getElementById('review-manager')?.scrollIntoView({behavior:'smooth'})}><MessageCircleHeart/> Đánh giá</button>
           <button type="button" onClick={() => navigateTo('/admin/guide')}><BookOpen aria-hidden="true" /> Hướng dẫn sử dụng</button>
         </nav>
         <div className="admin-sidebar__profile">
@@ -1822,6 +1824,7 @@ export function AdminDashboardPage() {
         </section>
 
         {session&&<OrderDashboard customers={customers} demos={demos} session={session} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
+        {session&&<ReviewManager session={session} customers={customers}/>}
         <section className="admin-workspace">
           <div className="admin-customer-list">
             <div className="admin-panel-heading"><div><p>CRM khách hàng</p><h2>Danh sách yêu cầu</h2></div><span>{filteredCustomers.length}</span></div>

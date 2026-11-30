@@ -59,8 +59,7 @@ export async function inspectPhoto(file: File): Promise<SelectedPhoto> {
   return { file, checksum: Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(''), small };
 }
 
-const bucket = 'customer-photos-original';
-export async function uploadPhoto(file: File, slot: UploadSlot, endpoint: string, onProgress: (value: number) => void) {
+export async function uploadPhoto(file: File, slot: UploadSlot, endpoint: string, onProgress: (value: number) => void, bucket = 'customer-photos-original') {
   if (file.size > 6 * MiB) {
     const { Upload } = await import('tus-js-client');
     return new Promise<void>((resolve, reject) => {
