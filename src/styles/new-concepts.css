@@ -1,0 +1,74 @@
+/* The Love Gazette: a wedding newspaper, distinct from the magazine cover. */
+.collection-cover[data-cover-layout="newsprint"]{--photo-radius:0;--photo-ratio:4/5;--cover-heading:clamp(2.7rem,5.6cqi,5.7rem);}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__composition{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(1rem,3cqi,2rem);border:1px solid var(--cover-ink);background:var(--cover-paper);padding:clamp(1rem,4cqi,2.6rem);box-shadow:0 15px 48px #30271e16;}
+.mp-gazette-masthead{grid-column:1/-1;display:grid;gap:.5rem;border-block:4px double var(--cover-ink);padding:.55rem 0 .7rem;text-align:center;min-width:0;color:var(--cover-ink);}
+.mp-gazette-masthead>div{display:flex;justify-content:space-between;gap:.6rem;align-items:center;font:600 clamp(.48rem,.8cqi,.72rem)/1.3 'Wedding Sans',sans-serif;letter-spacing:.12em;}
+.mp-gazette-masthead>strong{font:400 clamp(2.6rem,8.9cqi,7.2rem)/.95 var(--sig-heading-font);letter-spacing:-.065em;white-space:normal;overflow-wrap:anywhere;}
+.mp-gazette-masthead>div:last-child{border-top:1px solid var(--cover-ink);padding-top:.55rem;}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__art{grid-row:2;grid-column:1;padding:.55rem;border:1px solid var(--cover-ink);background:var(--cover-paper);}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__photo{filter:grayscale(.86) contrast(1.05);max-height:30rem;}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__copy{grid-row:2;grid-column:2;border-left:1px solid var(--cover-accent);padding:1.3rem 0 1.3rem clamp(1rem,3cqi,2rem);gap:.8rem;align-content:center;}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__copy h1{letter-spacing:-.055em;}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__mark{display:none;}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__edition{display:none;}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__caption{background:var(--cover-ink);color:var(--cover-paper);left:0;bottom:0;max-width:100%;font-size:.62rem;}
+.mp-gazette-breaking{font:700 .7rem/1.3 'Wedding Sans',sans-serif;letter-spacing:.17em;color:var(--cover-accent);border-block:1px solid var(--cover-accent);padding:.4rem .2rem;}
+.collection-design[data-design="newsprint"] .experience-heading__rule{width:100%;height:4px;border-block:1px solid var(--sig-ink);}
+.collection-design[data-design="newsprint"] :is(.experience-rsvp__form,.signature-event-card,.wedding-date-calendar,.mp-wedding-details-grid article){border-radius:0!important;}
+.collection-design[data-design="newsprint"] .signature-story__photo{border:1px solid var(--sig-line);padding:.55rem;filter:grayscale(.6);}
+.invitation-gate[data-opening-style="newsprint"] .invitation-gate__stage{width:min(100%,37rem);padding:.35rem .5rem .75rem;}
+.invitation-gate[data-opening-style="newsprint"] .invitation-gate__card{border:1px solid var(--gate-ink);border-radius:0;padding:1.5rem 1.5rem 1rem;gap:.55rem;box-shadow:6px 8px 0 var(--gate-support),0 25px 48px #2e221e22;}
+.invitation-gate[data-opening-style="newsprint"] .invitation-gate__layer--one{inset:0;background:repeating-linear-gradient(0deg,var(--gate-support) 0 2px,var(--gate-surface) 2px 5px);transform:rotate(-3deg);}
+.invitation-gate[data-opening-style="newsprint"] .invitation-gate__layer--two{inset:.4rem -.3rem -.2rem .45rem;border:1px solid var(--gate-ink);background:var(--gate-support);transform:rotate(2.5deg);}
+.invitation-gate[data-opening-style="newsprint"] .invitation-gate__signature{display:none;}
+.mp-gazette-gate-masthead{width:100%;border-block:4px double var(--gate-ink);padding:.5rem 0;display:grid;gap:.35rem;}
+.mp-gazette-gate-masthead strong{font:400 clamp(2rem,7vw,3.7rem)/1 var(--sig-heading-font);letter-spacing:-.055em;}
+.mp-gazette-gate-masthead :is(small,span){font:600 .55rem 'Wedding Sans',sans-serif;letter-spacing:.13em;}
+.invitation-gate[data-opening-style="newsprint"] .invitation-gate__names{font-size:clamp(1.8rem,4vw,2.85rem)!important;}
+.invitation-gate[data-opening-style="newsprint"][data-opening="opening"] .invitation-gate__card{transform:translate(-28%,-23%) rotate(-14deg) scale(.93);}
+.invitation-gate[data-opening-style="newsprint"][data-opening="opening"] .invitation-gate__layer--two{transform:translate(100%,30%) rotate(20deg);}
+
+/* Paper Garden Pop-up: a layered folding paper stage, with no image overlays. */
+.collection-cover[data-cover-layout="popup-theatre"]{--photo-radius:50% 50% 1rem 1rem;--photo-ratio:4/5;--cover-heading:clamp(2.7rem,5.7cqi,5.9rem);}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__composition{width:min(100%,71rem);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4cqi,3.75rem);padding:clamp(1rem,4cqi,3rem);border:1px solid var(--cover-accent);border-radius:1.3rem;background:linear-gradient(92deg,var(--cover-paper) 0 49.5%,var(--collection-support) 49.5% 50.5%,var(--cover-paper) 50.5% 100%);box-shadow:0 24px 55px #364d3530;perspective:1200px;}
+.mp-popup-theatre-ribbon{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:.8rem;font:600 .64rem/1.5 'Wedding Sans',sans-serif;letter-spacing:.12em;color:var(--cover-muted);}
+.mp-popup-theatre-ribbon i{height:1px;flex:1;background:var(--cover-accent);}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__art{grid-column:1;grid-row:2;isolation:isolate;display:grid;place-items:center;padding:1.5rem 1.55rem 2.1rem;}
+.mp-popup-paper-layers{position:absolute;inset:0;z-index:-1;perspective:850px;pointer-events:none;}
+.mp-popup-paper-layers i{position:absolute;inset:7% 8% 2%;background:var(--collection-support);border:1px solid var(--cover-accent);border-radius:50% 50% .3rem .3rem;transform:rotate(-7deg);box-shadow:0 8px 22px #33463117;}
+.mp-popup-paper-layers i:nth-child(2){inset:2% 9% 9%;background:color-mix(in srgb,var(--cover-paper) 70%,var(--cover-accent));transform:rotate(8deg);}
+.mp-popup-paper-layers i:nth-child(3){inset:auto 2% 0;height:12%;border-radius:50%;background:var(--collection-support);transform:rotateX(55deg);opacity:.85;}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__photo{border:.55rem solid var(--cover-paper);box-shadow:0 15px 45px #293c3340;max-height:32rem;transform-origin:center bottom;animation:mp-paper-rise .8s cubic-bezier(.2,.75,.25,1) both;}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__copy{grid-column:2;grid-row:2;text-align:center;justify-items:center;}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__actions{justify-content:center;}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__mark{top:auto;bottom:0;right:calc(50% - 1.8rem);width:3.6rem;border:2px solid var(--cover-accent);background:var(--cover-paper);font-size:1.55rem;}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__caption{left:2rem;bottom:1.1rem;font-size:.62rem;max-width:calc(100% - 4rem);}
+.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__edition{display:none;}
+.collection-design[data-design="popup-theatre"] .experience-heading__motif{border:2px solid var(--sig-accent);border-radius:50% 50% .4rem .4rem;background:var(--collection-support);}
+.collection-design[data-design="popup-theatre"] .signature-event-card{border-radius:3rem 3rem 1rem 1rem!important;box-shadow:inset 0 -4px 0 var(--collection-support),0 8px 25px #34463310;}
+.invitation-gate[data-opening-style="popup"] .invitation-gate__stage{padding:1rem;perspective:1000px;}
+.invitation-gate[data-opening-style="popup"] .invitation-gate__card{border-radius:45% 45% .55rem .55rem / 14% 14% .55rem .55rem;border:1px solid var(--gate-accent);outline:1px solid var(--gate-accent);outline-offset:-.55rem;box-shadow:0 18px 50px #354b3530;padding:2.1rem 1.2rem 1.25rem;transform-origin:center bottom;}
+.invitation-gate[data-opening-style="popup"] .invitation-gate__layer--one{inset:1% 12% 1% -2%;border:1px solid var(--gate-accent);background:var(--gate-support);border-radius:50% 50% .35rem .35rem;transform:rotate(-10deg);}
+.invitation-gate[data-opening-style="popup"] .invitation-gate__layer--two{inset:1% -2% 1% 12%;border:1px solid var(--gate-accent);background:color-mix(in srgb,var(--gate-surface) 75%,var(--gate-accent));border-radius:50% 50% .35rem .35rem;transform:rotate(10deg);}
+.mp-popup-gate-fold{display:flex;align-items:flex-end;height:2.1rem;gap:.15rem;}
+.mp-popup-gate-fold i{width:1.25rem;height:1.7rem;border:1px solid var(--gate-accent);background:var(--gate-support);border-radius:65% 65% .1rem .1rem;transform:rotate(-18deg);}
+.mp-popup-gate-fold i:nth-child(2){height:2.1rem;transform:none;background:var(--gate-surface);}
+.mp-popup-gate-fold i:nth-child(3){transform:rotate(18deg);}
+.invitation-gate[data-opening-style="popup"] .invitation-gate__signature{width:3.1rem;min-width:3.1rem;height:3.1rem;color:var(--gate-ink);background:var(--gate-support);}
+.invitation-gate[data-opening-style="popup"][data-opening="opening"] .invitation-gate__card{transform:rotateX(-78deg) translateY(30%);opacity:0;}
+.invitation-gate[data-opening-style="popup"][data-opening="opening"] .invitation-gate__layer--one{transform:translateX(-82%) rotateY(70deg);}
+.invitation-gate[data-opening-style="popup"][data-opening="opening"] .invitation-gate__layer--two{transform:translateX(82%) rotateY(-70deg);}
+@keyframes mp-paper-rise{from{transform:rotateX(45deg) translateY(10%);opacity:.35}to{transform:rotateX(0) translateY(0);opacity:1}}
+@container(max-width:700px){
+  .collection-cover[data-cover-layout="newsprint"] .collection-cover__composition,.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__composition{grid-template-columns:minmax(0,1fr)!important;padding:.85rem!important;gap:1rem!important;}
+  .collection-cover[data-cover-layout="newsprint"] .collection-cover__art,.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__art{grid-column:1!important;grid-row:2!important;width:100%!important;max-width:26rem;}
+  .collection-cover[data-cover-layout="newsprint"] .collection-cover__copy,.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__copy{grid-column:1!important;grid-row:3!important;text-align:center!important;justify-items:center!important;border-left:0;padding:1rem .2rem!important;border-top:1px solid var(--cover-accent);}
+  .collection-cover[data-cover-layout="newsprint"] .collection-cover__photo{aspect-ratio:4/3;max-height:21rem;}
+  .collection-cover[data-cover-layout="popup-theatre"] .collection-cover__photo{max-height:25rem;}
+  .collection-cover[data-cover-layout="popup-theatre"] .collection-cover__art{padding:1.1rem 1.25rem 1.8rem!important;}
+  .mp-gazette-masthead strong{font-size:clamp(2.35rem,10.8cqi,4.8rem);}
+  .mp-gazette-masthead>div,.mp-popup-theatre-ribbon{font-size:.48rem;letter-spacing:.06em;}
+}
+@media(max-width:760px){.invitation-gate[data-opening-style="popup"] .invitation-gate__card{padding:1.3rem 1rem .85rem;gap:.4rem;}.mp-popup-gate-fold{height:1.5rem;}.invitation-gate[data-opening-style="newsprint"] .invitation-gate__card{padding:1.1rem .85rem .8rem;}.invitation-gate[data-opening-style="newsprint"] .invitation-gate__names{font-size:clamp(1.75rem,7vw,2.5rem)!important;}}
+@media(prefers-reduced-motion:reduce){.collection-cover[data-cover-layout="popup-theatre"] .collection-cover__photo{animation:none!important;transform:none!important;}}
+.collection-cover[data-cover-layout="newsprint"] .collection-cover__photo img{object-position:center 65%;}

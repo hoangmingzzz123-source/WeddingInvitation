@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import type { TemplateDesign } from '../../data/templateDesigns';
 
@@ -38,14 +38,17 @@ export function CollectionCover({
         {design.layout==='premiere'&&<div className="premiere-timecode" aria-hidden="true"><span>● REC</span><span>01:00:00:00 &nbsp; 24 FPS</span></div>}
         {design.layout==='memory-journal'&&<div className="journal-paper" aria-hidden="true"><span>MEMORY BOOK</span><small>PAGE 01 / ∞</small></div>}
 
+        {design.layout==='newsprint'&&<header className="mp-gazette-masthead" aria-hidden="true"><div><span>THE GOOD NEWS · SPECIAL EDITION</span><time dateTime={date}>{dateLabel}</time></div><strong>LOVE GAZETTE</strong><div><span>WEDDING ANNOUNCEMENT</span><span>VOL. 01 · LOVE STORIES</span></div></header>}
+        {design.layout==='popup-theatre'&&<div className="mp-popup-theatre-ribbon" aria-hidden="true"><span>THE PAPER GARDEN</span><i/> <span>A LOVE IN BLOOM</span></div>}
         <div className="collection-cover__art">
+          {design.layout==='popup-theatre'&&<div className="mp-popup-paper-layers" aria-hidden="true"><i/><i/><i/></div>}
           {design.layout==='memory-journal'&&<><i className="journal-tape journal-tape--one" aria-hidden="true"/><i className="journal-tape journal-tape--two" aria-hidden="true"/></>}
 
           <div className="collection-cover__photo">
             {hero ? <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới ${official ? "" : "minh họa "}của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture> : <div className="collection-cover__stationery" aria-label="Thiệp mời cưới không ảnh"><span>{design.motif}</span><strong>{initials}</strong><small>THE WEDDING DAY</small></div>}
           </div>
           {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} alt="" decoding="async" loading="lazy" fetchPriority="low" /></div>}
-          <span className="collection-cover__mark" aria-hidden="true">{design.motif}</span>
+          <span className="collection-cover__mark" aria-hidden="true">{design.layout==='popup-theatre'?<Flower2 size={27}/>:design.motif}</span>
           <span className="collection-cover__caption" aria-hidden="true">{location} / {dateLabel}</span>
           {design.layout === 'lace' && <svg className="collection-cover__bow" viewBox="0 0 160 94" aria-hidden="true">
             <path d="M80 45C51 7 6 11 11 35c4 22 43 25 69 10C42 39 29 68 17 89c24-8 45-21 63-44 19 23 39 36 63 44-9-23-25-50-63-44 26 15 65 12 69-10 5-24-40-28-69 10Z" fill="currentColor" stroke="var(--cover-paper)" strokeWidth="1.5" />
@@ -56,6 +59,7 @@ export function CollectionCover({
         </div>
         <div className="collection-cover__copy">
           <p className="collection-cover__eyebrow">{label}</p>
+          {design.layout==='newsprint'&&<span className="mp-gazette-breaking" aria-hidden="true">EXTRA! · TIN VUI</span>}
           {['monogram','seal','crest','classic','lacquer'].includes(design.layout) && <div className="collection-cover__monogram" aria-hidden="true">{initials}</div>}
           <h1 tabIndex={-1}><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>
           <div className="collection-cover__date"><span aria-hidden="true" /> <time dateTime={date}>{dateLabel}</time> <span aria-hidden="true" /></div>

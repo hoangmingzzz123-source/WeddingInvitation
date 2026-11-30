@@ -7,7 +7,7 @@ export type DesignLayout =
   | 'slide' | 'sunset' | 'classic' | 'ribbon' | 'diptych' | 'lacquer'
   | 'polaroid' | 'leaf' | 'crest' | 'storybook' | 'porcelain' | 'screen'
   | 'monogram' | 'lace' | 'kinetic' | 'vinyl' | 'celestial' | 'magazine'
-  | 'cover-issue' | 'wax-letter' | 'memory-journal' | 'premiere';
+  | 'cover-issue' | 'wax-letter' | 'memory-journal' | 'premiere' | 'newsprint' | 'popup-theatre';
 export type DesignFamily = 'editorial' | 'heritage' | 'botanical' | 'cinema' | 'modern' | 'romantic' | 'playful' | 'destination';
 export type DesignMotion = 'unfold' | 'reveal' | 'drift' | 'shimmer' | 'film' | 'float' | 'orbit' | 'type' | 'spin' | 'ribbon';
 export type GalleryLayout = 'mosaic' | 'strip' | 'portrait' | 'postcards' | 'wide' | 'polaroid' | 'diptych';
@@ -86,13 +86,16 @@ export const templateDesigns: Record<string, TemplateDesign> = {
   'letterpress-atelier': design('monogram','editorial',['#f4f0e5','#584733','#a58a53','#776a56','#e4d9bc'],'classic','unfold','portrait','✦','That first letter','Từ nét chữ đến một đời.','hanoiStudio',0,{isNew:true,recommendRank:12,cover:'/images/editorial/invitation-flatlay.webp'}),
   'ribbon-reverie': design('lace','romantic',['#fbf4ed','#623b50','#bd7891','#846373','#efd4dd'],'italic','ribbon','portrait','♡','Ước mơ bằng dải lụa','Mềm mại, tinh tế, lãng mạn.','garden',1,{isNew:true,recommendRank:13,cover:'/images/editorial/bride-portrait.webp'}),
   'cobalt-type-club': design('kinetic','modern',['#f5f7fa','#183550','#315c9c','#53687a','#dbe6f2'],'serif','type','diptych','✦','A day in blue','Một lời hẹn thanh lịch.','modernCeremony',1,{isNew:true,recommendRank:14,cover:'/images/wedding-hero-768.webp'}),
-  'cherry-disco': design('vinyl','playful',['#fce1d5','#97253e','#e54056','#823b43','#efb788'],'sans','spin','polaroid','♪','Put our record on','Hẹn nhau trên sàn nhảy.','modernCeremony',0,{isNew:true,recommendRank:8,cover:'/images/vietnam/wedding-19476299.webp'}),
-  'lunar-promise': design('celestial','modern',['#101c3b','#e9edff','#a4bee8','#b8c8ea','#2d3b6f'],'serif','orbit','wide','☾','Written in the stars','Hai vì sao, một bầu trời.','modernCeremony',2,{isNew:true,recommendRank:9,cover:'/images/vietnam/wedding-12409630.webp'}),
+  'cherry-disco': design('vinyl','playful',['#fce1d5','#97253e','#e54056','#823b43','#efb788'],'sans','spin','polaroid','♪','Put our record on','Hẹn nhau trên sàn nhảy.','modernCeremony',0,{isNew:true,recommendRank:16,cover:'/images/vietnam/wedding-19476299.webp'}),
+  'lunar-promise': design('celestial','modern',['#101c3b','#e9edff','#a4bee8','#b8c8ea','#2d3b6f'],'serif','orbit','wide','☾','Written in the stars','Hai vì sao, một bầu trời.','modernCeremony',2,{isNew:true,recommendRank:17,cover:'/images/vietnam/wedding-12409630.webp'}),
   'silk-noir-editorial': design('magazine','editorial',['#f0eeea','#171617','#7a746d','#57524d','#d1cdc4'],'serif','reveal','diptych','01','The wedding issue','Một tạp chí dành cho tình yêu.','hanoiStudio',2,{isNew:true,recommendRank:15,cover:'/images/editorial/groom-portrait.webp'}),
   'the-wedding-journal': design('cover-issue','editorial',['#f5eede','#252823','#897447','#655a49','#dacdb1'],'serif','type','diptych','01','THE WEDDING JOURNAL','Chuyên đề đặc biệt: ngày mình về chung một nhà.','coastal',1,{isNew:true,recommendRank:1,cover:'/images/vietnam-modern/coast-01.webp'}),
   'sealed-with-love': design('wax-letter','romantic',['#f8f0e6','#604943','#ae7d65','#796359','#e6c6b0'],'classic','unfold','portrait','♡','Một phong thư gửi riêng bạn','Mở dấu sáp, mở lời mời yêu thương.','hanoiStudio',2,{isNew:true,recommendRank:2,cover:'/images/editorial/ring-detail.webp'}),
   'little-memories': design('memory-journal','playful',['#f5ebda','#3f3a26','#a46c4c','#786c57','#e7cda2'],'italic','float','polaroid','✷','Nhật ký đôi mình','Những tấm ảnh, tấm vé và kỷ niệm thật nhỏ.','heritage',3,{isNew:true,recommendRank:3,cover:'/images/vietnam/wedding-35343297.webp'}),
   'afterglow-premiere': design('premiere','cinema',['#172223','#f4ebd6','#dcbd8d','#c0bdb0','#394b49'],'serif','film','strip','▶','AFTERGLOW · THE WEDDING FILM','Một suất chiếu đặc biệt dành cho những người thương.','coastal',0,{isNew:true,recommendRank:7,cover:'/images/vietnam-modern/coast-00.webp'}),
+  'the-love-gazette': design('newsprint','editorial',['#f6f1e6','#292723','#865245','#696257','#ded7c8'],'serif','type','diptych','✦','Một tin vui đáng nhớ','Bản tin đặc biệt của hai chúng mình.','hanoiStudio',1,{isNew:true,recommendRank:8,cover:'/images/editorial/gazette-couple.webp'}),
+  'paper-garden-popup': design('popup-theatre','romantic',['#f5f0e4','#354e42','#b26d55','#6c7767','#d9e0cd'],'serif','unfold','portrait','❋','Khu vườn nhỏ của chúng mình','Một ngày nở hoa trong tim.','heritage',2,{isNew:true,recommendRank:9,cover:'/images/vietnam/wedding-34668057.webp'}),
+
 };
 
 export const getTemplateDesign = (id: string): TemplateDesign => templateDesigns[id] ?? templateDesigns['classic-minimalist'];

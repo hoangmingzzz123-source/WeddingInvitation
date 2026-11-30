@@ -59,7 +59,7 @@ try {
   assert(renderToStaticMarkup(createElement(ServiceFaq)).includes('Link thiệp hoạt động trong bao lâu?'));
   assert(renderToStaticMarkup(createElement(GuidePreview)).includes('/huong-dan/cach-tao-thiep-cuoi-online'));
   assert.equal(covers.size, internal.length, 'Every template must have a distinct cover layout');
-  assert.equal(styles.size, 12, 'Expected 12 individual entrance directions');
+  assert.equal(styles.size, 14, 'Expected 14 individual entrance directions');
   console.log(`Passed ${internal.length} templates in demo, studio and static-export modes; ${styles.size} entrance styles.`);
 } finally {
   await vite.close();

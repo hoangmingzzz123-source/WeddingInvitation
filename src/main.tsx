@@ -12,5 +12,6 @@
   import "./styles/site-refinement.css";
   import "./styles/invitation-opening.css";
   import "./styles/service-content.css";
+  import "./styles/new-concepts.css";
 
   createRoot(document.getElementById("root")!).render(<App />);

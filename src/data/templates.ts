@@ -327,6 +327,9 @@ const templateDetails: TemplateDetails[] = [
   { id: 'little-memories', name: 'Little Memories', style: 'Handmade Scrapbook', description: 'Nhật ký ảnh dán giấy, băng keo, số trang và ảnh polaroid như cuốn album làm tay.', route: '/demo/little-memories', tier: '199k', features: ['Ảnh polaroid','Băng keo giấy','Video','Lưu bút'] },
   { id: 'afterglow-premiere', name: 'Afterglow Premiere', style: 'Cinematic Wedding Premiere', description: 'Mở đầu điện ảnh toàn màn hình, khung letterbox, bảng cảnh và album filmstrip.', route: '/demo/afterglow-premiere', tier: '199k', features: ['Cinematic reveal','Filmstrip','Video cưới','QR & lưu bút'] },
 
+  { id: 'the-love-gazette', name: 'The Love Gazette', style: 'Wedding Newspaper', description: 'Bản tin ngày cưới kiểu báo giấy với masthead lớn, ảnh đơn sắc, cột nội dung và thao tác mở tờ báo.', route: '/demo/the-love-gazette', tier: '159k', features: ['Mở báo giấy','Typography báo chí','Album editorial','RSVP'] },
+  { id: 'paper-garden-popup', name: 'Paper Garden Pop-up', style: 'Paper Theatre · 3D Pop-up', description: 'Khung giấy gấp nhiều lớp mô phỏng sân khấu pop-up, ảnh vòm nổi và chuyển động mở thiệp theo chiều sâu.', route: '/demo/paper-garden-popup', tier: '199k', features: ['Pop-up gấp giấy','Khung ảnh nhiều lớp','Video & lưu bút','QR & RSVP'] },
+
 ];
 
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {
