@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CustomInvitationTemplate, InvitationPayload } from '../types/admin';
 import { resolveInvitationSide } from '../utils/invitationSide';
 
@@ -129,7 +129,7 @@ function buildSrcDoc(template: CustomInvitationTemplate, payload: InvitationPayl
     `base-uri ${storageOrigin}`,
   ].join('; ');
   const hiddenStyles = hiddenSectionStyles ? `<style>${hiddenSectionStyles}</style>` : '';
-  const headContent = `<base href="${escapeHtml(template.assetBaseUrl)}"><meta http-equiv="Content-Security-Policy" content="${escapeHtml(csp)}">${hiddenStyles}`;
+  const headContent = `<meta http-equiv="Content-Security-Policy" content="${escapeHtml(csp)}"><base href="${escapeHtml(template.assetBaseUrl)}">${hiddenStyles}`;
   if (/<head\b[^>]*>/i.test(expanded)) return expanded.replace(/<head\b[^>]*>/i, (head) => `${head}${headContent}`);
   return `<!doctype html><html><head>${headContent}</head><body>${expanded}</body></html>`;
 }
@@ -163,11 +163,31 @@ export function CustomTemplateRenderer({ template, payload, title, compact = fal
   if (error) return <div className="custom-template-state" role="alert">{error}</div>;
   if (!html) return <div className="custom-template-state" role="status">Đang tải mẫu {template.name}...</div>;
 
+  const frameHtml = buildSrcDoc(template, payload, html);
+  return <IsolatedTemplateFrame key={frameHtml} html={frameHtml} title={title} compact={compact}/>;
+}
+
+function IsolatedTemplateFrame({ html, title, compact }: { html: string; title: string; compact: boolean }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useLayoutEffect(() => {
+    let sent = false;
+    const ready = (event: MessageEvent) => {
+      const target = frame.current?.contentWindow;
+      if (sent || !target || event.source !== target || event.origin !== 'null' || event.data?.type !== 'mp-custom-template-ready') return;
+      sent = true;
+      // A sandboxed frame has an opaque origin. Send only to the verified
+      // WindowProxy, once, and never include data in a URL.
+      target.postMessage({ type: 'mp-custom-template-render', html }, '*');
+    };
+    window.addEventListener('message', ready);
+    return () => window.removeEventListener('message', ready);
+  }, [html]);
   return <iframe
+    ref={frame}
     className={`custom-template-frame${compact ? ' is-compact' : ''}`}
     title={title}
     sandbox="allow-scripts"
     referrerPolicy="no-referrer"
-    srcDoc={buildSrcDoc(template, payload, html)}
+    src="/custom-template-frame.html"
   />;
 }
