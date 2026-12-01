@@ -6,7 +6,7 @@ import { buildVietQrUrl, isValidWeddingQrAccount, type WeddingQrAccount } from '
 import { currentInvitationSide } from '../../utils/invitationSide';
 import { uniqueAlbumPhotos, distinctWishes, type AlbumPhoto } from '../../utils/invitationMedia';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptChapterArt } from './InvitationIllustrations';
 import type { TemplateDesign } from '../../data/templateDesigns';
 import type { SignatureRsvpPayload, SignatureRsvpQuestion, SignatureWishEntry, SignatureWishPayload } from './SignatureDemos';
@@ -14,7 +14,7 @@ import type { SignatureRsvpPayload, SignatureRsvpQuestion, SignatureWishEntry, S
 export function SectionIntro({ id, kicker, title, subtitle, design }: {
   id: string; kicker: string; title: string; subtitle?: string; design: TemplateDesign;
 }) {
-  const revised=useInvitationPresentation()===LATEST_PRESENTATION;
+  const revised=hasIllustratedPresentation(useInvitationPresentation());
   return <header className="experience-heading">
     {revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter={id}/>}
     <span className="experience-heading__motif" aria-hidden="true">{design.motif}</span>

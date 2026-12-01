@@ -1597,7 +1597,7 @@ export function AdminDashboardPage() {
       }, activeSession.accessToken);
       await loadData(selectedCustomer.id);
       await copyInvitationLink(result.slug);
-      showMessage(result.versionPinned ? 'Đã tạo link thiệp chính thức và khóa phiên bản thiết kế.' : 'Đã tạo link tương thích v1. Chạy migration khóa phiên bản trước khi bàn giao thiết kế v2.');
+      showMessage(result.versionPinned ? `Đã tạo link chính thức · phiên bản ${result.presentationVersion??'đã khóa'}.` : 'Đã tạo link tương thích V1. Cần migration khóa phiên bản trước khi bàn giao giao diện mới.');
     } catch (publishError) {
       setError(publishError instanceof Error ? publishError.message : 'Không thể tạo link thiệp chính thức.');
     } finally { setActionLoading(''); }
@@ -1619,7 +1619,7 @@ export function AdminDashboardPage() {
       await loadData(selectedCustomer.id);
       if (liveLink) {
         await copyInvitationLink(liveLink.slug);
-        showMessage(liveLink.versionPinned ? 'Đã xác nhận, khóa phiên bản và sao chép link chính thức.' : 'Đã xác nhận, tạo link tương thích v1. Cần migration trước khi bàn giao v2.');
+        showMessage(liveLink.versionPinned ? `Đã xác nhận, sao chép link · phiên bản ${liveLink.presentationVersion??'đã khóa'}.` : 'Đã xác nhận, tạo link tương thích V1. Cần migration trước khi bàn giao giao diện mới.');
       } else {
         showMessage('Đã xác nhận khách đặt mẫu. Chọn demo để tạo link thiệp chính thức hoặc xuất ZIP.');
       }

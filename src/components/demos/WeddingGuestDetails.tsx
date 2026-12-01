@@ -1,7 +1,7 @@
 import { CalendarDays, Camera, Clock3, Heart, MapPin, Phone, Shirt, Users, Wine, Sparkles } from 'lucide-react';
 import type { TemplateDesign } from '../../data/templateDesigns';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, type ArtMotif } from './InvitationIllustrations';
 import { SectionIntro } from './InvitationSections';
 
@@ -43,7 +43,7 @@ export function WeddingCalendarActions({date,couple,location}:{date:string;coupl
 }
 
 export function WeddingGuestDetails({details,design}:{details:GuestDetails;design:TemplateDesign}) {
-  const illustrated=useInvitationPresentation()===LATEST_PRESENTATION&&hasDrawnCouple(design.layout);
+  const illustrated=hasIllustratedPresentation(useInvitationPresentation())&&hasDrawnCouple(design.layout);
   const timelineArt:ArtMotif[]=['ceremony','rings','reception','toast'];
   const cards=[{icon:Users,title:'Hai bên gia đình',text:details.familyNote},{icon:Shirt,title:'Dress code',text:details.dressCode},{icon:MapPin,title:'Hướng dẫn cho khách',text:details.guestGuide}].filter(c=>c.text?.trim());
   const schedule=details.scheduleNote?.trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean).slice(0,12)??[];

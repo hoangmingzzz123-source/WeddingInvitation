@@ -1,7 +1,8 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme } from './InvitationIllustrations';
+import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import type { TemplateDesign } from '../../data/templateDesigns';
@@ -31,7 +32,9 @@ export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
   greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false, illustratedDemo = false,
 }: CollectionCoverProps) {
-  const revised=useInvitationPresentation()===LATEST_PRESENTATION;
+  const release=useInvitationPresentation();
+  const revised=hasIllustratedPresentation(release);
+  const artDirected=release===LATEST_PRESENTATION;
   const drawnHero=revised&&illustratedDemo&&hasDrawnCouple(design.layout);
   const themed=revised&&hasIllustratedTheme(design.layout);
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
@@ -69,7 +72,7 @@ export function CollectionCover({
           {design.layout === 'celestial' && <div className="collection-cover__constellation" aria-hidden="true"><i /><i /><i /><i /></div>}
         </div>
         <div className="collection-cover__copy">
-          <p className="collection-cover__eyebrow">{label}</p>
+          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{label}</p>
           {design.layout==='newsprint'&&<span className="mp-gazette-breaking" aria-hidden="true">EXTRA! · TIN VUI</span>}
           {['monogram','seal','crest','classic','lacquer'].includes(design.layout) && <div className="collection-cover__monogram" aria-hidden="true">{initials}</div>}
           <h1 tabIndex={-1}><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>

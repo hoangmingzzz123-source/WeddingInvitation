@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { getTemplateDesign } from '../data/templateDesigns';
+import { getInvitationArt } from '../data/invitationArtDirection';
+import { SignatureArtmark } from './demos/SignatureArtwork';
 import { ExternalLink, Eye, Heart, Sparkles, Star, WandSparkles } from 'lucide-react';
 import { navigateTo } from '../Router';
 import { templateTierLabels, type WeddingTemplate } from '../data/templates';
@@ -19,6 +22,8 @@ interface TemplateCardProps {
 export function TemplateCard({ template, priority = false }: TemplateCardProps) {
   const href = template.externalUrl ?? template.route ?? '#';
   const isExternal = Boolean(template.externalUrl);
+  const design = !isExternal && template.route ? getTemplateDesign(template.id) : undefined;
+  const identity = design ? getInvitationArt(design.layout) : undefined;
   const [isFavorite, setIsFavorite] = useState(() => isTemplateFavorite(template.id));
 
   useEffect(() => {
@@ -109,6 +114,7 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
 
         <div className="template-card__content">
           <p className="template-card__eyebrow">{template.style}</p>
+          {design&&identity&&<div className="template-card__art-direction" style={{'--art-paper':design.palette[0],'--art-ink':design.palette[1],'--art-accent':design.palette[2]} as CSSProperties}><SignatureArtmark layout={design.layout}/><span>{identity.name}</span></div>}
           <h3>{template.name}</h3>
           <p className="template-card__description">{template.description}</p>
           <div className="template-card__features" aria-label="Tính năng nổi bật">

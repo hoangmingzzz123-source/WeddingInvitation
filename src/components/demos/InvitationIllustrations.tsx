@@ -1,3 +1,6 @@
+import { useInvitationPresentation } from './InvitationPresentation';
+import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { SignatureChapterMark } from './SignatureArtwork';
 import type { DesignFamily, DesignLayout } from '../../data/templateDesigns';
 
 export type ArtMotif = 'couple'|'ceremony'|'reception'|'toast'|'bouquet'|'rings'|'outfits'|'letter'|'album';
@@ -60,8 +63,9 @@ function FamilyChapterArt({family,chapter}: {family:DesignFamily;chapter:string}
   </svg>;
 }
 export function ConceptChapterArt({layout,chapter,family}: {layout:DesignLayout;chapter:string;family?:DesignFamily}) {
-  if(!hasIllustratedTheme(layout))return family?<FamilyChapterArt family={family} chapter={chapter}/>:null;
+  const artDirected=useInvitationPresentation()===LATEST_PRESENTATION;
+  if(!hasIllustratedTheme(layout))return artDirected?<SignatureChapterMark layout={layout} chapter={chapter}/>:family?<FamilyChapterArt family={family} chapter={chapter}/>:null;
   return <div className="mp-v2-chapter-art" aria-hidden="true">
-    <span className="mp-v2-chapter-line"/><ConceptIllustration layout={layout} motif={chapterMotifs[chapter]??'bouquet'}/><span className="mp-v2-chapter-line"/>
+    <span className="mp-v2-chapter-line"/><ConceptIllustration layout={layout} motif={chapterMotifs[chapter]??'bouquet'}/><span className="mp-v2-chapter-line"/>{artDirected&&<SignatureChapterMark layout={layout} chapter={chapter} compact/>}
   </div>;
 }

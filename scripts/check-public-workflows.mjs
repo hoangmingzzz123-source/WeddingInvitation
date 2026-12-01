@@ -59,6 +59,9 @@ try {
   assert.equal(pinned.presentationVersion,'signature-v2');
   assert.equal(pinned.templateId,'little-big-day','Changing the draft template must not change a pinned link');
   assert.equal(pinned.payload.brideName,data.brideName);
+  publicationPin={presentation_version:'signature-v3',presentation_template_id:'little-big-day',presentation_custom_template_id:null};
+  const v3Pinned=await (await post('invitation',{slug:'test-wedding'})).json();
+  assert.equal(v3Pinned.presentationVersion,'signature-v3');assert.equal(v3Pinned.templateId,'little-big-day');
   publicationPin={presentation_version:'signature-v1',presentation_template_id:'sealed-with-love',presentation_custom_template_id:null};
   const oldPinned=await (await post('invitation',{slug:'test-wedding'})).json();
   assert.equal(oldPinned.presentationVersion,'signature-v1');

@@ -3,15 +3,17 @@ import type { TemplateDesign } from './templateDesigns';
 import type { TemplateTier } from './templates';
 
 export const LEGACY_PRESENTATION = 'signature-v1' as const;
-export const LATEST_PRESENTATION = 'signature-v2' as const;
-export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof LATEST_PRESENTATION;
+export const ILLUSTRATED_PRESENTATION = 'signature-v2' as const;
+export const LATEST_PRESENTATION = 'signature-v3' as const;
+export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof LATEST_PRESENTATION;
+export const hasIllustratedPresentation = (value: PresentationVersion) => value === ILLUSTRATED_PRESENTATION || value === LATEST_PRESENTATION;
 
 interface ReleasedProfile { tier: TemplateTier; label: string; design: TemplateDesign; legacyRenderSha256: string }
 const profiles = manifest.profiles as unknown as Record<string, ReleasedProfile>;
 
 /** Missing metadata (previous DB schema) must never silently opt into a redesign. */
 export function publishedPresentation(value: unknown): PresentationVersion {
-  return value === LATEST_PRESENTATION ? LATEST_PRESENTATION : LEGACY_PRESENTATION;
+  return value === LATEST_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
 }
 
 /** v2 changes illustration/choreography only; it intentionally keeps the same

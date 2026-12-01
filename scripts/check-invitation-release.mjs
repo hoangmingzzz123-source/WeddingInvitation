@@ -3,6 +3,7 @@ import { createServer } from 'vite';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync, existsSync } from 'node:fs';
+import {createHash} from 'node:crypto';
 import { officialFixture, withFrozenDate, legacyRenderHash } from './release-fixture.mjs';
 
 const vite=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});
@@ -16,6 +17,10 @@ try {
   assert.equal(publishedPresentation('signature-v1'),'signature-v1');
   assert.equal(publishedPresentation('signature-v2'),'signature-v2');
   assert.equal(publishedPresentation('unrecognized'),'signature-v1');
+  const v2Golden=JSON.parse(readFileSync('src/data/releases/signature-v2-golden.json','utf8'));
+  assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v2.css')).digest('hex'),v2Golden.cssSha256,'Existing V2 CSS changed');
+  assert.equal(publishedPresentation('signature-v3'),'signature-v3');
+  const v2Failures=[];
   const failures=[];
   for(const [id,profile] of Object.entries(manifest.profiles)){
     assert.equal(releasedTemplateProfile(id).tier,profile.tier);
@@ -28,8 +33,15 @@ try {
     const v2=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{...props,presentationVersion:'signature-v2'})));
     assert(v2.includes('data-presentation-version="signature-v2"')&&v2.includes('mp-v2-'));
     assert(v2.includes('/test/cover.webp'),'V2 must not replace customer cover: '+id);
+    if(createHash('sha256').update(v2).digest('hex')!==v2Golden.hashes[id])v2Failures.push(id);
+    assert(!v2.includes('mp-v3-'),'V3 artwork leaked into V2: '+id);
+    const v3=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{...props,presentationVersion:'signature-v3'})));
+    assert(v3.includes('data-presentation-version="signature-v3"')&&v3.includes('data-artwork="'+profile.design.layout+'"')&&v3.includes('mp-v3-chapter-mark'),'Missing unique V3 art '+id);
+    assert(v3.includes('/test/cover.webp')&&v3.includes('/test/gallery-a.webp'),'Customer photo changed: '+id);
+    assert(v3.includes('Gửi lời hồi đáp'),'RSVP unavailable: '+id);
   }
   assert.deepEqual(failures,[],'Legacy golden SSR changed');
+  assert.deepEqual(v2Failures,[],'V2 golden SSR changed');
   for(const [id,marker] of Object.entries({'little-big-day':'doodle-couple.webp','garden-ballad':'garden-couple.webp','velvet-nocturne':'mp-v2-engraving','love-on-a-roll':'mp-v2-feed-window'})){
     const entry=weddingTemplates.find(t=>t.id===id);assert(entry.thumbnail.includes('/images/releases/signature-v2/')&&existsSync('public'+entry.thumbnail),'Missing revised catalogue cover: '+id);
     const demo=renderToStaticMarkup(createElement(SignatureDemo,{id}));
@@ -47,5 +59,10 @@ try {
   assert(sql.includes("set presentation_version = 'signature-v1'"));
   assert(sql.includes("alter column presentation_version set default 'signature-v2'"));
   assert(sql.includes('Published invitation presentation is pinned'));
-  console.log('PASS: frozen SSR for 48 legacy templates, V2 scope, customer photos, old/new ZIP renderer and additive version migration contract.');
+  for(const file of ['src/styles/invitation-presentation-v3-base.css','src/styles/invitation-presentation-v3.css']){
+    const text=readFileSync(file,'utf8');
+    for(const line of text.split('\n').map(l=>l.trim()))if(line.startsWith('.'))assert(line.startsWith('.collection-design[data-presentation-version="signature-v3"]'),'Unscoped V3 rule: '+line);
+  }
+  assert(readFileSync('supabase/migrations/202612010002_signature_v3_default.sql','utf8').includes("alter column presentation_version set default 'signature-v3'"));
+  console.log('PASS: 48 V1 and 48 V2 golden render fingerprints, V2 CSS unchanged, V3 unique chapter art, original customer photos and versioned exports.');
 } finally {await vite.close();}

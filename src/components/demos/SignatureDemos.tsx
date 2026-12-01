@@ -12,8 +12,10 @@ import {
 } from 'lucide-react';
 import { CollectionCover } from './CollectionCover';
 import { InvitationPresentation } from './InvitationPresentation';
-import { ConceptChapterArt, ConceptIllustration } from './InvitationIllustrations';
-import { LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { SignatureChapterMark } from './SignatureArtwork';
+import { getInvitationArt } from '../../data/invitationArtDirection';
+import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
+import { hasIllustratedPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
@@ -403,7 +405,8 @@ export function SignatureDemo({
   onWishSubmit,
 }: SignatureDemoProps) {
   const release = presentationVersion ?? (official && !staticExport ? LEGACY_PRESENTATION : LATEST_PRESENTATION);
-  const revised = release === LATEST_PRESENTATION;
+  const revised = hasIllustratedPresentation(release);
+  const artDirected = release === LATEST_PRESENTATION;
   const profile = official || presentationVersion ? releasedTemplateProfile(id) ?? (release===LEGACY_PRESENTATION?releasedTemplateProfile('classic-minimalist'):undefined) : undefined;
   const design = profile?.design ?? getTemplateDesign(id);
   const photos = photoStory(design.photoTheme, design.photoOffset);
@@ -426,7 +429,8 @@ export function SignatureDemo({
   };
   const designRef = useRef<HTMLElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
-  const openingDuration = revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720;
+  const identity = artDirected ? getInvitationArt(design.layout) : undefined;
+  const openingDuration = identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
   const openingEnabled = !staticExport && (!embedded || startMusicOnFirstInteraction);
   const [entrance, setEntrance] = useState<{ id: string; phase: 'closed' | 'opening' | 'open' }>(() => ({ id, phase: typeof window !== 'undefined' && window.location.hash.length > 1 && window.location.hash !== '#trang-chu' ? 'open' : 'closed' }));
   const phase = !openingEnabled ? 'open' : entrance.id === id ? entrance.phase : 'closed';
@@ -503,6 +507,7 @@ export function SignatureDemo({
   const [paper, ink, accent, muted, support] = design.palette;
   const typefaces = { serif: '"Wedding Serif", Georgia, serif', sans: '"Wedding Sans", system-ui, sans-serif', classic: 'Georgia, Times New Roman, serif', italic: '"Wedding Serif", Georgia, serif', mono: '"Courier New", monospace' };
   const designStyle = {
+    ...(identity?{'--mp-v3-opening-duration':identity.duration+'ms','--mp-v3-chapter-duration':Math.max(680,Math.min(950,identity.duration-50))+'ms'}:{}),
     ...(!customization?.theme || customization.theme === 'template' ? {
       '--sig-paper': paper, '--sig-ink': ink, '--sig-accent': accent, '--sig-muted': muted,
       '--sig-line': 'color-mix(in srgb, var(--sig-ink) 18%, transparent)',
@@ -548,17 +553,17 @@ export function SignatureDemo({
       feedback.style.top = `${event.clientY || rect.top + rect.height / 2}px`;
       feedback.style.setProperty('--feedback-color', getComputedStyle(root).getPropertyValue('--sig-accent').trim());
       feedback.dataset.motion = design.motion;
-      feedback.textContent = design.family === 'romantic' || design.family === 'playful' ? '♡' : design.family === 'heritage' ? '✧' : '✦';
+      feedback.textContent = artDirected ? design.motif : design.family === 'romantic' || design.family === 'playful' ? '♡' : design.family === 'heritage' ? '✧' : '✦';
       document.body.appendChild(feedback);
       feedback.addEventListener('animationend', () => feedback.remove(), { once: true });
       window.setTimeout(() => feedback.remove(), 1000);
     };
     root.addEventListener('click', onClick);
     return () => root.removeEventListener('click', onClick);
-  }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family]);
+  }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family, design.motif, artDirected]);
 
   return (
-    <InvitationPresentation.Provider value={release}><main ref={designRef} className={appearanceClasses} style={designStyle} data-presentation-version={release} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
+    <InvitationPresentation.Provider value={release}><main ref={designRef} className={appearanceClasses} style={designStyle} data-presentation-version={release} data-v3-material={identity?.material} data-v3-motion={identity?.motion} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
       {phase !== 'open' && <InvitationOpening design={design} names={[coupleNames[0], coupleNames[1]]}
         date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
         opening={phase === 'opening'} onOpen={openInvitation} />}
@@ -633,7 +638,7 @@ export function SignatureDemo({
           <div className="mp-date-column"><WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel}/><WeddingCalendarActions date={demo.date} couple={couple} location={[demo.venue,mapAddress].filter(Boolean).join(", ")}/></div>
           <div className="signature-event-grid">
             <article className="signature-event-card signature-event-card--primary">
-              {revised&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
+              {artDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="ceremony"/>:revised&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">01 / CEREMONY</span>
               <CalendarDays aria-hidden="true" />
               <h3>{ceremonyTitle}</h3>
@@ -642,7 +647,7 @@ export function SignatureDemo({
               <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue || "Địa điểm sẽ cập nhật"}</span>
             </article>
             <article className="signature-event-card">
-              {revised&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
+              {artDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="reception"/>:revised&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">02 / RECEPTION</span>
               <Heart aria-hidden="true" />
               <h3>{receptionTitle}</h3>

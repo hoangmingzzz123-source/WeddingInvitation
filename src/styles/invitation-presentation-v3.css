@@ -1,0 +1,252 @@
+/* V3 only. A distinct drawn identity for every layout; no selector touches
+   V1 or V2, the customer's photo pixels, QR code, or input controls. */
+.collection-design[data-presentation-version="signature-v3"] {
+  --mp-v3-frame-radius: .8rem;
+  --mp-v3-frame-border: 1px solid var(--sig-line);
+  --mp-v3-frame-shadow: 0 8px 24px color-mix(in srgb,var(--sig-ink) 9%,transparent);
+  --mp-v3-rule: var(--sig-line);
+  --mp-v3-drawing-detail: var(--sig-accent);
+  --mp-motion-duration: var(--mp-v3-chapter-duration,760ms);
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-artmark {
+  display:block; width:100%;height:auto;max-width:100%;color:var(--sig-ink);pointer-events:none;flex:none;
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-gate-mark {
+  width:clamp(5.8rem,15vw,9rem);height:auto;margin:auto;color:var(--gate-ink,var(--sig-ink));max-height:7rem;z-index:1;
+}
+.collection-design[data-presentation-version="signature-v3"] .invitation-gate__card:has(.mp-v3-gate-mark) .invitation-gate__signature {display:none}
+.collection-design[data-presentation-version="signature-v3"] .invitation-gate__card:has(.mp-v3-gate-mark) {border-radius:var(--mp-v3-frame-radius);gap:.65rem}
+.collection-design[data-presentation-version="signature-v3"] .invitation-gate__caption {max-width:100%;overflow-wrap:anywhere;text-align:center}
+.collection-design[data-presentation-version="signature-v3"] .collection-cover__eyebrow {
+  display:flex;gap:.55rem;align-items:center;min-width:0;max-width:100%;overflow-wrap:anywhere;
+}
+.collection-design[data-presentation-version="signature-v3"] .collection-cover__eyebrow>.mp-v3-cover-mark {
+  width:clamp(2.5rem,6cqi,4rem);height:auto;max-height:3.1rem;color:var(--cover-ink);
+  --mp-v3-drawing-detail:var(--cover-accent);
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark {
+  display:flex;align-items:center;justify-content:center;width:min(100%,23rem);gap:.65rem;margin:.2rem auto .55rem;min-width:0;pointer-events:none;
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark .mp-v3-ornament-rule {
+  display:block;flex:1;min-width:.55rem;height:1px;background:var(--mp-v3-rule);border-radius:1px;
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-art-medallion {
+  display:grid;place-items:center;position:relative;width:clamp(5.2rem,15vw,8.4rem);height:clamp(4.2rem,11vw,6.6rem);flex:none;
+  border:var(--mp-v3-frame-border);border-radius:var(--mp-v3-frame-radius);
+  background:color-mix(in srgb,var(--sig-paper) 94%,var(--sig-accent));box-shadow:var(--mp-v3-frame-shadow);
+  padding:.35rem .65rem .6rem;isolation:isolate;
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-art-medallion>.mp-v3-artmark {width:100%;height:100%;object-fit:contain;max-height:100%}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-glyph {
+  position:absolute;right:-.4rem;bottom:-.35rem;width:1.7rem;height:1.7rem;padding:.28rem;
+  border:1px solid var(--sig-accent);background:var(--sig-paper);color:var(--sig-ink);border-radius:50%;box-shadow:0 2px 8px #0001;overflow:visible;
+}
+.collection-design[data-presentation-version="signature-v3"] .experience-heading:has(>.mp-v3-chapter-mark)>.experience-heading__motif {display:none}
+.collection-design[data-presentation-version="signature-v3"] .signature-story__copy>.mp-v3-chapter-mark,
+.collection-design[data-presentation-version="signature-v3"] .signature-venue .mp-v3-chapter-mark {width:min(100%,14rem);margin-inline:0 auto}
+.collection-design[data-presentation-version="signature-v3"] .signature-event-card>.mp-v3-chapter-mark {
+  width:min(100%,11rem);margin:.1rem auto .55rem;
+}
+.collection-design[data-presentation-version="signature-v3"] .signature-event-card>.mp-v3-chapter-mark .mp-v3-art-medallion {width:5.9rem;height:4.8rem}
+.collection-design[data-presentation-version="signature-v3"] .signature-event-card:has(>.mp-v3-chapter-mark)>svg {display:none}
+.collection-design[data-presentation-version="signature-v3"] .signature-event-card:has(>.mp-v3-chapter-mark){align-items:center;text-align:center}
+.collection-design[data-presentation-version="signature-v3"] .signature-event-card:has(>.mp-v3-chapter-mark)>span {justify-content:center}
+.collection-design[data-presentation-version="signature-v3"] .mp-v2-chapter-art:has(.mp-v3-chapter-mark--compact) {position:relative}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark--compact {width:3.4rem;margin:0;flex:none;align-self:center}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark--compact>.mp-v3-ornament-rule {display:none}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark--compact .mp-v3-art-medallion {width:3.15rem;height:2.7rem;padding:.15rem}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark--compact .mp-v3-chapter-glyph {width:1rem;height:1rem;padding:.12rem;right:-.16rem;bottom:-.15rem}
+.collection-design[data-presentation-version="signature-v3"] .signature-footer>.mp-v3-chapter-mark {margin:auto auto .9rem}
+
+/* Art materials translate a theme into the guest-facing chapter cards. The
+   form button/labels, live QR content and portrait aspect ratio are untouched. */
+.collection-design[data-presentation-version="signature-v3"] :is(.signature-event-card,.experience-gift-card,.experience-wishes__composer,.experience-wishes__ledger,.experience-rsvp__form,.signature-story__photo,.mp-wedding-details-grid article,.mp-wedding-timeline) {
+  border:var(--mp-v3-frame-border);border-radius:var(--mp-v3-frame-radius);box-shadow:var(--mp-v3-frame-shadow);
+}
+.collection-design[data-presentation-version="signature-v3"] .experience-heading__rule {width:min(100%,19rem);max-width:100%}
+.collection-design[data-presentation-version="signature-v3"] .experience-album__grid>button {
+  border-color:color-mix(in srgb,var(--sig-ink) 30%,var(--sig-accent))!important;
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="silk"] {
+  --mp-v3-frame-radius:2.5rem 2.5rem .85rem .85rem;--mp-v3-frame-border:1px solid var(--sig-accent);
+  --mp-v3-frame-shadow:0 12px 26px color-mix(in srgb,var(--sig-accent) 12%,transparent);
+  --mp-v3-rule:linear-gradient(90deg,transparent,var(--sig-accent),transparent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="lacquer"] {
+  --mp-v3-frame-radius:.3rem;--mp-v3-frame-border:4px double var(--sig-accent);--mp-v3-frame-shadow:0 12px 30px color-mix(in srgb,var(--sig-ink) 14%,transparent);--mp-v3-rule:var(--sig-accent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="postcard"] {
+  --mp-v3-frame-radius:.35rem;--mp-v3-frame-border:1px dashed var(--sig-accent);--mp-v3-frame-shadow:3px 4px 0 var(--collection-support);
+  --mp-v3-rule:repeating-linear-gradient(90deg,var(--sig-accent) 0 6px,transparent 6px 11px);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="leaf"] {
+  --mp-v3-frame-radius:2rem .75rem 2rem .75rem;--mp-v3-frame-border:1px solid var(--sig-accent);--mp-v3-frame-shadow:0 12px 30px color-mix(in srgb,var(--sig-ink) 8%,transparent);--mp-v3-rule:linear-gradient(90deg,transparent,var(--sig-accent));
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="scrapbook"] {
+  --mp-v3-frame-radius:.6rem;--mp-v3-frame-border:2px dashed var(--sig-accent);--mp-v3-frame-shadow:4px 5px 0 var(--collection-support);--mp-v3-rule:repeating-linear-gradient(90deg,var(--sig-accent) 0 3px,transparent 3px 7px);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="film"] {
+  --mp-v3-frame-radius:.25rem;--mp-v3-frame-border:1px solid var(--sig-accent);--mp-v3-frame-shadow:0 10px 36px color-mix(in srgb,var(--sig-ink) 12%,transparent);--mp-v3-rule:repeating-linear-gradient(90deg,var(--sig-accent) 0 8px,transparent 8px 16px);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="film"] .mp-v3-art-medallion {border-block:3px dashed var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="foil"] {
+  --mp-v3-frame-radius:.2rem;--mp-v3-frame-border:3px double var(--sig-accent);--mp-v3-frame-shadow:0 7px 30px color-mix(in srgb,var(--sig-accent) 13%,transparent);--mp-v3-rule:var(--sig-accent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="watercolor"] {
+  --mp-v3-frame-radius:1.9rem 1rem 1.9rem 1rem;--mp-v3-frame-border:1px solid var(--sig-line);--mp-v3-frame-shadow:0 6px 25px color-mix(in srgb,var(--sig-accent) 13%,transparent);--mp-v3-rule:linear-gradient(90deg,transparent,var(--sig-accent),transparent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="watercolor"] .mp-v3-art-medallion {background:radial-gradient(ellipse at 70% 30%,color-mix(in srgb,var(--sig-accent) 20%,var(--sig-paper)),var(--sig-paper) 82%)}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="stamp"] {
+  --mp-v3-frame-radius:.5rem;--mp-v3-frame-border:2px dotted var(--sig-accent);--mp-v3-frame-shadow:0 8px 25px color-mix(in srgb,var(--sig-ink) 7%,transparent);--mp-v3-rule:repeating-linear-gradient(90deg,var(--sig-accent) 0 3px,transparent 3px 6px);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="stamp"] .mp-v3-art-medallion {border-radius:50%}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="glass"] {
+  --mp-v3-frame-radius:1.5rem;--mp-v3-frame-border:1px solid var(--sig-accent);--mp-v3-frame-shadow:0 0 30px color-mix(in srgb,var(--sig-accent) 16%,transparent);--mp-v3-rule:linear-gradient(90deg,transparent,var(--sig-accent),transparent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="glass"] .mp-v3-art-medallion {background:linear-gradient(140deg,color-mix(in srgb,var(--sig-paper) 80%,var(--sig-accent)),var(--sig-paper) 65%);border-radius:42%}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="grid"] {
+  --mp-v3-frame-radius:.15rem;--mp-v3-frame-border:1px solid var(--sig-ink);--mp-v3-frame-shadow:none;--mp-v3-rule:var(--sig-ink);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="paper"] {
+  --mp-v3-frame-radius:.15rem;--mp-v3-frame-border:1px solid var(--sig-line);--mp-v3-frame-shadow:4px 5px 0 var(--collection-support);--mp-v3-rule:var(--sig-line);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="porcelain"] {
+  --mp-v3-frame-radius:45% 45% .65rem .65rem/9% 9% .65rem .65rem;--mp-v3-frame-border:3px double var(--sig-accent);--mp-v3-frame-shadow:0 12px 27px color-mix(in srgb,var(--sig-ink) 9%,transparent);--mp-v3-rule:var(--sig-accent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="velvet"] {
+  --mp-v3-frame-radius:.8rem;--mp-v3-frame-border:3px double var(--sig-accent);--mp-v3-frame-shadow:0 12px 38px color-mix(in srgb,var(--sig-ink) 13%,transparent);--mp-v3-rule:var(--sig-accent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="velvet"] .mp-v3-art-medallion {border-radius:50%}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="vinyl"] {
+  --mp-v3-frame-radius:1.25rem;--mp-v3-frame-border:1px solid var(--sig-accent);--mp-v3-frame-shadow:0 10px 22px color-mix(in srgb,var(--sig-accent) 13%,transparent);--mp-v3-rule:repeating-linear-gradient(90deg,var(--sig-accent) 0 2px,transparent 2px 5px);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="vinyl"] .mp-v3-art-medallion {border-radius:50%}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="news"] {
+  --mp-v3-frame-radius:0;--mp-v3-frame-border:1px solid var(--sig-ink);--mp-v3-frame-shadow:none;--mp-v3-rule:var(--sig-ink);
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="news"] .mp-v3-chapter-mark {margin-inline:0 auto}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="theatre"] {
+  --mp-v3-frame-radius:2.2rem 2.2rem .85rem .85rem;--mp-v3-frame-border:2px solid var(--sig-accent);--mp-v3-frame-shadow:0 8px 26px color-mix(in srgb,var(--sig-accent) 12%,transparent);--mp-v3-rule:linear-gradient(90deg,transparent,var(--sig-accent),transparent);
+}
+/* Distinct visual treatments for the particular layouts sharing materials. */
+.collection-design[data-presentation-version="signature-v3"][data-design="receipt-roll"] {--mp-v3-frame-border:1px dashed var(--sig-ink);--mp-v3-rule:repeating-linear-gradient(90deg,var(--sig-ink) 0 4px,transparent 4px 9px)}
+.collection-design[data-presentation-version="signature-v3"][data-design="ticket"] .mp-v3-art-medallion{border-inline-style:dotted}
+.collection-design[data-presentation-version="signature-v3"][data-design="filmstrip"] .mp-v3-art-medallion{border-inline:2px solid var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v3"][data-design="monogram"] .mp-v3-art-medallion{box-shadow:inset 0 0 0 4px var(--sig-paper),inset 0 0 0 5px var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v3"][data-design="split"] .mp-v3-art-medallion{border-radius:0 50% 0 50%}
+.collection-design[data-presentation-version="signature-v3"][data-design="celestial"] .mp-v3-art-medallion{border-radius:50%;background:radial-gradient(circle,var(--collection-support),var(--sig-paper))}
+.collection-design[data-presentation-version="signature-v3"][data-design="lacquer"] .mp-v3-art-medallion{border-radius:0;border-width:5px}
+.collection-design[data-presentation-version="signature-v3"][data-design="ribbon"] .mp-v3-art-medallion{border-radius:50% 50% 35% 35%}
+.collection-design[data-presentation-version="signature-v3"][data-design="cover-issue"] .mp-v3-art-medallion{border-top-width:4px}
+.collection-design[data-presentation-version="signature-v3"][data-design="newsprint"] .mp-v3-art-medallion{border-bottom:4px double var(--sig-ink)}
+.collection-design[data-presentation-version="signature-v3"][data-design="garden-ballroom"] .mp-v3-art-medallion{border-radius:50% 50% .45rem .45rem}
+
+/* Each motion vocabulary has a separate one-shot title/photo/card treatment.
+   Use existing transform properties independently; no continuous movement. */
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="ink"] {--mp-motion-title:mp-chapter-type;--mp-motion-photo:mp-chapter-page;--mp-motion-card:mp-chapter-v3-ink;--mp-motion-stamp:mp-chapter-v3-ink}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="fold"] {--mp-motion-title:mp-chapter-page;--mp-motion-photo:mp-chapter-v3-fold;--mp-motion-card:mp-chapter-v3-fold;--mp-motion-stamp:mp-chapter-v3-fold}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="stamp"] {--mp-motion-title:mp-chapter-type;--mp-motion-photo:mp-chapter-reveal;--mp-motion-card:mp-chapter-v3-stamp;--mp-motion-stamp:mp-chapter-v3-stamp}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="bloom"] {--mp-motion-title:mp-chapter-v3-bloom;--mp-motion-photo:mp-chapter-v3-bloom;--mp-motion-card:mp-chapter-v3-bloom;--mp-motion-stamp:mp-chapter-v3-bloom}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="film"] {--mp-motion-title:mp-chapter-letterbox;--mp-motion-photo:mp-chapter-film;--mp-motion-card:mp-chapter-v3-film;--mp-motion-stamp:mp-chapter-v3-film}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="glint"] {--mp-motion-title:mp-chapter-v3-glint;--mp-motion-photo:mp-chapter-v3-glint;--mp-motion-card:mp-chapter-reveal;--mp-motion-stamp:mp-chapter-v3-glint}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="float"] {--mp-motion-title:mp-chapter-pop;--mp-motion-photo:mp-chapter-polaroid;--mp-motion-card:mp-chapter-v3-paper-float;--mp-motion-stamp:mp-chapter-v3-paper-float}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="orbit"] {--mp-motion-title:mp-chapter-drift;--mp-motion-photo:mp-chapter-v3-orbit;--mp-motion-card:mp-chapter-v3-orbit;--mp-motion-stamp:mp-chapter-v3-orbit}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="type"] {--mp-motion-title:mp-chapter-type;--mp-motion-photo:mp-chapter-v3-slide;--mp-motion-card:mp-chapter-column;--mp-motion-stamp:mp-chapter-v3-ink}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="slide"] {--mp-motion-title:mp-chapter-column;--mp-motion-photo:mp-chapter-v3-slide;--mp-motion-card:mp-chapter-v3-slide;--mp-motion-stamp:mp-chapter-v3-slide}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="sway"] {--mp-motion-title:mp-chapter-drift;--mp-motion-photo:mp-chapter-v3-sway;--mp-motion-card:mp-chapter-v3-sway;--mp-motion-stamp:mp-chapter-v3-sway}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="press"] {--mp-motion-title:mp-chapter-type;--mp-motion-photo:mp-chapter-paper-feed;--mp-motion-card:mp-chapter-v3-press;--mp-motion-stamp:mp-chapter-v3-press}
+.collection-design[data-presentation-version="signature-v3"][data-v3-motion="curtain"] {--mp-motion-title:mp-chapter-letterbox;--mp-motion-photo:mp-chapter-v3-curtain;--mp-motion-card:mp-chapter-v3-curtain;--mp-motion-stamp:mp-chapter-v3-curtain}
+.collection-design[data-presentation-version="signature-v3"] .invitation-gate[data-opening="opening"] {animation-duration:var(--mp-v3-opening-duration,850ms)}
+.collection-design[data-presentation-version="signature-v3"] .invitation-gate[data-opening="opening"] :is(.invitation-gate__card,.invitation-gate__layer--one,.invitation-gate__layer--two){transition-duration:var(--mp-v3-opening-duration,850ms)}
+.collection-design[data-presentation-version="signature-v3"] .invitation-gate[data-opening="closed"] .mp-v3-gate-mark path,
+.collection-design[data-presentation-version="signature-v3"] [data-mp-reveal] .mp-v3-artmark path,
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-artmark[data-mp-reveal] path {
+  stroke-dasharray:100;animation:mp-v3-draw .8s ease both;
+}
+.collection-design[data-presentation-version="signature-v3"] .mp-v3-artmark .mp-v3-art-detail {animation-delay:.11s}
+@keyframes mp-v3-draw {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes mp-chapter-v3-ink {from{opacity:0;translate:0 10px;clip-path:inset(0 100% 0 0)}to{opacity:1;translate:0 0;clip-path:inset(0)}}
+@keyframes mp-chapter-v3-fold {from{opacity:0;scale:.94 .72;translate:0 -9px}to{opacity:1;scale:1 1;translate:0 0}}
+@keyframes mp-chapter-v3-stamp {0%{opacity:0;scale:1.14;rotate:-4deg}68%{opacity:1;scale:.985;rotate:.5deg}100%{scale:1;rotate:0}}
+@keyframes mp-chapter-v3-bloom {from{opacity:0;scale:.89;translate:0 11px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes mp-chapter-v3-film {from{opacity:0;clip-path:inset(24% 0);translate:0 12px}to{opacity:1;clip-path:inset(0);translate:0 0}}
+@keyframes mp-chapter-v3-glint {from{opacity:0;clip-path:inset(0 70% 0 0);scale:.965}to{opacity:1;clip-path:inset(0);scale:1}}
+@keyframes mp-chapter-v3-paper-float {0%{opacity:0;translate:0 18px;rotate:-2deg}80%{opacity:1;rotate:.35deg;translate:0 -2px}100%{opacity:1;rotate:0;translate:0 0}}
+@keyframes mp-chapter-v3-orbit {from{opacity:0;rotate:-7deg;scale:.92;translate:-8px 10px}to{opacity:1;rotate:0;scale:1;translate:0 0}}
+@keyframes mp-chapter-v3-slide {from{opacity:0;translate:16px 0;clip-path:inset(0 0 0 20%)}to{opacity:1;translate:0 0;clip-path:inset(0)}}
+@keyframes mp-chapter-v3-sway {from{opacity:0;rotate:1.6deg;translate:0 18px}to{opacity:1;rotate:0;translate:0 0}}
+@keyframes mp-chapter-v3-press {from{opacity:0;clip-path:inset(0 0 90%);translate:0 -8px}to{opacity:1;clip-path:inset(0);translate:0 0}}
+@keyframes mp-chapter-v3-curtain {from{opacity:0;clip-path:inset(0 42%);scale:.975}to{opacity:1;clip-path:inset(0);scale:1}}
+@media(max-width:760px){
+ .collection-design[data-presentation-version="signature-v3"] .mp-v3-art-medallion {width:5.4rem;height:4.35rem;padding:.25rem .45rem .45rem}
+ .collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark{max-width:15.5rem;gap:.45rem}
+ .collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark--compact{max-width:3.15rem}
+ .collection-design[data-presentation-version="signature-v3"] .mp-v3-chapter-mark--compact .mp-v3-art-medallion{width:2.9rem;height:2.4rem}
+ .collection-design[data-presentation-version="signature-v3"] .mp-v3-gate-mark {width:6.3rem;max-height:4.8rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .collection-design[data-presentation-version="signature-v3"] .mp-v3-artmark path {animation:none!important;stroke-dashoffset:0!important}
+ .collection-design[data-presentation-version="signature-v3"] [data-mp-reveal] {animation:none!important;transition:none!important}
+ .collection-design[data-presentation-version="signature-v3"] .invitation-gate,.collection-design[data-presentation-version="signature-v3"] .invitation-gate * {animation:none!important;transition:none!important}
+}
+
+/* Different editorial chapter compositions, not just a recolored card.
+   These rules only rearrange decorative headings, never the RSVP fields.
+   Container queries also cover Studio's narrow preview on desktop. */
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="film"] .experience-heading {
+  max-width:58rem;border-block:3px double var(--sig-accent);padding:1.2rem .5rem;
+}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="film"] .experience-heading__rule,
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="velvet"] .experience-heading__rule {
+  background:repeating-linear-gradient(90deg,var(--sig-accent) 0 7px,transparent 7px 14px);height:2px;
+}
+.collection-design[data-presentation-version="signature-v3"][data-design="filmstrip"] .experience-heading {border-block-style:dashed}
+.collection-design[data-presentation-version="signature-v3"][data-design="poster"] .experience-heading {border-block:0;border-bottom:1px solid var(--sig-accent);padding-bottom:1.1rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="premiere"] .experience-heading {border:1px solid var(--sig-accent);outline:1px dashed var(--sig-accent);outline-offset:-.4rem;padding:1.75rem 1rem}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="lacquer"] .experience-heading {border:4px double var(--sig-accent);padding:1.4rem .75rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="lacquer"] .experience-heading {border-block-width:5px;border-inline-width:0}
+.collection-design[data-presentation-version="signature-v3"][data-design="porcelain"] .experience-heading {border-top:3px double var(--sig-accent);padding-top:1.1rem}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="silk"] .experience-heading,
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="watercolor"] .experience-heading,
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="leaf"] .experience-heading {
+  border-bottom:1px solid var(--sig-line);padding-bottom:1.25rem;
+}
+.collection-design[data-presentation-version="signature-v3"][data-design="arch"] .experience-heading {border-block:1px solid var(--sig-accent);padding:1.3rem .7rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="garden"] .experience-heading {border-bottom:2px dotted var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v3"][data-design="leaf"] .experience-heading {border-bottom:2px solid var(--sig-accent);border-radius:0 0 2rem 0}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="postcard"] .experience-heading,
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="scrapbook"] .experience-heading {
+  padding:1.1rem .65rem;border-block:1px dashed var(--sig-accent);
+}
+.collection-design[data-presentation-version="signature-v3"][data-design="postcard"] .experience-heading {border-block:1px dashed var(--sig-accent);border-radius:0}
+.collection-design[data-presentation-version="signature-v3"][data-design="sunset"] .experience-heading {border-bottom:2px solid var(--sig-accent);border-top:0}
+.collection-design[data-presentation-version="signature-v3"][data-design="passport"] .experience-heading {border:1px dashed var(--sig-accent);padding:1.2rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="ticket"] .experience-heading {border:1px solid var(--sig-accent);border-inline:3px dotted var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v3"][data-design="collage"] .experience-heading {border-block:2px dashed var(--sig-accent);border-radius:.65rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="polaroid"] .experience-heading {border:1px solid var(--sig-line);border-bottom:4px solid var(--sig-paper);box-shadow:0 6px 18px #0001}
+.collection-design[data-presentation-version="signature-v3"][data-design="memory-journal"] .experience-heading {border-inline-start:4px dotted var(--sig-accent);border-block:0;padding-inline:1.2rem}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="grid"] .experience-heading {border-block:1px solid var(--sig-line);padding:1rem .5rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="receipt-roll"] .experience-heading {border-block:2px dashed var(--sig-ink)}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="glass"] .experience-heading {border-bottom:1px solid var(--sig-accent);border-radius:1.25rem;padding-bottom:1.25rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="vinyl"] .experience-heading {border-block:3px double var(--sig-accent);padding:1.25rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="folded"] .experience-heading {border-inline-start:2px solid var(--sig-accent);padding-inline:1rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="storybook"] .experience-heading {border-block:1px solid var(--sig-accent);padding:1.15rem;text-align:center}
+.collection-design[data-presentation-version="signature-v3"][data-design="crest"] .experience-heading {border:3px double var(--sig-accent);border-radius:35% 35% .4rem .4rem/12% 12% .4rem .4rem;padding:1.45rem .85rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="wax-letter"] .experience-heading {border-bottom:2px dotted var(--sig-accent);padding-bottom:1.2rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="popup-theatre"] .experience-heading {border:2px solid var(--sig-accent);border-radius:2rem 2rem .25rem .25rem;padding:1.5rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="garden-ballroom"] .experience-heading {border-bottom:1px solid var(--sig-accent);padding-bottom:1.2rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="doodle-card"] .experience-heading {border-block:1px dashed var(--sig-accent);padding:1.2rem .55rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="velvet-locket"] .experience-heading {border-block:3px double var(--sig-accent);padding:1.2rem}
+.collection-design[data-presentation-version="signature-v3"][data-v3-material="news"] .experience-heading {border-block:3px double var(--sig-ink);padding:1.4rem .3rem}
+.collection-design[data-presentation-version="signature-v3"][data-design="magazine"] .experience-heading {border-block-width:1px}
+.collection-design[data-presentation-version="signature-v3"][data-design="cover-issue"] .experience-heading {border-bottom-width:4px;border-top-width:0}
+.collection-design[data-presentation-version="signature-v3"][data-design="newsprint"] .experience-heading {border-block-width:5px}
+@container(min-width:720px){
+ .collection-design[data-presentation-version="signature-v3"]:is([data-v3-material="news"],[data-v3-material="grid"]):not([data-design="receipt-roll"]) .experience-heading:has(>.mp-v3-chapter-mark) {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,17rem);column-gap:1.75rem;justify-items:start;text-align:left;max-width:none;
+ }
+ .collection-design[data-presentation-version="signature-v3"]:is([data-v3-material="news"],[data-v3-material="grid"]):not([data-design="receipt-roll"]) .experience-heading:has(>.mp-v3-chapter-mark)>.mp-v3-chapter-mark {
+  grid-column:2;grid-row:1/span 4;align-self:center;margin:auto;width:100%;
+ }
+ .collection-design[data-presentation-version="signature-v3"]:is([data-v3-material="news"],[data-v3-material="grid"]):not([data-design="receipt-roll"]) .experience-heading:has(>.mp-v3-chapter-mark)>:not(.mp-v3-chapter-mark) {grid-column:1}
+}

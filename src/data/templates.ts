@@ -1,3 +1,4 @@
+import { getInvitationArt, ART_MOTION_LABELS } from './invitationArtDirection';
 import { getTemplateDesign, DESIGN_MOTION_LABELS, type DesignFamily } from './templateDesigns';
 
 export type TemplateTier = '109k' | '159k' | '199k';
@@ -351,7 +352,7 @@ export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template
       homepageFeatured: Boolean(design.recommendRank && design.recommendRank <= 9),
       isNew: design.isNew,
       designFamily: design.family,
-      motionEffect: DESIGN_MOTION_LABELS[design.motion],
+      motionEffect: getInvitationArt(design.layout) ? ART_MOTION_LABELS[getInvitationArt(design.layout).motion] : DESIGN_MOTION_LABELS[design.motion],
     };
   }
   return {
