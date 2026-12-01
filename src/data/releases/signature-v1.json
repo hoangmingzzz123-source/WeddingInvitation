@@ -1,0 +1,1243 @@
+{
+  "version": "signature-v1",
+  "baselineCommit": "bead1868fb9ab47a00e23eb906363f7aaf07ef87",
+  "profiles": {
+    "little-big-day": {
+      "tier": "199k",
+      "label": "TIN VUI · LITTLE BIG DAY",
+      "design": {
+        "layout": "doodle-card",
+        "family": "playful",
+        "palette": [
+          "#fff9ee",
+          "#52273c",
+          "#a34054",
+          "#77515c",
+          "#f4d9ae"
+        ],
+        "typeface": "sans",
+        "motion": "float",
+        "gallery": "polaroid",
+        "motif": "♡",
+        "storyTitle": "Chuyện bé, ngày thật lớn",
+        "storySubtitle": "Cùng nhau viết một chương vui.",
+        "photoTheme": "giaTien",
+        "photoOffset": 2,
+        "isNew": true,
+        "recommendRank": 1,
+        "cover": "/images/vietnam/wedding-38776688.webp"
+      },
+      "legacyRenderSha256": "17711e9b7aca17530933c4ff8f356c624b8eeb95fc3702b717c0782233a2cd4f"
+    },
+    "velvet-nocturne": {
+      "tier": "199k",
+      "label": "VELVET NOCTURNE · THE KEEPSAKE",
+      "design": {
+        "layout": "velvet-locket",
+        "family": "romantic",
+        "palette": [
+          "#2e1424",
+          "#fff2dc",
+          "#d8b57b",
+          "#d8c0b0",
+          "#5c2941"
+        ],
+        "typeface": "italic",
+        "motion": "shimmer",
+        "gallery": "diptych",
+        "motif": "✦",
+        "storyTitle": "A love to keep",
+        "storySubtitle": "Một lời hẹn cất trong nhung.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 3,
+        "isNew": true,
+        "recommendRank": 2,
+        "cover": "/images/vietnam/wedding-19956232.webp"
+      },
+      "legacyRenderSha256": "05ac2999950a88885f5e5c7070e427d719530a20c7791dcfe4dd4e485c29624f"
+    },
+    "garden-ballad": {
+      "tier": "199k",
+      "label": "GARDEN BALLAD · IN BLOOM",
+      "design": {
+        "layout": "garden-ballroom",
+        "family": "botanical",
+        "palette": [
+          "#faf6e9",
+          "#414c32",
+          "#9d4e68",
+          "#646b4f",
+          "#dbe2c6"
+        ],
+        "typeface": "italic",
+        "motion": "ribbon",
+        "gallery": "postcards",
+        "motif": "❀",
+        "storyTitle": "Khúc tình ca vườn hoa",
+        "storySubtitle": "Nở hoa vào đúng mùa yêu.",
+        "photoTheme": "garden",
+        "photoOffset": 2,
+        "isNew": true,
+        "recommendRank": 3,
+        "cover": "/images/vietnam/wedding-23369886.webp"
+      },
+      "legacyRenderSha256": "20b9cd848424ac622b5bcfae95fff85fa32365bc456c3b49d0c52ff8876423b2"
+    },
+    "love-on-a-roll": {
+      "tier": "159k",
+      "label": "LOVE NO. 01 · HAPPINESS RECEIPT",
+      "design": {
+        "layout": "receipt-roll",
+        "family": "modern",
+        "palette": [
+          "#faf4e9",
+          "#302946",
+          "#5f5599",
+          "#665b76",
+          "#d8cff1"
+        ],
+        "typeface": "mono",
+        "motion": "unfold",
+        "gallery": "strip",
+        "motif": "№",
+        "storyTitle": "Receipt of happiness",
+        "storySubtitle": "Một chiếc vé, một đời yêu.",
+        "photoTheme": "giaTien",
+        "photoOffset": 1,
+        "isNew": true,
+        "recommendRank": 4,
+        "cover": "/images/vietnam/wedding-23369888.webp"
+      },
+      "legacyRenderSha256": "086ac0edfc14f9a75f1f8853b1cfa14df2f8e5d8ff75a2f9bce89aa4bc87e735"
+    },
+    "the-wedding-journal": {
+      "tier": "159k",
+      "label": "MODERN WEDDING MAGAZINE",
+      "design": {
+        "layout": "cover-issue",
+        "family": "editorial",
+        "palette": [
+          "#f5eede",
+          "#252823",
+          "#897447",
+          "#655a49",
+          "#dacdb1"
+        ],
+        "typeface": "serif",
+        "motion": "type",
+        "gallery": "diptych",
+        "motif": "01",
+        "storyTitle": "THE WEDDING JOURNAL",
+        "storySubtitle": "Chuyên đề đặc biệt: ngày mình về chung một nhà.",
+        "photoTheme": "coastal",
+        "photoOffset": 1,
+        "isNew": true,
+        "recommendRank": 5,
+        "cover": "/images/vietnam-modern/coast-01.webp"
+      },
+      "legacyRenderSha256": "5d303aa0e76c1b23d1023137f4f95e84e53281b23eef4415a301553670637157"
+    },
+    "sealed-with-love": {
+      "tier": "159k",
+      "label": "INTERACTIVE WAX ENVELOPE",
+      "design": {
+        "layout": "wax-letter",
+        "family": "romantic",
+        "palette": [
+          "#f8f0e6",
+          "#604943",
+          "#ae7d65",
+          "#796359",
+          "#e6c6b0"
+        ],
+        "typeface": "classic",
+        "motion": "unfold",
+        "gallery": "portrait",
+        "motif": "♡",
+        "storyTitle": "Một phong thư gửi riêng bạn",
+        "storySubtitle": "Mở dấu sáp, mở lời mời yêu thương.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 2,
+        "isNew": true,
+        "recommendRank": 6,
+        "cover": "/images/editorial/ring-detail.webp"
+      },
+      "legacyRenderSha256": "80167ad014416098569865594b1ac9d1bc46a5fcf789418c1f46d44e39036d30"
+    },
+    "little-memories": {
+      "tier": "199k",
+      "label": "HANDMADE SCRAPBOOK",
+      "design": {
+        "layout": "memory-journal",
+        "family": "playful",
+        "palette": [
+          "#f5ebda",
+          "#3f3a26",
+          "#a46c4c",
+          "#786c57",
+          "#e7cda2"
+        ],
+        "typeface": "italic",
+        "motion": "float",
+        "gallery": "polaroid",
+        "motif": "✷",
+        "storyTitle": "Nhật ký đôi mình",
+        "storySubtitle": "Những tấm ảnh, tấm vé và kỷ niệm thật nhỏ.",
+        "photoTheme": "heritage",
+        "photoOffset": 3,
+        "isNew": true,
+        "recommendRank": 7,
+        "cover": "/images/vietnam/wedding-35343297.webp"
+      },
+      "legacyRenderSha256": "f358b44ce3f9d80ba434cc85da9864a21b8b7d7ec7e0b3b2545abb65979f259e"
+    },
+    "verdant-veil": {
+      "tier": "199k",
+      "label": "VERDANT VEIL · OUR MEMORIES",
+      "design": {
+        "layout": "bleed",
+        "family": "botanical",
+        "palette": [
+          "#183b31",
+          "#fff7e8",
+          "#c9d6a7",
+          "#c3d1b8",
+          "#315745"
+        ],
+        "typeface": "italic",
+        "motion": "drift",
+        "gallery": "mosaic",
+        "motif": "✧",
+        "storyTitle": "Qua những mùa xanh",
+        "storySubtitle": "Một lời hẹn vĩnh cửu.",
+        "photoTheme": "garden",
+        "photoOffset": 1,
+        "recommendRank": 8,
+        "cover": "/images/vietnam/wedding-36647742.webp"
+      },
+      "legacyRenderSha256": "9cfb16e4e1a4b342d8ae238b8ed09636e3d7f959f91783690bf96114b10febfe"
+    },
+    "song-hy-contemporary": {
+      "tier": "159k",
+      "label": "THIỆP HỒNG · SONG HỶ",
+      "design": {
+        "layout": "seal",
+        "family": "heritage",
+        "palette": [
+          "#fff3e5",
+          "#742631",
+          "#b63937",
+          "#8b514a",
+          "#ecd8b2"
+        ],
+        "typeface": "sans",
+        "motion": "unfold",
+        "gallery": "diptych",
+        "motif": "囍",
+        "storyTitle": "Song hỷ đương đại",
+        "storySubtitle": "Giữ nét xưa, kể tình mới.",
+        "photoTheme": "songHy",
+        "photoOffset": 2,
+        "recommendRank": 9,
+        "cover": "/images/vietnam/wedding-38743756.webp"
+      },
+      "legacyRenderSha256": "54ecdc5c1db9ec24058415d7229ccd8456b0128b5c05887cf32ac19a19d13c1b"
+    },
+    "tui-minh-cuoi-roi": {
+      "tier": "199k",
+      "label": "TIN VUI NÈ · TỤI MÌNH CƯỚI RỒI!",
+      "design": {
+        "layout": "collage",
+        "family": "playful",
+        "palette": [
+          "#fff6e6",
+          "#472a32",
+          "#db514c",
+          "#72524f",
+          "#f9df77"
+        ],
+        "typeface": "sans",
+        "motion": "float",
+        "gallery": "polaroid",
+        "motif": "♡",
+        "storyTitle": "Chuyện tụi mình",
+        "storySubtitle": "Từ một trò đùa đến mãi mãi.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 1,
+        "recommendRank": 10,
+        "cover": "/images/vietnam/wedding-9061879.webp"
+      },
+      "legacyRenderSha256": "324fe408003ec96d300fc6503dfa17fffedc8b50b276daa512489bbdde3caa20"
+    },
+    "afterglow-premiere": {
+      "tier": "199k",
+      "label": "CINEMATIC WEDDING PREMIERE",
+      "design": {
+        "layout": "premiere",
+        "family": "cinema",
+        "palette": [
+          "#172223",
+          "#f4ebd6",
+          "#dcbd8d",
+          "#c0bdb0",
+          "#394b49"
+        ],
+        "typeface": "serif",
+        "motion": "film",
+        "gallery": "strip",
+        "motif": "▶",
+        "storyTitle": "AFTERGLOW · THE WEDDING FILM",
+        "storySubtitle": "Một suất chiếu đặc biệt dành cho những người thương.",
+        "photoTheme": "coastal",
+        "photoOffset": 0,
+        "isNew": true,
+        "recommendRank": 11,
+        "cover": "/images/vietnam-modern/coast-00.webp"
+      },
+      "legacyRenderSha256": "6d68a10de16d23837a6846088c85518c49c85d188d99b54cabfc32d24c6bd311"
+    },
+    "the-love-gazette": {
+      "tier": "159k",
+      "label": "WEDDING NEWSPAPER",
+      "design": {
+        "layout": "newsprint",
+        "family": "editorial",
+        "palette": [
+          "#f6f1e6",
+          "#292723",
+          "#865245",
+          "#696257",
+          "#ded7c8"
+        ],
+        "typeface": "serif",
+        "motion": "type",
+        "gallery": "diptych",
+        "motif": "✦",
+        "storyTitle": "Một tin vui đáng nhớ",
+        "storySubtitle": "Bản tin đặc biệt của hai chúng mình.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 1,
+        "isNew": true,
+        "recommendRank": 12,
+        "cover": "/images/editorial/gazette-couple.webp"
+      },
+      "legacyRenderSha256": "6d61215ee920e92fe5787794c96e3aa0530a630620700dde702a2f718a25eb05"
+    },
+    "paper-garden-popup": {
+      "tier": "199k",
+      "label": "PAPER THEATRE · 3D POP-UP",
+      "design": {
+        "layout": "popup-theatre",
+        "family": "romantic",
+        "palette": [
+          "#f5f0e4",
+          "#354e42",
+          "#b26d55",
+          "#6c7767",
+          "#d9e0cd"
+        ],
+        "typeface": "serif",
+        "motion": "unfold",
+        "gallery": "portrait",
+        "motif": "❋",
+        "storyTitle": "Khu vườn nhỏ của chúng mình",
+        "storySubtitle": "Một ngày nở hoa trong tim.",
+        "photoTheme": "heritage",
+        "photoOffset": 2,
+        "isNew": true,
+        "recommendRank": 13,
+        "cover": "/images/vietnam/wedding-34668057.webp"
+      },
+      "legacyRenderSha256": "303694d3ea5940eddceb8f3191f5a1eaf540d063809619c56551f2d12fab7c60"
+    },
+    "sen-ngoc": {
+      "tier": "159k",
+      "label": "SEN NGỌC · THANH ÂM HẠNH PHÚC",
+      "design": {
+        "layout": "arch",
+        "family": "heritage",
+        "palette": [
+          "#edf3e9",
+          "#193d37",
+          "#527e69",
+          "#536d5d",
+          "#d2e4d0"
+        ],
+        "typeface": "serif",
+        "motion": "drift",
+        "gallery": "portrait",
+        "motif": "蓮",
+        "storyTitle": "Sen nở duyên lành",
+        "storySubtitle": "Một đời bên nhau.",
+        "photoTheme": "heritage",
+        "photoOffset": 0,
+        "recommendRank": 14,
+        "cover": "/images/vietnam/wedding-19791963.webp"
+      },
+      "legacyRenderSha256": "defee18520c35a5d5cb73bf3aa156ef2a94247966ac8119a41a0474e09827767"
+    },
+    "summer-postcard": {
+      "tier": "199k",
+      "label": "GREETINGS FROM OUR WEDDING",
+      "design": {
+        "layout": "ticket",
+        "family": "destination",
+        "palette": [
+          "#fff1d9",
+          "#643b2a",
+          "#d76d41",
+          "#846047",
+          "#e8c67f"
+        ],
+        "typeface": "sans",
+        "motion": "float",
+        "gallery": "postcards",
+        "motif": "✈",
+        "storyTitle": "Summer, with love",
+        "storySubtitle": "Chuyến đi mang tên hạnh phúc.",
+        "photoTheme": "coastal",
+        "photoOffset": 2,
+        "recommendRank": 15,
+        "cover": "/images/vietnam-modern/coast-02.webp"
+      },
+      "legacyRenderSha256": "3093d515cc44e24075d3720fc346e130e2c565a5f228d5378a9e7f69327386df"
+    },
+    "letterpress-atelier": {
+      "tier": "159k",
+      "label": "QUIET LUXURY MONOGRAM",
+      "design": {
+        "layout": "monogram",
+        "family": "editorial",
+        "palette": [
+          "#f4f0e5",
+          "#584733",
+          "#a58a53",
+          "#776a56",
+          "#e4d9bc"
+        ],
+        "typeface": "classic",
+        "motion": "unfold",
+        "gallery": "portrait",
+        "motif": "✦",
+        "storyTitle": "That first letter",
+        "storySubtitle": "Từ nét chữ đến một đời.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 0,
+        "isNew": true,
+        "recommendRank": 16,
+        "cover": "/images/editorial/invitation-flatlay.webp"
+      },
+      "legacyRenderSha256": "2ca382c88ea649630681bbfc7643da9215020a1c245a771dfd9876cb9cecb624"
+    },
+    "ribbon-reverie": {
+      "tier": "199k",
+      "label": "LACE & RIBBON",
+      "design": {
+        "layout": "lace",
+        "family": "romantic",
+        "palette": [
+          "#fbf4ed",
+          "#623b50",
+          "#bd7891",
+          "#846373",
+          "#efd4dd"
+        ],
+        "typeface": "italic",
+        "motion": "ribbon",
+        "gallery": "portrait",
+        "motif": "♡",
+        "storyTitle": "Ước mơ bằng dải lụa",
+        "storySubtitle": "Mềm mại, tinh tế, lãng mạn.",
+        "photoTheme": "garden",
+        "photoOffset": 1,
+        "isNew": true,
+        "recommendRank": 17,
+        "cover": "/images/editorial/bride-portrait.webp"
+      },
+      "legacyRenderSha256": "e8d8f54f31d78d25404757f060eb5fd95ef7c612a4609d03af19f96f5390720d"
+    },
+    "cobalt-type-club": {
+      "tier": "109k",
+      "label": "BLUE & IVORY EDITORIAL",
+      "design": {
+        "layout": "kinetic",
+        "family": "modern",
+        "palette": [
+          "#f5f7fa",
+          "#183550",
+          "#315c9c",
+          "#53687a",
+          "#dbe6f2"
+        ],
+        "typeface": "serif",
+        "motion": "type",
+        "gallery": "diptych",
+        "motif": "✦",
+        "storyTitle": "A day in blue",
+        "storySubtitle": "Một lời hẹn thanh lịch.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 1,
+        "isNew": true,
+        "recommendRank": 18,
+        "cover": "/images/wedding-hero-768.webp"
+      },
+      "legacyRenderSha256": "e9cf938efd32e46e3ec9f6bdc64a46b7b56308b108f7d66d5f47e94db311b82d"
+    },
+    "silk-noir-editorial": {
+      "tier": "159k",
+      "label": "MONOCHROME FASHION",
+      "design": {
+        "layout": "magazine",
+        "family": "editorial",
+        "palette": [
+          "#f0eeea",
+          "#171617",
+          "#7a746d",
+          "#57524d",
+          "#d1cdc4"
+        ],
+        "typeface": "serif",
+        "motion": "reveal",
+        "gallery": "diptych",
+        "motif": "01",
+        "storyTitle": "The wedding issue",
+        "storySubtitle": "Một tạp chí dành cho tình yêu.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 2,
+        "isNew": true,
+        "recommendRank": 19,
+        "cover": "/images/editorial/groom-portrait.webp"
+      },
+      "legacyRenderSha256": "b9bf2161c7fffd6b863ebcd5dcc6d868b3c2bb5bb26c996405890569b89a8c77"
+    },
+    "cherry-disco": {
+      "tier": "199k",
+      "label": "RETRO VINYL PARTY",
+      "design": {
+        "layout": "vinyl",
+        "family": "playful",
+        "palette": [
+          "#fce1d5",
+          "#97253e",
+          "#e54056",
+          "#823b43",
+          "#efb788"
+        ],
+        "typeface": "sans",
+        "motion": "spin",
+        "gallery": "polaroid",
+        "motif": "♪",
+        "storyTitle": "Put our record on",
+        "storySubtitle": "Hẹn nhau trên sàn nhảy.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 0,
+        "isNew": true,
+        "recommendRank": 20,
+        "cover": "/images/vietnam/wedding-19476299.webp"
+      },
+      "legacyRenderSha256": "1caad410bbb0e66bb4aac02dd271710dcfdc29191e6e2aa703aa192482df0908"
+    },
+    "lunar-promise": {
+      "tier": "199k",
+      "label": "CELESTIAL ROMANCE",
+      "design": {
+        "layout": "celestial",
+        "family": "modern",
+        "palette": [
+          "#101c3b",
+          "#e9edff",
+          "#a4bee8",
+          "#b8c8ea",
+          "#2d3b6f"
+        ],
+        "typeface": "serif",
+        "motion": "orbit",
+        "gallery": "wide",
+        "motif": "☾",
+        "storyTitle": "Written in the stars",
+        "storySubtitle": "Hai vì sao, một bầu trời.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 2,
+        "isNew": true,
+        "recommendRank": 21,
+        "cover": "/images/vietnam/wedding-12409630.webp"
+      },
+      "legacyRenderSha256": "9ec7a217788a7439675a8c260018ebeb56072cd893ea82b9ff28852be6ecb22b"
+    },
+    "hy-su-do-son": {
+      "tier": "159k",
+      "label": "HỶ SỰ · TRĂM NĂM GIAI LÃO",
+      "design": {
+        "layout": "scroll",
+        "family": "heritage",
+        "palette": [
+          "#811e2a",
+          "#fff1d5",
+          "#e6b45f",
+          "#f4d2b8",
+          "#ad3440"
+        ],
+        "typeface": "classic",
+        "motion": "unfold",
+        "gallery": "diptych",
+        "motif": "囍",
+        "storyTitle": "Duyên lành trăm năm",
+        "storySubtitle": "Hai nhà sum họp.",
+        "photoTheme": "songHy",
+        "photoOffset": 1,
+        "cover": "/images/vietnam/wedding-38776686.webp"
+      },
+      "legacyRenderSha256": "c75cb843dd070c43af364896d33255caf4a323744ca1d9f1a3f6a90bab326404"
+    },
+    "pho-hoi": {
+      "tier": "159k",
+      "label": "PHỐ HỘI · MÌNH VỀ CHUNG NHÀ",
+      "design": {
+        "layout": "postcard",
+        "family": "destination",
+        "palette": [
+          "#f2dfad",
+          "#573d25",
+          "#ae502c",
+          "#785b37",
+          "#eac484"
+        ],
+        "typeface": "italic",
+        "motion": "float",
+        "gallery": "postcards",
+        "motif": "✦",
+        "storyTitle": "Thương nhau phố Hội",
+        "storySubtitle": "Gửi một miền ký ức.",
+        "photoTheme": "hoiAn",
+        "photoOffset": 1,
+        "cover": "/images/vietnam/wedding-36630693.webp"
+      },
+      "legacyRenderSha256": "708acc0ddedb6200c94ecdb2c10d849720e62a3a486a7d263e4b058393448acc"
+    },
+    "luxury-gold-cinematic": {
+      "tier": "159k",
+      "label": "A NIGHT TO REMEMBER",
+      "design": {
+        "layout": "letterbox",
+        "family": "cinema",
+        "palette": [
+          "#151310",
+          "#faf2dc",
+          "#d9b76c",
+          "#c0b29e",
+          "#302617"
+        ],
+        "typeface": "serif",
+        "motion": "film",
+        "gallery": "strip",
+        "motif": "✦",
+        "storyTitle": "A night to remember",
+        "storySubtitle": "Khung hình của hạnh phúc.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 0,
+        "cover": "/images/vietnam-modern/city-00.webp"
+      },
+      "legacyRenderSha256": "9d9def0885378b43b1ea14d834269a4c5ec73509be63f18e0bb9912affb50142"
+    },
+    "luxury-gold-frame": {
+      "tier": "159k",
+      "label": "A CELEBRATION OF LOVE",
+      "design": {
+        "layout": "frame",
+        "family": "editorial",
+        "palette": [
+          "#fbf8ed",
+          "#3f3323",
+          "#a98745",
+          "#756443",
+          "#e9ddbc"
+        ],
+        "typeface": "classic",
+        "motion": "shimmer",
+        "gallery": "diptych",
+        "motif": "◇",
+        "storyTitle": "Một lời hứa vàng",
+        "storySubtitle": "Thanh lịch theo năm tháng.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 0,
+        "cover": "/images/vietnam/wedding-19956238.webp"
+      },
+      "legacyRenderSha256": "4057643e4aa50c87f00397a28ebea27f07e4a2a74a0bf047c538333c1857d559"
+    },
+    "vintage-film": {
+      "tier": "159k",
+      "label": "VINTAGE FILM",
+      "design": {
+        "layout": "filmstrip",
+        "family": "cinema",
+        "palette": [
+          "#251d18",
+          "#f7e8cc",
+          "#d8a35e",
+          "#cab79d",
+          "#473429"
+        ],
+        "typeface": "mono",
+        "motion": "film",
+        "gallery": "strip",
+        "motif": "REC",
+        "storyTitle": "Một cuộn phim",
+        "storySubtitle": "Chúng mình dưới ánh phim cũ.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 1,
+        "cover": "/images/vietnam-modern/city-01.webp"
+      },
+      "legacyRenderSha256": "abfd5f1262eeed4837b780f6ec228ce2a497cc75876bd2bb83285cf437b9fed4"
+    },
+    "art-deco-royal": {
+      "tier": "199k",
+      "label": "THE OLIVE GARDEN",
+      "design": {
+        "layout": "split",
+        "family": "botanical",
+        "palette": [
+          "#f2f0df",
+          "#36422a",
+          "#85783b",
+          "#667051",
+          "#d9dfc3"
+        ],
+        "typeface": "serif",
+        "motion": "reveal",
+        "gallery": "portrait",
+        "motif": "❧",
+        "storyTitle": "The olive garden",
+        "storySubtitle": "Bình yên trong khu vườn.",
+        "photoTheme": "garden",
+        "photoOffset": 2,
+        "cover": "/images/vietnam/wedding-36647816.webp"
+      },
+      "legacyRenderSha256": "180295e54aedf07ef11240c89d2c8bf376e70f5e14e80b500deb814143caa048"
+    },
+    "romantic-watercolor": {
+      "tier": "159k",
+      "label": "VIETNAMESE WATERCOLOR",
+      "design": {
+        "layout": "watercolor",
+        "family": "romantic",
+        "palette": [
+          "#fdf1ed",
+          "#75465d",
+          "#b46b91",
+          "#805f70",
+          "#f5ccdb"
+        ],
+        "typeface": "italic",
+        "motion": "drift",
+        "gallery": "mosaic",
+        "motif": "✿",
+        "storyTitle": "Màu của yêu thương",
+        "storySubtitle": "Mềm mại như một nét cọ.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 3,
+        "cover": "/images/vietnam-modern/atelier-01.webp"
+      },
+      "legacyRenderSha256": "1d4184339424a5c738fda0fcac841e515f349424edab6568591cefb4a256c864"
+    },
+    "cinematic-love-story": {
+      "tier": "199k",
+      "label": "CINEMATIC FILM",
+      "design": {
+        "layout": "poster",
+        "family": "cinema",
+        "palette": [
+          "#262d38",
+          "#f8f4ee",
+          "#ecb28d",
+          "#d1c4bd",
+          "#4e5761"
+        ],
+        "typeface": "serif",
+        "motion": "reveal",
+        "gallery": "wide",
+        "motif": "01",
+        "storyTitle": "Our love story",
+        "storySubtitle": "Tựa đề của một đời yêu.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 2,
+        "cover": "/images/vietnam-modern/city-02.webp"
+      },
+      "legacyRenderSha256": "a912e37e28a3ef4a79988580ac11db210edabbffacaca08fbff8ceafa37d3b67"
+    },
+    "riviera-blue": {
+      "tier": "109k",
+      "label": "A LITTLE LOVE BY THE SEA",
+      "design": {
+        "layout": "passport",
+        "family": "destination",
+        "palette": [
+          "#edf7f8",
+          "#11415b",
+          "#267ea4",
+          "#4c6b83",
+          "#c4e6e2"
+        ],
+        "typeface": "classic",
+        "motion": "reveal",
+        "gallery": "postcards",
+        "motif": "☀",
+        "storyTitle": "Bên bờ Riviera",
+        "storySubtitle": "Một ngày đầy gió biển.",
+        "photoTheme": "coastal",
+        "photoOffset": 0,
+        "cover": "/images/vietnam/wedding-3702868.webp"
+      },
+      "legacyRenderSha256": "a935f122241d2f64f3df2aea71630f8334f6f36b1b1b4e52cba496d72b6deeb1"
+    },
+    "hoa-moc-editorial": {
+      "tier": "159k",
+      "label": "A GARDEN GATHERING",
+      "design": {
+        "layout": "garden",
+        "family": "botanical",
+        "palette": [
+          "#eff2e5",
+          "#354a37",
+          "#b67c6f",
+          "#647560",
+          "#e1ccb7"
+        ],
+        "typeface": "serif",
+        "motion": "drift",
+        "gallery": "mosaic",
+        "motif": "❋",
+        "storyTitle": "Hoa mộc",
+        "storySubtitle": "Một hẹn ước dịu dàng.",
+        "photoTheme": "garden",
+        "photoOffset": 3,
+        "cover": "/images/vietnam/wedding-36647824.webp"
+      },
+      "legacyRenderSha256": "c2a085c2b9c56571fa6b78997b083fe82827dd30a0e85cc3bd69b2fa4aa5e6d7"
+    },
+    "bloom-crystal-3d": {
+      "tier": "199k",
+      "label": "A LITTLE MORE MAGIC",
+      "design": {
+        "layout": "crystal",
+        "family": "modern",
+        "palette": [
+          "#f3edfb",
+          "#3b305d",
+          "#916bd3",
+          "#665981",
+          "#d8c7fc"
+        ],
+        "typeface": "serif",
+        "motion": "shimmer",
+        "gallery": "portrait",
+        "motif": "✧",
+        "storyTitle": "Crystal bloom",
+        "storySubtitle": "Nở rộ dưới ánh pha lê.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 2,
+        "cover": "/images/vietnam-modern/atelier-02.webp"
+      },
+      "legacyRenderSha256": "92907b4f3ce921d4ce2e1d9f440f54f661ecef10d80641dc816a5bb613f9b66c"
+    },
+    "bloom-crystal-3d-basic": {
+      "tier": "159k",
+      "label": "ORBITAL MINIMALISM",
+      "design": {
+        "layout": "orb",
+        "family": "modern",
+        "palette": [
+          "#e9e8ff",
+          "#252a57",
+          "#7778c3",
+          "#555b86",
+          "#c6c3ee"
+        ],
+        "typeface": "sans",
+        "motion": "orbit",
+        "gallery": "diptych",
+        "motif": "◉",
+        "storyTitle": "Soft orbit",
+        "storySubtitle": "Hai người trong cùng quỹ đạo.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 3,
+        "cover": "/images/vietnam-modern/atelier-03.webp"
+      },
+      "legacyRenderSha256": "94ea8c8b0b597ef35499724e029282b038c2a52921e861607db8da817f48402d"
+    },
+    "modern-dark-blue": {
+      "tier": "109k",
+      "label": "SAVE OUR DATE",
+      "design": {
+        "layout": "grid",
+        "family": "modern",
+        "palette": [
+          "#132645",
+          "#f0f6ff",
+          "#82bce6",
+          "#b6cede",
+          "#243e60"
+        ],
+        "typeface": "sans",
+        "motion": "type",
+        "gallery": "mosaic",
+        "motif": "＋",
+        "storyTitle": "Between the lines",
+        "storySubtitle": "Một nhịp sống chung.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 2,
+        "cover": "/images/vietnam/wedding-13114531.webp"
+      },
+      "legacyRenderSha256": "5bb1c308a8d18b68e180a2c556dd8e685052fedadb4e0cad8a9d494e14066537"
+    },
+    "minimal-elegant": {
+      "tier": "199k",
+      "label": "TOGETHER, IN EVERY SEASON",
+      "design": {
+        "layout": "type",
+        "family": "editorial",
+        "palette": [
+          "#f7f5ef",
+          "#292925",
+          "#898269",
+          "#666658",
+          "#ddd9cd"
+        ],
+        "typeface": "serif",
+        "motion": "type",
+        "gallery": "wide",
+        "motif": "&",
+        "storyTitle": "Simply us",
+        "storySubtitle": "Những điều thật giản dị.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 3,
+        "cover": "/images/vietnam/wedding-19956242.webp"
+      },
+      "legacyRenderSha256": "8cb3a6aaa94de8692d9f1522c554b799765ace392fb50d9a922b2518cceb64ad"
+    },
+    "minimal-elegant-basic": {
+      "tier": "159k",
+      "label": "FOLDED STATIONERY",
+      "design": {
+        "layout": "folded",
+        "family": "editorial",
+        "palette": [
+          "#f2eee5",
+          "#4a4438",
+          "#9b7250",
+          "#74685a",
+          "#e7d9c6"
+        ],
+        "typeface": "classic",
+        "motion": "unfold",
+        "gallery": "portrait",
+        "motif": "·",
+        "storyTitle": "Tờ giấy nhỏ",
+        "storySubtitle": "Một lời mời chân thành.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 0,
+        "cover": "/images/vietnam/wedding-34668070.webp"
+      },
+      "legacyRenderSha256": "174ebc259d2510eb5ab30d46601d78bfa98b16040b46ce850afbd0144023362b"
+    },
+    "minimal-slide-clean": {
+      "tier": "109k",
+      "label": "MODERN CLEAN",
+      "design": {
+        "layout": "slide",
+        "family": "modern",
+        "palette": [
+          "#f8fafc",
+          "#1b2734",
+          "#466d8c",
+          "#52616e",
+          "#dbe7ed"
+        ],
+        "typeface": "sans",
+        "motion": "reveal",
+        "gallery": "strip",
+        "motif": "→",
+        "storyTitle": "Frame by frame",
+        "storySubtitle": "Mỗi khung là một ký ức.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 1,
+        "cover": "/images/vietnam-modern/atelier-00.webp"
+      },
+      "legacyRenderSha256": "5f13d68faec396cbdae387de810d91d697024e086003cd41881ff80705b2b56e"
+    },
+    "tropical-sunset": {
+      "tier": "199k",
+      "label": "TROPICAL",
+      "design": {
+        "layout": "sunset",
+        "family": "destination",
+        "palette": [
+          "#fff0dc",
+          "#663547",
+          "#d56748",
+          "#875d61",
+          "#f7c78b"
+        ],
+        "typeface": "italic",
+        "motion": "drift",
+        "gallery": "wide",
+        "motif": "☀",
+        "storyTitle": "Nắng cuối ngày",
+        "storySubtitle": "Một hoàng hôn riêng của hai ta.",
+        "photoTheme": "coastal",
+        "photoOffset": 3,
+        "cover": "/images/vietnam/wedding-14350265.webp"
+      },
+      "legacyRenderSha256": "96edd9574e19b0760ed4d3b207b9a696e9ec271e3c65f24332a75ddcf3e8839b"
+    },
+    "classic-minimalist": {
+      "tier": "109k",
+      "label": "CLASSIC MINIMAL",
+      "design": {
+        "layout": "classic",
+        "family": "editorial",
+        "palette": [
+          "#fffdf7",
+          "#30302d",
+          "#817764",
+          "#69655c",
+          "#e1dace"
+        ],
+        "typeface": "classic",
+        "motion": "reveal",
+        "gallery": "portrait",
+        "motif": "✦",
+        "storyTitle": "A timeless promise",
+        "storySubtitle": "Chỉ cần tình yêu.",
+        "photoTheme": "hanoiStudio",
+        "photoOffset": 2,
+        "cover": "/images/vietnam/wedding-33324146.webp"
+      },
+      "legacyRenderSha256": "10ad800c2acd5b8f895dd8f0bacfecd04489bcdbebf7e6963adbb3463aceacf4"
+    },
+    "blush-floral": {
+      "tier": "109k",
+      "label": "FLORAL PASTEL",
+      "design": {
+        "layout": "ribbon",
+        "family": "romantic",
+        "palette": [
+          "#fae5e9",
+          "#663649",
+          "#ba6d83",
+          "#815866",
+          "#eac1cc"
+        ],
+        "typeface": "italic",
+        "motion": "ribbon",
+        "gallery": "portrait",
+        "motif": "❀",
+        "storyTitle": "Hồng phấn",
+        "storySubtitle": "Bản tình ca dịu ngọt.",
+        "photoTheme": "garden",
+        "photoOffset": 0,
+        "cover": "/images/vietnam/wedding-33884990.webp"
+      },
+      "legacyRenderSha256": "1ab6041b217ec980b3989d498393a052f7a067ff57d64d1f915ef07e1b9bf3be"
+    },
+    "soft-fade-floral": {
+      "tier": "109k",
+      "label": "SOFT WATERCOLOR",
+      "design": {
+        "layout": "diptych",
+        "family": "romantic",
+        "palette": [
+          "#edf3f1",
+          "#3d5e60",
+          "#8fb6ab",
+          "#5f7775",
+          "#d6e7df"
+        ],
+        "typeface": "serif",
+        "motion": "reveal",
+        "gallery": "diptych",
+        "motif": "✾",
+        "storyTitle": "Sắc sương mai",
+        "storySubtitle": "Một khởi đầu thật trong.",
+        "photoTheme": "garden",
+        "photoOffset": 1,
+        "cover": "/images/vietnam/wedding-7216412.webp"
+      },
+      "legacyRenderSha256": "87ac49856eb1fc86e6e8013606dea0ec55a76fd3608ae7fd77cdd85aec823f41"
+    },
+    "vietnamese-traditional": {
+      "tier": "199k",
+      "label": "TRADITIONAL LUXURY",
+      "design": {
+        "layout": "lacquer",
+        "family": "heritage",
+        "palette": [
+          "#630f1d",
+          "#ffe8b7",
+          "#f5cb70",
+          "#f2c69b",
+          "#952d31"
+        ],
+        "typeface": "classic",
+        "motion": "shimmer",
+        "gallery": "portrait",
+        "motif": "囍",
+        "storyTitle": "Thiếp hồng",
+        "storySubtitle": "Lời kính mời của hai gia đình.",
+        "photoTheme": "giaTien",
+        "photoOffset": 0,
+        "cover": "/images/vietnam/wedding-34481898.webp"
+      },
+      "legacyRenderSha256": "b620a2522e7eb2e186f8491706366d4cec3d492a8023a74d2668a02854b6528c"
+    },
+    "vintage-grain": {
+      "tier": "109k",
+      "label": "RETRO POLAROID",
+      "design": {
+        "layout": "polaroid",
+        "family": "playful",
+        "palette": [
+          "#eee3cf",
+          "#4f4034",
+          "#a86643",
+          "#796958",
+          "#dbbfa1"
+        ],
+        "typeface": "mono",
+        "motion": "float",
+        "gallery": "polaroid",
+        "motif": "★",
+        "storyTitle": "Những ngày cũ",
+        "storySubtitle": "Đủ bình dị để nhớ thật lâu.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 3,
+        "cover": "/images/vietnam/wedding-35343290.webp"
+      },
+      "legacyRenderSha256": "556c65d1561551b4f3e80a8ec8b8d629a631e9ac10a9a7a9fa196aaaada0cb0a"
+    },
+    "green-elegance": {
+      "tier": "109k",
+      "label": "BOTANICAL",
+      "design": {
+        "layout": "leaf",
+        "family": "botanical",
+        "palette": [
+          "#edf1d8",
+          "#3f5030",
+          "#789142",
+          "#6c7952",
+          "#c7d8a0"
+        ],
+        "typeface": "serif",
+        "motion": "drift",
+        "gallery": "mosaic",
+        "motif": "❧",
+        "storyTitle": "Giữa miền xanh",
+        "storySubtitle": "Yêu thương như cỏ cây.",
+        "photoTheme": "garden",
+        "photoOffset": 2,
+        "cover": "/images/vietnam/wedding-36647826.webp"
+      },
+      "legacyRenderSha256": "53270616cf08275764c7bfe2d6965a6af66260138d6625bc14b5f0213b66eb32"
+    },
+    "art-deco-royal-basic": {
+      "tier": "159k",
+      "label": "ART NOUVEAU · THE CREST",
+      "design": {
+        "layout": "crest",
+        "family": "editorial",
+        "palette": [
+          "#f4ead7",
+          "#503849",
+          "#a58a56",
+          "#826c76",
+          "#dec8ab"
+        ],
+        "typeface": "classic",
+        "motion": "shimmer",
+        "gallery": "diptych",
+        "motif": "♢",
+        "storyTitle": "The Art Nouveau edit",
+        "storySubtitle": "Nét vòm và dấu ấn riêng.",
+        "photoTheme": "heritage",
+        "photoOffset": 2,
+        "cover": "/images/vietnam/wedding-34949949.webp"
+      },
+      "legacyRenderSha256": "d8872c9e322d9010f68ddd8c6b3c881076b26dff761a3fe9439c0b40e659f092"
+    },
+    "rose-storybook-219k": {
+      "tier": "199k",
+      "label": "ROMANTIC ROSE",
+      "design": {
+        "layout": "storybook",
+        "family": "romantic",
+        "palette": [
+          "#f8e1e6",
+          "#763444",
+          "#c27388",
+          "#895563",
+          "#e8c3c5"
+        ],
+        "typeface": "italic",
+        "motion": "unfold",
+        "gallery": "postcards",
+        "motif": "♥",
+        "storyTitle": "Chương đầu tiên",
+        "storySubtitle": "Một câu chuyện viết bằng hoa.",
+        "photoTheme": "garden",
+        "photoOffset": 3,
+        "cover": "/images/vietnam/wedding-33884967.webp"
+      },
+      "legacyRenderSha256": "490cd2472f1a858bea9c18fc5163cdef311aa9fc4944a24d711457213cb77bab"
+    },
+    "vietnamese-traditional-219k": {
+      "tier": "199k",
+      "label": "BLUE PORCELAIN HERITAGE",
+      "design": {
+        "layout": "porcelain",
+        "family": "heritage",
+        "palette": [
+          "#faf4e5",
+          "#1e5370",
+          "#b98249",
+          "#5f7683",
+          "#c9dde3"
+        ],
+        "typeface": "classic",
+        "motion": "reveal",
+        "gallery": "diptych",
+        "motif": "囍",
+        "storyTitle": "Nét Việt thanh hoa",
+        "storySubtitle": "Từng nét gốm, từng lời thương.",
+        "photoTheme": "giaTien",
+        "photoOffset": 2,
+        "cover": "/images/vietnam/wedding-35083788.webp"
+      },
+      "legacyRenderSha256": "2c8c7b7a634aa061251283975117f26abab759409e5b1fdcfecc6357757a07a1"
+    },
+    "burgundy-cinema-219k": {
+      "tier": "199k",
+      "label": "CINEMATIC ROMANCE",
+      "design": {
+        "layout": "screen",
+        "family": "cinema",
+        "palette": [
+          "#390d1e",
+          "#fff0dd",
+          "#d58e97",
+          "#e2bdc5",
+          "#601a32"
+        ],
+        "typeface": "serif",
+        "motion": "film",
+        "gallery": "wide",
+        "motif": "Ⅱ",
+        "storyTitle": "Burgundy cinema",
+        "storySubtitle": "Một đêm tình tự.",
+        "photoTheme": "modernCeremony",
+        "photoOffset": 3,
+        "cover": "/images/vietnam-modern/city-03.webp"
+      },
+      "legacyRenderSha256": "50360117079fc74f2bc007ad80b3731b5e3c44967943bd99c7e0a350fff24495"
+    }
+  }
+}

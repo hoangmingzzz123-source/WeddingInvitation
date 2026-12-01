@@ -5,6 +5,7 @@ import { checkDrive, syncDrive, cleanupUploads, deleteDriveCustomer } from '../s
 import { isSupportedWeddingMusicUrl, weddingMusicTracks } from '../src/data/weddingMusic.js';
 import { normalizeMarketingSource } from '../src/utils/marketingSource.js';
 import { findInvitationGuest, guestRsvpId } from '../server/invitationGuests.js';
+import { publishedPresentation } from '../src/data/presentationVersions.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
 
 const MiB = 1024 * 1024;
@@ -417,7 +418,10 @@ async function applyInvitationZipUpdateArchive(customerId: string, demoId: strin
   }
 
   const previousRevisionId = typeof demo.payload.customTemplateId === 'string' ? demo.payload.customTemplateId : '';
-  if (previousRevisionId && previousRevisionId !== revisionId) {
+  // A handed-over ZIP may still reference the old immutable revision. Retain
+  // all its revisions rather than deleting assets behind a public link.
+  const handovers = previousRevisionId ? await db<Array<{slug:string}>>(`published_invitations?demo_id=eq.${demoId}&select=slug&limit=1`).catch(()=>null) : null;
+  if (handovers?.length === 0 && previousRevisionId && previousRevisionId !== revisionId) {
     const [previous] = await db<Array<{ id: string }>>(
       `custom_invitation_templates?id=eq.${encodeURIComponent(previousRevisionId)}&owner_customer_id=eq.${customerId}&owner_demo_id=eq.${demoId}&select=id&limit=1`,
     );
@@ -1048,11 +1052,11 @@ async function publishInvitation(body: Record<string, unknown>) {
     throw new MediaError(409, 'Chỉ có thể tạo link chính thức sau khi khách xác nhận đặt mẫu.');
   }
 
-  const existing = () => db<Array<{ slug: string; expires_at: string | null }>>(
-    `published_invitations?demo_id=eq.${demoId}&select=slug,expires_at&limit=1`,
+  const existing = () => db<Array<{ slug: string; expires_at: string | null; presentation_version?: string }>>(
+    `published_invitations?demo_id=eq.${demoId}&select=*&limit=1`,
   );
   const [published] = await existing();
-  if (published) return json({ slug: published.slug, expiresAt: published.expires_at });
+  if (published) return json({ slug: published.slug, expiresAt: published.expires_at, presentationVersion: publishedPresentation(published.presentation_version), versionPinned: typeof published.presentation_version === 'string' });
 
   const payload = demo.payload ?? {};
   const config = (payload.studio ?? {}) as Record<string,unknown>;
@@ -1070,18 +1074,18 @@ async function publishInvitation(body: Record<string, unknown>) {
     await db('published_invitations', { slug, customer_id: customerId, demo_id: demoId });
   } catch {
     const [raced] = await existing();
-    if (raced) return json({ slug: raced.slug, expiresAt: raced.expires_at });
+    if (raced) return json({ slug: raced.slug, expiresAt: raced.expires_at, presentationVersion: publishedPresentation(raced.presentation_version), versionPinned: typeof raced.presentation_version === 'string' });
     throw new MediaError(409, 'Tên link này vừa được sử dụng. Hãy thử tạo lại.');
   }
   const [created] = await existing();
   if (!created) throw new MediaError(500, 'Đã tạo link nhưng không đọc lại được thông tin hết hạn.');
-  return json({ slug: created.slug, expiresAt: created.expires_at });
+  return json({ slug: created.slug, expiresAt: created.expires_at, presentationVersion: publishedPresentation(created.presentation_version), versionPinned: typeof created.presentation_version === 'string' });
 }
 
 async function publicInvitation(slugValue: unknown, guestId?: unknown) {
   const slug = invitationSlug(slugValue);
-  const [published] = await db<Array<{ customer_id: string; demo_id: string; expires_at: string | null }>>(
-    `published_invitations?slug=eq.${encodeURIComponent(slug)}&select=customer_id,demo_id,expires_at&limit=1`,
+  const [published] = await db<Array<{ customer_id: string; demo_id: string; expires_at: string | null; presentation_version?: string; presentation_template_id?: string; presentation_custom_template_id?: string | null }>>(
+    `published_invitations?slug=eq.${encodeURIComponent(slug)}&select=*&limit=1`,
   );
   if (!published) throw new MediaError(404, 'Thiệp này không tồn tại.');
   if (published.expires_at && Date.parse(published.expires_at) <= Date.now()) {
@@ -1115,7 +1119,9 @@ async function publicInvitation(slugValue: unknown, guestId?: unknown) {
   const publicFields = ['brideName', 'groomName', 'weddingDate', 'weddingTime', 'venue', 'address', 'message', 'coverUrl'];
   const invitation = Object.fromEntries(publicFields.map((key) => [key, String(payload[key] ?? '')]));
   const studio = publicStudio(payload.studio);
-  return json({ templateId: demo.template_id, ...(guest ? { guest: {name: guest.name, greeting: guest.greeting, side: guest.side} } : {}), customTemplate: await customTemplateForPayload(payload), payload: { ...invitation, studio, photos, wishes: publicWishes, customTemplateId: payload.customTemplateId } });
+  const pinnedTemplateId = published.presentation_template_id || demo.template_id;
+  const pinnedCustomTemplateId = Object.hasOwn(published, 'presentation_custom_template_id') ? published.presentation_custom_template_id : payload.customTemplateId;
+  return json({ templateId: pinnedTemplateId, presentationVersion: publishedPresentation(published.presentation_version), ...(guest ? { guest: {name: guest.name, greeting: guest.greeting, side: guest.side} } : {}), customTemplate: await customTemplateForPayload({ customTemplateId: pinnedCustomTemplateId }), payload: { ...invitation, studio, photos, wishes: publicWishes, customTemplateId: pinnedCustomTemplateId } });
 }
 
 async function publicInvitationPhoto(slugValue: unknown, photoIdValue: unknown) {

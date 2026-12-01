@@ -16,5 +16,6 @@
   import "./styles/invitation-album.css";
   import "./styles/invitation-motion.css";
   import "./styles/invitation-concepts-2027.css";
+  import "./styles/invitation-presentation-v2.css";
 
   createRoot(document.getElementById("root")!).render(<App />);

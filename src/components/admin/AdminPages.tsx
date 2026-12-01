@@ -38,6 +38,7 @@ import { PreviewInspector } from '../PreviewInspector';
 import { OrderDashboard } from './OrderDashboard';
 import { ReviewManager } from './ReviewManager';
 import { weddingTemplates } from '../../data/templates';
+import { publishedPresentation } from '../../data/presentationVersions';
 import { weddingPackages } from '../../data/packages';
 import { isSupportedWeddingMusicUrl, weddingMusicTracks, weddingMusicUrlForTrack } from '../../data/weddingMusic';
 import {
@@ -1234,6 +1235,8 @@ export function AdminDashboardPage() {
     gallery: selectedStudioGallery.map((photo) => photo.url!).filter(Boolean),
     galleryPositions: selectedStudioGallery.map((photo) => photoPosition(photo)),
   };
+  const currentHandover = publishedInvitations.find(item => item.demoId === customerDemos[0]?.id);
+  const handoverMatchesSelection = currentHandover && (currentHandover.presentationTemplateId || customerDemos[0]?.templateId) === editor.selectedTemplateId;
   const studioPreview = selectedCustomTemplate ? <CustomTemplateRenderer
     compact
     template={selectedCustomTemplate}
@@ -1247,6 +1250,7 @@ export function AdminDashboardPage() {
   /> : <div className="admin-studio-signature-preview">
     <SignatureDemo
       id={editor.selectedTemplateId || 'classic-minimalist'}
+      presentationVersion={handoverMatchesSelection ? publishedPresentation(currentHandover.presentationVersion) : undefined}
       customization={studioPreviewCustomization}
       rsvpQuestions={studioConfig.rsvpQuestions}
       embedded
@@ -1588,12 +1592,12 @@ export function AdminDashboardPage() {
       const activeSession = await refreshAdminSession(readAdminSession() ?? session);
       await updateCustomer(activeSession, selectedCustomer.id, { ...editor, status: selectedCustomer.status });
       await saveCurrentDemoSettings(activeSession, demo);
-      const result = await mediaRequest<{ slug: string }>('publish-invitation', {
+      const result = await mediaRequest<{ slug: string; versionPinned?: boolean; presentationVersion?: string }>('publish-invitation', {
         customerId: selectedCustomer.id, demoId: demo.id,
       }, activeSession.accessToken);
       await loadData(selectedCustomer.id);
       await copyInvitationLink(result.slug);
-      showMessage('Đã tạo link thiệp chính thức và sao chép vào clipboard.');
+      showMessage(result.versionPinned ? 'Đã tạo link thiệp chính thức và khóa phiên bản thiết kế.' : 'Đã tạo link tương thích v1. Chạy migration khóa phiên bản trước khi bàn giao thiết kế v2.');
     } catch (publishError) {
       setError(publishError instanceof Error ? publishError.message : 'Không thể tạo link thiệp chính thức.');
     } finally { setActionLoading(''); }
@@ -1608,14 +1612,14 @@ export function AdminDashboardPage() {
       await updateCustomer(activeSession, selectedCustomer.id, { ...editor, status: 'confirmed' });
       if (demo) await saveCurrentDemoSettings(activeSession, demo);
       const liveLink = demo
-        ? await mediaRequest<{ slug: string }>('publish-invitation', {
+        ? await mediaRequest<{ slug: string; versionPinned?: boolean; presentationVersion?: string }>('publish-invitation', {
           customerId: selectedCustomer.id, demoId: demo.id,
         }, activeSession.accessToken)
         : null;
       await loadData(selectedCustomer.id);
       if (liveLink) {
         await copyInvitationLink(liveLink.slug);
-        showMessage('Đã xác nhận, tạo link thiệp chính thức và sao chép link.');
+        showMessage(liveLink.versionPinned ? 'Đã xác nhận, khóa phiên bản và sao chép link chính thức.' : 'Đã xác nhận, tạo link tương thích v1. Cần migration trước khi bàn giao v2.');
       } else {
         showMessage('Đã xác nhận khách đặt mẫu. Chọn demo để tạo link thiệp chính thức hoặc xuất ZIP.');
       }
@@ -2000,6 +2004,7 @@ export function AdminDashboardPage() {
                       ['Đã có link thiệp chính thức',Boolean(publishedSlug)],
                     ].map(([label,ok])=><li key={String(label)} data-ok={Boolean(ok)}><span>{ok?'✓':'○'}</span>{label}{!ok&&<small>Kiểm tra lại</small>}</li>)}</ul><p>Kiểm tra link trên điện thoại và vị trí ảnh; chỉ sử dụng thông tin khách đã duyệt.</p></details>
                     {publishedSlug && !demo.payload.customTemplateId && demo.payload.studio && demo.payload.studio.packageTier !== '109k' && <PublishedGuestLinks baseUrl={invitationUrl} guests={demo.payload.studio.guests??[]}/>}
+                    {publishedInvitation && !demo.payload.customTemplateId && <p className="mp-release-note" role="status">Phiên bản thiết kế: <strong>{publishedInvitation.presentationVersion || 'signature-v1 (tương thích)'}</strong>{!publishedInvitation.presentationVersion && ' · Chưa kích hoạt khóa phiên bản trong DB.'}</p>}
                     {publishedInvitation && session && <PublishedInvitationExpiry
                       demoId={demo.id}
                       accessToken={session.accessToken}

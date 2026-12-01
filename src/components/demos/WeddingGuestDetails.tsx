@@ -1,5 +1,8 @@
 import { CalendarDays, Camera, Clock3, Heart, MapPin, Phone, Shirt, Users, Wine, Sparkles } from 'lucide-react';
 import type { TemplateDesign } from '../../data/templateDesigns';
+import { useInvitationPresentation } from './InvitationPresentation';
+import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ConceptIllustration, hasDrawnCouple, type ArtMotif } from './InvitationIllustrations';
 import { SectionIntro } from './InvitationSections';
 
 export interface GuestDetails {
@@ -40,6 +43,8 @@ export function WeddingCalendarActions({date,couple,location}:{date:string;coupl
 }
 
 export function WeddingGuestDetails({details,design}:{details:GuestDetails;design:TemplateDesign}) {
+  const illustrated=useInvitationPresentation()===LATEST_PRESENTATION&&hasDrawnCouple(design.layout);
+  const timelineArt:ArtMotif[]=['ceremony','rings','reception','toast'];
   const cards=[{icon:Users,title:'Hai bên gia đình',text:details.familyNote},{icon:Shirt,title:'Dress code',text:details.dressCode},{icon:MapPin,title:'Hướng dẫn cho khách',text:details.guestGuide}].filter(c=>c.text?.trim());
   const schedule=details.scheduleNote?.trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean).slice(0,12)??[];
   const phone=details.contactPhone?.trim();
@@ -47,8 +52,8 @@ export function WeddingGuestDetails({details,design}:{details:GuestDetails;desig
   if(!cards.length&&!schedule.length&&!tel&&!details.thankYouNote?.trim())return null;
   return <section className="experience-section mp-wedding-details" id="huong-dan-khach-moi" aria-labelledby="mp-wedding-details-title">
     <SectionIntro id="mp-wedding-details-title" kicker="FOR OUR GUESTS" title="Để ngày vui thật trọn vẹn" design={design}/>
-    {schedule.length>0&&<div className="mp-wedding-timeline"><h3>Lịch trình ngày vui</h3><ol>{schedule.map((line,i)=>{const parts=/^([0-2]\d:[0-5]\d)\s*[|–-]\s*(.+)$/.exec(line);const IllustratedIcon = [Camera,Heart,Wine,Sparkles][i%4];const TimelineIcon = ['doodle-card','garden-ballroom'].includes(design.layout)?IllustratedIcon:Clock3;return <li key={i}><TimelineIcon size={20} aria-hidden="true"/><div>{parts?<><strong>{parts[1]}</strong><span>{parts[2]}</span></>:<span>{line}</span>}</div></li>})}</ol></div>}
-    {(cards.length>0||tel)&&<div className="mp-wedding-details-grid">{cards.map(c=><article key={c.title}><c.icon size={24}/><h3>{c.title}</h3><p>{c.text}</p></article>)}{tel&&<article><Phone size={24}/><h3>Liên hệ trong ngày cưới</h3><a href={'tel:'+tel}>{phone}</a></article>}</div>}
+    {schedule.length>0&&<div className="mp-wedding-timeline"><h3>Lịch trình ngày vui</h3><ol>{schedule.map((line,i)=>{const parts=/^([0-2]\d:[0-5]\d)\s*[|–-]\s*(.+)$/.exec(line);const IllustratedIcon = [Camera,Heart,Wine,Sparkles][i%4];const TimelineIcon = ['doodle-card','garden-ballroom'].includes(design.layout)?IllustratedIcon:Clock3;return <li key={i}>{illustrated?<ConceptIllustration layout={design.layout} motif={timelineArt[i%4]} className="mp-v2-timeline-art"/>:<TimelineIcon size={20} aria-hidden="true"/>}<div>{parts?<><strong>{parts[1]}</strong><span>{parts[2]}</span></>:<span>{line}</span>}</div></li>})}</ol></div>}
+    {(cards.length>0||tel)&&<div className="mp-wedding-details-grid">{cards.map(c=><article key={c.title}>{illustrated&&c.title==='Dress code'?<ConceptIllustration layout={design.layout} motif="outfits" className="mp-v2-dresscode-art"/>:<c.icon size={24}/>}<h3>{c.title}</h3><p>{c.text}</p></article>)}{tel&&<article><Phone size={24}/><h3>Liên hệ trong ngày cưới</h3><a href={'tel:'+tel}>{phone}</a></article>}</div>}
     {details.thankYouNote?.trim()&&<blockquote><Heart size={23}/><p>{details.thankYouNote}</p></blockquote>}
   </section>;
 }

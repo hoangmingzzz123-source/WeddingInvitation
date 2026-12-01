@@ -1,4 +1,7 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
+import { useInvitationPresentation } from './InvitationPresentation';
+import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
 import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
 import type { DesignLayout, TemplateDesign } from '../../data/templateDesigns';
 
@@ -45,9 +48,32 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   design: TemplateDesign; names: readonly [string, string]; date: string; dateLabel: string;
   guestName?: string; guestGreeting: 'formal' | 'friendly'; opening: boolean; onOpen: (skip?: boolean) => void;
 }) {
+  const revised=useInvitationPresentation()===LATEST_PRESENTATION;
   const style = openingStyles[design.layout];
   const copy = styles[style];
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' & ');
+  if (revised && style==='receipt') return (
+    <div className="invitation-gate mp-v2-receipt-gate" data-opening-style={style} data-opening-layout={design.layout} data-opening={opening?'opening':'closed'} role="region" aria-label="Mở thiệp mời cưới">
+      <div className="mp-v2-press-stage">
+        <ReceiptPrinter/>
+        <div className="mp-v2-feed-window">
+          <div className="mp-v2-feed-paper">
+            <small>MP LOVE PRESS · SERIAL 01</small><strong>LOVE RECEIPT</strong>
+            <div className="mp-v2-feed-dash"/>
+            <ConceptIllustration layout={design.layout} motif="rings" className="mp-v2-feed-art" eager/>
+            <p className="mp-v2-feed-names">{names[0]} <i>&amp;</i> {names[1]}</p>
+            <time dateTime={date}>{dateLabel}</time>
+            <p>{guestGreeting==='friendly'?'Thân mời':'Trân trọng kính mời'} {guestName||'bạn và người thương'}</p>
+            <div className="mp-receipt-bars"/><small>VALID FOR A LIFETIME</small>
+          </div>
+        </div>
+        <div className="mp-v2-press-controls">
+          <button className="invitation-gate__open" disabled={opening} type="button" onClick={()=>onOpen()}>{opening?'Đang in thiệp…':copy.button}<ArrowRight aria-hidden="true"/></button>
+          <button className="invitation-gate__skip" disabled={opening} type="button" onClick={()=>onOpen(true)}>Xem ngay nội dung thiệp</button>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <div className="invitation-gate" data-opening-style={style} data-opening-layout={design.layout} data-opening={opening ? 'opening' : 'closed'} role="region" aria-label="Mở thiệp mời cưới">
       <div className="invitation-gate__ambient" aria-hidden="true" />
@@ -57,6 +83,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
         {style==='receipt'&&<ReceiptPrinter/>}
         <div className="invitation-gate__card">
           <ConceptFrame layout={design.layout}/>
+          {revised&&hasIllustratedTheme(design.layout)&&<div className="mp-v2-gate-art"><ConceptIllustration layout={design.layout} motif={style==='locket'?'letter':'couple'} eager/></div>}
           {style==='newsprint'&&<div className="mp-gazette-gate-masthead" aria-hidden="true"><small>EXTRA · WEDDING EDITION</small><strong>LOVE GAZETTE</strong><span>THE GOOD NEWS</span></div>}
           {style==='popup'&&<div className="mp-popup-gate-fold" aria-hidden="true"><i/><i/><i/></div>}
           <div className="invitation-gate__signature" aria-hidden="true">{style==='popup'?<Flower2 size={27}/>:style === 'envelope' || style === 'book' || style === 'locket' ? initials : design.motif}</div>

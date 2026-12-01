@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import { publishedPresentation, releasedTemplateProfile, type PresentationVersion } from '../data/presentationVersions';
 import { weddingTemplates } from '../data/templates';
 import { weddingMusicUrlForTrack } from '../data/weddingMusic';
 import { mediaRequest } from '../lib/customerPhotoUpload';
@@ -16,6 +17,7 @@ interface PublishedPayload extends InvitationPayload {
 
 interface PublishedInvitation {
   templateId: string;
+  presentationVersion?: PresentationVersion;
   guest?: { name: string; greeting: 'formal' | 'friendly'; side?: 'bride' | 'groom' };
   payload: PublishedPayload;
   customTemplate?: CustomInvitationTemplate | null;
@@ -80,7 +82,7 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
   const videoPhoto = selectedPhotos.find((photo) => photo.role === 'video');
   const galleryPhotos = selectedPhotos.filter((photo) => photo.role === 'gallery');
   const selectedGallery = galleryPhotos;
-  const templateTier = weddingTemplates.find((item) => item.id === templateId)?.tier ?? '109k';
+  const templateTier = releasedTemplateProfile(templateId)?.tier ?? weddingTemplates.find((item) => item.id === templateId)?.tier ?? '109k';
   const familyVariant = resolveInvitationSide(studio, invitation.guest?.side);
   const customization: SignatureDemoCustomization = {
     tier: studio?.packageTier ?? templateTier,
@@ -136,7 +138,7 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
   };
 
   return <div className="demo-page-content demo-page-content--signature" data-template={templateId}>
-    <SignatureDemo id={templateId} customization={customization} rsvpQuestions={studio?.rsvpQuestions ?? []}
+    <SignatureDemo id={templateId} presentationVersion={publishedPresentation(invitation.presentationVersion)} customization={customization} rsvpQuestions={studio?.rsvpQuestions ?? []}
       official sideOverride={invitation.guest?.side} showPhotoDisclaimer={false} guestName={invitation.guest?.name} guestGreeting={invitation.guest?.greeting} editableRsvp={Boolean(invitation.guest)} initialWishes={payload.wishes ?? []}
       onRsvpSubmit={submitRsvp} onWishSubmit={submitWish} />
   </div>;

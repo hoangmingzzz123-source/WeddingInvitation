@@ -29,13 +29,15 @@ try {
       familyNote:'Gia đình kiểm thử',guestGuide:'Thông tin thử nghiệm'}};
   const writes=[];
   let customerStatus='confirmed';
+  let publicationPin={};
+  let draftTemplate='sealed-with-love';
   const photoRows=Array.from({length:30},(_,i)=>({id:'photo-'+i,customer_id:customerId,web_storage_path:'web/'+i+'.webp'}));
   globalThis.fetch=async (input,init={})=>{
     const url=new URL(String(input));
     assert.equal(url.origin,'https://supabase-test.invalid','Unexpected network request during test');
     const path=url.pathname.split('/').at(-1);
-    if(path==='published_invitations')return Response.json([{slug:'test-wedding',customer_id:customerId,demo_id:demoId,expires_at:null}]);
-    if(path==='invitation_demos')return Response.json([{id:demoId,template_id:'sealed-with-love',payload:data}]);
+    if(path==='published_invitations')return Response.json([{slug:'test-wedding',customer_id:customerId,demo_id:demoId,expires_at:null,...publicationPin}]);
+    if(path==='invitation_demos')return Response.json([{id:demoId,template_id:draftTemplate,payload:data}]);
     if(path==='customers')return Response.json([{status:customerStatus,request_code:'REQ-TEST',photo_sync_status:'ready',updated_at:'2026-11-30T00:00:00Z'}]);
     if(path==='invitation_wishes')return Response.json([]);
     if(path==='invitation_rsvp_shares') return Response.json([{demo_id:demoId}]);
@@ -49,6 +51,19 @@ try {
   const common=await post('invitation',{slug:'test-wedding'});
   assert.equal(common.status,200);
   const commonJson=await common.json();
+  assert.equal(commonJson.presentationVersion,'signature-v1','Pre-migration links must stay V1');
+  assert.equal(commonJson.templateId,'sealed-with-love');
+  publicationPin={presentation_version:'signature-v2',presentation_template_id:'little-big-day',presentation_custom_template_id:null};
+  draftTemplate='garden-ballad';
+  const pinned=await (await post('invitation',{slug:'test-wedding'})).json();
+  assert.equal(pinned.presentationVersion,'signature-v2');
+  assert.equal(pinned.templateId,'little-big-day','Changing the draft template must not change a pinned link');
+  assert.equal(pinned.payload.brideName,data.brideName);
+  publicationPin={presentation_version:'signature-v1',presentation_template_id:'sealed-with-love',presentation_custom_template_id:null};
+  const oldPinned=await (await post('invitation',{slug:'test-wedding'})).json();
+  assert.equal(oldPinned.presentationVersion,'signature-v1');
+  assert.equal(oldPinned.templateId,'sealed-with-love');
+  publicationPin={};draftTemplate='sealed-with-love';
   assert(!JSON.stringify(commonJson).includes('Không công khai'));
   assert(!('guests' in commonJson.payload.studio));
   const invited=await post('invitation',{slug:'test-wedding',guestId});

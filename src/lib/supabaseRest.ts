@@ -345,7 +345,7 @@ export async function listDemos(session: AdminSession, customerId?: string) {
 
 export async function listPublishedInvitations(session: AdminSession) {
   const rows = await request<JsonRecord[]>(
-    '/rest/v1/published_invitations?select=slug,customer_id,demo_id,created_at,expires_at',
+    '/rest/v1/published_invitations?select=*',
     { token: session.accessToken },
   );
   return rows.map((row): PublishedInvitationRecord => ({
@@ -354,6 +354,8 @@ export async function listPublishedInvitations(session: AdminSession) {
     demoId: String(row.demo_id),
     createdAt: String(row.created_at),
     expiresAt: typeof row.expires_at === 'string' ? row.expires_at : null,
+    presentationVersion: typeof row.presentation_version === 'string' ? row.presentation_version : undefined,
+    presentationTemplateId: typeof row.presentation_template_id === 'string' ? row.presentation_template_id : undefined,
   }));
 }
 

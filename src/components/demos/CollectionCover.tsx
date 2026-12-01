@@ -1,4 +1,7 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
+import { useInvitationPresentation } from './InvitationPresentation';
+import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme } from './InvitationIllustrations';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import type { TemplateDesign } from '../../data/templateDesigns';
@@ -19,14 +22,18 @@ interface CollectionCoverProps {
   disclaimer?: string;
   optimizeImages?: boolean;
   official?: boolean;
+  illustratedDemo?: boolean;
 }
 
 const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard', 'cover-issue', 'memory-journal', 'doodle-card', 'velvet-locket']);
 
 export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
-  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false,
+  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false, illustratedDemo = false,
 }: CollectionCoverProps) {
+  const revised=useInvitationPresentation()===LATEST_PRESENTATION;
+  const drawnHero=revised&&illustratedDemo&&hasDrawnCouple(design.layout);
+  const themed=revised&&hasIllustratedTheme(design.layout);
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
   const hasSecondary = dualPhotoLayouts.has(design.layout) && secondary;
   const mobile = optimizeImages && hero ? weddingMobileImage(hero) : undefined;
@@ -47,9 +54,10 @@ export function CollectionCover({
           {design.layout==='popup-theatre'&&<div className="mp-popup-paper-layers" aria-hidden="true"><i/><i/><i/></div>}
           {design.layout==='memory-journal'&&<><i className="journal-tape journal-tape--one" aria-hidden="true"/><i className="journal-tape journal-tape--two" aria-hidden="true"/></>}
 
-          <div className="collection-cover__photo">
-            {hero ? <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới ${official ? "" : "minh họa "}của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture> : <div className="collection-cover__stationery" aria-label="Thiệp mời cưới không ảnh"><span>{design.motif}</span><strong>{initials}</strong><small>THE WEDDING DAY</small></div>}
+          <div className={drawnHero?'collection-cover__photo mp-v2-drawn-photo':'collection-cover__photo'}>
+            {drawnHero ? <div className="mp-v2-drawn-stage" role="img" aria-label="Minh họa cô dâu chú rể"><ConceptIllustration layout={design.layout} motif="couple" eager/></div> : hero ? <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới ${official ? "" : "minh họa "}của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture> : <div className="collection-cover__stationery" aria-label="Thiệp mời cưới không ảnh"><span>{design.motif}</span><strong>{initials}</strong><small>THE WEDDING DAY</small></div>}
           </div>
+          {themed&&<div className="mp-v2-cover-accents" aria-hidden="true"><ConceptIllustration layout={design.layout} motif={design.layout==='receipt-roll'?'letter':'bouquet'} className="mp-v2-cover-accent mp-v2-cover-accent--left" eager/><ConceptIllustration layout={design.layout} motif="rings" className="mp-v2-cover-accent mp-v2-cover-accent--right" eager/></div>}
           {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} alt="" decoding="async" loading="lazy" fetchPriority="low" /></div>}
           <span className="collection-cover__mark" aria-hidden="true">{design.layout==='popup-theatre'?<Flower2 size={27}/>:design.motif}</span>
           <span className="collection-cover__caption" aria-hidden="true">{location} / {dateLabel}</span>

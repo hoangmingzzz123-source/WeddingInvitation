@@ -1,0 +1,177 @@
+/* Signature-v2 is append-only: every selector is scoped to the release root.
+   Never delete or change v1 CSS to achieve a new look. */
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-art {display:block;max-width:100%;height:auto;object-fit:contain;color:var(--sig-accent);pointer-events:none}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-chapter-art {display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,3vw,1.35rem);width:min(100%,23rem);margin:0 auto .4rem;pointer-events:none}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-chapter-art>.mp-v2-art {width:clamp(5rem,14vw,8.5rem);max-height:7.6rem;flex:none}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-chapter-line {height:1px;flex:1;min-width:.5rem;color:var(--sig-accent);background:currentColor;opacity:.55}
+.collection-design[data-presentation-version="signature-v2"] .experience-heading:has(.mp-v2-chapter-art)>.experience-heading__motif {display:none}
+.collection-design[data-presentation-version="signature-v2"] .experience-heading:has(.mp-v2-chapter-art) {text-align:center;justify-items:center}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-family-ornament {display:block;width:min(76%,13rem);height:2.5rem;color:var(--sig-accent);margin:.25rem auto;pointer-events:none}
+.collection-design[data-presentation-version="signature-v2"] .signature-story__copy>.mp-v2-family-ornament {margin-inline:0 auto}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-event-art {width:min(100%,8rem);height:6.2rem;max-height:6.2rem;margin:0 auto .6rem;object-fit:contain}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-gate-art {width:min(100%,12rem);margin:0 auto;position:relative;z-index:1}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-gate-art .mp-v2-art {width:100%;max-height:9.5rem}
+.collection-design[data-presentation-version="signature-v2"] .invitation-gate__card:has(.mp-v2-gate-art) .invitation-gate__signature {display:none}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-cover-accents {position:absolute;inset:0;pointer-events:none;z-index:2}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-cover-accent {position:absolute;width:clamp(3.4rem,10cqi,7.5rem);max-height:8rem}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-cover-accent--left {bottom:6%;left:0;transform:rotate(-14deg)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-cover-accent--right {top:2%;right:0;transform:rotate(12deg)}
+.collection-design[data-presentation-version="signature-v2"] .collection-cover .mp-v2-drawn-photo {background:transparent!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;overflow:visible;filter:none;max-height:none}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-drawn-stage {width:100%;height:100%;display:grid;place-items:center}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-drawn-stage .mp-v2-art {width:100%;height:100%;max-height:25rem;object-fit:contain;filter:none}
+.collection-design[data-presentation-version="signature-v2"] .signature-footer>.mp-v2-chapter-art {margin:0 auto .8rem}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-timeline-art {width:clamp(4.8rem,11vw,7rem);height:6rem;object-fit:contain;margin:0 auto}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-dresscode-art {width:min(60%,11rem);height:10rem;object-fit:contain;margin:0 auto}
+
+/* LITTLE BIG DAY: illustrated invitation stationery with spontaneous,
+   uneven pen strokes, sticker photos and a paper journey of doodles. */
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] {
+  --xp-radius:1rem;--collection-shape:.7rem;--mp-motion-title:mp-chapter-v2-pencil-pop;--mp-motion-card:mp-chapter-v2-pencil-pop;
+}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__composition {border-radius:.4rem;padding:clamp(1.7rem,4.5cqi,3.5rem);gap:clamp(.8rem,2.8cqi,2rem)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__art:has(.mp-v2-drawn-photo) {rotate:0deg;padding:.6rem 1.1rem 2.2rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__art:has(.mp-v2-drawn-photo) .collection-cover__secondary {width:29%;inset:auto 2% 2% auto;transform:rotate(13deg);border:.55rem solid var(--sig-paper)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__mark {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__caption {background:transparent;color:var(--sig-ink);border-top:1px dashed var(--sig-accent);letter-spacing:.09em}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__copy h1 {text-transform:uppercase;font-size:clamp(2.4rem,5.7cqi,5rem)!important;line-height:.98!important;letter-spacing:-.045em!important}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__copy h1 i {font-size:.56em;margin:.18em}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .invitation-gate__card {gap:.5rem;padding-top:1.6rem;padding-bottom:1.25rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .invitation-gate__names {font-weight:700;text-transform:uppercase;font-size:clamp(1.85rem,5vw,3.2rem)!important}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .invitation-gate__card .mp-v2-gate-art {width:min(58%,13rem)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .invitation-gate__card .mp-v2-gate-art .mp-v2-art {max-height:10rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .invitation-gate[data-opening="opening"] {animation:mp-v2-gate-fade .85s ease both}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .mp-v2-chapter-line {background:repeating-linear-gradient(90deg,var(--sig-accent) 0 7px,transparent 7px 12px)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .signature-story__copy .mp-v2-chapter-art {margin-inline:0;justify-content:flex-start;width:min(100%,14rem)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .signature-story__copy .mp-v2-chapter-art .mp-v2-art {max-height:6rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .signature-event-card {text-align:center;align-items:center;position:relative;border:2px dashed var(--sig-accent);background:var(--sig-paper)!important}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .signature-event-card>svg:not(.mp-v2-event-art) {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .signature-event-card>span {justify-content:center}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .experience-album__grid>button {border:1px solid var(--sig-accent)!important;border-bottom:2.2rem solid var(--sig-paper)!important;box-shadow:3px 5px 0 var(--collection-support)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .mp-wedding-timeline ol {grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:1.15rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .mp-wedding-timeline li {display:grid;justify-items:center;gap:.7rem;text-align:center;min-height:12rem;background:var(--sig-paper);border:1px dashed var(--sig-accent);padding:.9rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .mp-wedding-timeline li:nth-child(odd){transform:rotate(-.8deg)}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .experience-rsvp__form {border:2px dashed var(--sig-accent);box-shadow:5px 6px 0 var(--collection-support)!important}
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .experience-wishes__composer,
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .experience-wishes__ledger,
+.collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .experience-gift-card {border:1px dashed var(--sig-accent)}
+
+/* VELVET NOCTURNE: engraved locket, layered stationery and luxurious
+   alternating ivory/velvet chapters. Theme overrides still preserve choices. */
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] {--mp-motion-photo:mp-chapter-v2-velvet-portrait;--mp-motion-title:mp-chapter-letterbox;--mp-motion-duration:920ms}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate__stage {perspective:1100px;padding:1.15rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate__card {border:3px double var(--gate-accent);border-radius:.9rem;box-shadow:0 18px 45px #0006;background:radial-gradient(ellipse at 50% 5%,var(--gate-support),var(--gate-surface) 72%);gap:.6rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .mp-v2-gate-art {width:8rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate__layer--one {inset:-.6rem -1rem 48%;border-radius:.65rem;clip-path:polygon(0 0,100% 0,100% 35%,50% 100%,0 35%);transform-origin:top center;border-bottom:3px solid var(--gate-accent)}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate__layer--two {inset:46% -1rem -.7rem;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);border-radius:.55rem;transform-origin:bottom center}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate[data-opening="opening"] {animation:mp-v2-gate-fade 1.04s ease both}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate[data-opening="opening"] .invitation-gate__layer--one {transform:translateY(-28%) rotateX(-65deg);transition-duration:1s}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate[data-opening="opening"] .invitation-gate__layer--two {transform:translateY(65%);transition-duration:.9s}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .invitation-gate[data-opening="opening"] .invitation-gate__card {transform:translateY(-13%) scale(.93);transition-duration:1s}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .collection-cover__composition {border:4px double var(--cover-accent);box-shadow:0 22px 55px #0005}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .collection-cover__art {padding:1.75rem 1.5rem 2.1rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .collection-cover__secondary {width:36%;border:5px double var(--cover-accent);box-shadow:0 8px 35px #0007}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .collection-cover__mark {background:var(--cover-paper);color:var(--cover-accent)}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .mp-v2-cover-accent {width:clamp(3rem,10cqi,6.2rem)}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"]:not([class*="signature-demo--theme-"]) :is(.signature-events,.experience-album,.signature-venue,.experience-rsvp) {
+  --sig-paper:#faf0df;--sig-ink:#3c2031;--sig-accent:#8b6041;--sig-muted:#745a64;--sig-line:#3c20312c;
+  --collection-support:#e7d3ac;--xp-surface:#fff5e7;--xp-soft:#f5e6cc;--xp-line:#52334b2e;
+  background:var(--sig-paper)!important;color:var(--sig-ink)!important;
+}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .mp-v2-chapter-art>.mp-v2-art {width:6.25rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .mp-v2-chapter-line {height:4px;border-block:1px solid var(--sig-accent);background:transparent}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .signature-event-card {border:3px double var(--sig-accent);text-align:center;align-items:center}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .signature-event-card>svg:not(.mp-v2-event-art) {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .experience-album__grid>button {border:3px double var(--sig-accent)!important;box-shadow:0 10px 24px #37192620}
+.collection-design[data-presentation-version="signature-v2"][data-design="velvet-locket"] .signature-footer {border-top:4px double var(--sig-accent)}
+
+/* LOVE ON A ROLL: the paper really grows out of the slot on click;
+   each chapter stays an independent receipt panel with original stamps. */
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] {--xp-radius:.25rem;--mp-motion-title:mp-chapter-type;--mp-motion-photo:mp-chapter-paper-feed;--mp-motion-card:mp-chapter-paper-feed}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-receipt-gate {background:radial-gradient(circle,#fff9 2px,transparent 2.5px) 0 0/36px 36px,color-mix(in srgb,var(--gate-support) 70%,var(--gate-accent));padding:1.1rem;min-height:clamp(30rem,85svh,52rem)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-press-stage {width:min(100%,31rem);display:grid;justify-items:center;min-width:0;isolation:isolate}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-press-stage>.mp-receipt-printer {width:100%;position:relative;z-index:3;margin:0}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-window {width:min(90%,25rem);height:8.4rem;max-height:min(26rem,56svh);overflow:hidden;position:relative;z-index:1;margin-top:-.7rem;box-shadow:0 14px 28px #3029462b;transition:height 1.2s cubic-bezier(.22,.65,.34,1)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper {height:auto;min-height:24rem;display:grid;justify-items:center;align-content:start;text-align:center;gap:.48rem;padding:1.3rem 1rem 1.4rem;background:var(--sig-paper);color:var(--sig-ink);border-inline:1px solid var(--sig-ink)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper>strong {font:700 clamp(1.55rem,6vw,2.45rem)/1.1 "Courier New",monospace;letter-spacing:-.05em}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper>small {font:600 .58rem/1.3 "Wedding Sans",sans-serif;letter-spacing:.12em}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper .mp-v2-feed-dash {width:100%;border-top:1px dashed var(--sig-ink)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-art {width:5rem;height:4.2rem}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper .mp-v2-feed-names {font:700 clamp(1.15rem,4.5vw,1.8rem)/1.16 "Courier New",monospace!important;overflow-wrap:anywhere}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper>p:not(.mp-v2-feed-names) {font-size:.75rem!important;margin:0;line-height:1.4}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-paper time {font-size:.73rem}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-press-controls {display:grid;justify-items:center;gap:.55rem;padding-top:1.5rem}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-press-controls .invitation-gate__open {border-radius:.25rem;min-width:min(100%,15rem)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-receipt-gate[data-opening="opening"] {animation:mp-v2-press-fade 1.45s ease both;pointer-events:none}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-receipt-gate[data-opening="opening"] .mp-v2-feed-window {height:min(26rem,56svh)}
+.collection-design[data-presentation-version="signature-v2"] .mp-v2-receipt-gate[data-opening="opening"] .mp-receipt-printer i:first-of-type {animation:mp-press-light .32s ease-in-out alternate 4}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .collection-cover__composition {max-width:34rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .collection-cover__copy h1 {background:transparent}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .collection-cover__secondary {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .mp-v2-cover-accent {width:3rem;color:var(--sig-ink)}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .mp-v2-chapter-art>.mp-v2-art {width:5.65rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .mp-v2-chapter-line {background:repeating-linear-gradient(90deg,var(--sig-ink) 0 5px,transparent 5px 10px)}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] :is(.experience-section,.signature-events,.signature-story,.signature-venue) {border-bottom:2px dashed var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .signature-event-card {border:1px dashed var(--sig-ink);text-align:center;align-items:center}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .signature-event-card>svg:not(.mp-v2-event-art) {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .experience-album__grid>button {border:1px dashed var(--sig-ink)!important}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .experience-album__grid img {filter:grayscale(.75)}
+.collection-design[data-presentation-version="signature-v2"][data-design="receipt-roll"] .experience-rsvp__form {border:2px dashed var(--sig-ink)!important}
+
+/* GARDEN BALLAD: watercolor couple, illustrated botanical stages, curved
+   chapter framing and outfits. The actual customer photographs stay intact. */
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] {--mp-motion-title:mp-chapter-v2-petal-rise;--mp-motion-photo:mp-chapter-v2-petal-rise;--mp-motion-card:mp-chapter-v2-petal-rise;--mp-motion-duration:880ms}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .collection-cover__composition {border:1px solid var(--sig-accent);border-radius:26% 26% .8rem .8rem/6% 6% .8rem .8rem;padding:clamp(2rem,5cqi,4rem)}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .collection-cover__art:has(.mp-v2-drawn-photo) {background:transparent;border:0;padding:.75rem 1.2rem 2.1rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-drawn-stage .mp-v2-art {max-height:26rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .collection-cover__mark {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-cover-accent {width:clamp(4rem,12cqi,9rem);opacity:.92}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-cover-accent--left {left:-3%;bottom:-1%;transform:rotate(-12deg)}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-cover-accent--right {right:0;top:0;transform:scaleX(-1)}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .invitation-gate__card {gap:.5rem;padding-top:1.6rem;padding-bottom:1.1rem;outline:1px solid var(--gate-accent);outline-offset:-.45rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-gate-art {width:min(50%,10rem)}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-gate-art .mp-v2-art {max-height:10.5rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .invitation-gate[data-opening="opening"] {animation:mp-v2-gate-fade .92s ease both}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-chapter-art>.mp-v2-art {width:clamp(5rem,16vw,9rem);max-height:8rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-v2-chapter-line {height:1px;background:var(--sig-accent);border-radius:50%}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .signature-event-card {align-items:center;text-align:center;border-radius:40% 40% .9rem .9rem/13% 13% .9rem .9rem!important;padding:1.7rem 1.1rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .signature-event-card>svg:not(.mp-v2-event-art) {display:none}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline {border-color:var(--sig-accent);background:var(--sig-paper)}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline ol {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline li {min-height:13rem;display:grid;justify-items:center;align-content:center;gap:.6rem;text-align:center;border-radius:42% 42% .85rem .85rem/16% 16% .85rem .85rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline li:nth-child(even) {margin-top:1.6rem}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-details-grid article:has(.mp-v2-dresscode-art) {text-align:center;justify-items:center;background:var(--sig-paper)}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .experience-rsvp__form {border:3px double var(--sig-accent);border-radius:2.8rem 2.8rem .8rem .8rem!important}
+.collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .experience-album__grid>button {border:1px solid var(--sig-accent)!important;box-shadow:0 7px 20px #414c321a}
+
+/* Keep the remaining catalogue cohesive without making all chapters look alike.
+   Their individual cover motif stays visible and the new line art follows family. */
+.collection-design[data-presentation-version="signature-v2"][data-family="heritage"] .mp-v2-family-ornament {width:min(88%,14rem);height:2.2rem}
+.collection-design[data-presentation-version="signature-v2"][data-family="cinema"] .mp-v2-family-ornament {width:min(92%,15rem);height:2rem}
+.collection-design[data-presentation-version="signature-v2"][data-family="editorial"] .mp-v2-family-ornament {margin-inline:0 auto;width:min(70%,12rem)}
+.collection-design[data-presentation-version="signature-v2"][data-family="modern"] .mp-v2-family-ornament {width:min(55%,10rem)}
+.collection-design[data-presentation-version="signature-v2"][data-family="romantic"] .mp-v2-family-ornament {height:2.8rem}
+
+/* Short, subtle entrance animations; never animate large backgrounds or inputs. */
+@keyframes mp-chapter-v2-pencil-pop {0%{opacity:0;translate:0 17px;rotate:-1.5deg;scale:.94}72%{opacity:1;translate:0 -2px;rotate:.3deg;scale:1.009}100%{opacity:1;translate:0 0;rotate:0;scale:1}}
+@keyframes mp-chapter-v2-velvet-portrait {from{opacity:.15;clip-path:ellipse(40% 38% at center);scale:.96}to{opacity:1;clip-path:ellipse(76% 76% at center);scale:1}}
+@keyframes mp-chapter-v2-petal-rise {from{opacity:0;translate:0 18px;scale:.975}to{opacity:1;translate:0 0;scale:1}}
+@keyframes mp-v2-gate-fade {0%,64%{opacity:1}100%{opacity:.2}}
+@keyframes mp-v2-press-fade {0%,85%{opacity:1}100%{opacity:.12}}
+@container(max-width:700px) {
+ .collection-design[data-presentation-version="signature-v2"] .mp-v2-drawn-stage .mp-v2-art {max-height:18rem}
+ .collection-design[data-presentation-version="signature-v2"] .mp-v2-cover-accent {width:clamp(3rem,14cqi,5rem)}
+ .collection-design[data-presentation-version="signature-v2"][data-design="doodle-card"] .collection-cover__copy h1 {font-size:clamp(2.05rem,8.5cqi,3.5rem)!important}
+ .collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline ol {grid-template-columns:1fr 1fr;gap:.65rem}
+ .collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline li {min-height:10rem;padding:.7rem .4rem}
+ .collection-design[data-presentation-version="signature-v2"][data-design="garden-ballroom"] .mp-wedding-timeline li:nth-child(even) {margin-top:.7rem}
+}
+@media(max-width:760px) {
+ .collection-design[data-presentation-version="signature-v2"] .invitation-gate__card:has(.mp-v2-gate-art) {padding-top:1.25rem;padding-bottom:1.1rem}
+ .collection-design[data-presentation-version="signature-v2"] .mp-v2-gate-art .mp-v2-art {max-height:7.1rem!important}
+ .collection-design[data-presentation-version="signature-v2"] .mp-v2-chapter-art>.mp-v2-art {max-height:6rem}
+ .collection-design[data-presentation-version="signature-v2"] .mp-v2-feed-window {max-height:52svh}
+ .collection-design[data-presentation-version="signature-v2"] .mp-v2-receipt-gate[data-opening="opening"] .mp-v2-feed-window {height:min(24rem,52svh)}
+}
+@media(prefers-reduced-motion:reduce) {
+ .collection-design[data-presentation-version="signature-v2"] :is(.mp-v2-press-stage,.mp-v2-feed-window,.mp-v2-gate-art,.mp-v2-art) {animation:none!important;transition:none!important}
+}

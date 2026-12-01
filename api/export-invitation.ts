@@ -2,6 +2,7 @@ import { signatureStaticScript } from '../server/signatureStaticScript.js';
 import { randomUUID } from 'node:crypto';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, MediaError, db, selectedPhotos, signAsset, supabase, type PhotoRef } from '../server/customerMedia.js';
 import { renderSignatureInvitation } from '../server/signatureExport.js';
+import { LATEST_PRESENTATION, publishedPresentation, releasedTemplateProfile, type PresentationVersion } from '../src/data/presentationVersions.js';
 import { weddingTemplates } from '../src/data/templates.js';
 import { weddingMusicTracks } from '../src/data/weddingMusic.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
@@ -203,11 +204,11 @@ function safeMusicUrl(value: unknown) {
   }
 }
 
-async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecord, assets: Array<PhotoRef & { src: string }>) {
+async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecord, assets: Array<PhotoRef & { src: string }>, presentationVersion: PresentationVersion) {
   const payload = (demo.payload ?? {}) as JsonRecord;
   const studio = (payload.studio ?? {}) as Record<string, unknown>;
   const templateId = String(demo.template_id || customer.selected_template_id || 'classic-minimalist');
-  const templateTier = weddingTemplates.find((template) => template.id === templateId)?.tier ?? '109k';
+  const templateTier = releasedTemplateProfile(templateId)?.tier ?? weddingTemplates.find((template) => template.id === templateId)?.tier ?? '109k';
   const cover = assets.find((photo) => photo.role === 'cover');
   const mainPhoto = assets.find((photo) => photo.role === 'main');
   const videoPhoto = assets.find((photo) => photo.role === 'video');
@@ -276,14 +277,23 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
   const rsvpQuestions = rawQuestions.filter((question): question is SignatureRsvpQuestion => question === 'transport' || question === 'meal');
   const origin = publicAppOrigin();
   const { css, fonts } = await loadBuiltInvitationStyles(origin);
-  const markup = renderSignatureInvitation(templateId, customization, rsvpQuestions)
+  const rawMarkup = renderSignatureInvitation(templateId, customization, rsvpQuestions, presentationVersion);
+  const artFiles = [...new Set([...rawMarkup.matchAll(/src="(\/images\/releases\/signature-v2\/[a-z0-9-]+\.webp)"/g)].map(match=>match[1]))];
+  const illustrationFiles = await Promise.all(artFiles.map(async source => {
+    const response = await fetch(origin + source, {signal:AbortSignal.timeout(10000)});
+    if (!response.ok) throw new MediaError(502, 'Không tải được minh họa của phiên bản thiệp để đóng gói.');
+    const content = new Uint8Array(await response.arrayBuffer());
+    if (content.byteLength > 512000 || content.byteLength < 16 || new TextDecoder().decode(content.slice(0,4))!=='RIFF' || new TextDecoder().decode(content.slice(8,12))!=='WEBP') throw new MediaError(502, 'Minh họa phiên bản thiệp không hợp lệ hoặc vượt giới hạn.');
+    return {name:'art/'+source.split('/').at(-1),content};
+  }));
+  const markup = rawMarkup.replace(/(src|href)="\/images\/releases\/signature-v2\/([a-z0-9-]+\.webp)"/g,'$1="art/$2"')
     .replaceAll('src="/images/', `src="${origin}/images/`)
     .replaceAll('href="/images/', `href="${origin}/images/`)
     .replaceAll('src="/audio/', `src="${origin}/audio/`);
   const title = `${String(payload.brideName || customer.bride_name || 'Cô dâu')} & ${String(payload.groomName || customer.groom_name || 'Chú rể')}`;
   const html = `<!doctype html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Thiệp cưới ${escapeHtml(title)}"><title>${escapeHtml(title)}</title><link rel="stylesheet" href="styles.css"></head><body>${markup}<script src="script.js"></script></body></html>`;
   const script = signatureStaticScript;
-  const config = JSON.stringify({ templateId, ...payload, photos: assets.map(({ photoId: _photoId, ...photo }) => photo) }, null, 2);
+  const config = JSON.stringify({ templateId, presentationVersion, ...payload, photos: assets.map(({ photoId: _photoId, ...photo }) => photo) }, null, 2);
   const readme = `# Thiệp cưới ${title}\n\nMẫu: ${templateId}\n\nĐây là bản xuất từ renderer của mẫu đã chọn. Sửa styles.css để đổi giao diện hoặc sửa index.html để đổi nội dung/bố cục.\n\n## Chạy thử\n\nMở index.html hoặc chạy npx serve .\n`;
   return [
     { name: 'index.html', content: html },
@@ -291,6 +301,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     { name: 'script.js', content: script },
     { name: 'invitation.config.json', content: config },
     ...fonts,
+    ...illustrationFiles,
     { name: 'README.md', content: readme },
   ];
 }
@@ -577,7 +588,13 @@ export default {
       ]);
       if (!customers.length || !demos.length) return jsonResponse('Không tìm thấy hồ sơ khách hàng hoặc demo.', 404);
       const customer = customers[0];
-      const demo = demos[0];
+      const storedDemo = demos[0];
+      const [handover] = await db<JsonRecord[]>(`published_invitations?demo_id=eq.${body.demoId}&customer_id=eq.${body.customerId}&select=*&limit=1`);
+      const presentationVersion = handover ? publishedPresentation(handover.presentation_version) : LATEST_PRESENTATION;
+      const demo = {...storedDemo,template_id:handover?.presentation_template_id || storedDemo.template_id,payload:{
+        ...((storedDemo.payload??{}) as JsonRecord),
+        ...(handover&&Object.hasOwn(handover,'presentation_custom_template_id')?{customTemplateId:handover.presentation_custom_template_id}:{}),
+      }} as JsonRecord;
       if (!['confirmed', 'completed'].includes(String(customer.status))) {
         return jsonResponse('Chỉ được xuất code sau khi khách đã xác nhận đặt mẫu.', 409);
       }
@@ -609,9 +626,10 @@ export default {
       }
       const outputFiles = customTemplate
         ? await buildCustomTemplateFiles(customTemplate, demo, assets)
-        : await buildSignatureTemplateFiles(customer, demo, assets);
+        : await buildSignatureTemplateFiles(customer, demo, assets, presentationVersion);
       const exportMetadata = {
         version: 1,
+        presentationVersion,
         customerId: String(customer.id),
         demoId: String(demo.id),
         entryFile,

@@ -337,13 +337,15 @@ const templateDetails: TemplateDetails[] = [
 
 ];
 
+const refreshedIllustrationCovers = new Set(['little-big-day','velvet-nocturne','love-on-a-roll','garden-ballad']);
+
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {
   const { thumbnailId = template.id, ...details } = template;
   if (template.route) {
     const design = getTemplateDesign(template.id);
     return {
       ...details,
-      thumbnail: `/images/collection/${template.id}.webp`,
+      thumbnail: refreshedIllustrationCovers.has(template.id) ? `/images/releases/signature-v2/cover-${template.id}.webp` : `/images/collection/${template.id}.webp`,
       recommended: Boolean(design.recommendRank),
       recommendRank: design.recommendRank,
       homepageFeatured: Boolean(design.recommendRank && design.recommendRank <= 9),

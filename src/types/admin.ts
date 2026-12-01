@@ -123,6 +123,8 @@ export interface InvitationDemoRecord {
 }
 
 export interface PublishedInvitationRecord {
+  presentationVersion?: string;
+  presentationTemplateId?: string;
   slug: string;
   customerId: string;
   demoId: string;

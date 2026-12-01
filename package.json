@@ -10,7 +10,7 @@
     "format": "oxfmt",
     "typecheck": "tsc --noEmit && tsc --noEmit --module ESNext --moduleResolution Bundler --target ES2022 --skipLibCheck --jsx react-jsx src/vite-env.d.ts api/customer-media.ts api/export-invitation.ts api/share-preview.ts api/reviews.ts api/studio-images.ts server/signatureExport.tsx",
     "check:assets": "node scripts/check-demo-assets.mjs",
-    "test:templates": "node scripts/check-invitation-render.mjs && node scripts/check-invitation-motion.mjs",
+    "test:templates": "node scripts/check-invitation-render.mjs && node scripts/check-invitation-motion.mjs && node scripts/check-invitation-release.mjs",
     "test:workflows": "node scripts/check-public-workflows.mjs"
   },
   "dependencies": {
