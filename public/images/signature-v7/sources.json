@@ -1,0 +1,128 @@
+{
+  "kind": "AI-generated fictional wedding photography",
+  "version": "signature-v7",
+  "note": "All subjects are fictional adults. Each shoot depicts one consistent couple; not real customer photos or venues. The four frames were generated as equal independent quadrants, then cropped 623×623 and encoded in WebP (quality 88).",
+  "generationPrompt": "Four independent full-colour frames in a 2×2 contact sheet: same fictional Vietnamese bride and groom, portrait, laughing close-up, walking/dancing, candid portrait, true colour, no text or watermark. Directions below.",
+  "shoots": [
+    {
+      "theme": "heritage",
+      "direction": "Vietnamese heritage wedding in warm vermilion red, lacquer red and gold, embroidered red áo dài for both, bright red double-happiness decoration and lotus petals, elegant Vietnamese ancestral ceremony, festive natural light.",
+      "files": [
+        "photos/heritage-0.webp",
+        "photos/heritage-1.webp",
+        "photos/heritage-2.webp",
+        "photos/heritage-3.webp"
+      ]
+    },
+    {
+      "theme": "editorial",
+      "direction": "high-fashion editorial wedding in an ivory minimalist studio; cream walls, clean architectural arches, white gown and black tuxedo, polished natural window light, modern luxury fashion magazine, warm beige paper palette, romantic and stylish.",
+      "files": [
+        "photos/editorial-0.webp",
+        "photos/editorial-1.webp",
+        "photos/editorial-2.webp",
+        "photos/editorial-3.webp"
+      ]
+    },
+    {
+      "theme": "garden",
+      "direction": "lush olive green botanical garden wedding, airy afternoon light, delicate white florals, greenery, refined white gown and cream or olive accented suit, warm romantic outdoor garden.",
+      "files": [
+        "photos/garden-0.webp",
+        "photos/garden-1.webp",
+        "photos/garden-2.webp",
+        "photos/garden-3.webp"
+      ]
+    },
+    {
+      "theme": "cinema",
+      "direction": "cinematic wedding portraits with gorgeous amber sunset and warm rich jewel tones, an elegant ivory gown and black tuxedo, theater-like lighting, rich color film photography, tasteful cinematic contrast and a hopeful glowing golden atmosphere.",
+      "files": [
+        "photos/cinema-0.webp",
+        "photos/cinema-1.webp",
+        "photos/cinema-2.webp",
+        "photos/cinema-3.webp"
+      ]
+    },
+    {
+      "theme": "playful",
+      "direction": "bright playful Vietnamese city wedding portraits, cream and coral colors, cheerful whimsical poses, laughing couple in a short white bridal dress and cream groom suit with coral accents, festive confetti and sunny colorful cafe exterior, editorial candid film photos.",
+      "files": [
+        "photos/playful-0.webp",
+        "photos/playful-1.webp",
+        "photos/playful-2.webp",
+        "photos/playful-3.webp"
+      ]
+    },
+    {
+      "theme": "destination",
+      "direction": "Vietnamese couple on a sunlit coastal destination wedding, saturated sea blue, warm terracotta and ivory, breezy white wedding attire, tropical beach and charming sunlit coastal architecture, travel postcard joyful aesthetic.",
+      "files": [
+        "photos/destination-0.webp",
+        "photos/destination-1.webp",
+        "photos/destination-2.webp",
+        "photos/destination-3.webp"
+      ]
+    },
+    {
+      "theme": "romantic",
+      "direction": "soft romantic bridal photography in a garden of pale pink and peach roses, pastel pink and lavender, airy neutral highlights, lace gown and soft beige groom suit, delicate but vibrant colors, tender and joyful.",
+      "files": [
+        "photos/romantic-0.webp",
+        "photos/romantic-1.webp",
+        "photos/romantic-2.webp",
+        "photos/romantic-3.webp"
+      ]
+    },
+    {
+      "theme": "modern",
+      "direction": "modern Vietnamese couple in an elegant sculptural white and blue evening wedding, contemporary gallery architecture, moonlit cobalt and silver atmosphere with bright faces, formal ivory satin gown and navy suit, vivid polished fashion photography, no grayscale.",
+      "files": [
+        "photos/modern-0.webp",
+        "photos/modern-1.webp",
+        "photos/modern-2.webp",
+        "photos/modern-3.webp"
+      ]
+    },
+    {
+      "theme": "newspaper",
+      "direction": "lively wedding editorial for a modern wedding newspaper, real full-color images in rich ochre, sage, warm ivory and lively burgundy flower accents, joyful Vietnamese adults on a city street and daytime ceremony, distinctive meaningful editorial compositions, absolutely never black-and-white or gray; feel like happy wedding announcement, not a memorial.",
+      "files": [
+        "photos/newspaper-0.webp",
+        "photos/newspaper-1.webp",
+        "photos/newspaper-2.webp",
+        "photos/newspaper-3.webp"
+      ]
+    },
+    {
+      "theme": "nostalgia",
+      "direction": "vintage romantic Vietnamese wedding, vibrant warm analog film colors with orange and burgundy highlights, couple in classic ivory gown and brown suit, a nostalgic café and golden Hoi An lanes with bright lanterns, warm cheerful feeling, no black-and-white.",
+      "files": [
+        "photos/nostalgia-0.webp",
+        "photos/nostalgia-1.webp",
+        "photos/nostalgia-2.webp",
+        "photos/nostalgia-3.webp"
+      ]
+    },
+    {
+      "theme": "silk",
+      "direction": "Vietnamese wedding celebration focused on red silk brocade ceremonial áo dài, rich embroidered gold thread, luxuriant red and floral accents, traditional wood and silk interiors, respectful two adults delighted for gia tiên, colors bright and rich.",
+      "files": [
+        "photos/silk-0.webp",
+        "photos/silk-1.webp",
+        "photos/silk-2.webp",
+        "photos/silk-3.webp"
+      ]
+    },
+    {
+      "theme": "pearl",
+      "direction": "soft champagne white and pearl bridal atelier studio with cream satin, delicate pearls, pale green and nude accents, Vietnamese couple bride in elegant satin gown and pearl hair accessories, groom ivory jacket, refined sunlit intimate portraits, beautiful bright skin tones.",
+      "files": [
+        "photos/pearl-0.webp",
+        "photos/pearl-1.webp",
+        "photos/pearl-2.webp",
+        "photos/pearl-3.webp"
+      ]
+    }
+  ]
+}

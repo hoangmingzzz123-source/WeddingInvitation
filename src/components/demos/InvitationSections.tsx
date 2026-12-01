@@ -6,7 +6,7 @@ import { buildVietQrUrl, isValidWeddingQrAccount, type WeddingQrAccount } from '
 import { currentInvitationSide } from '../../utils/invitationSide';
 import { uniqueAlbumPhotos, distinctWishes, type AlbumPhoto } from '../../utils/invitationMedia';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasIllustratedPresentation, hasRefinedPresentation, EXPERIENCE_PRESENTATION } from '../../data/presentationVersions';
+import { hasIllustratedPresentation, hasRefinedPresentation, hasExperiencePresentation } from '../../data/presentationVersions';
 import { ConceptChapterArt } from './InvitationIllustrations';
 import { RefinedChapterKicker } from './RefinedChapters';
 import type { TemplateDesign } from '../../data/templateDesigns';
@@ -210,7 +210,7 @@ export function InvitationRsvp({ couple, design, deadline, guestName, premium, d
   existingSubmitted:boolean;editable?:boolean;hasGuestbook?:boolean;onSubmit?: (p:SignatureRsvpPayload)=>void|Promise<void>;staticExport:boolean;
 }) {
   const [attending,setAttending]=useState<'yes'|'no'>('yes'),[count,setCount]=useState(1);
-  const experience=useInvitationPresentation()===EXPERIENCE_PRESENTATION;
+  const experience=hasExperiencePresentation(useInvitationPresentation());
   const [submitted,setSubmitted]=useState(existingSubmitted),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>setSubmitted(existingSubmitted),[existingSubmitted]);
   const submit=async(event:FormEvent<HTMLFormElement>)=>{

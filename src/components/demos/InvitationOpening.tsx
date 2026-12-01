@@ -1,11 +1,12 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, EXPERIENCE_PRESENTATION } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, PHOTO_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
 import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
 import { getSignatureInteraction } from '../../data/signatureExperience';
+import { OpeningTouch } from './OpeningTouch';
 import { SignatureExperienceGate } from './SignatureExperienceGate';
 import type { DesignLayout, TemplateDesign } from '../../data/templateDesigns';
 
@@ -61,11 +62,12 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   const identity=hasArtDirection(release)?getInvitationArt(design.layout):undefined;
   const style = openingStyles[design.layout];
   const copy = styles[style];
-  const v6=release===EXPERIENCE_PRESENTATION;
+  const v6=hasExperiencePresentation(release);
+  const photoRefresh=release===PHOTO_PRESENTATION;
   const interaction=v6?getSignatureInteraction(design.layout):undefined;
   if (interaction) return <SignatureExperienceGate interaction={interaction} layout={design.layout} style={style}
     names={names} date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting}
-    opening={opening} onOpen={onOpen} portrait={portrait} secondPhoto={secondPhoto} withMusic={withMusic}/>;
+    opening={opening} onOpen={onOpen} portrait={portrait} secondPhoto={secondPhoto} withMusic={withMusic} photoRefresh={photoRefresh}/>;
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' & ');
   if (revised && style==='receipt') return (
     <div className="invitation-gate mp-v2-receipt-gate" data-opening-style={style} data-opening-layout={design.layout} data-opening={opening?'opening':'closed'} role="region" aria-label="Mở thiệp mời cưới">
@@ -103,14 +105,15 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
           {style==='newsprint'&&<div className="mp-gazette-gate-masthead" aria-hidden="true"><small>EXTRA · WEDDING EDITION</small><strong>LOVE GAZETTE</strong><span>THE GOOD NEWS</span></div>}
           {style==='popup'&&<div className="mp-popup-gate-fold" aria-hidden="true"><i/><i/><i/></div>}
           <div className="invitation-gate__signature" aria-hidden="true">{style==='popup'?<Flower2 size={27}/>:style === 'envelope' || style === 'book' || style === 'locket' ? initials : design.motif}</div>
-          <p className="invitation-gate__caption">{identity?.name??copy.caption}</p>
+          <p className="invitation-gate__caption">{photoRefresh?'Thiệp mời cưới':identity?.name??copy.caption}</p>
           <p className="invitation-gate__names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
           <time dateTime={date}>{dateLabel}</time>
           <p className="invitation-gate__guest">{guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} <strong>{guestName || 'bạn và người thương'}</strong></p>
+          {photoRefresh?<OpeningTouch style={style} opening={opening} withMusic={withMusic} onOpen={()=>onOpen()}/>:<>
           <button className="invitation-gate__open" type="button" disabled={opening} data-v6-start-music={v6&&withMusic?true:undefined} onClick={() => onOpen()}>
             {identity?.button??(design.layout === 'wax-letter' ? 'Mở dấu sáp' : copy.button)} <ArrowRight aria-hidden="true" />{v6&&withMusic?<small> · Có nhạc</small>:null}
           </button>
-          <button className="invitation-gate__skip" type="button" disabled={opening} onClick={() => onOpen(true)}>Xem ngay nội dung thiệp{v6&&withMusic?' (không nhạc)':null}</button>
+          <button className="invitation-gate__skip" type="button" disabled={opening} onClick={() => onOpen(true)}>Xem ngay nội dung thiệp{v6&&withMusic?' (không nhạc)':null}</button></>}
         </div>
       </div>
       <span className="invitation-gate__edition" aria-hidden="true">WEDDING INVITATION · {design.motif}</span>

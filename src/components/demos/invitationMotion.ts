@@ -51,7 +51,7 @@ const CHAPTER_GROUPS: readonly RevealGroup[] = [
 
 export function startInvitationMotion(root: HTMLElement): () => void {
   if (typeof IntersectionObserver === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
-  const experience = root.dataset?.presentationVersion === 'signature-v6';
+  const experience = ['signature-v6','signature-v7'].includes(root.dataset?.presentationVersion ?? '');
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   root.setAttribute('data-mp-choreography', 'true');
   const registered = new Map<HTMLElement, { role: RevealRole; delay: number }>();

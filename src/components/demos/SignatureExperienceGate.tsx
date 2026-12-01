@@ -3,13 +3,14 @@ import type { SignatureInteraction } from '../../data/signatureExperience';
 import type { DesignLayout } from '../../data/templateDesigns';
 import type { OpeningStyle } from './InvitationOpening';
 import { RasterArtwork } from './InvitationIllustrations';
+import { OpeningTouch } from './OpeningTouch';
 import { ReceiptPrinter } from './InvitationMotifs';
 
 export function SignatureExperienceGate({ interaction, layout, style, names, date, dateLabel, guestName, guestGreeting,
-  opening, onOpen, portrait, secondPhoto, withMusic }: {
+  opening, onOpen, portrait, secondPhoto, withMusic, photoRefresh=false }: {
   interaction:SignatureInteraction;layout:DesignLayout;style:OpeningStyle;names:readonly [string,string];date:string;dateLabel:string;
   guestName?:string;guestGreeting:'formal'|'friendly';opening:boolean;onOpen:(skip?:boolean)=>void;
-  portrait?:string;secondPhoto?:string;withMusic:boolean;
+  portrait?:string;secondPhoto?:string;withMusic:boolean;photoRefresh?:boolean;
 }) {
   const effect=interaction.effect;
   return <div className="invitation-gate mp-v6-gate" data-opening-style={style} data-opening-layout={layout}
@@ -30,15 +31,16 @@ export function SignatureExperienceGate({ interaction, layout, style, names, dat
         </div>
       </div>
       <div className="mp-v6-gate-copy">
-        <p className="invitation-gate__caption">{interaction.title}</p>
+        <p className="invitation-gate__caption">{photoRefresh?'Thiệp mời cưới':interaction.title}</p>
         <p className="invitation-gate__names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
         <time dateTime={date}>{dateLabel}</time>
         <p className="invitation-gate__guest">{guestGreeting==='friendly'?'Thân mời':'Trân trọng kính mời'} <strong>{guestName||'bạn và người thương'}</strong></p>
         <div className="mp-v6-gate-actions">
+          {photoRefresh?<OpeningTouch style={style} effect={effect} opening={opening} withMusic={withMusic} onOpen={()=>onOpen()}/>:<>
           <button className="invitation-gate__open" type="button" disabled={opening} data-v6-start-music={withMusic?true:undefined} onClick={()=>onOpen()}>
             {opening?(effect==='paper-feed'?'Đang in thiệp…':'Đang mở thiệp…'):interaction.action}{withMusic?<Volume2 aria-hidden="true"/>:<ArrowRight aria-hidden="true"/>}
           </button>
-          <button className="invitation-gate__skip" type="button" disabled={opening} onClick={()=>onOpen(true)}>Xem ngay nội dung thiệp{withMusic?' (không nhạc)':''}</button>
+          <button className="invitation-gate__skip" type="button" disabled={opening} onClick={()=>onOpen(true)}>Xem ngay nội dung thiệp{withMusic?' (không nhạc)':''}</button></>}
         </div>
       </div>
     </div>

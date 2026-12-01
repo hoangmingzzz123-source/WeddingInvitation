@@ -6,7 +6,7 @@ import { isSupportedWeddingMusicUrl, allWeddingMusicTracks } from '../src/data/w
 import { normalizeMarketingSource } from '../src/utils/marketingSource.js';
 import { findInvitationGuest, guestRsvpId } from '../server/invitationGuests.js';
 import { getSignatureV6Concept } from '../src/data/signatureExperience.js';
-import { EXPERIENCE_PRESENTATION, publishedPresentation } from '../src/data/presentationVersions.js';
+import { LATEST_PRESENTATION, publishedPresentation } from '../src/data/presentationVersions.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
 
 const MiB = 1024 * 1024;
@@ -1073,11 +1073,11 @@ async function publishInvitation(body: Record<string, unknown>) {
   const slug = collision ? `${baseSlug}-${customerId.slice(0, 6)}` : baseSlug;
   const requiresV6=Boolean(getSignatureV6Concept(demo.template_id));
   try {
-    await db('published_invitations', { slug, customer_id: customerId, demo_id: demoId, ...(requiresV6?{presentation_version:EXPERIENCE_PRESENTATION}:{}) });
+    await db('published_invitations', { slug, customer_id: customerId, demo_id: demoId, ...(requiresV6?{presentation_version:LATEST_PRESENTATION}:{}) });
   } catch {
     const [raced] = await existing();
     if (raced) return json({ slug: raced.slug, expiresAt: raced.expires_at, presentationVersion: publishedPresentation(raced.presentation_version), versionPinned: typeof raced.presentation_version === 'string' });
-    if(requiresV6) throw new MediaError(409,'Chưa thể khóa phiên bản V6 cho link mới. Kiểm tra migration khóa phiên bản và tên link.');
+    if(requiresV6) throw new MediaError(409,'Chưa thể khóa phiên bản thiệp mới. Kiểm tra migration khóa phiên bản và tên link.');
     throw new MediaError(409, 'Tên link này vừa được sử dụng. Hãy thử tạo lại.');
   }
   const [created] = await existing();

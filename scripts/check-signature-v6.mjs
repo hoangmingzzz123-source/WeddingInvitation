@@ -21,7 +21,7 @@ try{
   const templates=weddingTemplates.filter(item=>item.route&&!item.externalUrl);
   assert.equal(templates.length,56);
   assert.equal(signatureV6Layouts.length,8);
-  assert.equal(LATEST_PRESENTATION,'signature-v6');
+  assert.equal(LATEST_PRESENTATION,'signature-v7');
   assert.equal(publishedPresentation('signature-v5'),'signature-v5');
   assert.equal(publishedPresentation('signature-v6'),'signature-v6');
   assert.equal(publishedPresentation(null),'signature-v1');
@@ -35,12 +35,16 @@ try{
     assert(readFileSync('public'+presentationStylesHref(version),'utf8').includes('data-presentation-version="'+version+'"'));
   }
   assert(!readFileSync('src/main.tsx','utf8').includes('invitation-presentation-v5.css'),'Catalogue should not load invite release CSS at startup');
+  const v6Golden=JSON.parse(readFileSync('src/data/releases/signature-v6-golden.json','utf8'));
+  assert.equal(createHash('sha256').update(css).digest('hex'),v6Golden.cssSha256,'Pinned V6 CSS changed');
   const renderedEffects=new Set(),thumbs=new Set();
   const sitemap=readFileSync('public/sitemap.xml','utf8');
   const render=props=>withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,props)));
   for(const template of templates){
     const id=template.id,design=getTemplateDesign(id),effect=getSignatureInteraction(design.layout);
-    const html=render({id});
+    const pinned=render({id,official:true,showPhotoDisclaimer:false,customization:{...officialFixture,tier:template.tier},presentationVersion:'signature-v6'});
+    assert.equal(createHash('sha256').update(pinned).digest('hex'),v6Golden.hashes[id],'Pinned V6 handover changed: '+id);
+    const html=render({id,presentationVersion:'signature-v6'});
     assert(html.includes('data-presentation-version="signature-v6"'),id);
     assert(html.includes('Xem ngay nội dung thiệp'),id+' no skip');
     assert(html.includes('mp-v6-quick-trigger') && html.includes('mp-v6-map-placeholder'),id+' missing quick info or lazy map');
@@ -54,7 +58,7 @@ try{
       assert(!renderedEffects.has(effect.effect),id+' duplicate effect');
       renderedEffects.add(effect.effect);
     }
-    const quick=render({id,embedded:true,previewEntrance:true});
+    const quick=render({id,presentationVersion:'signature-v6',embedded:true,previewEntrance:true});
     assert(quick.includes('data-invitation-phase="closed"')&&!quick.includes('data-v6-start-music="true"')&&!quick.includes('<audio'),id+' quick preview must remain silent');
     const hidden=['events','video','qr','guestbook','venue','rsvp'];
     const official=render({id,official:true,presentationVersion:'signature-v6',customization:{...officialFixture,hiddenSections:hidden}});
@@ -67,9 +71,7 @@ try{
       const c=getSignatureV6Concept(id);
       assert(releasedTemplateProfile(id)&&sitemap.includes('/demo/'+id),id+' missing profile/route');
       assert(archive.includes(c.art.src)&&archive.includes('/test/cover.webp'),id+' missing art or private cover');
-      assert.equal(template.recommended,c.featured,id+' wrong recommendation');
-      assert.equal(template.homepageFeatured,c.featured,id+' wrong homepage feature');
-      assert.equal(template.thumbnail,c.art.thumbnail,id+' expected optimized image');
+      assert.equal(template.thumbnail,'/images/collection/'+id+'.webp',id+' expected actual cover preview');
       for(const [uri,max] of [[c.art.src,150000],[c.art.thumbnail,80000]]){
         assert(statSync('public'+uri).size<max,id+' overloaded artwork');
         const image=await sharp('public'+uri).metadata();

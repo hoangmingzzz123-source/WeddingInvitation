@@ -349,6 +349,12 @@ templateDetails.push(...signatureV6Layouts.map(id => {
   };
 }));
 
+// User-curated picks: order is deliberate and shared by homepage and catalogue.
+export const CURATED_RECOMMENDED_IDS = [
+  'little-big-day', 'the-wedding-journal', 'love-on-a-roll', 'sealed-with-love',
+  'tui-minh-cuoi-roi', 'afterglow-premiere', 'art-deco-royal', 'hy-su-do-son', 'summer-postcard',
+] as const;
+const curatedRank = new Map<string,number>(CURATED_RECOMMENDED_IDS.map((id,index)=>[id,index+1]));
 const refreshedIllustrationCovers = new Set(['little-big-day','velvet-nocturne','love-on-a-roll','garden-ballad']);
 
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {
@@ -357,13 +363,14 @@ export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template
     const design = getTemplateDesign(template.id);
     const concept = getSignatureV6Concept(template.id);
     const art = getInvitationArt(design.layout);
+    const rank = curatedRank.get(template.id);
     const interaction = getSignatureInteraction(design.layout);
     return {
       ...details,
-      thumbnail: concept?.art.thumbnail ?? (refreshedIllustrationCovers.has(template.id) ? `/images/releases/signature-v2/cover-${template.id}.webp` : `/images/collection/${template.id}.webp`),
-      recommended: Boolean(design.recommendRank || concept?.featured),
-      recommendRank: concept?.featured ? -4 + signatureV6Layouts.indexOf(template.id as typeof signatureV6Layouts[number]) : design.recommendRank,
-      homepageFeatured: Boolean(concept?.featured || (design.recommendRank && design.recommendRank <= 5)),
+      thumbnail: concept ? `/images/collection/${template.id}.webp` : ['the-love-gazette','love-on-a-roll'].includes(template.id) ? `/images/collection/v7-${template.id}.webp` : (refreshedIllustrationCovers.has(template.id) ? `/images/releases/signature-v2/cover-${template.id}.webp` : `/images/collection/${template.id}.webp`),
+      recommended: rank !== undefined,
+      recommendRank: rank,
+      homepageFeatured: rank !== undefined,
       isNew: design.isNew,
       designFamily: design.family,
       motionGroup:design.motion,

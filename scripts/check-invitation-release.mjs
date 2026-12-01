@@ -25,6 +25,7 @@ try {
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v3.css')).digest('hex'),v3Golden.cssSha256,'Existing V3 CSS changed');
   assert.equal(publishedPresentation('signature-v5'),'signature-v5');
   assert.equal(publishedPresentation('signature-v6'),'signature-v6');
+  assert.equal(publishedPresentation('signature-v7'),'signature-v7');
   const v4Golden=JSON.parse(readFileSync('src/data/releases/signature-v4-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4.css')).digest('hex'),v4Golden.cssSha256,'Existing V4 CSS changed');
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4-base.css')).digest('hex'),v4Golden.baseCssSha256,'Existing V4 base CSS changed');
@@ -72,7 +73,7 @@ try {
   assert.deepEqual(v4Failures,[],'V4 golden SSR changed');
   assert.deepEqual(v5Failures,[],'V5 golden SSR changed');
   for(const [id,marker] of Object.entries({'little-big-day':'doodle-couple.webp','garden-ballad':'garden-couple.webp','velvet-nocturne':'velvet-locket.webp','love-on-a-roll':'mp-v2-feed-window'})){
-    const entry=weddingTemplates.find(t=>t.id===id);assert(entry.thumbnail.includes('/images/releases/signature-v2/')&&existsSync('public'+entry.thumbnail),'Missing revised catalogue cover: '+id);
+    const entry=weddingTemplates.find(t=>t.id===id);assert((id==='love-on-a-roll'?entry.thumbnail==='/images/collection/v7-love-on-a-roll.webp':entry.thumbnail.includes('/images/releases/signature-v2/'))&&existsSync('public'+entry.thumbnail),'Missing revised catalogue cover: '+id);
     const demo=renderToStaticMarkup(createElement(SignatureDemo,{id,presentationVersion:'signature-v5'}));
     assert(demo.includes(marker),'Missing art/entrance: '+id);
     for(const [,path] of demo.matchAll(/src="(\/images\/releases\/signature-v2\/[^"]+\.webp)"/g))assert(existsSync('public'+path),'Missing art '+path);
@@ -100,5 +101,6 @@ try {
   assert(readFileSync('supabase/migrations/202612010003_signature_v4_default.sql','utf8').includes("alter column presentation_version set default 'signature-v4'"));
   assert(readFileSync('supabase/migrations/202612010004_signature_v5_default.sql','utf8').includes("alter column presentation_version set default 'signature-v5'"));
   assert(readFileSync('supabase/migrations/202612010005_signature_v6_default.sql','utf8').includes("alter column presentation_version set default 'signature-v6'"));
+  assert(readFileSync('supabase/migrations/202612010006_signature_v7_default.sql','utf8').includes("alter column presentation_version set default 'signature-v7'"));
   console.log('PASS: 240 V1/V2/V3/V4/V5 golden render fingerprints, no vector chapter marks, original customer photos and versioned exports.');
 } finally {await vite.close();}

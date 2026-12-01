@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
 import { showRefinedCoverMark } from './RefinedChapters';
-import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, EXPERIENCE_PRESENTATION } from '../../data/presentationVersions';
+import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
@@ -37,7 +37,7 @@ export function CollectionCover({
   greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false, illustratedDemo = false, stops,
 }: CollectionCoverProps) {
   const release=useInvitationPresentation();
-  if (release===EXPERIENCE_PRESENTATION&&getSignatureV6Concept(design.layout)) return <SignatureExperienceCover
+  if (hasExperiencePresentation(release)&&getSignatureV6Concept(design.layout)) return <SignatureExperienceCover
     design={design} names={names} label={label} dateLabel={dateLabel} date={date} location={location} hero={hero}
     secondary={secondary} heroPosition={heroPosition} greeting={greeting} firstSectionTarget={firstSectionTarget}
     showRsvp={showRsvp} disclaimer={disclaimer} optimizeImages={optimizeImages} stops={stops}/>;

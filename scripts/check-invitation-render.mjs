@@ -33,7 +33,7 @@ try {
     const interactive = renderToStaticMarkup(createElement(SignatureDemo, { id }));
     assert(interactive.includes('data-invitation-phase="closed"'), `Gate missing: ${id}`);
     assert(interactive.includes(`data-opening-style="${style}"`), `Wrong gate style: ${id}`);
-    assert(interactive.includes('Xem ngay nội dung thiệp'), `Missing skip control: ${id}`);
+    assert(interactive.includes('mp-v7-opening-touch')&&!interactive.includes('invitation-gate__skip'), `Expected one opening touch: ${id}`);
     assert(interactive.includes('class="invitation-music"'), `Missing music: ${id}`);
     const studio = renderToStaticMarkup(createElement(SignatureDemo, { id, embedded: true }));
     assert(studio.includes('data-invitation-phase="open"') && !studio.includes('class="invitation-gate"'), `Gate obstructs studio: ${id}`);
@@ -112,7 +112,7 @@ try {
   };
   for(const [id,[layout,entrance,ornament]] of Object.entries(newConcepts)) {
     const template=internal.find(item=>item.id===id);
-    assert(template?.isNew&&template.recommended&&template.homepageFeatured,'New concept not featured: '+id);
+    assert(template?.isNew,'Missing new concept marker: '+id);
     const preview=renderToStaticMarkup(createElement(SignatureDemo,{id}));
     const exported=renderSignatureInvitation(id,{},[]);
     assert(preview.includes('data-opening-style="'+entrance+'"')&&preview.includes('data-cover-layout="'+layout+'"')&&exported.includes(ornament),'Missing original composition: '+id);

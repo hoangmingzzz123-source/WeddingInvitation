@@ -19,7 +19,8 @@ import { getSignatureInteraction } from '../../data/signatureExperience';
 import { presentationStylesHref } from '../../data/presentationStyles';
 import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, EXPERIENCE_PRESENTATION, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { signaturePhotoStory } from '../../data/signaturePhotoStories';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, PHOTO_PRESENTATION, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
@@ -415,12 +416,14 @@ export function SignatureDemo({
   const artDirected = hasArtDirection(release);
   const rasterDirected = hasRasterPresentation(release);
   const refined = hasRefinedPresentation(release);
-  const experience = release===EXPERIENCE_PRESENTATION;
+  const experience = hasExperiencePresentation(release);
   const styleHref=presentationStylesHref(release);
   const profile = official || presentationVersion ? releasedTemplateProfile(id) ?? (release===LEGACY_PRESENTATION?releasedTemplateProfile('classic-minimalist'):undefined) : undefined;
   const design = profile?.design ?? getTemplateDesign(id);
-  const photos = photoStory(design.photoTheme, design.photoOffset);
+  const photoRefresh = release===PHOTO_PRESENTATION;
+  const photos = photoRefresh ? signaturePhotoStory(id,design) : photoStory(design.photoTheme, design.photoOffset);
   const baseDemo = demos[id] ?? fallbackDemo(id);
+  const hasOwnPhotos = photoRefresh && Boolean(customization?.hero || customization?.mainPhoto || customization?.gallery?.some(Boolean));
   const demo: SignatureDemoContent = {
     ...baseDemo,
     label: profile?.label ?? baseDemo.label,
@@ -434,8 +437,8 @@ export function SignatureDemo({
     address: customization?.address || (official ? '' : baseDemo.address),
     city: customization?.city || (official ? 'Việt Nam' : baseDemo.city),
     story: customization?.story || (official ? '' : baseDemo.story),
-    hero: customization?.hero || (official ? customization?.mainPhoto || customization?.gallery?.[0] || "" : design.cover || photos.hero),
-    gallery: official ? (customization?.gallery ?? []).filter(Boolean).slice(0,(customization?.tier??baseDemo.tier)==='109k'?10:30) : customization?.gallery?.length ? customization.gallery.slice(0,(customization?.tier??baseDemo.tier)==='109k'?10:30) : photos.gallery,
+    hero: customization?.hero || (official ? customization?.mainPhoto || customization?.gallery?.[0] || "" : (photoRefresh ? customization?.mainPhoto || customization?.gallery?.find(Boolean) || photos.hero : design.cover || photos.hero)),
+    gallery: official ? (customization?.gallery ?? []).filter(Boolean).slice(0,(customization?.tier??baseDemo.tier)==='109k'?10:30) : customization?.gallery?.length ? customization.gallery.slice(0,(customization?.tier??baseDemo.tier)==='109k'?10:30) : hasOwnPhotos ? [] : photos.gallery,
   };
   const designRef = useRef<HTMLElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -656,7 +659,7 @@ export function SignatureDemo({
         location={locationLabel}
         hero={demo.hero}
         secondary={demo.gallery[0]}
-        heroPosition={customization?.heroPosition}
+        heroPosition={customization?.heroPosition || (photoRefresh && !official && !hasOwnPhotos ? 'center 25%' : undefined)}
         greeting={guestName
           ? `${guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} ${guestName} đến chung vui`
           : 'Trân trọng kính mời bạn đến chung vui'}
@@ -668,7 +671,7 @@ export function SignatureDemo({
         optimizeImages={!staticExport}
         official={official}
         stops={experienceStops}
-        illustratedDemo={revised && !official && !customization?.hero && !customization?.mainPhoto}
+        illustratedDemo={revised && !photoRefresh && !official && !customization?.hero && !customization?.mainPhoto}
       />
 
       {!premium && customization?.mainPhoto && (

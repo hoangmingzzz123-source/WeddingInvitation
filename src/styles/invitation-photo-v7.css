@@ -1,0 +1,32 @@
+/* V7 only: previous invitation pins retain the exact previous stylesheet. */
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch {
+  position:relative; isolation:isolate; display:inline-flex; align-items:center; justify-content:center; gap:.44rem;
+  width:fit-content; min-width:7.4rem; min-height:48px; max-width:100%;
+  padding:.65rem 1.05rem; margin:.6rem auto 0; border-radius:999px;
+  color:var(--sig-paper); background:var(--sig-ink); border:1px solid var(--sig-ink);
+  box-shadow:0 5px 14px #0002; font-size:.82rem; font-weight:650; letter-spacing:.015em;
+  cursor:pointer; text-transform:none; transition:transform .22s ease,box-shadow .22s ease;
+}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch svg {flex:none; width:23px; height:23px;}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1; inset:-5px; border:1px solid var(--sig-accent);
+  border-radius:inherit; animation:mp-v7-open-halo 2.6s ease-out infinite; opacity:.55;
+}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch:hover {transform:translateY(-2px);box-shadow:0 7px 20px #0003;}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch:active {transform:scale(.97);}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch:focus-visible {outline:3px solid var(--sig-accent);outline-offset:5px;}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch:disabled {opacity:.88;cursor:progress;}
+.collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch:disabled::after {animation:none;}
+.collection-design[data-presentation-version="signature-v7"] .mp-v6-gate-actions {display:flex;justify-content:center;align-items:center;gap:0;}
+.collection-design[data-presentation-version="signature-v7"] .invitation-gate__caption {letter-spacing:.135em;}
+/* A wedding announcement: full-colour photography, crisp editorial lines,
+   never a monochrome memorial. Preserve the paper/ink styling. */
+.collection-design[data-presentation-version="signature-v7"][data-design="newsprint"] :is(.collection-cover__photo,.collection-cover__photo img,.collection-cover__secondary img,.signature-story__photo,.signature-story__photo img,.experience-album__grid img),
+.collection-design[data-presentation-version="signature-v7"][data-design="receipt-roll"] :is(.collection-cover__photo,.collection-cover__photo img,.signature-story__photo,.signature-story__photo img,.experience-album__grid img),
+.collection-design[data-presentation-version="signature-v7"][data-design="magazine"] .collection-cover__art img,
+.collection-design[data-presentation-version="signature-v7"][data-design="kinetic"] :is(.collection-cover__photo img,.experience-album__grid img) {filter:none;}
+@keyframes mp-v7-open-halo {0%,100%{opacity:.42;transform:scale(1)}55%{opacity:.12;transform:scale(1.105)}}
+@media(prefers-reduced-motion:reduce){
+ .collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch,
+ .collection-design[data-presentation-version="signature-v7"] .mp-v7-opening-touch::after {animation:none;transition:none;}
+}

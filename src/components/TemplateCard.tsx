@@ -51,7 +51,7 @@ export function TemplateCard({ template, priority = false, compare }: TemplateCa
   };
 
   return (
-    <article className={`template-card template-card--${template.tier}${template.realWedding ? ' template-card--real' : ''}${concept?' template-card--v6':''}`} style={concept ? {'--mp-v6-thumb-paper':concept.design.palette[0]} as CSSProperties:undefined}>
+    <article className={`template-card template-card--${template.tier}${template.realWedding ? ' template-card--real' : ''}`}>
       <button
         type="button"
         className={`template-card__favorite${isFavorite ? ' is-active' : ''}`}
