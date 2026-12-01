@@ -13,7 +13,7 @@ try{
   const {SignatureDemo}=await vite.ssrLoadModule('/src/components/demos/SignatureDemos.tsx');
   const {renderSignatureInvitation}=await vite.ssrLoadModule('/server/signatureExport.tsx');
   const {LATEST_PRESENTATION,publishedPresentation}=await vite.ssrLoadModule('/src/data/presentationVersions.ts');
-  assert.equal(LATEST_PRESENTATION,'signature-v8');
+  assert.equal(LATEST_PRESENTATION,'signature-v9');
   assert.equal(publishedPresentation('signature-v7'),'signature-v7');
   const designs=weddingTemplates.filter(t=>t.route&&!t.externalUrl).map(t=>[t.id,getTemplateDesign(t.id)]);
   assert.equal(designs.length,56);
@@ -70,9 +70,9 @@ try{
     x.media.matches=false;x.click(x.area,{clientX:0,clientY:0});assert.equal(x.bursts()[0].style.left,'0px');
     const cb=x.timers.values().next().value;cb();assert.equal(x.bursts().length,0,id+' timeout cleanup');
     x.click(x.area);x.stop();assert.equal(x.timers.size,0);assert.equal(x.bursts().length,0);assert.equal(x.root.events.size,0);
-    const html=renderToStaticMarkup(createElement(SignatureDemo,{id}));
-    assert(html.includes('data-presentation-version="signature-v8"')&&html.includes('mp-v7-opening-touch'),id+' latest renderer');
-    const quick=renderToStaticMarkup(createElement(SignatureDemo,{id,embedded:true,previewEntrance:true}));
+    const html=renderToStaticMarkup(createElement(SignatureDemo,{id,presentationVersion:'signature-v8'}));
+    assert(html.includes('data-presentation-version="signature-v8"')&&html.includes('mp-v7-opening-touch'),id+' pinned V8 renderer');
+    const quick=renderToStaticMarkup(createElement(SignatureDemo,{id,presentationVersion:'signature-v8',embedded:true,previewEntrance:true}));
     assert(quick.includes('signature-v8')&&!quick.includes('data-v6-start-music="true"'),id+' silent quick view');
     const archive=renderSignatureInvitation(id,{},[],'signature-v8');
     assert(archive.includes('signature-v8')&&!archive.includes('mp-v8-touch-burst'),id+' export remains static');

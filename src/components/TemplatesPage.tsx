@@ -1,3 +1,4 @@
+import {latestEntranceLabel} from '../utils/entranceLabels';
 import {PackagePrice} from './PackagePrice';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUp, Filter, Heart, Search, Sparkles, Star } from 'lucide-react';
@@ -63,7 +64,7 @@ export function TemplatesPage() {
       const matchesFamily = family === 'all' || template.designFamily === family;
       const matchesSearch =
         !normalizedSearch ||
-        normalize([template.name, template.style, template.description, template.motionEffect ?? '', ...template.features].join(' '))
+        normalize([template.name, template.style, template.description, latestEntranceLabel(template) ?? '', ...template.features].join(' '))
           .includes(normalizedSearch);
 
       return matchesTier && matchesFavorite && matchesRecommendation && matchesFamily && matchesSearch

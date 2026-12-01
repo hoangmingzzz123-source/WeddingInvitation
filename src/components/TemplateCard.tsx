@@ -1,3 +1,4 @@
+import {latestEntranceLabel} from '../utils/entranceLabels';
 import {optimizedImageSrcSet} from '../data/optimizedImages';
 import {PackagePrice} from './PackagePrice';
 import { useEffect, useState, type CSSProperties } from 'react';
@@ -124,7 +125,7 @@ export function TemplateCard({ template, priority = false, compare }: TemplateCa
           <h3>{template.name}</h3>
           <p className="template-card__description">{template.description}</p>
           <div className="template-card__features" aria-label="Tính năng nổi bật">
-            {[...new Set([...(template.motionEffect ? [template.motionEffect] : []), ...template.features])].slice(0, 4).map((feature) => (
+            {[...new Set([...(latestEntranceLabel(template) ? [latestEntranceLabel(template)!] : []), ...template.features])].slice(0, 4).map((feature) => (
               <span key={feature}>{feature}</span>
             ))}
           </div>

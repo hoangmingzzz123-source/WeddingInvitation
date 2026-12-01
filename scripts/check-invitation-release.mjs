@@ -27,6 +27,7 @@ try {
   assert.equal(publishedPresentation('signature-v6'),'signature-v6');
   assert.equal(publishedPresentation('signature-v7'),'signature-v7');
   assert.equal(publishedPresentation('signature-v8'),'signature-v8');
+  assert.equal(publishedPresentation('signature-v9'),'signature-v9');
   const v4Golden=JSON.parse(readFileSync('src/data/releases/signature-v4-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4.css')).digest('hex'),v4Golden.cssSha256,'Existing V4 CSS changed');
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4-base.css')).digest('hex'),v4Golden.baseCssSha256,'Existing V4 base CSS changed');

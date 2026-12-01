@@ -1,3 +1,4 @@
+import {getSignatureEntrance} from '../../data/signatureEntrance';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
@@ -20,7 +21,7 @@ import { presentationStylesHref } from '../../data/presentationStyles';
 import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
 import { signaturePhotoStory } from '../../data/signaturePhotoStories';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, TOUCH_PRESENTATION, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, ENTRANCE_PRESENTATION, hasTouchPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { startInvitationClickFeedback } from './invitationClickFeedback';
@@ -447,7 +448,7 @@ export function SignatureDemo({
   const interaction=experience?getSignatureInteraction(design.layout):undefined;
   const [visibleMap,setVisibleMap]=useState<string>();
   const replayFocus=useRef(false);
-  const openingDuration = interaction?.duration ?? identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
+  const openingDuration = release === ENTRANCE_PRESENTATION ? getSignatureEntrance(design.layout).duration : interaction?.duration ?? identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
   const openingEnabled = !staticExport && (!embedded || startMusicOnFirstInteraction || previewEntrance);
   const [entrance, setEntrance] = useState<{ id: string; phase: 'closed' | 'opening' | 'open' }>(() => ({ id, phase: typeof window !== 'undefined' && window.location.hash.length > 1 && window.location.hash !== '#trang-chu' ? 'open' : 'closed' }));
   const phase = !openingEnabled ? 'open' : entrance.id === id ? entrance.phase : 'closed';
@@ -592,7 +593,7 @@ export function SignatureDemo({
   useEffect(() => {
     const root = designRef.current;
     if (!root || staticExport) return;
-    if (release===TOUCH_PRESENTATION) {
+    if (hasTouchPresentation(release)) {
       if(embedded&&!showMusicPlayer&&!previewEntrance&&!startMusicOnFirstInteraction)return;
       return startInvitationClickFeedback(root,design);
     }
@@ -628,6 +629,8 @@ export function SignatureDemo({
         date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
         opening={phase === 'opening'} onOpen={openInvitation}
         portrait={experience?demo.hero:undefined} secondPhoto={experience&&demo.gallery[0]!==demo.hero?demo.gallery[0]:undefined}
+        portraitPosition={release===ENTRANCE_PRESENTATION?(customization?.heroPosition || (!official&&!hasOwnPhotos?'center 25%':undefined)):undefined}
+        secondPosition={release===ENTRANCE_PRESENTATION?customization?.galleryPositions?.[0]:undefined}
         withMusic={experience&&(!embedded||startMusicOnFirstInteraction)} />}
       {staticExport && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={false} staticExport pausedForVideo={videoPlaying} root={designRef} experience={experience} />}
 
@@ -762,7 +765,7 @@ export function SignatureDemo({
       )}
 
       {illustratedJourney && guestDetailsSection}
-      {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} responsiveSamples={release===TOUCH_PRESENTATION && !official && !staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
+      {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} responsiveSamples={hasTouchPresentation(release) && !official && !staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
       {diamond && videoLink && isSectionVisible('video') && <InvitationFilm key={id+'-film'} cover={customization?.videoBackground}
         position={customization?.videoBackgroundPosition} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
       {showGifts && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}

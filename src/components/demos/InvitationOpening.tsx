@@ -1,12 +1,13 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
+import { ENTRANCE_PRESENTATION, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
 import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
 import { getSignatureInteraction } from '../../data/signatureExperience';
 import { OpeningTouch } from './OpeningTouch';
+import { SignatureEntrance } from './SignatureEntrance';
 import { SignatureExperienceGate } from './SignatureExperienceGate';
 import type { DesignLayout, TemplateDesign } from '../../data/templateDesigns';
 
@@ -51,12 +52,15 @@ const styles: Record<OpeningStyle, { caption: string; button: string }> = {
   ballroom: {caption:'Một khu vườn, một bản tình ca',button:'Mở màn sân khấu'},
 };
 
-export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen, portrait, secondPhoto, withMusic = false }: {
+export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen, portrait, secondPhoto, portraitPosition, secondPosition, withMusic = false }: {
   design: TemplateDesign; names: readonly [string, string]; date: string; dateLabel: string;
   guestName?: string; guestGreeting: 'formal' | 'friendly'; opening: boolean; onOpen: (skip?: boolean) => void;
-  portrait?:string;secondPhoto?:string;withMusic?:boolean;
+  portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic?:boolean;
 }) {
   const release=useInvitationPresentation();
+  if(release===ENTRANCE_PRESENTATION)return <SignatureEntrance design={design} style={openingStyles[design.layout]} names={names}
+    date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting} opening={opening}
+    onOpen={()=>onOpen()} portrait={portrait} secondPhoto={secondPhoto} portraitPosition={portraitPosition} secondPosition={secondPosition} withMusic={withMusic}/>;
   const revised=hasIllustratedPresentation(release);
   const rasterDirected=hasRasterPresentation(release);
   const identity=hasArtDirection(release)?getInvitationArt(design.layout):undefined;

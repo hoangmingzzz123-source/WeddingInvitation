@@ -1,3 +1,4 @@
+import {latestEntranceLabel} from '../utils/entranceLabels';
 import {PackagePrice,usePackagePrices} from './PackagePrice';
 import {effectivePrice,formatPrice} from '../data/packagePrices';
 import {useMemo,useState} from 'react';
@@ -55,7 +56,7 @@ export function TemplateCompare({ids,onRemove,onClear}:{ids:readonly string[];on
             <img src={item.thumbnail} width="240" height="180" alt={item.name} loading="lazy" decoding="async"/>
             <p>{templateTierLabels[item.tier]} · <PackagePrice tier={item.tier} compact/>{item.recommended?' · Recommend':''}</p><h3>{item.name}</h3>
             <dl><div><dt>Phong cách</dt><dd>{item.style}</dd></div><div><dt>Tông màu</dt><dd>{item.paletteGroup?v6ColorLabels[item.paletteGroup]:'—'}</dd></div>
-              <div><dt>Cách mở</dt><dd>{item.motionEffect||'Mở thiệp tương tác'}</dd></div><div><dt>Nổi bật</dt><dd>{item.features.join(' · ')}</dd></div></dl>
+              <div><dt>Cách mở</dt><dd>{latestEntranceLabel(item)||'Mở thiệp tương tác'}</dd></div><div><dt>Nổi bật</dt><dd>{item.features.join(' · ')}</dd></div></dl>
             <a href={item.route} target="_blank" rel="noopener noreferrer">Xem demo <ArrowUpRight size={16} aria-hidden="true"/></a>
             <button type="button" disabled={items.length===1} onClick={()=>onRemove(item.id)}>Bỏ mẫu này</button>
           </article>)}</div>
