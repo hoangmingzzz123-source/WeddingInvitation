@@ -83,7 +83,9 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
   const galleryPhotos = selectedPhotos.filter((photo) => photo.role === 'gallery');
   const selectedGallery = galleryPhotos;
   const templateTier = releasedTemplateProfile(templateId)?.tier ?? weddingTemplates.find((item) => item.id === templateId)?.tier ?? '109k';
-  const familyVariant = resolveInvitationSide(studio, invitation.guest?.side);
+  // For personalized links, use the saved assignment even when an old URL has a side parameter.
+  const guestSide = invitation.guest ? invitation.guest.side ?? '' : undefined;
+  const familyVariant = resolveInvitationSide(studio, guestSide);
   const customization: SignatureDemoCustomization = {
     tier: studio?.packageTier ?? templateTier,
     bride: payload.brideName,
@@ -134,12 +136,12 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
     await mediaRequest<{ ok: boolean }>('submit-invitation-rsvp', { slug, ...payload, guestId });
   };
   const submitWish = async (payload: SignatureWishPayload) => {
-    await mediaRequest<{ ok: boolean }>('submit-invitation-wish', { slug, ...payload, side:invitation.guest?.side??payload.side });
+    await mediaRequest<{ ok: boolean }>('submit-invitation-wish', { slug, ...payload, side:invitation.guest ? invitation.guest.side ?? null : payload.side });
   };
 
   return <div className="demo-page-content demo-page-content--signature" data-template={templateId}>
     <SignatureDemo id={templateId} presentationVersion={publishedPresentation(invitation.presentationVersion)} customization={customization} rsvpQuestions={studio?.rsvpQuestions ?? []}
-      official sideOverride={invitation.guest?.side} showPhotoDisclaimer={false} guestName={invitation.guest?.name} guestGreeting={invitation.guest?.greeting} editableRsvp={Boolean(invitation.guest)} initialWishes={payload.wishes ?? []}
+      official sideOverride={guestSide} showPhotoDisclaimer={false} guestName={invitation.guest?.name} guestGreeting={invitation.guest?.greeting} editableRsvp={Boolean(invitation.guest)} initialWishes={payload.wishes ?? []}
       onRsvpSubmit={submitRsvp} onWishSubmit={submitWish} />
   </div>;
 }

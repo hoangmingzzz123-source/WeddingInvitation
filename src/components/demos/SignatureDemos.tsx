@@ -120,7 +120,7 @@ interface SignatureDemoProps {
   official?: boolean;
   presentationVersion?: PresentationVersion;
   editableRsvp?: boolean;
-  sideOverride?: 'groom' | 'bride';
+  sideOverride?: 'groom' | 'bride' | '';
   guestName?: string;
   guestGreeting?: 'formal' | 'friendly';
   rsvpQuestions?: SignatureRsvpQuestion[];

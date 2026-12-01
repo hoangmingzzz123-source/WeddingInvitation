@@ -67,7 +67,7 @@ export interface InvitationStudioConfig {
   videoLink?: string;
   qrSeparateSides?: boolean;
   qrAccounts?: WeddingQrAccounts;
-  guests: Array<{ id: string; name: string; greeting: 'formal' | 'friendly'; side?: 'groom' | 'bride'; group?: string }>;
+  guests: Array<{ id: string; name: string; greeting: 'formal' | 'friendly'; side?: 'groom' | 'bride'; group?: string; revoked?: boolean }>;
   rsvpQuestions: Array<'transport' | 'meal'>;
 }
 

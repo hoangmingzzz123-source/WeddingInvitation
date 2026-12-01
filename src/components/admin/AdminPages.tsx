@@ -1,7 +1,7 @@
 import { DraftHandoverSummary, SignatureHandoverReview } from './SignatureHandoverReview';
 import { OrderKanban } from './OrderKanban';
 import { MarketingInsights } from './MarketingInsights';
-import { PublishedGuestLinks } from './PublishedGuestLinks';
+import { AdminGuestRoster } from './AdminGuestRoster';
 import { parseGuestRows } from '../../utils/guestImport';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
@@ -291,6 +291,7 @@ function AdminStudioEditor({
   mediaCount,
   preview,
   previewLabel,
+  guestRosterLocked,
 }: {
   customer: CustomerEditor;
   config: InvitationStudioConfig;
@@ -305,6 +306,7 @@ function AdminStudioEditor({
   mediaCount: number;
   preview: ReactNode;
   previewLabel: string;
+  guestRosterLocked: boolean;
 }) {
   const [step, setStep] = useState(0);
   const [guestName, setGuestName] = useState('');
@@ -350,7 +352,7 @@ function AdminStudioEditor({
     { id: 'rsvp', label: 'RSVP', available: true },
   ];
   const addGuest = () => {
-    const name = guestName.trim();
+    const name = guestName.trim().slice(0,80);
     if (!name || config.guests.length >= 250) return;
     updateConfig('guests', [...config.guests, {
       id: crypto.randomUUID(), name, greeting: 'friendly',
@@ -528,9 +530,11 @@ function AdminStudioEditor({
           <span>Danh sách khách riêng, số khách và câu hỏi xe/ăn sẽ mở ở gói Premium. Nội dung đã nhập được giữ lại khi đổi gói.</span>
           <div><button type="button" title="Chuyển sang gói Premium để mở danh sách khách và RSVP nâng cao." onClick={() => updateConfig('packageTier', '159k')}>Chọn 159K Premium</button><button type="button" title="Chuyển sang gói Diamond để mở đầy đủ quyền lợi." onClick={() => updateConfig('packageTier', '199k')}>Chọn 199K Diamond</button></div>
         </div> : <div className="admin-studio-guests">
-          <div className="admin-studio-guests__add"><label htmlFor="admin-studio-guest">Thêm khách mời</label><div><input id="admin-studio-guest" value={guestName} onChange={(event) => setGuestName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addGuest(); } }} placeholder="Tên khách" />{guestName.trim() ? <button type="button" title="Thêm tên này vào danh sách khách mời." onClick={addGuest}><Users aria-hidden="true" /> Thêm</button> : <span className="admin-studio-tooltip" title="Nhập tên khách mời trước khi thêm." aria-label="Nhập tên khách mời trước khi thêm." tabIndex={0}><button type="button" disabled><Users aria-hidden="true" /> Thêm</button></span>}</div></div>
-          <details className="mp-import-guests"><summary>Nhập danh sách từ Excel hoặc CSV</summary><p>Dán tối đa 250 khách vào 3 cột: Tên khách, Nhóm, Nhà trai/nhà gái. Có thể chỉ nhập cột tên.</p><textarea rows={4} placeholder={'Tên khách\tNhóm\tBên\nChị Lan\tBạn bè\tNhà gái'} aria-label="Dán danh sách khách mời" id="mp-guest-import-text"/><button type="button" onClick={()=>{const field=document.getElementById('mp-guest-import-text') as HTMLTextAreaElement|null; if(!field)return;try{const imported=parseGuestRows(field.value);const key=(g:{name:string;side?:string})=>g.name.toLocaleLowerCase('vi')+'|'+(g.side??'');const seen=new Set(config.guests.map(key));const next=imported.filter(g=>{const k=key(g);if(seen.has(k))return false;seen.add(k);return true;}).slice(0,Math.max(0,250-config.guests.length));updateConfig('guests',[...config.guests,...next.map(g=>({...g,id:crypto.randomUUID()}))]);field.value='';}catch(e){window.alert(e instanceof Error?e.message:'Không đọc được danh sách.');}}}>Nhập khách mời</button></details>
+          {guestRosterLocked ? <p className="admin-studio-editor__hint">Thiệp đã xuất bản. Đóng Studio và mở Quản lý khách mời & link riêng trên card thiệp để sửa danh sách mà không làm mất link đã cấp.</p> : <>
+          <div className="admin-studio-guests__add"><label htmlFor="admin-studio-guest">Thêm khách mời</label><div><input id="admin-studio-guest" maxLength={80} value={guestName} onChange={(event) => setGuestName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); addGuest(); } }} placeholder="Tên khách" />{guestName.trim() ? <button type="button" title="Thêm tên này vào danh sách khách mời." onClick={addGuest}><Users aria-hidden="true" /> Thêm</button> : <span className="admin-studio-tooltip" title="Nhập tên khách mời trước khi thêm." aria-label="Nhập tên khách mời trước khi thêm." tabIndex={0}><button type="button" disabled><Users aria-hidden="true" /> Thêm</button></span>}</div></div>
+          <details className="mp-import-guests"><summary>Nhập danh sách từ Excel hoặc CSV</summary><p>Dán tối đa 250 khách vào 3 cột: Tên khách, Nhóm, Nhà trai/nhà gái. Có thể chỉ nhập cột tên.</p><textarea rows={4} placeholder={'Tên khách\tNhóm\tBên\nChị Lan\tBạn bè\tNhà gái'} aria-label="Dán danh sách khách mời" id="mp-guest-import-text"/><button type="button" onClick={()=>{const field=document.getElementById('mp-guest-import-text') as HTMLTextAreaElement|null; if(!field)return;try{const imported=parseGuestRows(field.value);if(config.guests.length+imported.length>250)throw new Error('Tối đa 250 khách. Vui lòng giảm số dòng nhập.');updateConfig('guests',[...config.guests,...imported.map(g=>({...g,id:crypto.randomUUID()}))]);field.value='';}catch(e){window.alert(e instanceof Error?e.message:'Không đọc được danh sách.');}}}>Nhập khách mời</button></details>
           <div className="admin-studio-guests__list">{config.guests.map((guest) => <div key={guest.id}><span>{guest.name}</span><select aria-label={`Lời chào cho ${guest.name}`} value={guest.greeting} onChange={(event) => updateConfig('guests', config.guests.map((item) => item.id === guest.id ? { ...item, greeting: event.target.value as 'formal' | 'friendly' } : item))}><option value="friendly">Thân mời</option><option value="formal">Trân trọng kính mời</option></select><select aria-label={`Bên gia đình của ${guest.name}`} value={guest.side??''} onChange={event=>updateConfig('guests',config.guests.map(item=>item.id===guest.id?{...item,side:event.target.value==='bride'?'bride':event.target.value==='groom'?'groom':undefined}:item))}><option value="">Chung</option><option value="bride">Nhà gái</option><option value="groom">Nhà trai</option></select><button type="button" title={`Xóa ${guest.name} khỏi danh sách khách mời.`} aria-label={`Xóa ${guest.name}`} onClick={() => updateConfig('guests', config.guests.filter((item) => item.id !== guest.id))}>×</button></div>)}</div>
+          </>}
           <fieldset className="admin-studio-rsvp"><legend>Câu hỏi RSVP</legend><label><input type="checkbox" checked={config.rsvpQuestions.includes('transport')} onChange={() => updateConfig('rsvpQuestions', config.rsvpQuestions.includes('transport') ? config.rsvpQuestions.filter((item) => item !== 'transport') : [...config.rsvpQuestions, 'transport'])} /> Xe đưa đón</label><label><input type="checkbox" checked={config.rsvpQuestions.includes('meal')} onChange={() => updateConfig('rsvpQuestions', config.rsvpQuestions.includes('meal') ? config.rsvpQuestions.filter((item) => item !== 'meal') : [...config.rsvpQuestions, 'meal'])} /> Chế độ ăn</label></fieldset>
         </div>)}
         {step === 8 && <div className="admin-form-grid">
@@ -1537,9 +1541,9 @@ export function AdminDashboardPage() {
           message: editor.message,
           coverUrl: editor.coverUrl,
           photos,
-          studio: { ...studioConfig, musicUrl: musicUrlForStudio(studioConfig) },
+          studio: { ...studioConfig, ...(publishedInvitations.some(item=>item.demoId===demo.id) ? {guests:demo.payload.studio?.guests??[]} : {}), musicUrl: musicUrlForStudio(studioConfig) },
         },
-      });
+      }, demo.updatedAt);
       await loadData(selectedCustomer.id);
       setStudioOpen(false);
       showMessage('Đã lưu cấu hình Studio vào demo. Link preview hiện tại vẫn được giữ nguyên.');
@@ -1580,10 +1584,10 @@ export function AdminDashboardPage() {
         message: editor.message,
         coverUrl: editor.coverUrl,
         photos,
-        studio: { ...studioConfig, musicUrl: musicUrlForStudio(studioConfig) },
+        studio: { ...studioConfig, ...(publishedInvitations.some(item=>item.demoId===demo.id) ? {guests:demo.payload.studio?.guests??[]} : {}), musicUrl: musicUrlForStudio(studioConfig) },
         customTemplateId: selectedCustomTemplate?.id ?? null,
       },
-    });
+    }, demo.updatedAt);
   };
 
   const publishLiveDemo = async (demo: InvitationDemoRecord) => {
@@ -1737,7 +1741,7 @@ export function AdminDashboardPage() {
       const activeSession = await refreshAdminSession(readAdminSession() ?? session);
       await updateDemo(activeSession, demo.id, {
         payload: { ...demo.payload, photos: demoPhotos.map(({ url: _url, ...photo }) => photo) },
-      });
+      }, demo.updatedAt);
       await loadData(selectedCustomer.id);
       showMessage('Đã cập nhật ảnh cho link preview và các lần xuất ZIP tiếp theo.');
     } catch (photoError) {
@@ -1948,6 +1952,7 @@ export function AdminDashboardPage() {
             {studioOpen && <AdminStudioEditor
               customer={editor}
               config={studioConfig}
+              guestRosterLocked={publishedInvitations.some(item=>item.demoId===customerDemos[0]?.id)}
               onConfigChange={setStudioConfig}
               onCustomerChange={(key, value) => updateEditor(key, value)}
               onSave={() => void saveStudioConfig()}
@@ -1998,7 +2003,7 @@ export function AdminDashboardPage() {
                     {publishedSlug && <label className="admin-demo-live-link"><input readOnly value={invitationUrl} aria-label="Link thiệp chính thức" /><button type="button" onClick={() => void copyInvitationLink(publishedSlug)} aria-label="Sao chép link thiệp"><Clipboard /></button><a href={invitationUrl} target="_blank" rel="noreferrer" aria-label="Mở thiệp chính thức"><ExternalLink /></a></label>}
                     <SignatureHandoverReview key={demo.id+':'+demo.updatedAt} demo={demo} previewUrl={previewUrl} publishedUrl={invitationUrl||undefined}
                       confirmed={canExport} pinnedVersion={publishedInvitation?.presentationVersion} photoSources={new Map(demoPhotos.flatMap(photo=>photo.url?[[photo.photoId,photo.url] as const]:[]))}/>
-                    {publishedSlug && !demo.payload.customTemplateId && demo.payload.studio && demo.payload.studio.packageTier !== '109k' && <PublishedGuestLinks baseUrl={invitationUrl} guests={demo.payload.studio.guests??[]}/>}
+                    {publishedSlug && session && !demo.payload.customTemplateId && ['159k','199k'].includes(demo.payload.studio?.packageTier??'') && <AdminGuestRoster demoId={demo.id} customerId={demo.customerId} baseUrl={invitationUrl} session={session} disabled={studioOpen||Boolean(actionLoading)} onSaved={(result,previousUpdatedAt)=>setDemos(current=>current.map(item=>item.id===demo.id&&item.updatedAt===previousUpdatedAt&&item.payload.studio?{...item,updatedAt:result.updatedAt,payload:{...item.payload,studio:{...item.payload.studio,guests:result.guests.map(({attending:_attending,guestCount:_guestCount,...guest})=>guest)}}}:item))}/>}
                     {publishedInvitation && !demo.payload.customTemplateId && <p className="mp-release-note" role="status">Phiên bản thiết kế: <strong>{publishedInvitation.presentationVersion || 'signature-v1 (tương thích)'}</strong>{!publishedInvitation.presentationVersion && ' · Chưa kích hoạt khóa phiên bản trong DB.'}</p>}
                     {publishedInvitation && session && <PublishedInvitationExpiry
                       demoId={demo.id}

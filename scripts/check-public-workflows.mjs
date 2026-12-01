@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 
 const vite=await createServer({server:{middlewareMode:true},appType:'custom',optimizeDeps:{noDiscovery:true,include:[]}});
 const originalFetch=globalThis.fetch;
-const originalUrl=process.env.SUPABASE_URL,originalKey=process.env.SUPABASE_SECRET_KEY,originalAbuse=process.env.UPLOAD_ABUSE_SECRET;
+const originalUrl=process.env.SUPABASE_URL,originalKey=process.env.SUPABASE_SECRET_KEY,originalAbuse=process.env.UPLOAD_ABUSE_SECRET,originalPublicKey=process.env.SUPABASE_PUBLISHABLE_KEY;
 try {
   const {default:handler}=await vite.ssrLoadModule('/api/customer-media.ts');
   const {guestRsvpId,findInvitationGuest}=await vite.ssrLoadModule('/server/invitationGuests.ts');
@@ -16,6 +16,7 @@ try {
   const {normalizeMarketingSource}=await vite.ssrLoadModule('/src/utils/marketingSource.ts');
   process.env.SUPABASE_URL='https://supabase-test.invalid';
   process.env.SUPABASE_SECRET_KEY='test-only';
+  process.env.SUPABASE_PUBLISHABLE_KEY='test-public-only';
   process.env.UPLOAD_ABUSE_SECRET='test-owner-only';
   const guestId='a0000000-0000-4000-8000-000000000001';
   const secondGuest='a0000000-0000-4000-8000-000000000002';
@@ -24,20 +25,33 @@ try {
   const token='a'.repeat(64);
   const shareToken='d0000000-0000-4000-8000-000000000001';
   const ownerProof=createHmac('sha256','test-owner-only').update('tracking-owner-v1:'+shareToken).digest('hex');
-  const data={brideName:'Test bride',groomName:'Test groom',weddingDate:'2027-03-20',weddingTime:'18:00',venue:'Test venue',address:'Test address',
+  let data={brideName:'Test bride',groomName:'Test groom',weddingDate:'2027-03-20',weddingTime:'18:00',venue:'Test venue',address:'Test address',
     studio:{packageTier:'199k',guests:[{id:guestId,name:'Khách kiểm thử',greeting:'formal',side:'bride'},{id:secondGuest,name:'Không công khai',greeting:'friendly'}],
       familyNote:'Gia đình kiểm thử',guestGuide:'Thông tin thử nghiệm'}};
   const writes=[];
   let customerStatus='confirmed';
   let publicationPin={};
   let draftTemplate='sealed-with-love';
+  let updatedAt='2026-11-30T00:00:00.000Z';
+  let simulateConcurrentWrite=false;
+  let expired=false;
   const photoRows=Array.from({length:30},(_,i)=>({id:'photo-'+i,customer_id:customerId,web_storage_path:'web/'+i+'.webp'}));
   globalThis.fetch=async (input,init={})=>{
     const url=new URL(String(input));
     assert.equal(url.origin,'https://supabase-test.invalid','Unexpected network request during test');
     const path=url.pathname.split('/').at(-1);
-    if(path==='published_invitations')return Response.json([{slug:'test-wedding',customer_id:customerId,demo_id:demoId,expires_at:null,...publicationPin}]);
-    if(path==='invitation_demos')return Response.json([{id:demoId,template_id:draftTemplate,payload:data}]);
+    if(path==='is_admin')return Response.json(init.headers.Authorization==='Bearer mock-admin');
+    if(path==='published_invitations')return Response.json(url.searchParams.has('customer_id')&&url.searchParams.get('customer_id')!=='eq.'+customerId?[]:[{slug:'test-wedding',customer_id:customerId,demo_id:demoId,expires_at:expired?'2020-01-01T00:00:00Z':null,...publicationPin}]);
+    if(path==='invitation_demos'){
+      if(url.searchParams.has('customer_id')&&url.searchParams.get('customer_id')!=='eq.'+customerId)return Response.json([]);
+      if(init.method==='PATCH'){
+        if(simulateConcurrentWrite||url.searchParams.get('updated_at')!=='eq.'+updatedAt)return Response.json([]);
+        data=JSON.parse(init.body).payload;
+        updatedAt=new Date(Date.parse(updatedAt)+1000).toISOString();
+        return Response.json([{updated_at:updatedAt}]);
+      }
+      return Response.json([{id:demoId,template_id:draftTemplate,payload:data,updated_at:updatedAt}]);
+    }
     if(path==='customers')return Response.json([{status:customerStatus,request_code:'REQ-TEST',photo_sync_status:'ready',updated_at:'2026-11-30T00:00:00Z'}]);
     if(path==='invitation_wishes')return Response.json([]);
     if(path==='invitation_rsvp_shares') return Response.json([{demo_id:demoId}]);
@@ -47,7 +61,7 @@ try {
     if(path==='invitation_rsvps'&&init.method==='POST'){writes.push({url,headers:init.headers,body:JSON.parse(init.body)});return new Response(null,{status:201});}
     throw new Error('Unexpected mock path '+path);
   };
-  const post=(action,body)=>handler.fetch(new Request('https://test.invalid/api/customer-media?action='+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}));
+  const post=(action,body,auth)=>handler.fetch(new Request('https://test.invalid/api/customer-media?action='+action,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)}));
   const common=await post('invitation',{slug:'test-wedding'});
   assert.equal(common.status,200);
   const commonJson=await common.json();
@@ -107,6 +121,70 @@ try {
   assert.equal(manager.guestManager.guests.length,2);
   assert.equal(manager.guestManager.guests[0].attending,'no');
   assert.equal(manager.guestManager.guests[1].attending,undefined);
+  // Admin manages the private roster independently of the delivered design.
+  const scope={demoId,customerId};
+  const readRoster=()=>post('invitation-guests-admin',scope,'mock-admin');
+  const saveRoster=(guests,expectedUpdatedAt=updatedAt)=>post('save-invitation-guests-admin',{...scope,guests,expectedUpdatedAt},'mock-admin');
+  assert.equal((await post('invitation-guests-admin',scope)).status,401);
+  assert.equal((await post('save-invitation-guests-admin',{...scope,guests:[]},'not-admin')).status,403);
+  assert.equal((await post('invitation-guests-admin',{...scope,customerId:secondGuest},'mock-admin')).status,404);
+  const initialRoster=await (await readRoster()).json();
+  assert.equal(initialRoster.guests[0].attending,'no');
+  assert.equal(initialRoster.guests.length,2);
+  const originalPayload=structuredClone(data);
+  const initialGuests=structuredClone(data.studio.guests);
+  const newDraft={name:'Khách kiểm thử',greeting:'friendly',side:'groom',group:'Đồng nghiệp'};
+  const saved=await saveRoster([{...initialGuests[0],name:'Tên đã sửa'},initialGuests[1],newDraft]);
+  assert.equal(saved.status,200);
+  const savedRoster=await saved.json();
+  assert.equal(savedRoster.guests[0].id,guestId);
+  assert.equal(savedRoster.guests[0].attending,'no');
+  assert.equal(savedRoster.guests.length,3);
+  const newId=savedRoster.guests[2].id;
+  assert.match(newId,/^[a-f0-9-]{36}$/);
+  assert.notEqual(newId,guestId);
+  assert.equal((await (await post('invitation',{slug:'test-wedding',guestId:newId})).json()).guest.side,'groom');
+  assert.equal((await (await post('invitation',{slug:'test-wedding',guestId})).json()).guest.name,'Tên đã sửa');
+  assert.deepEqual({...data,studio:{...data.studio,guests:initialGuests}},originalPayload);
+  assert.equal((await saveRoster(data.studio.guests,initialRoster.updatedAt)).status,409);
+  assert.equal((await saveRoster(data.studio.guests.slice(1))).status,400);
+  assert.equal((await saveRoster([...data.studio.guests,{...newDraft,id:demoId}])).status,400);
+  assert.equal((await saveRoster([...data.studio.guests,data.studio.guests[0]])).status,400);
+  assert.equal((await saveRoster([...data.studio.guests,{...newDraft,side:'wrong'}])).status,400);
+  simulateConcurrentWrite=true;
+  assert.equal((await saveRoster(data.studio.guests)).status,409);
+  simulateConcurrentWrite=false;
+  assert.equal((await saveRoster(data.studio.guests.map(g=>g.id===guestId?{...g,revoked:true}:g))).status,200);
+  assert.equal((await post('invitation',{slug:'test-wedding',guestId})).status,404);
+  assert.equal((await post('submit-invitation-rsvp',response)).status,404);
+  assert.equal(writes.length,2);
+  let ownerAfter=await (await post('invitation-owner-dashboard',{token:shareToken,ownerProof})).json();
+  assert(!ownerAfter.guestManager.guests.some(g=>g.id===guestId));
+  assert.equal((await saveRoster(data.studio.guests.map(g=>g.id===guestId?{...g,revoked:false}:g))).status,200);
+  assert.equal((await post('invitation',{slug:'test-wedding',guestId})).status,200);
+  assert.equal((await (await readRoster()).json()).guests[0].attending,'no');
+  assert.equal(guestRsvpId(demoId,guestId),writes[0].body.id);
+  assert.equal((await post('submit-invitation-rsvp',{...response,guestId:secondGuest,side:'bride'})).status,200);
+  assert.equal(writes.at(-1).body.side,null);
+  const rosterBeforeBulk=structuredClone(data.studio.guests);
+  assert.equal((await saveRoster([...rosterBeforeBulk,...Array.from({length:247},(_,i)=>({...newDraft,name:'Khách '+i+' '+('a'.repeat(60)),group:'g'.repeat(60)}))])).status,200);
+  assert.equal(data.studio.guests.length,250);
+  assert.equal(new Set(data.studio.guests.map(g=>g.id)).size,250);
+  assert.equal((await saveRoster([...data.studio.guests,newDraft])).status,400);
+  data.studio.guests=rosterBeforeBulk;
+  expired=true;
+  assert.equal((await (await readRoster()).json()).active,false);
+  expired=false;
+  data.studio.packageTier='109k';
+  assert.equal((await readRoster()).status,400);
+  data.studio.packageTier='199k';
+  publicationPin={presentation_custom_template_id:demoId};
+  assert.equal((await readRoster()).status,400);
+  publicationPin={};
+  data.studio.guests.push({id:'invalid',name:'legacy'});
+  assert.equal((await (await readRoster()).json()).invalidCount,1);
+  assert.equal((await saveRoster(rosterBeforeBulk)).status,400);
+  data.studio.guests=rosterBeforeBulk;
   customerStatus='new';
   assert.equal((await post('submit-invitation-rsvp',response)).status,404);
   customerStatus='confirmed';
@@ -127,9 +205,10 @@ try {
   assert.equal(saveWeddingDate('2027-02-29','A','B'),null);
   assert.equal(normalizeMarketingSource(' Facebook '),'facebook');
   assert.equal(normalizeMarketingSource('private-account'),undefined);
-  console.log('PASS: official guest isolation, owner-only guest management, stable RSVP upsert, invalid guest rejection, published status, private tracking receipt, 30-photo limit, Excel/CSV paste, calendar leap-day handling and channel whitelist.');
+  console.log('PASS: admin roster read/save with authorization, bulk 250 guests, stable IDs, revoke/restore, concurrency protection, official guest isolation, owner-only guest access, stable RSVP upsert, invalid guest rejection, published status, private tracking receipt, 30-photo limit, Excel/CSV paste, calendar leap-day handling and channel whitelist.');
 } finally {
   globalThis.fetch=originalFetch;
+  if(originalPublicKey===undefined)delete process.env.SUPABASE_PUBLISHABLE_KEY;else process.env.SUPABASE_PUBLISHABLE_KEY=originalPublicKey;
   if(originalUrl===undefined)delete process.env.SUPABASE_URL;else process.env.SUPABASE_URL=originalUrl;
   if(originalKey===undefined)delete process.env.SUPABASE_SECRET_KEY;else process.env.SUPABASE_SECRET_KEY=originalKey;
   if(originalAbuse===undefined)delete process.env.UPLOAD_ABUSE_SECRET;else process.env.UPLOAD_ABUSE_SECRET=originalAbuse;

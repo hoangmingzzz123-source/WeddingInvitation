@@ -4,7 +4,7 @@ import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, ORIGINALS, MediaError, db, photosFor
 import { checkDrive, syncDrive, cleanupUploads, deleteDriveCustomer } from '../server/driveSync.js';
 import { isSupportedWeddingMusicUrl, allWeddingMusicTracks } from '../src/data/weddingMusic.js';
 import { normalizeMarketingSource } from '../src/utils/marketingSource.js';
-import { findInvitationGuest, guestRsvpId } from '../server/invitationGuests.js';
+import { findInvitationGuest, guestRsvpId, readGuestRoster, reviseGuestRoster } from '../server/invitationGuests.js';
 import { getSignatureV6Concept } from '../src/data/signatureExperience.js';
 import { LATEST_PRESENTATION, publishedPresentation } from '../src/data/presentationVersions.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
@@ -342,8 +342,8 @@ async function applyInvitationZipUpdateArchive(customerId: string, demoId: strin
   const [customerRow] = await db<Array<{ id: string; bride_name: string; groom_name: string }>>(
     `customers?id=eq.${customerId}&select=id,bride_name,groom_name&limit=1`,
   );
-  const [demo] = await db<Array<{ id: string; customer_id: string; payload: Record<string, unknown> }>>(
-    `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=id,customer_id,payload&limit=1`,
+  const [demo] = await db<Array<{ id: string; customer_id: string; payload: Record<string, unknown>; updated_at: string }>>(
+    `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=id,customer_id,payload,updated_at&limit=1`,
   );
   if (!customerRow || !demo) throw new MediaError(404, 'Không tìm thấy khách hàng hoặc demo.');
 
@@ -409,9 +409,10 @@ async function applyInvitationZipUpdateArchive(customerId: string, demoId: strin
       manifest: { version: 1, name, entry: entryFile }, file_paths: paths,
       owner_customer_id: customerId, owner_demo_id: demoId,
     });
-    await db(`invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}`, {
-      payload: { ...demo.payload, customTemplateId: revisionId },
-    }, 'PATCH');
+    const updated = await supabase(`/rest/v1/invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&updated_at=eq.${encodeURIComponent(demo.updated_at)}&select=id`, {
+      method:'PATCH', headers:{Prefer:'return=representation'}, body:JSON.stringify({payload:{...demo.payload,customTemplateId:revisionId}}),
+    });
+    if (!(await updated.json() as unknown[]).length) throw new MediaError(409, 'Thiệp đã thay đổi. Vui lòng tải lại trước khi cập nhật ZIP.');
   } catch (error) {
     await supabase(`/rest/v1/custom_invitation_templates?id=eq.${revisionId}`, { method: 'DELETE' }).catch(() => undefined);
     await removeStorageFiles(CUSTOM_TEMPLATES, await storageFiles(CUSTOM_TEMPLATES, `${revisionId}/`).catch(() => []));
@@ -547,7 +548,7 @@ async function submitInvitationRsvp(body: Record<string, unknown>) {
     const value = clean(rawAnswers[key], 40);
     return value ? [[key, value]] : [];
   }));
-  const side = guest?.side ?? (body.side === 'groom' || body.side === 'bride' ? body.side : null);
+  const side = guest ? (guest.side ?? null) : (body.side === 'groom' || body.side === 'bride' ? body.side : null);
   const response = {
     demo_id: published.demo_id,
     side,
@@ -567,6 +568,57 @@ async function submitInvitationRsvp(body: Record<string, unknown>) {
     await db('invitation_rsvps', response);
   }
   return json({ ok: true });
+}
+
+// Admin-only roster management for published built-in invitations.
+async function adminInvitationGuests(body: Record<string, unknown>, save: boolean) {
+  const demoId = uuid(body.demoId);
+  const customerId = uuid(body.customerId);
+  const [[demo], [published], [customerRow]] = await Promise.all([
+    db<Array<{payload:Record<string,unknown>;updated_at:string}>>(
+      `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=payload,updated_at&limit=1`),
+    db<Array<{slug:string;expires_at:string|null;presentation_custom_template_id?:string|null}>>(
+      `published_invitations?demo_id=eq.${demoId}&customer_id=eq.${customerId}&select=*&limit=1`),
+    db<Array<{status:string}>>(`customers?id=eq.${customerId}&select=status&limit=1`)
+  ]);
+  if (!demo || !published || !customerRow || !['confirmed','completed'].includes(customerRow.status))
+    throw new MediaError(404, 'Không tìm thấy thiệp đã xuất bản của khách hàng.');
+  const studio = demo.payload?.studio as Record<string,unknown> | undefined;
+  if (!studio || !['159k','199k'].includes(String(studio.packageTier)) ||
+      demo.payload.customTemplateId || published.presentation_custom_template_id)
+    throw new MediaError(400, 'Quản lý link riêng áp dụng cho thiệp tích hợp Premium/Diamond.');
+  let updatedAt = demo.updated_at;
+  let { guests, invalidCount } = readGuestRoster(studio.guests);
+  if (save) {
+    if (typeof body.expectedUpdatedAt !== 'string' || body.expectedUpdatedAt !== updatedAt)
+      throw new MediaError(409, 'Thiệp đã được cập nhật ở nơi khác. Tải lại danh sách trước khi lưu.');
+    try { guests = reviseGuestRoster(studio.guests, body.guests); }
+    catch (error) { throw new MediaError(400, error instanceof Error ? error.message : 'Danh sách không hợp lệ.'); }
+  }
+  // Read only the RSVP rows associated with roster IDs; common-link responses
+  // cannot crowd them out of the database's normal result limit.
+  const ids = guests.map(guest => guestRsvpId(demoId,guest.id));
+  const chunks = Array.from({length:Math.ceil(ids.length/50)},(_,i)=>ids.slice(i*50,i*50+50));
+  const responses = (await Promise.all(chunks.map(chunk =>
+    db<Array<{id:string;attending:string;guest_count:number}>>(
+      `invitation_rsvps?demo_id=eq.${demoId}&id=in.(${chunk.join(',')})&select=id,attending,guest_count`)
+  ))).flat();
+  if (save) {
+    const result = await supabase(`/rest/v1/invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&updated_at=eq.${encodeURIComponent(updatedAt)}&select=updated_at`, {
+      method:'PATCH', headers:{Prefer:'return=representation'},
+      body:JSON.stringify({payload:{...demo.payload,studio:{...studio,guests}}}),
+    });
+    const rows = await result.json() as Array<{updated_at:string}>;
+    if (!rows[0]) throw new MediaError(409, 'Thiệp đã được cập nhật ở nơi khác. Tải lại danh sách trước khi lưu.');
+    updatedAt = rows[0].updated_at;
+    invalidCount = 0;
+  }
+  const byId = new Map(responses.map(row=>[row.id,row]));
+  return json({ updatedAt, invalidCount, active: !published.expires_at || Date.parse(published.expires_at)>Date.now(),
+    slug:published.slug, guests:guests.map(guest=>{
+      const response=byId.get(guestRsvpId(demoId,guest.id));
+      return {...guest,...(response?{attending:response.attending,guestCount:response.guest_count}:{})};
+    }) });
 }
 
 async function adminInvitationRsvps(body: Record<string, unknown>) {
@@ -1207,8 +1259,10 @@ export default {
         await requireAdmin(request);
         return await uploadCustomTemplate(request);
       }
+      const rosterSave = action === 'save-invitation-guests-admin';
+      if (rosterSave) await requireAdmin(request);
       const raw = await request.text();
-      if (raw.length > 32_768) throw new MediaError(413, 'Dữ liệu yêu cầu quá lớn.');
+      if (raw.length > (rosterSave ? 131_072 : 32_768)) throw new MediaError(413, 'Dữ liệu yêu cầu quá lớn.');
       let body: Record<string, unknown>;
       try { body = JSON.parse(raw); } catch { throw new MediaError(400, 'Dữ liệu yêu cầu không hợp lệ.'); }
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new MediaError(400, 'Dữ liệu yêu cầu không hợp lệ.');
@@ -1233,7 +1287,8 @@ export default {
       if (action === 'invitation-owner-dashboard') return await publicInvitationTracking(body.token,body.ownerProof??'');
       if (action === 'submit-invitation-rsvp') return await submitInvitationRsvp(body);
       if (action === 'submit-invitation-wish') return await submitInvitationWish(body);
-      await requireAdmin(request);
+      if (!rosterSave) await requireAdmin(request);
+      if (action === 'invitation-guests-admin' || rosterSave) return await adminInvitationGuests(body, rosterSave);
       if (action === 'invitation-rsvps-admin') return await adminInvitationRsvps(body);
       if (action === 'delete-invitation-rsvp') return await deleteInvitationRsvp(body);
       if (action === 'create-invitation-rsvp-share') return await createInvitationRsvpShare(body);

@@ -389,6 +389,7 @@ export async function updateDemo(
   session: AdminSession,
   demoId: string,
   changes: Partial<Pick<InvitationDemoRecord, 'status' | 'note' | 'expiresAt' | 'payload' | 'templateId'>>,
+  expectedUpdatedAt?: string,
 ) {
   const body: JsonRecord = {};
   if (changes.status) body.status = changes.status;
@@ -397,11 +398,12 @@ export async function updateDemo(
   if (changes.payload) body.payload = changes.payload;
   if (changes.templateId) body.template_id = changes.templateId;
   const rows = await request<JsonRecord[]>(
-    `/rest/v1/invitation_demos?id=eq.${encodeURIComponent(demoId)}`,
+    `/rest/v1/invitation_demos?id=eq.${encodeURIComponent(demoId)}${expectedUpdatedAt ? `&updated_at=eq.${encodeURIComponent(expectedUpdatedAt)}` : ""}`,
     {
       method: 'PATCH', token: session.accessToken, prefer: 'return=representation', body: JSON.stringify(body),
     },
   );
+  if (!rows[0]) throw new Error("Thiệp đã thay đổi hoặc không còn tồn tại. Tải lại dữ liệu trước khi lưu.");
   return toCamelDemo(rows[0]);
 }
 

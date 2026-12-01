@@ -182,3 +182,20 @@
 .mp-kanban-scroll button span{display:flex;gap:.3rem;align-items:center;color:#8b7a63;font-size:.67rem;}
 .mp-kanban-scroll button>svg{position:absolute;right:.5rem;top:.5rem;color:#967549;}
 .mp-kanban-scroll section>div>p{font-size:.72rem;color:#8b7a63;padding:.7rem;}
+
+/* Admin guest roster: private, responsive, independent of wedding themes. */
+.mp-admin-guest-roster {grid-column:1/-1;}
+.mp-admin-guest-roster .mp-guest-links {border:0;padding:0;margin:0;}
+.mp-roster-edit {border:1px solid #d9cbb4;border-radius:.7rem;padding:.8rem;min-width:0;}
+.mp-roster-edit legend {color:#634c2f;font-weight:600;font-size:.84rem;padding:0 .35rem;}
+.mp-roster-edit label {display:grid;gap:.3rem;min-width:0;font-size:.76rem;color:#534331;}
+.mp-roster-edit input,.mp-roster-edit select,.mp-roster-edit textarea {width:100%;min-width:0;border:1px solid #d6c8b2;border-radius:.5rem;padding:.6rem;background:#fff;color:#382d24;font:inherit;}
+.mp-roster-rows {display:grid;gap:.65rem;max-height:32rem;overflow:auto;padding:.2rem;}
+.mp-roster-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;padding:.65rem;background:#fff;border:1px solid #eee3d4;border-radius:.5rem;}
+.mp-roster-row small {align-self:center;color:#726252;font-size:.72rem;}
+.mp-roster-row button {border:1px solid #bfae92;border-radius:.5rem;padding:.55rem;color:#634c2f;background:#fffdf9;font-size:.75rem;}
+.mp-roster-row .mp-roster-revoke {color:#9a392e;border-color:#dcb2a9;}
+.mp-roster-error {color:#a32b21!important;}
+.mp-admin-guest-roster button:disabled,.mp-guest-links button:disabled {opacity:.55;cursor:not-allowed;}
+.mp-guest-list article {grid-template-columns:minmax(0,1fr) repeat(4,auto);}
+@media(max-width:700px){.mp-guest-list article{display:flex;flex-wrap:wrap;}.mp-guest-list article>div{flex:1 0 100%;}.mp-roster-row{grid-template-columns:1fr;}}
