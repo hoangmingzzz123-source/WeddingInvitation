@@ -11,9 +11,11 @@ export const REFINED_PRESENTATION = 'signature-v5' as const;
 export const EXPERIENCE_PRESENTATION = 'signature-v6' as const;
 // A visual refresh is a new pin, not a modification of an existing handover.
 export const PHOTO_PRESENTATION = 'signature-v7' as const;
-export const LATEST_PRESENTATION = PHOTO_PRESENTATION;
-export const hasExperiencePresentation = (value: PresentationVersion) => value === EXPERIENCE_PRESENTATION || value === PHOTO_PRESENTATION;
-export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION | typeof PHOTO_PRESENTATION;
+export const TOUCH_PRESENTATION = 'signature-v8' as const;
+export const LATEST_PRESENTATION = TOUCH_PRESENTATION;
+export const hasPhotoPresentation = (value: PresentationVersion) => value === PHOTO_PRESENTATION || value === TOUCH_PRESENTATION;
+export const hasExperiencePresentation = (value: PresentationVersion) => value === EXPERIENCE_PRESENTATION || hasPhotoPresentation(value);
+export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION | typeof PHOTO_PRESENTATION | typeof TOUCH_PRESENTATION;
 export const hasIllustratedPresentation = (value: PresentationVersion) => value === ILLUSTRATED_PRESENTATION || hasArtDirection(value);
 export const hasArtDirection = (value: PresentationVersion) => value === ART_DIRECTED_PRESENTATION || hasRasterPresentation(value);
 export const hasRasterPresentation = (value: PresentationVersion) => value === RASTER_PRESENTATION || hasRefinedPresentation(value);
@@ -24,7 +26,7 @@ const profiles = manifest.profiles as unknown as Record<string, ReleasedProfile>
 
 /** Missing metadata (previous DB schema) must never silently opt into a redesign. */
 export function publishedPresentation(value: unknown): PresentationVersion {
-  return value === PHOTO_PRESENTATION || value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
+  return value === TOUCH_PRESENTATION || value === PHOTO_PRESENTATION || value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
 }
 
 /** v2 changes illustration/choreography only; it intentionally keeps the same

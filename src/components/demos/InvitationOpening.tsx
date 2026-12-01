@@ -1,6 +1,6 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, PHOTO_PRESENTATION } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
@@ -63,7 +63,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   const style = openingStyles[design.layout];
   const copy = styles[style];
   const v6=hasExperiencePresentation(release);
-  const photoRefresh=release===PHOTO_PRESENTATION;
+  const photoRefresh=hasPhotoPresentation(release);
   const interaction=v6?getSignatureInteraction(design.layout):undefined;
   if (interaction) return <SignatureExperienceGate interaction={interaction} layout={design.layout} style={style}
     names={names} date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting}

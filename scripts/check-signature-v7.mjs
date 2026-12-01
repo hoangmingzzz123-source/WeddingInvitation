@@ -29,24 +29,27 @@ try {
     assert(statSync(file).size<=185000,theme+' photo size budget');
     const hash=createHash('sha256').update(readFileSync(file)).digest('hex');assert(!photoHashes.has(hash),'Duplicate image '+file);photoHashes.add(hash);
   }
+  const v7Golden=JSON.parse(readFileSync('src/data/releases/signature-v7-golden.json','utf8'));
   const render=props=>withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,props)));
   for(const {id,thumbnail,tier} of internal){
+    const pinned=render({id,official:true,showPhotoDisclaimer:false,customization:{...officialFixture,tier},presentationVersion:'signature-v7'});
+    assert.equal(createHash('sha256').update(pinned).digest('hex'),v7Golden.hashes[id],'Pinned V7 handover changed: '+id);
     const design=getTemplateDesign(id),story=signaturePhotoStory(id,design),effect=getSignatureInteraction(design.layout);
     themes.add(story.theme);
-    const html=render({id}),opening=html.slice(html.indexOf('class="invitation-gate'),html.indexOf('<nav class="signature-nav"'));
+    const html=render({id,presentationVersion:'signature-v7'}),opening=html.slice(html.indexOf('class="invitation-gate'),html.indexOf('<nav class="signature-nav"'));
     assert(html.includes('data-presentation-version="signature-v7"'),id);
     assert.equal((opening.match(/<(?:button)\b/g)||[]).length,1,id+' opening should have exactly one native button');
     assert(opening.includes('mp-v7-opening-touch')&&opening.includes('aria-label="Mở thiệp"')&&opening.includes('data-v6-start-music="true"'),id+' opening touch');
     assert(!opening.includes('invitation-gate__skip'),id+' redundant skip');
     if(effect)assert(opening.includes('data-signature-effect="'+effect.effect+'"'),id+' missing choreography');
     for(const path of [story.hero,...story.gallery])assert(html.includes(path),id+' incorrect themed photograph: '+path);
-    const quick=render({id,embedded:true,previewEntrance:true});
+    const quick=render({id,presentationVersion:'signature-v7',embedded:true,previewEntrance:true});
     assert(quick.includes('mp-v7-opening-touch')&&!quick.includes('data-v6-start-music="true"')&&!quick.includes('<audio'),id+' silent preview');
     const published=render({id,official:true,presentationVersion:'signature-v7',customization:{...officialFixture,tier}});
     assert(published.includes('/test/cover.webp')&&published.includes('/test/gallery-a.webp')&&!published.includes('/images/signature-v7/photos/'),id+' published photo replaced');
     const blank=render({id,official:true,presentationVersion:'signature-v7',customization:{bride:'A',groom:'B',tier}});
     assert(!blank.includes('/images/signature-v7/photos/')&&blank.includes('collection-cover__stationery'),id+' demo photos appeared on official empty record');
-    const customer=render({id,embedded:true,customization:{mainPhoto:'/test/main.webp',tier}});
+    const customer=render({id,presentationVersion:'signature-v7',embedded:true,customization:{mainPhoto:'/test/main.webp',tier}});
     assert(customer.includes('/test/main.webp')&&!customer.includes('/images/signature-v7/photos/'),id+' customer preview must not mix with stock demo photos');
     const zip=renderSignatureInvitation(id,officialFixture,[],'signature-v7');
     assert(zip.includes('/test/cover.webp')&&!zip.includes('mp-v7-opening-touch')&&!zip.includes('/images/signature-v7/photos/'),id+' exported image/pin');
@@ -59,6 +62,7 @@ try {
   }
   assert.equal(themes.size,signaturePhotoThemes.length);assert.equal(thumbnailHashes.size,8);
   const css=readFileSync('public/invitation-styles/signature-v7.css','utf8');
+  assert.equal(createHash('sha256').update(css).digest('hex'),v7Golden.cssSha256,'Pinned V7 CSS changed');
   assert(css.includes('mp-v7-open-halo')&&css.includes('prefers-reduced-motion:reduce')&&css.includes('[data-design="newsprint"]')&&css.includes('{filter:none;}'));
   assert(!readFileSync('public/invitation-styles/signature-v6.css','utf8').includes('mp-v7-opening-touch'));
   console.log('PASS: 56 themed previews and one-touch openings, 8 full card covers, '+photoHashes.size+' unique photos, exact 9 recommendations and customer/photo/version safety.');

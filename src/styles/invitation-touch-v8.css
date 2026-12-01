@@ -1,0 +1,40 @@
+/* Only V8 creates the body-level particle. A fixed, non-interactive portal
+   follows the tap point even on cards with overflow clipping and during gate transitions. */
+.mp-v8-touch-burst {
+  position:fixed;z-index:5002;pointer-events:none;display:block;width:0;height:0;
+  color:var(--touch-accent,#b28a58);user-select:none;
+  contain:layout style;isolation:isolate;
+}
+.mp-v8-touch-burst .mp-v8-touch-ring {
+  position:absolute;display:block;left:0;top:0;width:33px;height:33px;
+  border:1.5px solid var(--touch-accent);border-radius:50%;box-shadow:0 0 0 1px #fff7;
+  transform:translate(-50%,-50%) scale(.45);
+  animation:mp-v8-tap-ring calc(var(--touch-duration)*.77) cubic-bezier(.16,.68,.25,1) both;
+}
+.mp-v8-touch-burst .mp-v8-touch-particle {
+  position:absolute;left:0;top:0;display:grid;place-items:center;width:23px;height:23px;
+  color:var(--touch-accent);font:normal 19px/1 Georgia,serif;
+  text-shadow:0 1px 2px #fff,0 0 1.5px #fff,0 2px 5px #0004;
+  transform:translate(-50%,-50%) scale(.62);
+  animation:mp-v8-tap-spark var(--touch-duration) cubic-bezier(.18,.72,.28,1) var(--touch-delay) both;
+}
+.mp-v8-touch-burst .mp-v8-touch-particle:nth-child(odd) {color:var(--touch-ink);font-size:15px;}
+.mp-v8-touch-burst[data-touch-shape="petal"] .mp-v8-touch-particle {animation-name:mp-v8-tap-petal;}
+.mp-v8-touch-burst[data-touch-shape="glint"] .mp-v8-touch-ring {border-radius:4px;transform:translate(-50%,-50%) rotate(45deg) scale(.45);}
+.mp-v8-touch-burst[data-touch-shape="glint"] .mp-v8-touch-particle {animation-name:mp-v8-tap-glint;}
+.mp-v8-touch-burst[data-touch-shape="seal"] .mp-v8-touch-ring {border:2px double var(--touch-accent);box-shadow:0 0 0 2px #fff7;}
+.mp-v8-touch-burst[data-touch-shape="seal"] .mp-v8-touch-particle {animation-name:mp-v8-tap-seal;}
+.mp-v8-touch-burst[data-touch-shape="paper"] .mp-v8-touch-ring {border-radius:4px;}
+.mp-v8-touch-burst[data-touch-shape="paper"] .mp-v8-touch-particle {font-family:ui-monospace,monospace;animation-name:mp-v8-tap-paper;}
+.mp-v8-touch-burst[data-touch-shape="postcard"] .mp-v8-touch-particle {animation-name:mp-v8-tap-paper;}
+.mp-v8-touch-burst[data-touch-shape="orbit"] .mp-v8-touch-particle {animation-name:mp-v8-tap-orbit;}
+.mp-v8-touch-burst[data-touch-shape="confetti"] .mp-v8-touch-particle {animation-name:mp-v8-tap-glint;font-size:20px;}
+.mp-v8-touch-burst[data-touch-shape="heart"] .mp-v8-touch-particle {animation-name:mp-v8-tap-petal;}
+@keyframes mp-v8-tap-ring {0%{opacity:.92;scale:.65}52%{opacity:.48}100%{opacity:0;scale:2.7}}
+@keyframes mp-v8-tap-spark {0%{opacity:.7;transform:translate(-50%,-50%) scale(.45)}19%{opacity:1}65%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) rotate(var(--touch-rotate)) scale(.84)}}
+@keyframes mp-v8-tap-petal {0%{opacity:.85;transform:translate(-50%,-50%) scale(.55)}25%{opacity:1}65%{opacity:.92;transform:translate(calc(-50% + var(--touch-x)*.7),calc(-50% + var(--touch-y)*.9)) rotate(18deg) scale(1.05)}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y) - 8px)) rotate(-18deg) scale(.8)}}
+@keyframes mp-v8-tap-glint {0%{opacity:.6;transform:translate(-50%,-50%) scale(.4)}28%{opacity:1;scale:1.16}75%{opacity:.9}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) rotate(25deg) scale(.65)}}
+@keyframes mp-v8-tap-seal {0%{opacity:.8;transform:translate(-50%,-50%) scale(.75)}22%{opacity:1;scale:1.08}80%{opacity:.88}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) scale(.82)}}
+@keyframes mp-v8-tap-paper {0%{opacity:.65;transform:translate(-50%,-50%) scale(.6)}24%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) rotate(var(--touch-rotate)) scale(.9)}}
+@keyframes mp-v8-tap-orbit {0%{opacity:.8;transform:translate(-50%,-50%) rotate(-15deg) scale(.55)}30%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) rotate(100deg) scale(.77)}}
+@media(prefers-reduced-motion:reduce) {.mp-v8-touch-burst{display:none!important}}

@@ -4,7 +4,6 @@ import { Navigation } from './Navigation';
 import { HeroSection } from './HeroSection';
 import { PricingPackages } from './PricingPackages';
 import { TemplateGallery } from './TemplateGallery';
-import { Features } from './Features';
 import { VideoSection } from './VideoSection';
 import { Testimonials } from './Testimonials';
 import { FinalCTA } from './FinalCTA';
@@ -33,7 +32,6 @@ export function HomePage() {
       <PricingPackages />
       <PricingComparison />
       <WhyChooseUs />
-      <Features />
       <section className="home-service-guide" aria-labelledby="home-service-title"><div><p className="home-service-kicker">TỪ Ý TƯỞNG ĐẾN LỜI MỜI</p><h2 id="home-service-title">Chỉ ba bước để có thiệp của riêng bạn</h2><div className="home-service-steps">{[{icon:Sparkles,title:'Chọn phong cách',text:'Xem mẫu thực tế, chọn màu sắc và gói phù hợp.'},{icon:Image,title:'Cá nhân hóa',text:'Thêm ảnh, thông tin cưới, nhạc và những lời mời thân thương.'},{icon:Send,title:'Chia sẻ với khách mời',text:'Kiểm tra bản demo, xác nhận và gửi link thiệp.'}].map((step,i)=><article key={step.title}><span>0{i+1}</span><step.icon/><h3>{step.title}</h3><p>{step.text}</p></article>)}</div><a href="/tao-thiep">Thử tạo thiệp của bạn →</a></div></section>
       <Testimonials />
       <GuidePreview />

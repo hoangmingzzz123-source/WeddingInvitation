@@ -26,6 +26,7 @@ try {
   assert.equal(publishedPresentation('signature-v5'),'signature-v5');
   assert.equal(publishedPresentation('signature-v6'),'signature-v6');
   assert.equal(publishedPresentation('signature-v7'),'signature-v7');
+  assert.equal(publishedPresentation('signature-v8'),'signature-v8');
   const v4Golden=JSON.parse(readFileSync('src/data/releases/signature-v4-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4.css')).digest('hex'),v4Golden.cssSha256,'Existing V4 CSS changed');
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4-base.css')).digest('hex'),v4Golden.baseCssSha256,'Existing V4 base CSS changed');
@@ -102,5 +103,6 @@ try {
   assert(readFileSync('supabase/migrations/202612010004_signature_v5_default.sql','utf8').includes("alter column presentation_version set default 'signature-v5'"));
   assert(readFileSync('supabase/migrations/202612010005_signature_v6_default.sql','utf8').includes("alter column presentation_version set default 'signature-v6'"));
   assert(readFileSync('supabase/migrations/202612010006_signature_v7_default.sql','utf8').includes("alter column presentation_version set default 'signature-v7'"));
+  assert(readFileSync('supabase/migrations/202612010007_signature_v8_default.sql','utf8').includes("alter column presentation_version set default 'signature-v8'"));
   console.log('PASS: 240 V1/V2/V3/V4/V5 golden render fingerprints, no vector chapter marks, original customer photos and versioned exports.');
 } finally {await vite.close();}

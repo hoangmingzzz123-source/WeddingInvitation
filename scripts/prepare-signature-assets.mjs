@@ -16,9 +16,9 @@ function keyframes(css){
   }
   return blocks.join('\n');
 }
-const [v2,v3base,v3,v4base,v4,v5,v6,v7]=await Promise.all([
+const [v2,v3base,v3,v4base,v4,v5,v6,v7,v8]=await Promise.all([
   'invitation-presentation-v2','invitation-presentation-v3-base','invitation-presentation-v3',
-  'invitation-presentation-v4-base','invitation-presentation-v4','invitation-presentation-v5','invitation-experience-v6','invitation-photo-v7',
+  'invitation-presentation-v4-base','invitation-presentation-v4','invitation-presentation-v5','invitation-experience-v6','invitation-photo-v7','invitation-touch-v8',
 ].map(readStyle));
 const motion2=keyframes(v2),motion3=keyframes(v3),shared=motion2+'\n'+motion3+'\n';
 const styles={
@@ -28,6 +28,7 @@ const styles={
   'signature-v5':shared+v5,
   'signature-v6':shared+v5.replaceAll('signature-v5','signature-v6')+'\n'+v6,
   'signature-v7':shared+v5.replaceAll('signature-v5','signature-v7')+'\n'+v6.replaceAll('signature-v6','signature-v7')+'\n'+v7,
+  'signature-v8':shared+v5.replaceAll('signature-v5','signature-v8')+'\n'+v6.replaceAll('signature-v6','signature-v8')+'\n'+v7.replaceAll('signature-v7','signature-v8')+'\n'+v8,
 };
 await mkdir('public/invitation-styles',{recursive:true});
 await Promise.all(Object.entries(styles).map(([version,css])=>writeFile('public/invitation-styles/'+version+'.css',css)));

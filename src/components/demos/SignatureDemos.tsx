@@ -20,9 +20,10 @@ import { presentationStylesHref } from '../../data/presentationStyles';
 import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
 import { signaturePhotoStory } from '../../data/signaturePhotoStories';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, PHOTO_PRESENTATION, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, TOUCH_PRESENTATION, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
+import { startInvitationClickFeedback } from './invitationClickFeedback';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
 import { WeddingDateCalendar } from './WeddingDateCalendar';
 import { WeddingCalendarActions, WeddingGuestDetails, hasWeddingGuestDetails, type GuestDetails } from './WeddingGuestDetails';
@@ -420,7 +421,7 @@ export function SignatureDemo({
   const styleHref=presentationStylesHref(release);
   const profile = official || presentationVersion ? releasedTemplateProfile(id) ?? (release===LEGACY_PRESENTATION?releasedTemplateProfile('classic-minimalist'):undefined) : undefined;
   const design = profile?.design ?? getTemplateDesign(id);
-  const photoRefresh = release===PHOTO_PRESENTATION;
+  const photoRefresh = hasPhotoPresentation(release);
   const photos = photoRefresh ? signaturePhotoStory(id,design) : photoStory(design.photoTheme, design.photoOffset);
   const baseDemo = demos[id] ?? fallbackDemo(id);
   const hasOwnPhotos = photoRefresh && Boolean(customization?.hero || customization?.mainPhoto || customization?.gallery?.some(Boolean));
@@ -593,7 +594,12 @@ export function SignatureDemo({
   // the tactile feedback while leaving form submissions and links untouched.
   useEffect(() => {
     const root = designRef.current;
-    if (!root || staticExport || (embedded && !showMusicPlayer) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!root || staticExport) return;
+    if (release===TOUCH_PRESENTATION) {
+      if(embedded&&!showMusicPlayer&&!previewEntrance&&!startMusicOnFirstInteraction)return;
+      return startInvitationClickFeedback(root,design);
+    }
+    if ((embedded && !showMusicPlayer) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const button = event.target.closest<HTMLElement>('button, .collection-cover__actions a, .signature-venue__actions a');
@@ -616,7 +622,7 @@ export function SignatureDemo({
     };
     root.addEventListener('click', onClick);
     return () => root.removeEventListener('click', onClick);
-  }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family, design.motif, artDirected, experience]);
+  }, [id, staticExport, embedded, showMusicPlayer, previewEntrance, startMusicOnFirstInteraction, design, artDirected, experience, release]);
 
   return (<>
     {!staticExport&&typeof document!=='undefined'&&styleHref&&<link rel="stylesheet" href={styleHref} precedence="invitation-release"/>}
