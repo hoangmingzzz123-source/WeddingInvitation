@@ -24,9 +24,13 @@ try {
   const v3Golden=JSON.parse(readFileSync('src/data/releases/signature-v3-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v3.css')).digest('hex'),v3Golden.cssSha256,'Existing V3 CSS changed');
   assert.equal(publishedPresentation('signature-v5'),'signature-v5');
+  assert.equal(publishedPresentation('signature-v6'),'signature-v6');
   const v4Golden=JSON.parse(readFileSync('src/data/releases/signature-v4-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4.css')).digest('hex'),v4Golden.cssSha256,'Existing V4 CSS changed');
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4-base.css')).digest('hex'),v4Golden.baseCssSha256,'Existing V4 base CSS changed');
+  const v5Golden=JSON.parse(readFileSync('src/data/releases/signature-v5-golden.json','utf8'));
+  assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v5.css')).digest('hex'),v5Golden.cssSha256,'Existing V5 CSS changed');
+  const v5Failures=[];
   const v4Failures=[];
   const v3Failures=[];
   const v2Failures=[];
@@ -56,6 +60,7 @@ try {
     assert(v4.includes('Gửi lời hồi đáp'),'V4 RSVP unavailable: '+id);
     if(createHash('sha256').update(v4).digest('hex')!==v4Golden.hashes[id])v4Failures.push(id);
     const v5=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{...props,presentationVersion:'signature-v5'})));
+    if(createHash('sha256').update(v5).digest('hex')!==v5Golden.hashes[id])v5Failures.push(id);
     assert(v5.includes('data-presentation-version="signature-v5"')&&v5.includes('mp-v5-kicker-row'),'V5 release missing '+id);
     assert(v5.includes('/test/cover.webp')&&v5.includes('/test/gallery-a.webp')&&v5.includes('Gửi lời hồi đáp'),'V5 customer content lost '+id);
     assert(!/mp-v4-chapter-art|mp-v3-artmark|mp-v2-engraving/.test(v5),'Previous ornaments leaked: '+id);
@@ -65,9 +70,10 @@ try {
   assert.deepEqual(v2Failures,[],'V2 golden SSR changed');
   assert.deepEqual(v3Failures,[],'V3 golden SSR changed');
   assert.deepEqual(v4Failures,[],'V4 golden SSR changed');
+  assert.deepEqual(v5Failures,[],'V5 golden SSR changed');
   for(const [id,marker] of Object.entries({'little-big-day':'doodle-couple.webp','garden-ballad':'garden-couple.webp','velvet-nocturne':'velvet-locket.webp','love-on-a-roll':'mp-v2-feed-window'})){
     const entry=weddingTemplates.find(t=>t.id===id);assert(entry.thumbnail.includes('/images/releases/signature-v2/')&&existsSync('public'+entry.thumbnail),'Missing revised catalogue cover: '+id);
-    const demo=renderToStaticMarkup(createElement(SignatureDemo,{id}));
+    const demo=renderToStaticMarkup(createElement(SignatureDemo,{id,presentationVersion:'signature-v5'}));
     assert(demo.includes(marker),'Missing art/entrance: '+id);
     for(const [,path] of demo.matchAll(/src="(\/images\/releases\/signature-v2\/[^"]+\.webp)"/g))assert(existsSync('public'+path),'Missing art '+path);
     assert(renderSignatureInvitation(id,{...officialFixture},[],'signature-v1').includes('data-presentation-version="signature-v1"'));
@@ -93,5 +99,6 @@ try {
   }
   assert(readFileSync('supabase/migrations/202612010003_signature_v4_default.sql','utf8').includes("alter column presentation_version set default 'signature-v4'"));
   assert(readFileSync('supabase/migrations/202612010004_signature_v5_default.sql','utf8').includes("alter column presentation_version set default 'signature-v5'"));
-  console.log('PASS: 192 V1/V2/V3/V4 golden render fingerprints; 48 V5 refined invitation renders, no vector chapter marks, original customer photos and versioned exports.');
+  assert(readFileSync('supabase/migrations/202612010005_signature_v6_default.sql','utf8').includes("alter column presentation_version set default 'signature-v6'"));
+  console.log('PASS: 240 V1/V2/V3/V4/V5 golden render fingerprints, no vector chapter marks, original customer photos and versioned exports.');
 } finally {await vite.close();}

@@ -133,7 +133,7 @@ try {
     const paper=block?.match(/--sig-paper:\s*(#[a-f0-9]{6})/i)?.[1],ink=block?.match(/--sig-ink:\s*(#[a-f0-9]{6})/i)?.[1];
     assert(paper&&ink&&contrast(paper,ink)>=4.5, 'Insufficient customized RSVP contrast: '+theme);
   }
-  console.log('PASS: four original covers/gates, demo-only guest guide, recommendation and 48 template palettes plus three custom themes.');
+  console.log('PASS: four original covers/gates, demo-only guest guide, recommendation and 56 template palettes plus three custom themes.');
   console.log(`Passed ${internal.length} templates in demo, studio and static-export modes; ${styles.size} entrance styles.`);
 } finally {
   await vite.close();

@@ -15,6 +15,8 @@ const artPlans: Record<DesignLayout, readonly ArtChapter[]> = {
   'wax-letter':['story'], 'popup-theatre':['story'], 'velvet-locket':['story','end'],
   collage:['wish-title'], polaroid:['end'], vinyl:['wish-title'], 'memory-journal':['story'], 'doodle-card':['story','wish-title','end'],
   postcard:['venue'], passport:['venue'], ticket:['venue'], sunset:['story'],
+  'vellum-pearl':[], 'embossed-atelier':['end'], 'vietnamese-silk-brocade':['signature-events-title'], 'our-place':['venue'],
+  'moonlit-chrome':[], 'pressed-flower-diary':['story'], 'love-in-six-scenes':[], 'the-love-trail':['venue'],
 };
 export const hasRefinedChapterArt=(layout:DesignLayout, chapter:string):boolean =>
   artPlans[layout].includes(chapter as ArtChapter);

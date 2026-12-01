@@ -8,7 +8,7 @@ const vite=await createServer({server:{middlewareMode:true},appType:'custom',opt
 try{
  const {INVITATION_ART}=await vite.ssrLoadModule('/src/data/invitationArtDirection.ts');
  const {templateDesigns}=await vite.ssrLoadModule('/src/data/templateDesigns.ts');
- const designs=Object.entries(templateDesigns),artKeys=Object.keys(INVITATION_ART);
+ const designs=Object.entries(templateDesigns).filter(([,design])=>Object.hasOwn(INVITATION_ART,design.layout)),artKeys=Object.keys(INVITATION_ART);
  assert.equal(designs.length,48);assert.equal(artKeys.length,48);
  const identities=new Set(),penPaths=new Set(),renders=new Set(),motions=new Set(),materials=new Set(),tiles=[];
  const W=180,H=148,COLS=8;

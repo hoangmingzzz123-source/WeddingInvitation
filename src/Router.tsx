@@ -191,11 +191,13 @@ export function Router() {
     );
   }, [currentRoute]);
 
-  const isQuickView=window.parent!==window && new URLSearchParams(window.location.search).get('quick')==='1';
+  const quickParams=new URLSearchParams(window.location.search);
+  const isQuickView=window.parent!==window && quickParams.get('quick')==='1';
+  const showEntrance=isQuickView&&quickParams.get('mode')!=='content';
   const demoRoutes = Object.fromEntries(
     weddingTemplates
       .filter((template) => Boolean(template.route))
-      .map((template) => [template.route!, <SignatureDemo key={template.id} id={template.id} embedded={isQuickView} startMusicOnFirstInteraction={isQuickView} />]),
+      .map((template) => [template.route!, <SignatureDemo key={template.id} id={template.id} embedded={isQuickView} previewEntrance={showEntrance} />]),
   ) as Record<string, ReactNode>;
 
   const routes: Record<string, ReactNode> = {

@@ -1,11 +1,13 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
 import { showRefinedCoverMark } from './RefinedChapters';
-import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, hasRasterPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, EXPERIENCE_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
+import { getSignatureV6Concept } from '../../data/signatureExperience';
+import { SignatureExperienceCover, type ExperienceStop } from './SignatureExperienceCover';
 import type { TemplateDesign } from '../../data/templateDesigns';
 
 interface CollectionCoverProps {
@@ -25,15 +27,20 @@ interface CollectionCoverProps {
   optimizeImages?: boolean;
   official?: boolean;
   illustratedDemo?: boolean;
+  stops?: readonly ExperienceStop[];
 }
 
 const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard', 'cover-issue', 'memory-journal', 'doodle-card', 'velvet-locket']);
 
 export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
-  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false, illustratedDemo = false,
+  greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false, illustratedDemo = false, stops,
 }: CollectionCoverProps) {
   const release=useInvitationPresentation();
+  if (release===EXPERIENCE_PRESENTATION&&getSignatureV6Concept(design.layout)) return <SignatureExperienceCover
+    design={design} names={names} label={label} dateLabel={dateLabel} date={date} location={location} hero={hero}
+    secondary={secondary} heroPosition={heroPosition} greeting={greeting} firstSectionTarget={firstSectionTarget}
+    showRsvp={showRsvp} disclaimer={disclaimer} optimizeImages={optimizeImages} stops={stops}/>;
   const revised=hasIllustratedPresentation(release);
   const artDirected=release===ART_DIRECTED_PRESENTATION;
   const rasterDirected=hasRasterPresentation(release);
@@ -75,7 +82,7 @@ export function CollectionCover({
           {design.layout === 'celestial' && <div className="collection-cover__constellation" aria-hidden="true"><i /><i /><i /><i /></div>}
         </div>
         <div className="collection-cover__copy">
-          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{rasterDirected&&!hasDrawnCouple(design.layout)&&design.layout!=='lace'&&(release!==LATEST_PRESENTATION||showRefinedCoverMark(design))&&<RasterArtwork layout={design.layout} className="mp-v4-cover-mark" eager/>}{label}</p>
+          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{rasterDirected&&!hasDrawnCouple(design.layout)&&design.layout!=='lace'&&(!hasRefinedPresentation(release)||showRefinedCoverMark(design))&&<RasterArtwork layout={design.layout} className="mp-v4-cover-mark" eager/>}{label}</p>
           {design.layout==='newsprint'&&<span className="mp-gazette-breaking" aria-hidden="true">EXTRA! · TIN VUI</span>}
           {['monogram','seal','crest','classic','lacquer'].includes(design.layout) && <div className="collection-cover__monogram" aria-hidden="true">{initials}</div>}
           <h1 tabIndex={-1}><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>

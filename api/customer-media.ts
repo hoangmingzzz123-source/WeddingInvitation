@@ -2,10 +2,11 @@ import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto
 import { unzipSync } from 'fflate';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, ORIGINALS, MediaError, db, photosFor, requireAdmin, selectedPhotos, signAsset, supabase, supabaseUrl, type PhotoRef } from '../server/customerMedia.js';
 import { checkDrive, syncDrive, cleanupUploads, deleteDriveCustomer } from '../server/driveSync.js';
-import { isSupportedWeddingMusicUrl, weddingMusicTracks } from '../src/data/weddingMusic.js';
+import { isSupportedWeddingMusicUrl, allWeddingMusicTracks } from '../src/data/weddingMusic.js';
 import { normalizeMarketingSource } from '../src/utils/marketingSource.js';
 import { findInvitationGuest, guestRsvpId } from '../server/invitationGuests.js';
-import { publishedPresentation } from '../src/data/presentationVersions.js';
+import { getSignatureV6Concept } from '../src/data/signatureExperience.js';
+import { EXPERIENCE_PRESENTATION, publishedPresentation } from '../src/data/presentationVersions.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
 
 const MiB = 1024 * 1024;
@@ -775,7 +776,7 @@ function publicStudio(value: unknown) {
   const config = value as Record<string, unknown>;
   const musicUrl = config.packageTier === '109k' ? ''
     : config.musicTrack === 'custom' ? safeMusicUrl(config.customMusicUrl)
-      : safeMusicUrl(weddingMusicTracks.find((track) => track.id === config.musicTrack)?.url);
+      : safeMusicUrl(allWeddingMusicTracks.find((track) => track.id === config.musicTrack)?.url);
   const videoLink = safeVideoUrl(config.videoLink);
   const qrAccounts = sanitizeWeddingQrAccounts(config.qrAccounts);
   return {
@@ -803,7 +804,7 @@ function safeVideoUrl(value: unknown) {
 
 function safeMusicUrl(value: unknown) {
   if (typeof value !== 'string' || value.length > 2048) return '';
-  if (['/audio/Le_duong.mp3', '/audio/goi_con_tim_lam_qua.mp3'].includes(value)) return value;
+  if (allWeddingMusicTracks.some(track=>track.url===value)) return value;
   try {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.username || url.password) return '';
@@ -1044,8 +1045,8 @@ async function publishInvitation(body: Record<string, unknown>) {
   const [customerRow] = await db<Array<{ id: string; status: string; bride_name: string; groom_name: string }>>(
     `customers?id=eq.${customerId}&select=id,status,bride_name,groom_name&limit=1`,
   );
-  const [demo] = await db<Array<{ id: string; customer_id: string; payload: Record<string,unknown> }>>(
-    `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=id,customer_id,payload&limit=1`,
+  const [demo] = await db<Array<{ id: string; customer_id: string; template_id: string; payload: Record<string,unknown> }>>(
+    `invitation_demos?id=eq.${demoId}&customer_id=eq.${customerId}&select=id,customer_id,template_id,payload&limit=1`,
   );
   if (!customerRow || !demo) throw new MediaError(404, 'Không tìm thấy hồ sơ hoặc demo đã chọn.');
   if (!['confirmed', 'completed'].includes(customerRow.status)) {
@@ -1070,11 +1071,13 @@ async function publishInvitation(body: Record<string, unknown>) {
     `published_invitations?slug=eq.${encodeURIComponent(baseSlug)}&select=demo_id&limit=1`,
   );
   const slug = collision ? `${baseSlug}-${customerId.slice(0, 6)}` : baseSlug;
+  const requiresV6=Boolean(getSignatureV6Concept(demo.template_id));
   try {
-    await db('published_invitations', { slug, customer_id: customerId, demo_id: demoId });
+    await db('published_invitations', { slug, customer_id: customerId, demo_id: demoId, ...(requiresV6?{presentation_version:EXPERIENCE_PRESENTATION}:{}) });
   } catch {
     const [raced] = await existing();
     if (raced) return json({ slug: raced.slug, expiresAt: raced.expires_at, presentationVersion: publishedPresentation(raced.presentation_version), versionPinned: typeof raced.presentation_version === 'string' });
+    if(requiresV6) throw new MediaError(409,'Chưa thể khóa phiên bản V6 cho link mới. Kiểm tra migration khóa phiên bản và tên link.');
     throw new MediaError(409, 'Tên link này vừa được sử dụng. Hãy thử tạo lại.');
   }
   const [created] = await existing();

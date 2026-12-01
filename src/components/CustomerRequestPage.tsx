@@ -1,3 +1,4 @@
+import { trackEvent } from '../utils/analytics';
 import { marketingSource } from '../utils/marketingSource';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
@@ -116,6 +117,7 @@ export function CustomerRequestPage() {
         completed = await mediaRequest<UploadReceipt>('complete', current.identity);
       }
       setReceipt(completed);
+      trackEvent('wedding_request_complete',{source:'customer_request'});
       const trackingUrl = new URL('/tra-cuu',window.location.origin);
       trackingUrl.hash = new URLSearchParams({id:current.identity.idempotencyKey,token:current.identity.submissionToken}).toString();
       setTrackingLink(trackingUrl.href);

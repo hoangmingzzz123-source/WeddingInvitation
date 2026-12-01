@@ -6,7 +6,7 @@ import { buildVietQrUrl, isValidWeddingQrAccount, type WeddingQrAccount } from '
 import { currentInvitationSide } from '../../utils/invitationSide';
 import { uniqueAlbumPhotos, distinctWishes, type AlbumPhoto } from '../../utils/invitationMedia';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasIllustratedPresentation, hasRefinedPresentation, EXPERIENCE_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptChapterArt } from './InvitationIllustrations';
 import { RefinedChapterKicker } from './RefinedChapters';
 import type { TemplateDesign } from '../../data/templateDesigns';
@@ -17,7 +17,7 @@ export function SectionIntro({ id, kicker, title, subtitle, design }: {
 }) {
   const release=useInvitationPresentation();
   const revised=hasIllustratedPresentation(release);
-  if(release===LATEST_PRESENTATION) return <header className="experience-heading mp-v5-section-heading" data-heading-chapter={id}>
+  if(hasRefinedPresentation(release)) return <header className="experience-heading mp-v5-section-heading" data-heading-chapter={id}>
     <RefinedChapterKicker chapter={id} label={kicker} design={design} section/>
     <h2 id={id}>{id==='signature-rsvp-title'?'Bạn có thể đến chung vui không?':title}</h2>
     {subtitle && <p className="experience-heading__subtitle">{subtitle}</p>}
@@ -210,6 +210,7 @@ export function InvitationRsvp({ couple, design, deadline, guestName, premium, d
   existingSubmitted:boolean;editable?:boolean;hasGuestbook?:boolean;onSubmit?: (p:SignatureRsvpPayload)=>void|Promise<void>;staticExport:boolean;
 }) {
   const [attending,setAttending]=useState<'yes'|'no'>('yes'),[count,setCount]=useState(1);
+  const experience=useInvitationPresentation()===EXPERIENCE_PRESENTATION;
   const [submitted,setSubmitted]=useState(existingSubmitted),[busy,setBusy]=useState(false),[error,setError]=useState('');
   useEffect(()=>setSubmitted(existingSubmitted),[existingSubmitted]);
   const submit=async(event:FormEvent<HTMLFormElement>)=>{
@@ -231,7 +232,7 @@ export function InvitationRsvp({ couple, design, deadline, guestName, premium, d
     <div className="experience-rsvp__intro">
       <SectionIntro id="signature-rsvp-title" kicker="R.S.V.P. / 07" title="Hẹn gặp bạn trong ngày vui" subtitle={deadline ? `Vui lòng hồi đáp trước ngày ${deadline} để ${couple} chuẩn bị thật chu đáo.` : `Vui lòng hồi đáp để ${couple} chuẩn bị thật chu đáo.`} design={design}/>
     </div>
-    {submitted?<div className="signature-rsvp__success experience-rsvp__success" role="status"><span className="experience-rsvp__check"><Check/></span><div className="experience-celebration" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div><h3>Cảm ơn bạn!</h3><p>{onSubmit?'Đã nhận lời hồi đáp của bạn.':'Đã ghi nhận hồi đáp trong bản demo này.'} {attending==='yes'?'Rất mong được gặp bạn!':'Cảm ơn bạn đã gửi lời chúc tới hai chúng mình.'}</p>{editable && <button type="button" className="experience-button experience-button--outline" onClick={()=>setSubmitted(false)}>Cập nhật hồi đáp</button>}</div>:
+    {submitted?<div className="signature-rsvp__success experience-rsvp__success" role="status"><span className="experience-rsvp__check"><Check/></span><div className="experience-celebration" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{'--i':i} as React.CSSProperties}/>)}</div><h3>Cảm ơn bạn!</h3><p>{onSubmit?'Đã nhận lời hồi đáp của bạn.':'Đã ghi nhận hồi đáp trong bản demo này.'} {attending==='yes'?'Rất mong được gặp bạn!':'Cảm ơn bạn đã gửi lời chúc tới hai chúng mình.'}</p>{editable && <button type="button" className="experience-button experience-button--outline" onClick={()=>setSubmitted(false)}>Cập nhật hồi đáp</button>}{experience&&hasGuestbook&&<a className="experience-button experience-button--outline" href="#loi-chuc">Gửi lời chúc</a>}</div>:
       <form className="experience-rsvp__form" onSubmit={submit}>
         <div className="experience-rsvp__fields">
           <label className="experience-rsvp__name">Họ và tên <span aria-hidden="true">*</span><div className="experience-input-icon"><UserRound/><input name="name" required maxLength={80} autoComplete="name" defaultValue={guestName} readOnly={Boolean(guestName)} placeholder="Nhập tên của bạn"/></div></label>

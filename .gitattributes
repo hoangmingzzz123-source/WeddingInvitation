@@ -158,3 +158,6 @@ public/fonts/*.woff2 -filter -diff -merge -text
 
 # Intro video must be available in a normal Vercel checkout.
 src/asset/WeddingInvitationMP_Intro.mp4 -filter -diff -merge -text
+
+# V6 source illustrations (optimized locally at build time).
+src/asset/signature-v6/*.png -filter -diff -merge -text

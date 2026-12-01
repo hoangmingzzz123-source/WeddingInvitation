@@ -51,6 +51,7 @@ const CHAPTER_GROUPS: readonly RevealGroup[] = [
 
 export function startInvitationMotion(root: HTMLElement): () => void {
   if (typeof IntersectionObserver === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  const experience = root.dataset?.presentationVersion === 'signature-v6';
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   root.setAttribute('data-mp-choreography', 'true');
   const registered = new Map<HTMLElement, { role: RevealRole; delay: number }>();
@@ -103,6 +104,7 @@ export function startInvitationMotion(root: HTMLElement): () => void {
         const targets = chapter.querySelectorAll<HTMLElement>(selector);
         targets.forEach((element, index) => {
           if (played.has(element) || registered.has(element)) return;
+          if (experience && !element.matches('.mp-v5-kicker-row') && element.closest('.mp-v5-kicker-row')) return;
           registered.set(element, { role, delay: Math.min(280, start + Math.min(index, 3) * step) });
           // Opening a gate mounts the visible cover immediately. Start these
           // frames before paint to avoid a flash of the finished title.

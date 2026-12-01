@@ -19,3 +19,8 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Generated and validated by npm run prepare:signature
+/public/invitation-styles/
+/public/images/releases/signature-v6/
+/public/audio/signature-v6/

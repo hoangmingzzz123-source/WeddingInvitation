@@ -1,3 +1,4 @@
+import { trackEvent } from '../utils/analytics';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
 import {
@@ -996,6 +997,7 @@ export function InvitationCreatorPage() {
       try{const converted=new Map<string,string>();for(const src of legacy){const [header,encoded]=src.split(',',2);const type=header.match(/^data:(image\/(?:jpeg|png|webp));base64$/i)?.[1];if(!type)throw new Error('Ảnh cũ không hợp lệ.');const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const file=new File([bytes],`legacy-${converted.size}.${type.split('/')[1]}`,{type});converted.set(src,await uploadStudioImage(file));}shared={...draft,cover:converted.get(draft.cover)||draft.cover,albumPhotos:draft.albumPhotos.map(p=>converted.get(p)||p)};setDraft(shared);}catch(e){setImageUploadStatus(e instanceof Error?e.message:'Chưa chuyển được ảnh.');setCurrentStep(4);return;}finally{setIsUploadingImages(false);}
     }
     saveDraft(shared);
+    trackEvent('invitation_demo_created',{template_id:shared.templateId,template_tier:shared.packageTier});
     navigateTo(`/tao-thiep/preview?manage=1#data=${encodeURIComponent(encodePublicDraft(shared))}`);
   };
 

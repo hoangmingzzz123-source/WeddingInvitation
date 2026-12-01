@@ -1,0 +1,289 @@
+/* Appended to the V6-only release stylesheet. Pinned V1–V5 layouts remain unchanged. */
+.collection-design[data-presentation-version="signature-v6"] {
+  --mp-v6-duration:780ms;
+  --mp-v6-ease:cubic-bezier(.2,.72,.22,1);
+  --mp-v6-hairline:color-mix(in srgb,var(--sig-ink) 20%,transparent);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-art {object-fit:contain;max-inline-size:100%;block-size:auto}
+.collection-design[data-presentation-version="signature-v6"] .mp-v5-kicker-row .mp-v6-art {inline-size:2.35rem;block-size:2.35rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v5-footer-art {inline-size:2.45rem;block-size:2.45rem}
+
+/* A one-shot opening object, separate from readable invitation content. */
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate {
+  min-height:clamp(29rem,90svh,54rem);padding:clamp(1rem,4vw,3.5rem) max(1rem,4%);
+  background:radial-gradient(ellipse at 50% 25%,var(--gate-surface) 20%,var(--gate-support) 155%);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-wash {
+  position:absolute;inset:0;z-index:-1;opacity:.45;pointer-events:none;
+  background:radial-gradient(ellipse at 18% 12%,color-mix(in srgb,var(--gate-accent) 40%,transparent),transparent 55%);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-scene {
+  width:min(100%,54rem);min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);
+  gap:clamp(1rem,5vw,4rem);align-items:center;padding:clamp(1rem,4vw,3rem);
+  border:1px solid var(--mp-v6-hairline);background:var(--gate-surface);box-shadow:0 24px 60px #1915212b;
+  border-radius:var(--mp-v3-frame-radius,.8rem);position:relative;isolation:isolate;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-visual {
+  display:grid;place-items:center;position:relative;isolation:isolate;perspective:900px;
+  min-inline-size:0;min-block-size:clamp(8rem,29vw,18rem);overflow:hidden;border-radius:.25rem;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-object {
+  position:relative;width:min(100%,18rem);min-width:0;display:grid;place-items:center;
+  transform-style:preserve-3d;transform-origin:center;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-art {
+  width:clamp(7.5rem,22vw,15.5rem);height:clamp(7rem,21vw,14rem);
+  object-fit:contain;display:block;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-copy {
+  display:grid;gap:.55rem;justify-items:start;min-width:0;color:var(--gate-ink);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-copy .invitation-gate__names {
+  font-size:clamp(1.8rem,5vw,3.65rem)!important;text-wrap:balance;line-height:1.07!important;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-copy .invitation-gate__names i {color:var(--gate-ink)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-actions {display:flex;align-items:center;gap:.35rem .85rem;flex-wrap:wrap}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate .invitation-gate__open,
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate .invitation-gate__skip {font-size:.82rem!important;min-height:2.75rem;overflow-wrap:anywhere;text-align:center}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-layer {position:absolute;inset:0;z-index:1;pointer-events:none}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] {
+  animation:mp-v6-opening-out var(--mp-v6-duration) var(--mp-v6-ease) both;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-gate-object {
+  animation:var(--mp-v6-object-motion,mp-v6-stamp) var(--mp-v6-duration) var(--mp-v6-ease) both;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-gate-copy .invitation-gate__names span {
+  animation:mp-v6-title-entrance calc(var(--mp-v6-duration) * .66) var(--mp-v6-ease) both;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-gate-copy .invitation-gate__names span:last-child {animation-delay:85ms}
+
+/* Existing signature templates: twelve different cues, not one reused fade. */
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="house-lights"] {--mp-v6-object-motion:mp-v6-spotlight}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="house-lights"] .mp-v6-gate-visual {background:#101817}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="house-lights"] .mp-v6-gate-layer--a {background:radial-gradient(ellipse at 50% 0%,#e9bd7c55,transparent 68%);z-index:-1}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="house-lights"][data-opening="opening"] .mp-v6-gate-layer--a {animation:mp-v6-dim var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="film-pass"] {--mp-v6-object-motion:mp-v6-film-pass}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate:is([data-signature-effect="film-pass"],[data-signature-effect="scene-cut"]) .mp-v6-gate-visual {border-block:.45rem solid var(--gate-ink);background:var(--gate-support)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="magazine-turn"] {--mp-v6-object-motion:mp-v6-turn}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="magazine-turn"] .mp-v6-gate-object {transform-origin:left center;border-inline-start:3px solid var(--gate-accent)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="wax-release"] {--mp-v6-object-motion:mp-v6-letter-lift}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="wax-release"] .mp-v6-gate-layer--a {background:linear-gradient(150deg,transparent 49%,var(--gate-support) 50%)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="wax-release"][data-opening="opening"] .mp-v6-gate-layer--a {animation:mp-v6-flap var(--mp-v6-duration) ease both;transform-origin:top}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="sticker-stack"] {--mp-v6-object-motion:mp-v6-stack}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-stack-photo {
+  position:absolute;width:clamp(3rem,10vw,6rem);height:clamp(3.65rem,12vw,7.2rem);
+  object-fit:cover;border:4px solid #fffaf2;border-bottom-width:12px;box-shadow:0 6px 15px #2b1b1f33;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-stack-photo--a {bottom:0;left:0;rotate:-8deg}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-stack-photo--b {top:0;right:0;rotate:8deg}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-stack-photo--a {animation:mp-v6-stack-a var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-stack-photo--b {animation:mp-v6-stack-b var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="locket-hinge"] {--mp-v6-object-motion:mp-v6-hinge}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-locket-picture {
+  position:absolute;inset:20% 23% 16%;inline-size:54%;block-size:64%;object-fit:cover;border-radius:50%;
+  border:3px double var(--gate-accent);opacity:0;transform:scale(.72);transition:opacity .36s .20s,transform .5s .15s;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-locket-picture {opacity:1;transform:none}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="petal-bloom"] {--mp-v6-object-motion:mp-v6-bloom}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="petal-bloom"] .mp-v6-gate-visual {border-radius:50% 50% .5rem .5rem;background:color-mix(in srgb,var(--gate-support) 72%,var(--gate-surface))}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="paper-feed"] {--mp-v6-object-motion:mp-v6-feed}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="paper-feed"] .mp-v6-gate-visual>.mp-receipt-printer {z-index:2;align-self:end;justify-self:center;position:relative;margin:0 0 -.5rem;transform:scale(.9)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="paper-feed"] .mp-v6-gate-object {align-self:start;background:var(--gate-surface);border:1px dashed var(--gate-accent)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="record-cue"] {--mp-v6-object-motion:mp-v6-record}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-record-needle {position:absolute;top:11%;right:12%;height:43%;width:.28rem;background:var(--gate-ink);border-radius:1rem;transform:rotate(-36deg);transform-origin:top}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-record-needle {animation:mp-v6-needle .38s ease both}
+.collection-design[data-presentation-version="signature-v6"][data-signature-effect="record-cue"] .collection-cover__record {animation-play-state:paused}
+.collection-design[data-presentation-version="signature-v6"][data-signature-effect="record-cue"]:has(.invitation-music[data-playing="true"]) .collection-cover__record {animation-play-state:running}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="constellation"] {--mp-v6-object-motion:mp-v6-orbit}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-star-line {position:absolute;inset:auto 12% 12%;display:flex;align-items:center;justify-content:space-between;height:1px;background:var(--gate-accent);transform:rotate(-17deg) scaleX(.1);opacity:.25}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-star-line i {width:.4rem;height:.4rem;border-radius:50%;background:var(--gate-ink)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-star-line {animation:mp-v6-stars var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="newspaper-fold"] {--mp-v6-object-motion:mp-v6-news-fold}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="newspaper-fold"] .mp-v6-gate-visual {border-block:4px double var(--gate-ink);background:repeating-linear-gradient(0deg,transparent 0 9px,var(--mp-v6-hairline) 10px 11px)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="pop-up-stage"] {--mp-v6-object-motion:mp-v6-popup}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="pop-up-stage"] .mp-v6-gate-object {transform-origin:center bottom;border-bottom:3px solid var(--gate-accent)}
+
+/* Eight new concepts. Most use compositor transforms; only the reveal mask
+   is clipped. Art is a single generated image, not a video or canvas loop. */
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="vellum-slide"] {--mp-v6-object-motion:mp-v6-vellum}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="vellum-slide"] .mp-v6-gate-layer--a {inset:12% 3% 7%;background:color-mix(in srgb,var(--gate-surface) 65%,transparent);border:1px solid var(--gate-accent);transform:rotate(-8deg)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="vellum-slide"][data-opening="opening"] .mp-v6-gate-layer--a {animation:mp-v6-vellum-layer var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="cotton-press"] {--mp-v6-object-motion:mp-v6-press}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="cotton-press"] .mp-v6-gate-scene {border:4px double var(--gate-accent);box-shadow:inset 2px 3px 7px #59462215,0 22px 48px #58402618}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="brocade-part"] {--mp-v6-object-motion:mp-v6-brocade}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="brocade-part"] .mp-v6-gate-layer {inset:0 50% 0 0;background:repeating-linear-gradient(82deg,var(--gate-support) 0 12px,var(--gate-surface) 14px 27px);border:4px double var(--gate-accent);z-index:-1}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="brocade-part"] .mp-v6-gate-layer--b {inset:0 0 0 50%}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="brocade-part"][data-opening="opening"] .mp-v6-gate-layer--a {animation:mp-v6-part-left var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="brocade-part"][data-opening="opening"] .mp-v6-gate-layer--b {animation:mp-v6-part-right var(--mp-v6-duration) ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="watercolor-wash"] {--mp-v6-object-motion:mp-v6-wash}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="watercolor-wash"] .mp-v6-gate-visual {background:radial-gradient(circle,var(--gate-support) 0,transparent 70%)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="chrome-sweep"] {--mp-v6-object-motion:mp-v6-chrome}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="chrome-sweep"] .mp-v6-gate-layer--a {inset:-25% 25%;background:linear-gradient(90deg,transparent,#e9f8ff55,transparent);transform:translateX(-160%) rotate(20deg)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="chrome-sweep"][data-opening="opening"] .mp-v6-gate-layer--a {animation:mp-v6-light-sweep var(--mp-v6-duration) ease-in-out both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="pressed-page"] {--mp-v6-object-motion:mp-v6-pressed-page}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="pressed-page"] .mp-v6-gate-object {transform-origin:12% center;filter:drop-shadow(3px 6px 8px #43394c33)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="scene-cut"] {--mp-v6-object-motion:mp-v6-scene-cut}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-signature-effect="trail-draw"] {--mp-v6-object-motion:mp-v6-trail}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter {display:flex;gap:.4rem;justify-content:center;position:absolute;inset:auto 10% 9%;pointer-events:none}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter i {height:.18rem;flex:1;background:var(--gate-ink);opacity:.25;transform-origin:left}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-gate[data-opening="opening"] .mp-v6-effect-meter i {animation:mp-v6-meter .42s ease both}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter i:nth-child(2) {animation-delay:45ms!important}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter i:nth-child(3) {animation-delay:90ms!important}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter i:nth-child(4) {animation-delay:135ms!important}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter i:nth-child(5) {animation-delay:180ms!important}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-effect-meter i:nth-child(6) {animation-delay:225ms!important}
+
+@keyframes mp-v6-opening-out {0%,70%{opacity:1}to{opacity:.12}}
+@keyframes mp-v6-title-entrance {from{opacity:.46;translate:0 .45rem}to{opacity:1;translate:none}}
+@keyframes mp-v6-stamp {30%{scale:1.05}65%{scale:.99}to{scale:1}}
+@keyframes mp-v6-spotlight {28%{filter:brightness(.6);scale:.98}64%{filter:brightness(1.18);scale:1.05}to{filter:brightness(1);scale:1}}
+@keyframes mp-v6-dim {40%{opacity:0}to{opacity:1}}
+@keyframes mp-v6-film-pass {0%{translate:0 0}48%{translate:-100% 0;opacity:0}49%{translate:100% 0}to{translate:none;opacity:1}}
+@keyframes mp-v6-turn {45%{transform:rotateY(-68deg);opacity:.8}to{transform:rotateY(-14deg);opacity:1}}
+@keyframes mp-v6-letter-lift {25%{translate:0 .35rem}to{translate:0 -18%;scale:1.07}}
+@keyframes mp-v6-flap {to{transform:rotateX(77deg);opacity:.1}}
+@keyframes mp-v6-stack {35%{transform:rotate(-5deg) scale(.95)}to{transform:rotate(3deg) scale(1.05)}}
+@keyframes mp-v6-stack-a {to{transform:translate(-15%,-12%) rotate(-12deg)}}
+@keyframes mp-v6-stack-b {to{transform:translate(14%,12%) rotate(12deg)}}
+@keyframes mp-v6-hinge {36%{transform:rotateY(-51deg)}to{transform:rotateY(0) scale(1.06)}}
+@keyframes mp-v6-bloom {25%{scale:.9;rotate:-3deg}to{scale:1.1;rotate:3deg}}
+@keyframes mp-v6-feed {from{clip-path:inset(0 0 78%);translate:0 -15%}to{clip-path:inset(0);translate:0 4%}}
+@keyframes mp-v6-record {to{rotate:29deg;scale:1.05}}
+@keyframes mp-v6-needle {to{transform:rotate(-17deg)}}
+@keyframes mp-v6-orbit {45%{transform:rotate(-9deg) translateX(7%)}to{transform:rotate(6deg) translateX(-3%)}}
+@keyframes mp-v6-stars {to{transform:rotate(-17deg) scaleX(1);opacity:1}}
+@keyframes mp-v6-news-fold {36%{transform:scaleX(.65) skewY(2deg)}to{transform:scale(1.08)}}
+@keyframes mp-v6-popup {24%{transform:rotateX(46deg) scale(.89)}to{transform:rotateX(-8deg) scale(1.05)}}
+@keyframes mp-v6-vellum {28%{translate:-6% 0;scale:.97}to{translate:12% -6%;scale:1.06}}
+@keyframes mp-v6-vellum-layer {to{transform:translate(125%,-25%) rotate(9deg);opacity:0}}
+@keyframes mp-v6-press {38%{scale:.9;filter:brightness(.92)}68%{scale:1.045}to{scale:1.02;filter:brightness(1)}}
+@keyframes mp-v6-brocade {from{clip-path:inset(0 45%)}to{clip-path:inset(0);scale:1.05}}
+@keyframes mp-v6-part-left {to{translate:-107% 0}}
+@keyframes mp-v6-part-right {to{translate:107% 0}}
+@keyframes mp-v6-wash {0%{clip-path:ellipse(15% 22% at 38% 56%);opacity:.75}to{clip-path:ellipse(80% 78% at 50% 50%);opacity:1}}
+@keyframes mp-v6-chrome {45%{scale:1.07;filter:brightness(1.23)}to{scale:1.025}}
+@keyframes mp-v6-light-sweep {to{transform:translateX(160%) rotate(20deg)}}
+@keyframes mp-v6-pressed-page {45%{transform:rotateY(-60deg) rotate(-1deg)}to{transform:rotateY(-6deg) rotate(2deg)}}
+@keyframes mp-v6-scene-cut {0%,28%{clip-path:inset(42% 0 38%)}40%,67%{clip-path:inset(12% 0 16%);translate:0 -.35rem}to{clip-path:inset(0);translate:none}}
+@keyframes mp-v6-trail {from{clip-path:inset(0 70% 0 0);translate:-3% 0}to{clip-path:inset(0);translate:none}}
+@keyframes mp-v6-meter {from{scale:.2 1;opacity:.2}to{scale:1 1;opacity:1}}
+
+/* New covers intentionally use distinct silhouettes and reading order. */
+.collection-design[data-presentation-version="signature-v6"] section.mp-v6-cover {
+  min-height:clamp(31rem,78svh,51rem)!important;padding:clamp(1.4rem,4.5vw,4.5rem) max(clamp(1rem,4vw,3.2rem),calc((100% - 76rem)/2))!important;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-layout {
+  width:min(100%,74rem);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"copy art";align-items:center;gap:clamp(1.1rem,5cqi,4.8rem);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-copy {grid-area:copy;gap:clamp(.65rem,1.7cqi,1.25rem);min-width:0}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-copy h1 {text-wrap:balance;overflow-wrap:anywhere;max-width:100%;font-size:clamp(2.2rem,7cqi,5.9rem)!important}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-art {grid-area:art;position:relative;min-width:0;isolation:isolate}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-edition,.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-meta {
+  display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;width:100%;
+  color:var(--cover-ink);line-height:1.4;font-size:.78rem!important;overflow-wrap:anywhere;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-edition {border-block-start:1px solid var(--mp-v6-hairline);padding-block-start:.55rem;letter-spacing:.12em;text-transform:uppercase;justify-content:space-between}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-meta time {font-weight:700;font-variant-numeric:tabular-nums}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-photo {--photo-ratio:4/5;--photo-radius:.35rem;isolation:isolate}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-illustration {
+  position:absolute;z-index:2;inset:auto auto -.8rem -1.2rem;width:clamp(4rem,15cqi,10.5rem);height:auto;pointer-events:none;filter:drop-shadow(0 6px 12px #221d2426);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-art-caption {
+  position:absolute;z-index:3;inset:auto .55rem .55rem auto;max-width:75%;padding:.3rem .55rem;background:var(--sig-paper);color:var(--sig-ink);font-size:.7rem;letter-spacing:.02em;
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="vellum-pearl"] .mp-v6-cover-layout {grid-template-areas:"art copy";grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="vellum-pearl"] .mp-v6-cover-art {padding:.85rem;border:1px solid var(--sig-accent);background:color-mix(in srgb,var(--sig-paper) 80%,var(--collection-support))}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="vellum-pearl"] .mp-v6-cover-photo {--photo-radius:40% 40% .4rem .4rem/22% 22% .4rem .4rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="embossed-atelier"] .mp-v6-cover-layout {border:4px double var(--sig-accent);padding:clamp(.85rem,3cqi,2.2rem);grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="embossed-atelier"] h1 {text-shadow:0 1px var(--sig-paper),1px 2px color-mix(in srgb,var(--sig-ink) 26%,transparent)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="embossed-atelier"] .mp-v6-cover-photo {--photo-ratio:1;--photo-radius:50%;border:1px solid var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="vietnamese-silk-brocade"] .mp-v6-cover-layout {border-block:5px double var(--sig-accent);padding-block:1.2rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="vietnamese-silk-brocade"] .mp-v6-cover-photo {--photo-radius:.2rem;border:6px double var(--sig-accent)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="vietnamese-silk-brocade"] .mp-v6-cover-illustration {inset:-.75rem -1rem auto auto;rotate:4deg}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="our-place"] .mp-v6-cover-layout {grid-template-areas:"art copy";grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="our-place"] .mp-v6-cover-art {padding:.75rem .75rem 2.4rem;background:var(--sig-paper);border:1px solid var(--sig-line);box-shadow:0 12px 28px #34473725}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="our-place"] .mp-v6-cover-photo {--photo-ratio:5/4}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="our-place"] .mp-v6-cover-illustration {inset:auto auto .3rem .32rem;width:clamp(4rem,18cqi,13rem)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="moonlit-chrome"] .mp-v6-cover-layout {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="moonlit-chrome"] .mp-v6-cover-art {padding:.65rem;background:linear-gradient(132deg,#adbbd6,#303f61 38%,#9eadd1 62%,#1e2b47);border-radius:1.6rem .25rem 1.6rem .25rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="moonlit-chrome"] .mp-v6-cover-photo {--photo-ratio:1;--photo-radius:1rem .15rem 1rem .15rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="pressed-flower-diary"] .mp-v6-cover-layout {background:linear-gradient(90deg,var(--sig-paper) 49%,var(--collection-support) 50.2%,var(--sig-paper) 51%);border:1px solid var(--sig-accent);padding:clamp(.8rem,3.5cqi,2.4rem);border-radius:.15rem 1.3rem 1.3rem .15rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="pressed-flower-diary"] .mp-v6-cover-photo {--photo-ratio:1;outline:.35rem solid var(--sig-paper);transform:rotate(-2deg)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-diary-photo {position:absolute;z-index:3;right:-.5rem;bottom:-.5rem;width:31%;height:auto;aspect-ratio:4/5;object-fit:cover;rotate:8deg;border:5px solid var(--sig-paper);border-bottom-width:11px}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="love-in-six-scenes"] .mp-v6-cover-layout {max-width:62rem;grid-template-areas:"art copy" "stops stops";grid-template-columns:minmax(0,.76fr) minmax(0,1fr)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="love-in-six-scenes"] .mp-v6-cover-art {max-width:25rem;margin:auto;padding:.9rem .6rem;border-inline:.45rem solid var(--sig-accent);background:var(--sig-paper)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="love-in-six-scenes"] .mp-v6-cover-photo {--photo-ratio:9/13;--photo-radius:0}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="the-love-trail"] .mp-v6-cover-layout {grid-template-areas:"copy art" "stops stops";border:1px dashed var(--sig-accent);padding:clamp(.75rem,3cqi,2.2rem)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="the-love-trail"] .mp-v6-cover-photo {--photo-ratio:5/4;--photo-radius:1.2rem .2rem 1.2rem .2rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="the-love-trail"] .mp-v6-cover-illustration {inset:auto auto -.65rem -.65rem;width:clamp(4.8rem,19cqi,14rem)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-experience-stops {grid-area:stops;min-width:0;border-block:1px solid var(--mp-v6-hairline)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-experience-stops ol {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.1rem),1fr));gap:.4rem;margin:0;padding:.65rem;list-style:none}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-experience-stops a {display:flex;align-items:center;gap:.55rem;min-height:2.75rem;padding:.3rem .45rem;font-size:.83rem;color:var(--sig-ink);text-decoration:none;overflow-wrap:anywhere;}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-experience-stops a:not(:hover) span {background:var(--sig-ink);color:var(--sig-paper)}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-experience-stops a span {display:grid;place-items:center;flex:none;inline-size:1.6rem;block-size:1.6rem;border:1px solid var(--sig-ink);border-radius:.12rem;font-size:.66rem;font-variant-numeric:tabular-nums}
+.collection-design[data-presentation-version="signature-v6"] [data-cover-layout="the-love-trail"] .mp-v6-experience-stops a span {border-radius:50%}
+
+/* Different reveals when content, not the animation, is what people need. */
+.collection-design[data-presentation-version="signature-v6"]:is([data-signature-effect="house-lights"],[data-signature-effect="film-pass"],[data-signature-effect="scene-cut"]) {--mp-motion-title:mp-v6-camera-title;--mp-motion-photo:mp-v6-camera-photo;--mp-motion-duration:640ms}
+.collection-design[data-presentation-version="signature-v6"]:is([data-signature-effect="magazine-turn"],[data-signature-effect="pressed-page"],[data-signature-effect="newspaper-fold"]) {--mp-motion-photo:mp-v6-editorial-photo;--mp-motion-title:mp-v6-title-entrance;--mp-motion-duration:540ms}
+.collection-design[data-presentation-version="signature-v6"]:is([data-signature-effect="petal-bloom"],[data-signature-effect="watercolor-wash"]) {--mp-motion-photo:mp-v6-watercolor-photo;--mp-motion-duration:620ms}
+.collection-design[data-presentation-version="signature-v6"]:is([data-signature-effect="sticker-stack"],[data-signature-effect="pop-up-stage"]) {--mp-motion-photo:mp-v6-sticker-photo;--mp-motion-duration:550ms}
+@keyframes mp-v6-camera-title {from{opacity:0;clip-path:inset(0 0 100%);translate:0 .45rem}to{opacity:1;clip-path:inset(0);translate:none}}
+@keyframes mp-v6-camera-photo {from{opacity:.24;clip-path:inset(16% 0);scale:.98}to{opacity:1;clip-path:inset(0);scale:1}}
+@keyframes mp-v6-editorial-photo {from{opacity:.3;translate:.9rem .15rem;scale:.975}to{opacity:1;translate:none;scale:1}}
+@keyframes mp-v6-watercolor-photo {from{opacity:.2;scale:.97}to{opacity:1;scale:1}}
+@keyframes mp-v6-sticker-photo {from{opacity:.1;rotate:-3deg;translate:0 .55rem}to{opacity:1;rotate:0deg;translate:none}}
+
+.collection-design[data-presentation-version="signature-v6"] .signature-nav {display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;justify-content:space-between}
+.collection-design[data-presentation-version="signature-v6"] .signature-nav__links {margin-inline:auto;gap:clamp(.55rem,2vw,1.35rem)}
+.collection-design[data-presentation-version="signature-v6"] .signature-nav__rsvp {min-height:2.75rem}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-quick-trigger {
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-width:2.75rem;min-height:2.75rem;border:1px solid var(--sig-line);
+  border-radius:999px;padding:.4rem .7rem;font-size:.76rem!important;color:var(--sig-ink);background:var(--sig-paper);
+}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-map-placeholder {min-height:inherit;min-width:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:1rem;padding:1.25rem;color:var(--sig-ink);background:var(--sig-paper);overflow-wrap:anywhere}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-footer-actions {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.collection-design[data-presentation-version="signature-v6"] .mp-v6-footer-actions :is(a,button) {display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.4rem .75rem;border:1px solid var(--sig-line);border-radius:999px;background:var(--sig-paper);color:var(--sig-ink);font-size:.75rem;text-decoration:none}
+
+/* The dialog is portaled, scoped by unique classes instead of the renderer root. */
+.mp-v6-quick-overlay {position:fixed;inset:0;z-index:130;background:#221b1bd1}
+.mp-v6-quick-dialog {position:fixed;z-index:131;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(calc(100% - 1.5rem),31rem);max-height:calc(100dvh - 2rem);overflow:auto;
+  padding:clamp(1.05rem,5vw,2rem);border-radius:1rem;background:#fffaf0;color:#32282b;box-shadow:0 20px 55px #0005}
+.mp-v6-quick-dialog header {display:flex;gap:.7rem;justify-content:space-between;align-items:flex-start;overflow-wrap:anywhere}
+.mp-v6-quick-dialog header p {color:#67514c;font:600 .74rem/1.4 system-ui,sans-serif;letter-spacing:.1em;margin:0 0 .35rem}
+.mp-v6-quick-dialog h2 {margin:0;font-size:clamp(1.45rem,7vw,2.4rem);line-height:1.12;color:inherit}
+.mp-v6-quick-dialog>p {margin:.85rem 0;color:#5d4945;line-height:1.55}
+.mp-v6-quick-dialog header button,.mp-v6-quick-actions a {min-height:2.75rem;min-width:2.75rem;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;padding:.4rem .85rem;border:1px solid #a98d79;border-radius:.55rem;color:#32282b}
+.mp-v6-quick-dialog dl {display:grid;gap:.6rem;margin:1rem 0 1.2rem}
+.mp-v6-quick-dialog dl div {display:grid;grid-template-columns:minmax(6rem,.52fr) minmax(0,1fr);gap:.6rem;padding:.65rem 0;border-bottom:1px solid #ded0c0}
+.mp-v6-quick-dialog dt {display:flex;gap:.45rem;align-items:center;font-weight:600}
+.mp-v6-quick-dialog dt svg {width:1.05rem;flex:none}
+.mp-v6-quick-dialog dd {margin:0;overflow-wrap:anywhere}
+.mp-v6-quick-dialog dd small {display:block;margin-top:.28rem;font-size:.9rem;color:#5d4945}
+.mp-v6-quick-actions {display:flex;flex-wrap:wrap;gap:.6rem}
+.mp-v6-quick-actions a {font-size:.92rem;text-decoration:none}
+.mp-v6-quick-actions a.is-primary {background:#32282b;color:#fffaf0}
+.mp-v6-quick-dialog :is(a,button):focus-visible {outline:2px solid #934e4f;outline-offset:3px}
+@container (max-width:680px) {
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout] .mp-v6-cover-layout {grid-template-columns:minmax(0,1fr);grid-template-areas:"art" "copy";gap:1.05rem}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="love-in-six-scenes"] .mp-v6-cover-layout,
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover[data-cover-layout="the-love-trail"] .mp-v6-cover-layout {grid-template-areas:"art" "copy" "stops"}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-copy.collection-cover__copy h1 {font-size:clamp(2.04rem,10cqi,3.8rem)!important}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-photo {max-height:22rem}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-illustration {inset:auto auto -.25rem -.35rem;max-inline-size:30%}
+}
+@media(max-width:760px){
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-scene {grid-template-columns:minmax(0,1fr);gap:.65rem}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-copy {justify-items:center;text-align:center}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-art {inline-size:min(62vw,9.5rem);block-size:clamp(5.6rem,26vw,8.6rem)}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-visual {min-block-size:6.5rem}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-gate-actions {justify-content:center}
+  .collection-design[data-presentation-version="signature-v6"] .signature-nav__links {order:6;flex:1 0 100%;overflow-x:auto;margin:0;scrollbar-width:thin}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-quick-trigger span {display:none}
+  .collection-design[data-presentation-version="signature-v6"] .mp-v6-cover-photo {max-height:22rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .collection-design[data-presentation-version="signature-v6"] :is(.mp-v6-gate,.mp-v6-gate *,.collection-cover__record,.mp-v6-cover *,[data-mp-reveal]) {animation:none!important;transition:none!important}
+}

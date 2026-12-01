@@ -37,7 +37,7 @@ try{
   }
   let before=0,after=0,scenarioCount=0;
   for(const [id,{tier,design}] of Object.entries(manifest.profiles)){
-    const demo=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{id,embedded:true})));
+    const demo=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{id,embedded:true,presentationVersion:'signature-v5'})));
     const previous=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{id,embedded:true,presentationVersion:'signature-v4'})));
     const {art}=checkMarkup(demo,id);
     before+=(previous.match(/data-raster-chapter=/g)||[]).length;after+=art;

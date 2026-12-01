@@ -7,8 +7,11 @@ import {
   weddingTemplates,
   type TemplateTier,
 } from '../data/templates';
-import { DESIGN_FAMILY_LABELS, type DesignFamily } from '../data/templateDesigns';
+import { DESIGN_FAMILY_LABELS, DESIGN_MOTION_LABELS, type DesignFamily, type DesignMotion } from '../data/templateDesigns';
 import { TemplateCard } from './TemplateCard';
+import { TemplateAdvisor, TemplateCompare } from './TemplateChoiceTools';
+import { v6ColorLabels, type V6Color } from '../data/signatureExperience';
+import { trackEvent } from '../utils/analytics';
 import { InvitationCreationLauncher } from './InvitationCreationDialog';
 import { readTemplateFavorites, TEMPLATE_FAVORITES_EVENT } from '../utils/templateFavorites';
 
@@ -28,6 +31,9 @@ export function TemplatesPage() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [recommendedOnly, setRecommendedOnly] = useState(new URLSearchParams(window.location.search).get('recommended') === '1');
   const [family, setFamily] = useState<'all' | DesignFamily>('all');
+  const [color,setColor]=useState<V6Color|'all'>('all');
+  const [motionGroup,setMotionGroup]=useState<DesignMotion|'all'>('all');
+  const [compareIds,setCompareIds]=useState<string[]>([]);
   const [favoriteIds, setFavoriteIds] = useState(() => readTemplateFavorites());
 
   useEffect(() => {
@@ -45,8 +51,9 @@ export function TemplatesPage() {
     };
   }, []);
 
+  const normalize=(text:string)=>text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
   const filteredTemplates = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLocaleLowerCase('vi');
+    const normalizedSearch = normalize(searchTerm.trim());
 
     return weddingTemplates.filter((template) => {
       const matchesTier = selectedTier === 'all' || template.tier === selectedTier;
@@ -55,15 +62,15 @@ export function TemplatesPage() {
       const matchesFamily = family === 'all' || template.designFamily === family;
       const matchesSearch =
         !normalizedSearch ||
-        [template.name, template.style, template.description, template.motionEffect ?? '', ...template.features]
-          .join(' ')
-          .toLocaleLowerCase('vi')
+        normalize([template.name, template.style, template.description, template.motionEffect ?? '', ...template.features].join(' '))
           .includes(normalizedSearch);
 
-      return matchesTier && matchesFavorite && matchesRecommendation && matchesFamily && matchesSearch;
+      return matchesTier && matchesFavorite && matchesRecommendation && matchesFamily && matchesSearch
+        && (color==='all'||template.paletteGroup===color) && (motionGroup==='all'||template.motionGroup===motionGroup);
     });
-  }, [favoriteIds, favoritesOnly, recommendedOnly, family, searchTerm, selectedTier]);
+  }, [favoriteIds, favoritesOnly, recommendedOnly, family, searchTerm, selectedTier,color,motionGroup]);
 
+  const toggleCompare=(id:string)=>setCompareIds(ids=>ids.includes(id)?ids.filter(item=>item!==id):ids.length<3?[...ids,id]:ids);
   const selectTier = (tier: TierFilter) => {
     setSelectedTier(tier);
     const url = tier === 'all' ? '/templates' : `/templates?filter=${tier}`;
@@ -117,7 +124,7 @@ export function TemplatesPage() {
           <div className="templates-hero__stats" aria-label="Tổng quan thư viện mẫu">
             <span><strong>{weddingTemplates.length}</strong> mẫu đang hoạt động</span>
             <span><strong>3</strong> mức ngân sách</span>
-            <span><strong>100%</strong> responsive</span>
+            <span><strong>8</strong> phong cách thiết kế</span>
           </div>
           <div className="templates-hero__actions">
             <button type="button" onClick={() => document.querySelector('.templates-catalog')?.scrollIntoView({ behavior: 'smooth' })}>
@@ -189,6 +196,11 @@ export function TemplatesPage() {
             <button type="button" key={id} aria-pressed={family === id} onClick={() => setFamily(id)}>{label}</button>
           )}
         </div>
+        <div className="mp-v6-template-filters">
+          <label>Tông màu<select value={color} onChange={event=>setColor(event.target.value as typeof color)}><option value="all">Mọi tông màu</option>{Object.entries(v6ColorLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+          <label>Hiệu ứng mở<select value={motionGroup} onChange={event=>setMotionGroup(event.target.value as typeof motionGroup)}><option value="all">Mọi hiệu ứng</option>{Object.entries(DESIGN_MOTION_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+          <TemplateAdvisor onSelect={template=>{if(template.route){trackEvent('template_open',{template_id:template.id,template_tier:template.tier,source:'advisor'});navigateTo(template.route);}}}/>
+        </div>
         <div className="templates-results" aria-live="polite">
           <p>
             Hiển thị <strong>{filteredTemplates.length}</strong> mẫu
@@ -200,19 +212,13 @@ export function TemplatesPage() {
         </div>
 
         {filteredTemplates.length > 0 ? (
-          <motion.div layout className="templates-grid">
+          <div className="templates-grid">
             {filteredTemplates.map((template, index) => (
-              <motion.div
-                layout
-                key={template.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: Math.min(index * 0.035, 0.28) }}
-              >
-                <TemplateCard template={template} priority={index < 3} />
-              </motion.div>
+              <div key={template.id}>
+                <TemplateCard template={template} priority={index < 2} compare={{selected:compareIds.includes(template.id),full:compareIds.length>=3,toggle:()=>toggleCompare(template.id)}} />
+              </div>
             ))}
-          </motion.div>
+          </div>
         ) : (
           <div className="templates-empty">
             <Search aria-hidden="true" />
@@ -224,7 +230,7 @@ export function TemplatesPage() {
                 setSearchTerm('');
                 setFavoritesOnly(false);
                 setRecommendedOnly(false);
-                setFamily('all');
+                setFamily('all');setColor('all');setMotionGroup('all');
                 selectTier('all');
               }}
             >
@@ -234,6 +240,7 @@ export function TemplatesPage() {
         )}
       </section>
 
+      <TemplateCompare ids={compareIds} onRemove={toggleCompare} onClear={()=>setCompareIds([])}/>
       {showBackToTop && (
         <button
           type="button"

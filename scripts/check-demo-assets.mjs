@@ -89,4 +89,10 @@ for (const width of [480, 800]) {
   assert(existsSync(path) && statSync(path).size > 0, `Missing real wedding preview ${path}`);
 }
 
+for (const file of readdirSync('src/asset/signature-v6').filter(file=>file.endsWith('.png'))) {
+  const id=file.slice(0,-4);
+  assert(existsSync('public/images/releases/signature-v6/'+id+'.webp'),'Missing optimized V6 art '+id);
+  assert(existsSync('public/images/releases/signature-v6/thumb-'+id+'.webp'),'Missing optimized V6 thumbnail '+id);
+}
+
 console.log(`Verified ${references} direct references, ${photoManifest.photos.length} themed photos, and catalogue previews for ${internalTemplateIds.length} demo routes.`);

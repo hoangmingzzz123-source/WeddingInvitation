@@ -1,4 +1,4 @@
-import type { DesignLayout } from './templateDesigns';
+import type { ClassicDesignLayout, DesignLayout } from './templateDesigns';
 
 export type ArtMaterial = 'silk'|'lacquer'|'postcard'|'leaf'|'scrapbook'|'film'|'foil'|'watercolor'|'stamp'|'glass'|'grid'|'paper'|'porcelain'|'velvet'|'vinyl'|'news'|'theatre';
 export type ArtMotion = 'ink'|'fold'|'stamp'|'bloom'|'film'|'glint'|'float'|'orbit'|'type'|'slide'|'sway'|'press'|'curtain';
@@ -17,7 +17,7 @@ const art=(name:string,button:string,material:ArtMaterial,motion:ArtMotion,durat
 
 /** Each layout has a distinct hand-authored motif, material and choreography.
  *  Do not reuse another layout's artwork or alter a published art release. */
-export const INVITATION_ART:Record<DesignLayout,InvitationArtDirection>={
+export const INVITATION_ART:Record<ClassicDesignLayout,InvitationArtDirection>={
  arch:art('Sen nở duyên lành','Mở đóa sen','silk','bloom',920,
  'M60 67C24 69 13 52 17 35Q39 33 47 48Q39 21 60 10Q82 21 73 48Q83 31 103 35C107 52 96 69 60 67ZM60 67Q44 55 60 25Q76 55 60 67M60 67Q32 66 9 55Q21 78 60 74Q99 78 111 55Q88 66 60 67',
  'M60 74V82M20 81Q40 74 60 81T100 81M29 23L25 16M92 23L96 16'),
@@ -163,6 +163,7 @@ export const INVITATION_ART:Record<DesignLayout,InvitationArtDirection>={
  'M20 79V40Q20 10 60 10T100 40V79M28 79V40Q28 18 60 18T92 40V79M28 37Q44 49 60 32Q76 49 92 37M20 79H100M28 40Q26 64 15 69M92 40Q94 64 105 69M40 19Q30 9 23 22Q33 34 40 19M80 19Q90 9 97 22Q87 34 80 19',
  'M36 65Q47 50 60 64Q73 50 84 65M36 65Q24 59 24 74Q38 80 36 65M84 65Q96 59 96 74Q82 80 84 65M60 35V42'),
 };
-export const getInvitationArt=(layout:DesignLayout)=>INVITATION_ART[layout];
+export const getInvitationArt=(layout:DesignLayout):InvitationArtDirection|undefined =>
+  Object.prototype.hasOwnProperty.call(INVITATION_ART,layout) ? INVITATION_ART[layout as ClassicDesignLayout] : undefined;
 
 export const ART_MOTION_LABELS:Record<ArtMotion,string>={ink:'Nét mực vẽ dần',fold:'Gấp và mở giấy',stamp:'Đóng dấu tương tác',bloom:'Cánh hoa nở',film:'Reveal khung phim',glint:'Lớp ánh kim',float:'Sticker chuyển động',orbit:'Quỹ đạo',type:'Typography reveal',slide:'Trượt trang',sway:'Nét lụa chuyển động',press:'In giấy từng phần',curtain:'Mở rèm sân khấu'};

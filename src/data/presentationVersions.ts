@@ -1,3 +1,4 @@
+import { getSignatureV6Concept } from './signatureExperience';
 import manifest from './releases/signature-v1.json';
 import type { TemplateDesign } from './templateDesigns';
 import type { TemplateTier } from './templates';
@@ -6,22 +7,27 @@ export const LEGACY_PRESENTATION = 'signature-v1' as const;
 export const ILLUSTRATED_PRESENTATION = 'signature-v2' as const;
 export const ART_DIRECTED_PRESENTATION = 'signature-v3' as const;
 export const RASTER_PRESENTATION = 'signature-v4' as const;
-export const LATEST_PRESENTATION = 'signature-v5' as const;
-export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof LATEST_PRESENTATION;
+export const REFINED_PRESENTATION = 'signature-v5' as const;
+export const EXPERIENCE_PRESENTATION = 'signature-v6' as const;
+export const LATEST_PRESENTATION = EXPERIENCE_PRESENTATION;
+export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION;
 export const hasIllustratedPresentation = (value: PresentationVersion) => value === ILLUSTRATED_PRESENTATION || hasArtDirection(value);
 export const hasArtDirection = (value: PresentationVersion) => value === ART_DIRECTED_PRESENTATION || hasRasterPresentation(value);
-export const hasRasterPresentation = (value: PresentationVersion) => value === RASTER_PRESENTATION || value === LATEST_PRESENTATION;
+export const hasRasterPresentation = (value: PresentationVersion) => value === RASTER_PRESENTATION || hasRefinedPresentation(value);
+export const hasRefinedPresentation = (value: PresentationVersion) => value === REFINED_PRESENTATION || value === EXPERIENCE_PRESENTATION;
 
 interface ReleasedProfile { tier: TemplateTier; label: string; design: TemplateDesign; legacyRenderSha256: string }
 const profiles = manifest.profiles as unknown as Record<string, ReleasedProfile>;
 
 /** Missing metadata (previous DB schema) must never silently opt into a redesign. */
 export function publishedPresentation(value: unknown): PresentationVersion {
-  return value === LATEST_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
+  return value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
 }
 
 /** v2 changes illustration/choreography only; it intentionally keeps the same
  * immutable 48 profile definitions. Add a separate manifest for new profiles. */
 export function releasedTemplateProfile(id: string): ReleasedProfile | undefined {
-  return Object.prototype.hasOwnProperty.call(profiles, id) ? profiles[id] : undefined;
+  if (Object.prototype.hasOwnProperty.call(profiles,id)) return profiles[id];
+  const concept=getSignatureV6Concept(id);
+  return concept ? {tier:concept.tier,label:concept.style.toLocaleUpperCase('vi'),design:concept.design,legacyRenderSha256:''} : undefined;
 }

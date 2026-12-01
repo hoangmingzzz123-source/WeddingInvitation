@@ -1,8 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { getTemplateDesign } from '../data/templateDesigns';
+import { getSignatureV6Concept, getSignatureInteraction } from '../data/signatureExperience';
 import { getInvitationArt } from '../data/invitationArtDirection';
 import { RasterArtwork } from './demos/InvitationIllustrations';
-import { ExternalLink, Eye, Heart, Sparkles, Star, WandSparkles } from 'lucide-react';
+import { ExternalLink, Eye, Heart, Sparkles, Star, WandSparkles, Plus, Check } from 'lucide-react';
 import { navigateTo } from '../Router';
 import { templateTierLabels, type WeddingTemplate } from '../data/templates';
 import { trackEvent } from '../utils/analytics';
@@ -17,13 +18,16 @@ import { ImageWithFallback } from './figma/ImageWithFallback';
 interface TemplateCardProps {
   template: WeddingTemplate;
   priority?: boolean;
+  compare?:{selected:boolean;full:boolean;toggle:()=>void};
 }
 
-export function TemplateCard({ template, priority = false }: TemplateCardProps) {
+export function TemplateCard({ template, priority = false, compare }: TemplateCardProps) {
   const href = template.externalUrl ?? template.route ?? '#';
   const isExternal = Boolean(template.externalUrl);
   const design = !isExternal && template.route ? getTemplateDesign(template.id) : undefined;
   const identity = design ? getInvitationArt(design.layout) : undefined;
+  const concept=getSignatureV6Concept(template.id);
+  const action=design?getSignatureInteraction(design.layout):undefined;
   const [isFavorite, setIsFavorite] = useState(() => isTemplateFavorite(template.id));
 
   useEffect(() => {
@@ -47,7 +51,7 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
   };
 
   return (
-    <article className={`template-card template-card--${template.tier}${template.realWedding ? ' template-card--real' : ''}`}>
+    <article className={`template-card template-card--${template.tier}${template.realWedding ? ' template-card--real' : ''}${concept?' template-card--v6':''}`} style={concept ? {'--mp-v6-thumb-paper':concept.design.palette[0]} as CSSProperties:undefined}>
       <button
         type="button"
         className={`template-card__favorite${isFavorite ? ' is-active' : ''}`}
@@ -114,7 +118,7 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
 
         <div className="template-card__content">
           <p className="template-card__eyebrow">{template.style}</p>
-          {design&&identity&&<div className="template-card__art-direction" style={{'--art-paper':design.palette[0],'--art-ink':design.palette[1],'--art-accent':design.palette[2]} as CSSProperties}><RasterArtwork layout={design.layout}/><span>{identity.name}</span></div>}
+          {design&&(identity||concept)&&<div className="template-card__art-direction" style={{'--art-paper':design.palette[0],'--art-ink':design.palette[1],'--art-accent':design.palette[2]} as CSSProperties}>{!concept&&<RasterArtwork layout={design.layout}/>}<span>{action?.title??identity?.name??template.style}</span></div>}
           <h3>{template.name}</h3>
           <p className="template-card__description">{template.description}</p>
           <div className="template-card__features" aria-label="Tính năng nổi bật">
@@ -125,11 +129,12 @@ export function TemplateCard({ template, priority = false }: TemplateCardProps) 
         </div>
       </a>
       <TemplateQuickView template={template}/>
+      {compare&&!isExternal&&<button type="button" className="mp-v6-card-compare" disabled={compare.full&&!compare.selected} aria-pressed={compare.selected} aria-label={(compare.selected?'Bỏ so sánh ':'So sánh ')+template.name} onClick={compare.toggle}>{compare.selected?<Check size={16}/>:<Plus size={16}/>} {compare.selected?'Đã chọn so sánh':'So sánh'}</button>}
       {!isExternal && (
         <button
           type="button"
           className="template-card__customize"
-          onClick={() => navigateTo(`/tao-thiep?template=${encodeURIComponent(template.id)}`)}
+          onClick={() => {trackEvent('template_customize_start',{template_id:template.id,template_tier:template.tier,source:'catalogue'});navigateTo(`/tao-thiep?template=${encodeURIComponent(template.id)}`)}}
         >
           <WandSparkles aria-hidden="true" /> Cá nhân hóa mẫu này
         </button>

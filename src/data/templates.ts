@@ -1,3 +1,4 @@
+import { signatureV6Layouts, signatureV6Concepts, getSignatureV6Concept, getSignatureInteraction, paletteGroup } from './signatureExperience';
 import { getInvitationArt, ART_MOTION_LABELS } from './invitationArtDirection';
 import { getTemplateDesign, DESIGN_MOTION_LABELS, type DesignFamily } from './templateDesigns';
 
@@ -25,6 +26,8 @@ export interface WeddingTemplate {
   isNew?: boolean;
   designFamily?: DesignFamily;
   motionEffect?: string;
+  motionGroup?: import('./templateDesigns').DesignMotion;
+  paletteGroup?: import('./signatureExperience').V6Color;
 }
 
 type TemplateDetails = Omit<WeddingTemplate, 'thumbnail' | 'thumbnailSrcSet'> & {
@@ -338,21 +341,34 @@ const templateDetails: TemplateDetails[] = [
 
 ];
 
+templateDetails.push(...signatureV6Layouts.map(id => {
+  const concept = signatureV6Concepts[id];
+  return {
+    id, name: concept.name, style: concept.style, description: concept.description, tier: concept.tier,
+    features: [...concept.features], route: '/demo/' + id, isNew: true,
+  };
+}));
+
 const refreshedIllustrationCovers = new Set(['little-big-day','velvet-nocturne','love-on-a-roll','garden-ballad']);
 
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {
   const { thumbnailId = template.id, ...details } = template;
   if (template.route) {
     const design = getTemplateDesign(template.id);
+    const concept = getSignatureV6Concept(template.id);
+    const art = getInvitationArt(design.layout);
+    const interaction = getSignatureInteraction(design.layout);
     return {
       ...details,
-      thumbnail: refreshedIllustrationCovers.has(template.id) ? `/images/releases/signature-v2/cover-${template.id}.webp` : `/images/collection/${template.id}.webp`,
-      recommended: Boolean(design.recommendRank),
-      recommendRank: design.recommendRank,
-      homepageFeatured: Boolean(design.recommendRank && design.recommendRank <= 9),
+      thumbnail: concept?.art.thumbnail ?? (refreshedIllustrationCovers.has(template.id) ? `/images/releases/signature-v2/cover-${template.id}.webp` : `/images/collection/${template.id}.webp`),
+      recommended: Boolean(design.recommendRank || concept?.featured),
+      recommendRank: concept?.featured ? -4 + signatureV6Layouts.indexOf(template.id as typeof signatureV6Layouts[number]) : design.recommendRank,
+      homepageFeatured: Boolean(concept?.featured || (design.recommendRank && design.recommendRank <= 5)),
       isNew: design.isNew,
       designFamily: design.family,
-      motionEffect: getInvitationArt(design.layout) ? ART_MOTION_LABELS[getInvitationArt(design.layout).motion] : DESIGN_MOTION_LABELS[design.motion],
+      motionGroup:design.motion,
+      paletteGroup:paletteGroup(design.palette[0],design.palette[2]),
+      motionEffect: interaction?.action ?? (art ? ART_MOTION_LABELS[art.motion] : DESIGN_MOTION_LABELS[design.motion]),
     };
   }
   return {

@@ -68,6 +68,9 @@ try {
   publicationPin={presentation_version:'signature-v5',presentation_template_id:'little-big-day',presentation_custom_template_id:null};
   const v5Pinned=await (await post('invitation',{slug:'test-wedding'})).json();
   assert.equal(v5Pinned.presentationVersion,'signature-v5');assert.equal(v5Pinned.templateId,'little-big-day');
+  publicationPin={presentation_version:'signature-v6',presentation_template_id:'vellum-pearl',presentation_custom_template_id:null};
+  const v6Pinned=await (await post('invitation',{slug:'test-wedding'})).json();
+  assert.equal(v6Pinned.presentationVersion,'signature-v6');assert.equal(v6Pinned.templateId,'vellum-pearl');
   publicationPin={presentation_version:'signature-v1',presentation_template_id:'sealed-with-love',presentation_custom_template_id:null};
   const oldPinned=await (await post('invitation',{slug:'test-wedding'})).json();
   assert.equal(oldPinned.presentationVersion,'signature-v1');

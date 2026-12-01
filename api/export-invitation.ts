@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, MediaError, db, selectedPhotos, signAsset, supabase, type PhotoRef } from '../server/customerMedia.js';
 import { renderSignatureInvitation } from '../server/signatureExport.js';
 import { LATEST_PRESENTATION, publishedPresentation, releasedTemplateProfile, type PresentationVersion } from '../src/data/presentationVersions.js';
+import { presentationStylesHref } from '../src/data/presentationStyles.js';
 import { weddingTemplates } from '../src/data/templates.js';
-import { weddingMusicTracks } from '../src/data/weddingMusic.js';
+import { allWeddingMusicTracks, signatureExperienceTracks } from '../src/data/weddingMusic.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
 import type { SignatureDemoCustomization, SignatureRsvpQuestion } from '../src/components/demos/SignatureDemos.js';
 
@@ -160,7 +161,7 @@ function publicAppOrigin() {
   return url.origin;
 }
 
-async function loadBuiltInvitationStyles(origin: string) {
+async function loadBuiltInvitationStyles(origin: string, version: PresentationVersion) {
   const pageResponse = await fetch(new URL('/', origin), { signal: AbortSignal.timeout(15_000) });
   if (!pageResponse.ok) throw new MediaError(502, 'Không tải được stylesheet của mẫu thiệp.');
   const pageHtml = await pageResponse.text();
@@ -175,6 +176,12 @@ async function loadBuiltInvitationStyles(origin: string) {
   const stylesheetResponse = await fetch(stylesheetUrl, { signal: AbortSignal.timeout(15_000) });
   if (!stylesheetResponse.ok) throw new MediaError(502, 'Không tải được stylesheet của mẫu thiệp.');
   let css = await stylesheetResponse.text();
+  const releaseUrl=presentationStylesHref(version);
+  if(releaseUrl){
+    const releaseCss=await fetch(new URL(releaseUrl,origin),{signal:AbortSignal.timeout(15_000)});
+    if(!releaseCss.ok||!releaseCss.headers.get('content-type')?.includes('text/css')) throw new MediaError(502,'Không tải được CSS đúng phiên bản thiệp để đóng gói.');
+    css+='\n'+await releaseCss.text();
+  }
   const fontPaths = new Set<string>();
   css = css.replace(/url\(\s*(["']?)\/fonts\/([a-zA-Z0-9._-]+)\1\s*\)/g, (_match, _quote: string, filename: string) => {
     fontPaths.add(filename);
@@ -213,13 +220,13 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
   const mainPhoto = assets.find((photo) => photo.role === 'main');
   const videoPhoto = assets.find((photo) => photo.role === 'video');
   const gallery = assets.filter((photo) => photo.role === 'gallery').sort((first, second) => first.order - second.order);
-  const selectedTrackUrl = weddingMusicTracks.find((track) => track.id === studio.musicTrack)?.url;
+  const selectedTrackUrl = allWeddingMusicTracks.find((track) => track.id === studio.musicTrack)?.url;
   const resolvedTrackUrl = selectedTrackUrl?.startsWith('/audio/')
     ? `${publicAppOrigin()}${selectedTrackUrl}`
     : selectedTrackUrl;
   const musicUrl = studio.packageTier === '109k' ? undefined
     : studio.musicTrack === 'custom' ? safeMusicUrl(studio.customMusicUrl)
-      : safeMusicUrl(resolvedTrackUrl);
+      : signatureExperienceTracks.some(track=>track.url===selectedTrackUrl) ? selectedTrackUrl : safeMusicUrl(resolvedTrackUrl);
   const selectedGallery = gallery;
   const dateValue = String(payload.weddingDate || customer.wedding_date || '');
   const dateParts = dateValue.split('-');
@@ -276,9 +283,9 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
   const rawQuestions = Array.isArray(studio.rsvpQuestions) ? studio.rsvpQuestions : [];
   const rsvpQuestions = rawQuestions.filter((question): question is SignatureRsvpQuestion => question === 'transport' || question === 'meal');
   const origin = publicAppOrigin();
-  const { css, fonts } = await loadBuiltInvitationStyles(origin);
+  const { css, fonts } = await loadBuiltInvitationStyles(origin,presentationVersion);
   const rawMarkup = renderSignatureInvitation(templateId, customization, rsvpQuestions, presentationVersion);
-  const artFiles = [...new Set([...rawMarkup.matchAll(/src="(\/images\/releases\/signature-v[24]\/[a-z0-9-]+\.webp)"/g)].map(match=>match[1]))];
+  const artFiles = [...new Set([...rawMarkup.matchAll(/src="(\/images\/releases\/signature-v[246]\/[a-z0-9-]+\.webp)"/g)].map(match=>match[1]))];
   const illustrationFiles = await Promise.all(artFiles.map(async source => {
     const response = await fetch(origin + source, {signal:AbortSignal.timeout(10000)});
     if (!response.ok) throw new MediaError(502, 'Không tải được minh họa của phiên bản thiệp để đóng gói.');
@@ -286,7 +293,17 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     if (content.byteLength > 512000 || content.byteLength < 16 || new TextDecoder().decode(content.slice(0,4))!=='RIFF' || new TextDecoder().decode(content.slice(8,12))!=='WEBP') throw new MediaError(502, 'Minh họa phiên bản thiệp không hợp lệ hoặc vượt giới hạn.');
     return {name:'art/'+source.split('/').at(-1),content};
   }));
-  const markup = rawMarkup.replace(/(src|href)="\/images\/releases\/signature-v[24]\/([a-z0-9-]+\.webp)"/g,'$1="art/$2"')
+  const builtInAudio=signatureExperienceTracks.find(item=>rawMarkup.includes('src="'+item.url+'"'));
+  const audioFiles=builtInAudio?await (async()=>{
+    const result=await fetch(new URL(builtInAudio.url,origin),{signal:AbortSignal.timeout(10_000)});
+    if(!result.ok) throw new MediaError(502,'Không tải được bản nhạc gốc để đóng gói.');
+    const bytes=new Uint8Array(await result.arrayBuffer());
+    const decoder=new TextDecoder();
+    if(bytes.length<44||bytes.length>1_500_000||decoder.decode(bytes.slice(0,4))!=='RIFF'||decoder.decode(bytes.slice(8,12))!=='WAVE') throw new MediaError(502,'Tệp âm thanh của thiệp không hợp lệ.');
+    return [{name:builtInAudio.url.slice(1),content:bytes}];
+  })():[];
+  const sourceMarkup=builtInAudio?rawMarkup.replaceAll('src="'+builtInAudio.url+'"','src="'+builtInAudio.url.slice(1)+'"'):rawMarkup;
+  const markup = sourceMarkup.replace(/(src|href)="\/images\/releases\/signature-v[246]\/([a-z0-9-]+\.webp)"/g,'$1="art/$2"')
     .replaceAll('src="/images/', `src="${origin}/images/`)
     .replaceAll('href="/images/', `href="${origin}/images/`)
     .replaceAll('src="/audio/', `src="${origin}/audio/`);
@@ -302,6 +319,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     { name: 'invitation.config.json', content: config },
     ...fonts,
     ...illustrationFiles,
+    ...audioFiles,
     { name: 'README.md', content: readme },
   ];
 }

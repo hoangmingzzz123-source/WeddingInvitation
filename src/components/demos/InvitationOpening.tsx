@@ -1,10 +1,12 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, EXPERIENCE_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
 import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
+import { getSignatureInteraction } from '../../data/signatureExperience';
+import { SignatureExperienceGate } from './SignatureExperienceGate';
 import type { DesignLayout, TemplateDesign } from '../../data/templateDesigns';
 
 export type OpeningStyle = 'envelope' | 'ceremonial' | 'scroll' | 'ribbon' | 'book' | 'cinema' | 'scrapbook' | 'postcard' | 'botanical' | 'celestial' | 'type' | 'vinyl' | 'newsprint' | 'popup' | 'doodle' | 'locket' | 'receipt' | 'ballroom';
@@ -23,6 +25,8 @@ export const openingStyles: Record<DesignLayout, OpeningStyle> = {
   magazine: 'book', 'cover-issue': 'book', 'wax-letter': 'envelope',
   'memory-journal': 'scrapbook', premiere: 'cinema', newsprint:'newsprint', 'popup-theatre':'popup',
   'doodle-card':'doodle', 'velvet-locket':'locket', 'receipt-roll':'receipt', 'garden-ballroom':'ballroom',
+  'vellum-pearl':'envelope', 'embossed-atelier':'type', 'vietnamese-silk-brocade':'ceremonial', 'our-place':'botanical',
+  'moonlit-chrome':'celestial', 'pressed-flower-diary':'book', 'love-in-six-scenes':'cinema', 'the-love-trail':'postcard',
 };
 
 const styles: Record<OpeningStyle, { caption: string; button: string }> = {
@@ -46,9 +50,10 @@ const styles: Record<OpeningStyle, { caption: string; button: string }> = {
   ballroom: {caption:'Một khu vườn, một bản tình ca',button:'Mở màn sân khấu'},
 };
 
-export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen }: {
+export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen, portrait, secondPhoto, withMusic = false }: {
   design: TemplateDesign; names: readonly [string, string]; date: string; dateLabel: string;
   guestName?: string; guestGreeting: 'formal' | 'friendly'; opening: boolean; onOpen: (skip?: boolean) => void;
+  portrait?:string;secondPhoto?:string;withMusic?:boolean;
 }) {
   const release=useInvitationPresentation();
   const revised=hasIllustratedPresentation(release);
@@ -56,6 +61,11 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   const identity=hasArtDirection(release)?getInvitationArt(design.layout):undefined;
   const style = openingStyles[design.layout];
   const copy = styles[style];
+  const v6=release===EXPERIENCE_PRESENTATION;
+  const interaction=v6?getSignatureInteraction(design.layout):undefined;
+  if (interaction) return <SignatureExperienceGate interaction={interaction} layout={design.layout} style={style}
+    names={names} date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting}
+    opening={opening} onOpen={onOpen} portrait={portrait} secondPhoto={secondPhoto} withMusic={withMusic}/>;
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' & ');
   if (revised && style==='receipt') return (
     <div className="invitation-gate mp-v2-receipt-gate" data-opening-style={style} data-opening-layout={design.layout} data-opening={opening?'opening':'closed'} role="region" aria-label="Mở thiệp mời cưới">
@@ -97,10 +107,10 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
           <p className="invitation-gate__names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
           <time dateTime={date}>{dateLabel}</time>
           <p className="invitation-gate__guest">{guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} <strong>{guestName || 'bạn và người thương'}</strong></p>
-          <button className="invitation-gate__open" type="button" disabled={opening} onClick={() => onOpen()}>
-            {identity?.button??(design.layout === 'wax-letter' ? 'Mở dấu sáp' : copy.button)} <ArrowRight aria-hidden="true" />
+          <button className="invitation-gate__open" type="button" disabled={opening} data-v6-start-music={v6&&withMusic?true:undefined} onClick={() => onOpen()}>
+            {identity?.button??(design.layout === 'wax-letter' ? 'Mở dấu sáp' : copy.button)} <ArrowRight aria-hidden="true" />{v6&&withMusic?<small> · Có nhạc</small>:null}
           </button>
-          <button className="invitation-gate__skip" type="button" disabled={opening} onClick={() => onOpen(true)}>Xem ngay nội dung thiệp</button>
+          <button className="invitation-gate__skip" type="button" disabled={opening} onClick={() => onOpen(true)}>Xem ngay nội dung thiệp{v6&&withMusic?' (không nhạc)':null}</button>
         </div>
       </div>
       <span className="invitation-gate__edition" aria-hidden="true">WEDDING INVITATION · {design.motif}</span>

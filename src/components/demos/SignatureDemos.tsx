@@ -15,8 +15,11 @@ import { InvitationPresentation } from './InvitationPresentation';
 import { InvitationChapterOrder, RefinedChapterKicker, RefinedFooterArt } from './RefinedChapters';
 import { SignatureChapterMark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
+import { getSignatureInteraction } from '../../data/signatureExperience';
+import { presentationStylesHref } from '../../data/presentationStyles';
+import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, EXPERIENCE_PRESENTATION, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
@@ -25,7 +28,7 @@ import { WeddingCalendarActions, WeddingGuestDetails, hasWeddingGuestDetails, ty
 import { getTemplateDesign } from '../../data/templateDesigns';
 import { InvitationMusic } from './InvitationMusic';
 import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, InvitationRsvp, SectionIntro } from './InvitationSections';
-import { weddingMusicTracks, isSupportedWeddingMusicUrl } from '../../data/weddingMusic';
+import { weddingMusicTracks, allWeddingMusicTracks, signatureExperienceTracks, isSupportedWeddingMusicUrl } from '../../data/weddingMusic';
 import { weddingTemplates, type TemplateTier } from '../../data/templates';
 import type { InvitationHiddenSection } from '../../types/admin';
 import { isGroomInvitationSide, orderedInvitationNames, currentInvitationSide } from '../../utils/invitationSide';
@@ -110,6 +113,7 @@ interface SignatureDemoProps {
   showMusicPlayer?: boolean;
   showPhotoDisclaimer?: boolean;
   startMusicOnFirstInteraction?: boolean;
+  previewEntrance?:boolean;
   staticExport?: boolean;
   official?: boolean;
   presentationVersion?: PresentationVersion;
@@ -392,6 +396,7 @@ export function SignatureDemo({
   showMusicPlayer = false,
   showPhotoDisclaimer = true,
   startMusicOnFirstInteraction = false,
+  previewEntrance = false,
   staticExport = false,
   official = false,
   presentationVersion,
@@ -409,7 +414,9 @@ export function SignatureDemo({
   const revised = hasIllustratedPresentation(release);
   const artDirected = hasArtDirection(release);
   const rasterDirected = hasRasterPresentation(release);
-  const refined = release === LATEST_PRESENTATION;
+  const refined = hasRefinedPresentation(release);
+  const experience = release===EXPERIENCE_PRESENTATION;
+  const styleHref=presentationStylesHref(release);
   const profile = official || presentationVersion ? releasedTemplateProfile(id) ?? (release===LEGACY_PRESENTATION?releasedTemplateProfile('classic-minimalist'):undefined) : undefined;
   const design = profile?.design ?? getTemplateDesign(id);
   const photos = photoStory(design.photoTheme, design.photoOffset);
@@ -433,8 +440,11 @@ export function SignatureDemo({
   const designRef = useRef<HTMLElement>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
   const identity = artDirected ? getInvitationArt(design.layout) : undefined;
-  const openingDuration = identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
-  const openingEnabled = !staticExport && (!embedded || startMusicOnFirstInteraction);
+  const interaction=experience?getSignatureInteraction(design.layout):undefined;
+  const [visibleMap,setVisibleMap]=useState<string>();
+  const replayFocus=useRef(false);
+  const openingDuration = interaction?.duration ?? identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
+  const openingEnabled = !staticExport && (!embedded || startMusicOnFirstInteraction || previewEntrance);
   const [entrance, setEntrance] = useState<{ id: string; phase: 'closed' | 'opening' | 'open' }>(() => ({ id, phase: typeof window !== 'undefined' && window.location.hash.length > 1 && window.location.hash !== '#trang-chu' ? 'open' : 'closed' }));
   const phase = !openingEnabled ? 'open' : entrance.id === id ? entrance.phase : 'closed';
   const focusAfterOpening = useRef(false);
@@ -443,6 +453,16 @@ export function SignatureDemo({
     const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setEntrance({ id, phase: skip || reduced ? 'open' : 'opening' });
   }
+  function replayOpening(){
+    replayFocus.current=true;
+    setEntrance({id,phase:'closed'});
+  }
+  useEffect(()=>{
+    if(phase!=='closed'||!replayFocus.current)return;
+    replayFocus.current=false;
+    designRef.current?.scrollIntoView({block:'start',behavior:'instant'});
+    designRef.current?.querySelector<HTMLButtonElement>('.invitation-gate__open')?.focus({preventScroll:true});
+  },[phase]);
   useEffect(() => {
     if (phase !== 'opening') return;
     const timer = window.setTimeout(() => setEntrance({ id, phase: 'open' }), openingDuration);
@@ -512,6 +532,13 @@ export function SignatureDemo({
   if (isSectionVisible('venue')) chapterOrder.push('venue');
   if (!illustratedJourney && showGuestDetails) chapterOrder.push('mp-wedding-details-title');
   if (isSectionVisible('rsvp')) chapterOrder.push('signature-rsvp-title');
+  const stopsByChapter: Record<string,{label:string;href:string}> = {
+    story:{label:'Câu chuyện',href:'#cau-chuyen'},'signature-events-title':{label:'Ngày vui',href:'#su-kien'},
+    'signature-gallery-title':{label:'Album',href:'#album'},'film-title':{label:'Thước phim',href:'#video'},
+    'wish-title':{label:'Lời chúc',href:'#loi-chuc'},venue:{label:'Địa điểm',href:'#dia-diem'},
+    'signature-rsvp-title':{label:'Hồi âm',href:'#xac-nhan'},
+  };
+  const experienceStops=experience?chapterOrder.flatMap(chapter=>stopsByChapter[chapter]?[stopsByChapter[chapter]]:[]):[];
   const firstSectionTarget = premium && isSectionVisible('story') ? '#cau-chuyen'
     : isSectionVisible('events') ? '#su-kien'
       : isSectionVisible('album') ? '#album'
@@ -535,6 +562,7 @@ export function SignatureDemo({
     } : {}),
     ...(!customization?.fontStyle || customization.fontStyle === 'template' ? { '--sig-heading-font': typefaces[design.typeface] } : {}),
     '--collection-support': support,
+    ...(interaction?{'--mp-v6-duration':interaction.duration+'ms'}:{}),
   } as CSSProperties;
   const appearanceClasses = [
     `signature-demo collection-design signature-demo--${demo.id}`,
@@ -546,14 +574,17 @@ export function SignatureDemo({
 
   useLayoutEffect(() => {
     const root = designRef.current;
-    if (!root || phase !== 'open' || staticExport || (embedded && !startMusicOnFirstInteraction)) return;
+    if (!root || phase !== 'open' || staticExport || (embedded && !startMusicOnFirstInteraction && !previewEntrance)) return;
     return startInvitationMotion(root);
-  }, [id, phase, staticExport, embedded, startMusicOnFirstInteraction]);
+  }, [id, phase, staticExport, embedded, startMusicOnFirstInteraction, previewEntrance]);
 
 
-  const track = customization?.musicUrl && premium && (weddingMusicTracks.some(item => item.url === customization.musicUrl) || isSupportedWeddingMusicUrl(customization.musicUrl))
-    ? customization.musicUrl
-    : weddingMusicTracks[['romantic','editorial','heritage','botanical'].includes(design.family) ? 0 : 1].url;
+  const defaultExperienceTrack=interaction?.track ?? (design.family==='cinema'?'cinematic':design.family==='heritage'?'heritage':design.family==='editorial'?'jazz':
+    ['botanical','playful','destination'].includes(design.family)?'acoustic':'piano');
+  const defaultTrack=experience?(signatureExperienceTracks.find(item=>item.id===defaultExperienceTrack)?.url??signatureExperienceTracks[0].url):
+    weddingMusicTracks[['romantic','editorial','heritage','botanical'].includes(design.family) ? 0 : 1].url;
+  const track = customization?.musicUrl && premium && ((experience?allWeddingMusicTracks:weddingMusicTracks).some(item => item.url === customization.musicUrl) || isSupportedWeddingMusicUrl(customization.musicUrl))
+    ? customization.musicUrl : defaultTrack;
 
   // One delegated interaction layer: the shared animation profile determines
   // the tactile feedback while leaving form submissions and links untouched.
@@ -565,6 +596,7 @@ export function SignatureDemo({
       const button = event.target.closest<HTMLElement>('button, .collection-cover__actions a, .signature-venue__actions a');
       if (!button || button.matches(':disabled') || !root.contains(button)) return;
       if (button.closest('.invitation-music__panel')) return;
+      if (experience && !button.matches('.invitation-gate__open,.collection-cover__actions a,.signature-venue__actions a,.experience-rsvp__submit'))return;
       const rect = button.getBoundingClientRect();
       const feedback = document.createElement('span');
       feedback.className = 'invitation-click-feedback';
@@ -581,14 +613,17 @@ export function SignatureDemo({
     };
     root.addEventListener('click', onClick);
     return () => root.removeEventListener('click', onClick);
-  }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family, design.motif, artDirected]);
+  }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family, design.motif, artDirected, experience]);
 
-  return (
-    <InvitationPresentation.Provider value={release}><InvitationChapterOrder.Provider value={chapterOrder}><main ref={designRef} className={appearanceClasses} style={designStyle} data-presentation-version={release} data-v3-material={identity?.material} data-v3-motion={identity?.motion} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
+  return (<>
+    {!staticExport&&typeof document!=='undefined'&&styleHref&&<link rel="stylesheet" href={styleHref} precedence="invitation-release"/>}
+    <InvitationPresentation.Provider value={release}><InvitationChapterOrder.Provider value={chapterOrder}><main ref={designRef} className={appearanceClasses} style={designStyle} data-presentation-version={release} data-v3-material={identity?.material} data-v3-motion={identity?.motion} data-signature-effect={interaction?.effect} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
       {phase !== 'open' && <InvitationOpening design={design} names={[coupleNames[0], coupleNames[1]]}
         date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
-        opening={phase === 'opening'} onOpen={openInvitation} />}
-      {staticExport && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={false} staticExport pausedForVideo={videoPlaying} root={designRef} />}
+        opening={phase === 'opening'} onOpen={openInvitation}
+        portrait={experience?demo.hero:undefined} secondPhoto={experience&&demo.gallery[0]!==demo.hero?demo.gallery[0]:undefined}
+        withMusic={experience&&(!embedded||startMusicOnFirstInteraction)} />}
+      {staticExport && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={false} staticExport pausedForVideo={videoPlaying} root={designRef} experience={experience} />}
 
       <nav className="signature-nav" aria-label="Điều hướng thiệp cưới">
         <a className="signature-nav__monogram" href="#trang-chu" aria-label={`Đầu thiệp ${orderedHeaderMonogramText || couple}`}>
@@ -605,8 +640,11 @@ export function SignatureDemo({
           {isSectionVisible('venue') && <a href="#dia-diem">Địa điểm</a>}
         </div>
         {isSectionVisible('rsvp') && <a className="signature-nav__rsvp" href="#xac-nhan" aria-label="Hồi âm tham dự">Hồi âm</a>}
+        {experience&&!staticExport&&<GuestQuickInfo couple={couple} date={demo.date} dateLabel={demo.dateLabel}
+          time={isSectionVisible('events')?customization?.receptionTime||demo.time:''} venue={demo.venue} address={mapAddress}
+          directionsHref={isSectionVisible('venue')&&mapAddress?directionsLink:undefined} showRsvp={isSectionVisible('rsvp')}/>}
         {!staticExport && (!embedded || showMusicPlayer || startMusicOnFirstInteraction) && <InvitationMusic key={id} track={track}
-          customAllowed={premium} autoStart={!embedded || startMusicOnFirstInteraction} staticExport={false} pausedForVideo={videoPlaying} root={designRef} />}
+          customAllowed={premium} autoStart={!embedded || startMusicOnFirstInteraction} staticExport={false} pausedForVideo={videoPlaying} root={designRef} experience={experience} />}
       </nav>
 
       <CollectionCover
@@ -629,6 +667,7 @@ export function SignatureDemo({
           : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined}
         optimizeImages={!staticExport}
         official={official}
+        stops={experienceStops}
         illustratedDemo={revised && !official && !customization?.hero && !customization?.mainPhoto}
       />
 
@@ -735,7 +774,10 @@ export function SignatureDemo({
           </div>
         </div>
         <div className="signature-venue__map">
-          <iframe title={`Bản đồ đến ${mapAddress}`} src={`https://www.google.com/maps?q=${mapQuery}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          {experience&&!staticExport&&visibleMap!==mapQuery?<div className="mp-v6-map-placeholder">
+            <MapPin size={32} aria-hidden="true"/><strong>{demo.venue||'Địa điểm tiệc cưới'}</strong>
+            <button type="button" className="experience-button" onClick={()=>setVisibleMap(mapQuery)}>Tải bản đồ trong thiệp</button>
+          </div>:<iframe title={`Bản đồ đến ${mapAddress}`} src={`https://www.google.com/maps?q=${mapQuery}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />}
           <span><MapPin aria-hidden="true" /> {demo.city}</span>
         </div>
       </section>}
@@ -747,10 +789,10 @@ export function SignatureDemo({
       <footer className="signature-footer">
         {refined?<div className="mp-v5-footer-identity"><RefinedFooterArt design={design}/><span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span></div>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="end"/>}<span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span></>}
         <p>{customization?.signatureText || `Made with love · ${demo.dateLabel}`}</p>
-        <a href="#trang-chu">Về đầu thiệp</a>
+        {experience&&openingEnabled?<div className="mp-v6-footer-actions"><a href="#trang-chu">Về đầu thiệp</a><button type="button" onClick={replayOpening}>Xem lại mở thiệp</button></div>:<a href="#trang-chu">Về đầu thiệp</a>}
       </footer>
 
 
     </main></InvitationChapterOrder.Provider></InvitationPresentation.Provider>
-  );
+  </>);
 }

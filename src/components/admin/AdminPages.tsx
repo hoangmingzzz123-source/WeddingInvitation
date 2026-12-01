@@ -1,3 +1,4 @@
+import { DraftHandoverSummary, SignatureHandoverReview } from './SignatureHandoverReview';
 import { OrderKanban } from './OrderKanban';
 import { MarketingInsights } from './MarketingInsights';
 import { PublishedGuestLinks } from './PublishedGuestLinks';
@@ -40,7 +41,7 @@ import { ReviewManager } from './ReviewManager';
 import { weddingTemplates } from '../../data/templates';
 import { publishedPresentation } from '../../data/presentationVersions';
 import { weddingPackages } from '../../data/packages';
-import { isSupportedWeddingMusicUrl, weddingMusicTracks, weddingMusicUrlForTrack } from '../../data/weddingMusic';
+import { isSupportedWeddingMusicUrl, allWeddingMusicTracks, weddingMusicUrlForTrack } from '../../data/weddingMusic';
 import {
   emptyWeddingQrAccount,
   isValidWeddingQrAccount,
@@ -546,7 +547,7 @@ function AdminStudioEditor({
         </div> : <div className="admin-form-grid admin-studio-music">
           <label className="is-wide">Nguồn nhạc<select value={config.musicTrack ?? 'default'} onChange={(event) => updateConfig('musicTrack', event.target.value as InvitationStudioConfig['musicTrack'])}>
             <option value="default">Phát ngẫu nhiên trong thư viện</option>
-            {weddingMusicTracks.map((track) => <option key={track.id} value={track.id}>{track.label}</option>)}
+            {allWeddingMusicTracks.map((track) => <option key={track.id} value={track.id}>{track.label}</option>)}
             <option value="custom">Link nhạc riêng</option>
           </select></label>
           {config.musicTrack === 'custom' && <label className="is-wide">Link MP3 riêng<input type="text" inputMode="url" value={config.customMusicUrl ?? ''} onChange={(event) => updateConfig('customMusicUrl', event.target.value)} placeholder="https://example.com/music.mp3" />
@@ -576,12 +577,13 @@ function AdminStudioEditor({
           <div><dt>Thời gian</dt><dd>Chung {customer.weddingDate || 'chưa chọn'} · Nhà trai {config.groomWeddingDate || customer.weddingDate || 'ngày chung'} (lễ {config.groomCeremonyDate || config.groomWeddingDate || customer.weddingDate || 'chung'} · tiệc {config.groomReceptionDate || config.groomWeddingDate || customer.weddingDate || 'chung'}) · Nhà gái {config.brideWeddingDate || customer.weddingDate || 'ngày chung'} (lễ {config.brideCeremonyDate || config.brideWeddingDate || customer.weddingDate || 'chung'} · tiệc {config.brideReceptionDate || config.brideWeddingDate || customer.weddingDate || 'chung'})</dd></div>
           <div><dt>Địa điểm</dt><dd>{customer.venue || 'Chưa thêm địa điểm'} · {customer.address}</dd></div>
           <div><dt>Thiết kế</dt><dd>{selectedTemplateName} · {selectedPackage.name} · {config.theme}{config.packageTier !== '109k' ? ` · ${config.fontStyle}` : ''}</dd></div>
-          <div><dt>Nhạc nền</dt><dd>{config.packageTier === '109k' || config.musicTrack === 'default' ? 'Mặc định' : config.musicTrack === 'custom' ? config.customMusicUrl || 'Link riêng chưa nhập' : weddingMusicTracks.find((track) => track.id === config.musicTrack)?.label ?? 'Mặc định'}</dd></div>
+          <div><dt>Nhạc nền</dt><dd>{config.packageTier === '109k' || config.musicTrack === 'default' ? 'Mặc định' : config.musicTrack === 'custom' ? config.customMusicUrl || 'Link riêng chưa nhập' : allWeddingMusicTracks.find((track) => track.id === config.musicTrack)?.label ?? 'Mặc định'}</dd></div>
           <div><dt>QR mừng cưới</dt><dd>{config.packageTier !== '199k' || config.hiddenSections?.includes('qr') ? 'Không hiển thị theo gói/cấu hình' : config.qrSeparateSides ? 'Tài khoản riêng nhà trai và nhà gái' : weddingQrAccountHasDetails(config.qrAccounts.shared) ? 'Một tài khoản dùng chung' : 'QR demo'}</dd></div>
           <div><dt>Các phần trong gói</dt><dd>{selectedPackage.features.join(' · ')}</dd></div>
           <div><dt>Ảnh</dt><dd>{mediaCount} ảnh đã chọn</dd></div>
           <div><dt>Khách mời &amp; RSVP</dt><dd>{config.packageTier === '109k' ? 'RSVP Có / Không' : `${config.guests.length} khách · ${config.rsvpQuestions.length} câu hỏi thêm`}</dd></div>
         </dl>}
+         {step===11&&<DraftHandoverSummary payload={{...customer,studio:config}}/>}
        </div>
        <aside className="admin-studio-editor__preview" aria-label="Xem trước trực tiếp">
          <div><span><i /> Preview trực tiếp</span><small>{previewLabel}</small></div>
@@ -1847,7 +1849,7 @@ export function AdminDashboardPage() {
 
         {session&&<OrderDashboard customers={customers} demos={demos} session={session} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
         {session&&<OrderKanban customers={customers} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
-        {session&&<MarketingInsights customers={customers}/>}
+        {session&&<MarketingInsights customers={customers} demos={demos}/>}
         {session&&<ReviewManager session={session} customers={customers}/>}
         <section className="admin-workspace">
           <div className="admin-customer-list">
@@ -1994,15 +1996,8 @@ export function AdminDashboardPage() {
                     <div><b>{weddingTemplates.find((item) => item.id === demo.templateId)?.name ?? customTemplates.find((item) => item.id === demo.templateId)?.name ?? demo.templateId}</b><small>Tạo {formatDate(demo.createdAt)}{demo.updatedAt? ` · Sửa ${formatDate(demo.updatedAt)}`: ''}{demo.expiresAt ? ` · Hết hạn ${formatDate(demo.expiresAt)}` : ''}</small></div>
                     <label><input readOnly value={previewUrl} /><button type="button" onClick={() => void copyPreviewLink(demo.publicToken)} aria-label="Sao chép link"><Clipboard /></button><a href={previewUrl} target="_blank" rel="noreferrer" aria-label="Mở preview"><ExternalLink /></a></label>
                     {publishedSlug && <label className="admin-demo-live-link"><input readOnly value={invitationUrl} aria-label="Link thiệp chính thức" /><button type="button" onClick={() => void copyInvitationLink(publishedSlug)} aria-label="Sao chép link thiệp"><Clipboard /></button><a href={invitationUrl} target="_blank" rel="noreferrer" aria-label="Mở thiệp chính thức"><ExternalLink /></a></label>}
-                    <details className="mp-preflight"><summary>Checklist trước bàn giao</summary><ul>{[
-                      ['Tên cô dâu/chú rể',Boolean(demo.payload.brideName?.trim()&&demo.payload.groomName?.trim())],
-                      ['Ngày cưới',Boolean(demo.payload.weddingDate)],
-                      ['Giờ đón khách',Boolean(demo.payload.weddingTime)],
-                      ['Địa điểm & địa chỉ',Boolean(demo.payload.venue&&demo.payload.address)],
-                      ['Ảnh thật hoặc thiết kế không ảnh',Boolean(demo.payload.photos?.some(p=>p.role==='cover')||demo.payload.coverUrl)],
-                      ['Khách xác nhận đơn',canExport],
-                      ['Đã có link thiệp chính thức',Boolean(publishedSlug)],
-                    ].map(([label,ok])=><li key={String(label)} data-ok={Boolean(ok)}><span>{ok?'✓':'○'}</span>{label}{!ok&&<small>Kiểm tra lại</small>}</li>)}</ul><p>Kiểm tra link trên điện thoại và vị trí ảnh; chỉ sử dụng thông tin khách đã duyệt.</p></details>
+                    <SignatureHandoverReview key={demo.id+':'+demo.updatedAt} demo={demo} previewUrl={previewUrl} publishedUrl={invitationUrl||undefined}
+                      confirmed={canExport} pinnedVersion={publishedInvitation?.presentationVersion} photoSources={new Map(demoPhotos.flatMap(photo=>photo.url?[[photo.photoId,photo.url] as const]:[]))}/>
                     {publishedSlug && !demo.payload.customTemplateId && demo.payload.studio && demo.payload.studio.packageTier !== '109k' && <PublishedGuestLinks baseUrl={invitationUrl} guests={demo.payload.studio.guests??[]}/>}
                     {publishedInvitation && !demo.payload.customTemplateId && <p className="mp-release-note" role="status">Phiên bản thiết kế: <strong>{publishedInvitation.presentationVersion || 'signature-v1 (tương thích)'}</strong>{!publishedInvitation.presentationVersion && ' · Chưa kích hoạt khóa phiên bản trong DB.'}</p>}
                     {publishedInvitation && session && <PublishedInvitationExpiry

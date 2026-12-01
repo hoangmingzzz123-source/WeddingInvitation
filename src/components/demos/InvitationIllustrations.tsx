@@ -1,6 +1,7 @@
 import { useInvitationPresentation } from './InvitationPresentation';
 import { ART_DIRECTED_PRESENTATION, RASTER_PRESENTATION, hasRasterPresentation } from '../../data/presentationVersions';
 import { SignatureChapterMark } from './SignatureArtwork';
+import { getSignatureV6Concept } from '../../data/signatureExperience';
 import type { DesignFamily, DesignLayout } from '../../data/templateDesigns';
 
 export type ArtMotif = 'couple'|'ceremony'|'reception'|'toast'|'bouquet'|'rings'|'outfits'|'letter'|'album';
@@ -13,6 +14,8 @@ const garden: Record<ArtMotif,string> = {couple:'couple',ceremony:'arch',recepti
 /** V4 artwork is generated raster WebP, never a drawn SVG mark.
  * Keep the V2 image collections rather than layering a second illustration. */
 export function RasterArtwork({layout,motif='couple',className='',eager=false}: {layout:DesignLayout;motif?:ArtMotif;className?:string;eager?:boolean}) {
+  const concept = getSignatureV6Concept(layout);
+  if (concept) return <img className={`mp-v6-art ${className}`} src={concept.art.src} width={concept.art.width} height={concept.art.height} alt="" aria-hidden="true" decoding="async" loading={eager?'eager':'lazy'} draggable={false}/>;
   const family=layout==='doodle-card'?'doodle':layout==='garden-ballroom'?'garden':null;
   const asset=family
     ? `/images/releases/signature-v2/${family}-${(family==='doodle'?doodle:garden)[motif]}.webp`
