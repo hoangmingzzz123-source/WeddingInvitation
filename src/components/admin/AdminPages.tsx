@@ -1,6 +1,8 @@
 import { DraftHandoverSummary, SignatureHandoverReview } from './SignatureHandoverReview';
 import { OrderKanban } from './OrderKanban';
 import { MarketingInsights } from './MarketingInsights';
+import { PackagePricingManager } from './PackagePricingManager';
+import { PackagePrice } from '../PackagePrice';
 import { AdminGuestRoster } from './AdminGuestRoster';
 import { parseGuestRows } from '../../utils/guestImport';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -51,6 +53,7 @@ import {
 } from '../../data/vietQr';
 import {
   clearAdminSession,
+  SupabaseRequestError,
   createCustomer,
   createDemo,
   getAdminProfile,
@@ -328,7 +331,7 @@ function AdminStudioEditor({
       ? 'Gói Cơ bản có RSVP Có / Không và không bật câu hỏi nâng cao.'
       : 'Thêm khách để tạo lời mời riêng và chọn thông tin cần hỏi trong RSVP.'],
     ['Hoàn thiện phong cách', 'Tùy chỉnh bảng màu và kiểu chữ theo quyền lợi của gói.'],
-    ['Chọn nhạc nền', config.packageTier === '109k' ? 'Gói Basic sử dụng nhạc nền mặc định.' : 'Chọn nhạc MP3 có sẵn hoặc thêm link MP3 riêng.'],
+    ['Chọn nhạc nền', config.packageTier === '109k' ? 'Gói Basic sử dụng nhạc nền mặc định.' : 'Chọn một trong hai bài nhạc MP3 có sẵn.'],
     ['Thiết lập QR mừng cưới', 'Chọn một tài khoản dùng chung hoặc điền riêng tài khoản nhà trai và nhà gái. QR chỉ hiển thị trong gói Diamond.'],
     ['Rà soát cấu hình', 'Kiểm tra nội dung, ảnh, các phần theo mẫu và quyền lợi gói trước khi lưu.'],
   ] as const;
@@ -429,10 +432,10 @@ function AdminStudioEditor({
         {step === 1 && <div className="admin-studio-package-selection">
           <fieldset className="admin-studio-packages"><legend>Chọn gói</legend>{weddingPackages.map((item) => <label key={item.id}>
             <input type="radio" name="admin-studio-package" checked={config.packageTier === item.id} onChange={() => updateConfig('packageTier', item.id)} />
-            <span><b>{item.name}</b><small>{item.price}</small></span>
+            <span><b>{item.name}</b><small><PackagePrice tier={item.id} compact/></small></span>
           </label>)}</fieldset>
           <section className="admin-studio-package-summary" aria-live="polite">
-            <div><h5>{selectedPackage.name}</h5><strong>{selectedPackage.price}</strong></div>
+            <div><h5>{selectedPackage.name}</h5><strong><PackagePrice tier={selectedPackage.id}/></strong></div>
             <p>{selectedPackage.summary}</p>
             <ul>{selectedPackage.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           </section>
@@ -550,9 +553,9 @@ function AdminStudioEditor({
           <span>Gói Basic dùng nhạc mẫu mặc định. Chọn nhạc riêng có trong gói Premium và Diamond.</span>
         </div> : <div className="admin-form-grid admin-studio-music">
           <label className="is-wide">Nguồn nhạc<select value={config.musicTrack ?? 'default'} onChange={(event) => updateConfig('musicTrack', event.target.value as InvitationStudioConfig['musicTrack'])}>
-            <option value="default">Phát ngẫu nhiên trong thư viện</option>
+            <option value="default">Mặc định theo mẫu (2 bài MP3)</option>
             {allWeddingMusicTracks.map((track) => <option key={track.id} value={track.id}>{track.label}</option>)}
-            <option value="custom">Link nhạc riêng</option>
+            {config.musicTrack === 'custom' && <option value="custom">Link MP3 đã lưu</option>}
           </select></label>
           {config.musicTrack === 'custom' && <label className="is-wide">Link MP3 riêng<input type="text" inputMode="url" value={config.customMusicUrl ?? ''} onChange={(event) => updateConfig('customMusicUrl', event.target.value)} placeholder="https://example.com/music.mp3" />
             <small>Dán link trực tiếp đến file MP3 qua HTTPS. Link trang nghe nhạc hoặc video không được hỗ trợ.</small>
@@ -1284,18 +1287,18 @@ export function AdminDashboardPage() {
     setError('');
     try {
       const activeSession = await refreshAdminSession(existingSession);
-      const [nextProfile, nextCustomers, nextDemos, nextPublishedInvitations, nextCustomTemplates] = await Promise.all([
+      const [nextProfile, nextCustomers, nextDemos, nextPublishedInvitations] = await Promise.all([
         getAdminProfile(activeSession), listCustomers(activeSession), listDemos(activeSession), listPublishedInvitations(activeSession),
-        mediaRequest<CustomInvitationTemplate[]>('templates', {
-          customerId: preferredCustomerId ?? selectedCustomerId,
-        }, activeSession.accessToken),
       ]);
       setSession(activeSession);
       setProfile(nextProfile);
       setCustomers(nextCustomers);
       setDemos(nextDemos);
       setPublishedInvitations(nextPublishedInvitations);
-      setCustomTemplates(nextCustomTemplates);
+      // ZIP library is optional; a transient media failure must not invalidate admin authentication.
+      setCustomTemplates([]);
+      void mediaRequest<CustomInvitationTemplate[]>('templates', {customerId:preferredCustomerId??selectedCustomerId},activeSession.accessToken)
+        .then(setCustomTemplates).catch(mediaError=>setError('Đã tải dữ liệu quản trị. Chưa tải được thư viện mẫu ZIP. '+(mediaError instanceof Error?mediaError.message:'')));
       const nextSelectedId = preferredCustomerId
         ?? selectedCustomerId
         ?? nextCustomers[0]?.id
@@ -1310,9 +1313,8 @@ export function AdminDashboardPage() {
       const nextSelected = nextCustomers.find((item) => item.id === nextSelectedId);
       if (nextSelected) setEditor(customerToEditor(nextSelected));
     } catch (loadError) {
-      clearAdminSession();
       setError(loadError instanceof Error ? loadError.message : 'Không thể tải dữ liệu quản trị.');
-      window.setTimeout(() => navigateTo('/admin/login'), 1400);
+      if(loadError instanceof SupabaseRequestError && [401,403].includes(loadError.status)){clearAdminSession();setSession(null);navigateTo('/admin/login');}
     } finally {
       setLoading(false);
     }
@@ -1351,6 +1353,7 @@ export function AdminDashboardPage() {
       timeLabel: savedConfig.timeLabel || defaultStudioConfig.timeLabel,
       venueLabel: savedConfig.venueLabel || defaultStudioConfig.venueLabel,
       signatureText: savedConfig.signatureText || defaultStudioConfig.signatureText,
+      musicTrack: savedConfig.musicTrack && ['default','le-duong','goi-con-tim','custom'].includes(savedConfig.musicTrack) ? savedConfig.musicTrack : 'default',
       guests: Array.isArray(savedConfig.guests) ? savedConfig.guests : [],
       rsvpQuestions: Array.isArray(savedConfig.rsvpQuestions) ? savedConfig.rsvpQuestions : [],
       qrSeparateSides: savedConfig.qrSeparateSides === true,
@@ -1825,6 +1828,7 @@ export function AdminDashboardPage() {
           <button type="button" className={activeSection === "customers" ? "is-active" : ""} onClick={() => { setActiveSection("customers"); document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:"smooth"}); }}><Users aria-hidden="true" /> Khách hàng</button>
           <button type="button" className={activeSection === "demos" ? "is-active" : ""} onClick={() => { setActiveSection("demos"); document.querySelector('.admin-demo-panel')?.scrollIntoView({behavior:"smooth"}); }}><WandSparkles aria-hidden="true" /> Demo khách</button>
           <button type="button" onClick={() => document.getElementById('order-dashboard')?.scrollIntoView({behavior:'smooth'})}><FileArchive aria-hidden="true" /> Đơn hàng & doanh thu</button>
+          <button type="button" onClick={()=>document.getElementById('package-pricing')?.scrollIntoView({behavior:'smooth'})}><FileArchive/> Giá & khuyến mãi</button>
           <button type="button" onClick={()=>document.getElementById('review-manager')?.scrollIntoView({behavior:'smooth'})}><MessageCircleHeart/> Đánh giá</button>
           <button type="button" onClick={() => navigateTo('/admin/guide')}><BookOpen aria-hidden="true" /> Hướng dẫn sử dụng</button>
         </nav>
@@ -1854,6 +1858,7 @@ export function AdminDashboardPage() {
         {session&&<OrderDashboard customers={customers} demos={demos} session={session} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
         {session&&<OrderKanban customers={customers} onSelect={id=>{setIsNewCustomer(false);setSelectedCustomerId(id);setActiveSection('customers');requestAnimationFrame(()=>document.querySelector('.admin-customer-list')?.scrollIntoView({behavior:'smooth'}));}}/>}
         {session&&<MarketingInsights customers={customers} demos={demos}/>}
+        {session&&<PackagePricingManager session={session}/>}
         {session&&<ReviewManager session={session} customers={customers}/>}
         <section className="admin-workspace">
           <div className="admin-customer-list">

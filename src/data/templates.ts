@@ -388,9 +388,9 @@ export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template
 export const recommendedTemplates = weddingTemplates.filter((item) => item.recommended);
 
 export const templateTierLabels: Record<TemplateTier, string> = {
-  '109k': 'Gói 109K',
-  '159k': 'Gói 159K',
-  '199k': 'Gói 199K',
+  '109k': 'Basic',
+  '159k': 'Premium',
+  '199k': 'Diamond',
 };
 
 export const isExternalTemplate = (template: WeddingTemplate) => Boolean(template.externalUrl);

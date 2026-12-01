@@ -119,7 +119,7 @@ export function Router() {
     const guide = guideArticles.find(a => currentRoute === '/huong-dan/' + a.slug);
     if (guide) { title = guide.title + ' | Wedding Invitation MP'; description = guide.description;
     } else if (currentRoute === '/huong-dan') {title='Cẩm nang & hướng dẫn thiệp cưới | Wedding MP';description='Cách tạo thiệp online, chuẩn bị ảnh, gửi thiệp và quản lý khách mời.';
-    } else if (currentRoute === '/bang-gia') {title='Bảng giá thiệp cưới online 109k–199k | Wedding MP';description='So sánh gói Basic, Premium và Diamond; lựa chọn phù hợp với ngày vui.';
+    } else if (currentRoute === '/bang-gia') {title='Bảng giá & ưu đãi thiệp cưới online | Wedding MP';description='So sánh gói Basic, Premium và Diamond; lựa chọn phù hợp với ngày vui.';
     } else if (currentRoute === '/tra-cuu') {title='Tra cứu yêu cầu | Wedding MP';description='Theo dõi yêu cầu thiết kế bằng link riêng.';
     } else if (currentRoute === '/') {
       title = 'Wedding Invitation MP | Thiệp cưới online';

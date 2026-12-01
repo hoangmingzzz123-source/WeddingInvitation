@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import React, { useSyncExternalStore } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Button } from './ui/button';
@@ -148,16 +149,15 @@ export function HeroSection() {
             className="flex flex-wrap gap-3 justify-center lg:justify-start pt-4"
           >
             {[
-              { label: 'Gói 109k', color: '#F7DADA' },
-              { label: 'Gói 159k', color: '#FFE5B4' },
-              { label: 'Gói 199k', color: '#E6D7FF' },
+              { id: '109k' as const, label: 'Basic', color: '#F7DADA' },
+              { id: '159k' as const, label: 'Premium', color: '#FFE5B4' },
+              { id: '199k' as const, label: 'Diamond', color: '#E6D7FF' },
             ].map((pkg, i) => (
               <motion.button
-                key={pkg.label}
+                key={pkg.id}
                 whileHover={{ scale: 1.1, y: -2 }}
                 onClick={() => {
-                  const priceNum = pkg.label.replace(/\D/g, '');
-                  window.location.hash = `templates-filter-${priceNum}k`;
+                  window.location.hash = `templates-filter-${pkg.id}`;
                   setTimeout(() => {
                     document.getElementById('templates')?.scrollIntoView({ 
                       behavior: 'smooth',
@@ -171,7 +171,7 @@ export function HeroSection() {
                   color: '#1B2A41',
                 }}
               >
-                {pkg.label}
+                {pkg.label} <PackagePrice tier={pkg.id} compact/>
               </motion.button>
             ))}
           </motion.div>

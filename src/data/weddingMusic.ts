@@ -8,14 +8,8 @@ export const weddingMusicTracks = [
   { id: 'goi-con-tim', label: 'Gói Con Tim Làm Quà · MP3', url: '/audio/goi_con_tim_lam_qua.mp3' },
 ] as const;
 
-export const signatureExperienceTracks = [
-  {id:'piano',label:'Ivory Promise · Piano',url:'/audio/signature-v6/piano.wav'},
-  {id:'acoustic',label:'Golden Thread · Acoustic',url:'/audio/signature-v6/acoustic.wav'},
-  {id:'jazz',label:'After Dinner · Jazz',url:'/audio/signature-v6/jazz.wav'},
-  {id:'heritage',label:'Nét Lụa · Ngũ cung',url:'/audio/signature-v6/heritage.wav'},
-  {id:'cinematic',label:'First Light · Cinematic',url:'/audio/signature-v6/cinematic.wav'},
-] as const;
-export const allWeddingMusicTracks = [...weddingMusicTracks, ...signatureExperienceTracks];
+// Existing legacy track IDs remain readable, but are no longer offered.
+export const allWeddingMusicTracks = weddingMusicTracks;
 
 export function isSupportedWeddingMusicUrl(value: string) {
   try {

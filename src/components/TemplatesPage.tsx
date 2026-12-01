@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUp, Filter, Heart, Search, Sparkles, Star } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -182,7 +183,7 @@ export function TemplatesPage() {
                   onClick={() => selectTier(tier)}
                 >
                   {tier === 'all' && <Filter aria-hidden="true" />}
-                  {label}
+                  {label}{tier !== 'all' && <PackagePrice tier={tier} compact/>}
                   <span>{count}</span>
                 </button>
               );

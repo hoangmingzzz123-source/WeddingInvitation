@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import React from 'react';
 import { motion } from 'motion/react';
 import { Button } from './ui/button';
@@ -91,7 +92,7 @@ export function PricingPackages() {
                 {/* Price Badge */}
                 <div className="flex justify-center mb-6">
                   <div className="bg-white px-6 py-2 rounded-full shadow-md">
-                    <span className="text-2xl text-[#C29B43]">{pkg.price}</span>
+                    <PackagePrice tier={pkg.id}/>
                   </div>
                 </div>
 
@@ -134,7 +135,7 @@ export function PricingPackages() {
                         : 'bg-white hover:bg-[#FAF7F2] text-[#C29B43] border-2 border-[#C29B43]'
                     }`}
                   >
-                    Xem Demo Gói {pkg.price.replace('.000đ', 'K')}
+                    Xem mẫu gói {pkg.name.split(' ')[0]}
                   </Button>
                 </motion.div>
               </motion.div>

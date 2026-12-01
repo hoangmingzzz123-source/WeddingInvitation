@@ -30,7 +30,7 @@ import { WeddingCalendarActions, WeddingGuestDetails, hasWeddingGuestDetails, ty
 import { getTemplateDesign } from '../../data/templateDesigns';
 import { InvitationMusic } from './InvitationMusic';
 import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, InvitationRsvp, SectionIntro } from './InvitationSections';
-import { weddingMusicTracks, allWeddingMusicTracks, signatureExperienceTracks, isSupportedWeddingMusicUrl } from '../../data/weddingMusic';
+import { weddingMusicTracks, allWeddingMusicTracks, isSupportedWeddingMusicUrl } from '../../data/weddingMusic';
 import { weddingTemplates, type TemplateTier } from '../../data/templates';
 import type { InvitationHiddenSection } from '../../types/admin';
 import { isGroomInvitationSide, orderedInvitationNames, currentInvitationSide } from '../../utils/invitationSide';
@@ -583,10 +583,7 @@ export function SignatureDemo({
   }, [id, phase, staticExport, embedded, startMusicOnFirstInteraction, previewEntrance]);
 
 
-  const defaultExperienceTrack=interaction?.track ?? (design.family==='cinema'?'cinematic':design.family==='heritage'?'heritage':design.family==='editorial'?'jazz':
-    ['botanical','playful','destination'].includes(design.family)?'acoustic':'piano');
-  const defaultTrack=experience?(signatureExperienceTracks.find(item=>item.id===defaultExperienceTrack)?.url??signatureExperienceTracks[0].url):
-    weddingMusicTracks[['romantic','editorial','heritage','botanical'].includes(design.family) ? 0 : 1].url;
+  const defaultTrack=weddingMusicTracks[['romantic','editorial','heritage','botanical'].includes(design.family) ? 0 : 1].url;
   const track = customization?.musicUrl && premium && ((experience?allWeddingMusicTracks:weddingMusicTracks).some(item => item.url === customization.musicUrl) || isSupportedWeddingMusicUrl(customization.musicUrl))
     ? customization.musicUrl : defaultTrack;
 

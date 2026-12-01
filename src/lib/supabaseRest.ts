@@ -443,3 +443,17 @@ export async function saveOrderFinance(session:AdminSession,customerId:string,am
 export async function createOrderPayment(session:AdminSession,payment:{id:string;order_id:string;kind:'receipt'|'refund';amount:number;paid_on:string;note:string}) {
   return request<CustomerOrderPayment[]>('/rest/v1/customer_order_payments?on_conflict=id',{method:'POST',token:session.accessToken,prefer:'resolution=ignore-duplicates,return=representation',body:JSON.stringify(payment)});
 }
+
+export async function getSitePackagePriceRow() {
+  const rows=await request<import('../data/packagePrices').PackagePriceRow[]>('/rest/v1/site_package_prices?id=eq.1&select=*',{cache:'no-store'});
+  if(!rows[0])throw new SupabaseRequestError('Chưa có cấu hình bảng giá. Chạy migration site_package_prices.',404);
+  return rows[0];
+}
+export async function updateSitePackagePrices(session:AdminSession,expectedUpdatedAt:string,prices:import('../data/packagePrices').PackagePrices) {
+  const {pricesToRow}=await import('../data/packagePrices');
+  const rows=await request<import('../data/packagePrices').PackagePriceRow[]>('/rest/v1/site_package_prices?id=eq.1&updated_at=eq.'+encodeURIComponent(expectedUpdatedAt),{
+    method:'PATCH',token:session.accessToken,prefer:'return=representation',body:JSON.stringify(pricesToRow(prices))
+  });
+  if(!rows[0])throw new SupabaseRequestError('Không lưu được: bảng giá đã thay đổi hoặc tài khoản không có quyền. Tải lại trước khi sửa.',409);
+  return rows[0];
+}

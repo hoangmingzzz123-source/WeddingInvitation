@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import { ArrowDown, ArrowRight, Check, Heart, MapPin, MessageCircle, Music2, Users, Video } from 'lucide-react';
 import { weddingPackages } from '../data/packages';
 import { InvitationCreationLauncher } from './InvitationCreationDialog';
@@ -148,7 +149,7 @@ export function FeaturesPage() {
               <div className="features-package__top"><span>0{index + 1} / 03</span>{weddingPackage.popular && <b>ĐƯỢC CHỌN NHIỀU</b>}</div>
               <h3>{weddingPackage.name}</h3>
               <p>{weddingPackage.summary}</p>
-              <strong className="features-package__price">{weddingPackage.price}</strong>
+              <strong className="features-package__price"><PackagePrice tier={weddingPackage.id}/></strong>
               <ul>{weddingPackage.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}</ul>
               <InvitationCreationLauncher>
                 {(openOptions) => <button className="features-package__button" type="button" onClick={openOptions}>Chọn gói này <ArrowRight aria-hidden="true" /></button>}

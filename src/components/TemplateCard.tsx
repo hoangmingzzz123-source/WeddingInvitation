@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { getTemplateDesign } from '../data/templateDesigns';
 import { getSignatureV6Concept, getSignatureInteraction } from '../data/signatureExperience';
@@ -106,7 +107,7 @@ export function TemplateCard({ template, priority = false, compare }: TemplateCa
               </span>
             )}
             <span className="template-card__badge template-card__badge--tier">
-              {templateTierLabels[template.tier]}
+              {templateTierLabels[template.tier]} <PackagePrice tier={template.tier} compact/>
             </span>
           </div>
 

@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import { getTemplateDesign } from '../data/templateDesigns';
 import {
   useCallback,
@@ -518,7 +519,7 @@ export function DemoShell({
                 <section className="demo-overview__package" aria-label={`Quyền lợi ${packageInfo.name}`}>
                   <div>
                     <span>GÓI {packageInfo.name.toUpperCase()}</span>
-                    <strong>{packageInfo.price}</strong>
+                    <strong><PackagePrice tier={packageInfo.id}/></strong>
                   </div>
                   <p>Trong gói này có</p>
                   <ul>

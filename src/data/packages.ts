@@ -37,7 +37,7 @@ export const weddingPackages: WeddingPackage[] = [
       'Thư viện tối đa 30 ảnh (gồm ảnh bìa, album)',
       'Link riêng từng khách · lời chào cá nhân hóa',
       'RSVP số khách · xe đưa đón · chế độ ăn',
-      'Chọn nhạc nền hoặc link MP3 riêng & kiểu chữ',
+      'Chọn nhạc nền & kiểu chữ',
       'Album phóng to & chuyển động tinh tế',
       'Bảng theo dõi phản hồi khách mời',
     ],

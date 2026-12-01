@@ -1,3 +1,5 @@
+import {PackagePrice,usePackagePrices} from './PackagePrice';
+import {effectivePrice,formatPrice} from '../data/packagePrices';
 import {useMemo,useState} from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {ArrowUpRight,Columns3,Heart,SlidersHorizontal,X} from 'lucide-react';
@@ -8,10 +10,11 @@ import {trackEvent} from '../utils/analytics';
 
 export function TemplateAdvisor({onSelect}:{onSelect:(template:WeddingTemplate)=>void}){
   const [family,setFamily]=useState<DesignFamily|'all'>('all');
+  const prices=usePackagePrices();
   const [budget,setBudget]=useState<TemplateTier>('199k');
   const [color,setColor]=useState<V6Color|'all'>('all');
   const [results,setResults]=useState<WeddingTemplate[]|null>(null);
-  const eligible=useMemo(()=>weddingTemplates.filter(item=>item.route&&!item.externalUrl&&parseInt(item.tier)<=parseInt(budget)),[budget]);
+  const eligible=useMemo(()=>weddingTemplates.filter(item=>item.route&&!item.externalUrl&&effectivePrice(prices,item.tier)<=effectivePrice(prices,budget)),[budget,prices]);
   function recommend(){
     const matches=eligible.filter(item=>(family==='all'||item.designFamily===family)&&(color==='all'||item.paletteGroup===color));
     setResults(matches.slice(0,3));
@@ -24,7 +27,7 @@ export function TemplateAdvisor({onSelect}:{onSelect:(template:WeddingTemplate)=
         <option value="all">Tất cả phong cách</option>{Object.entries(DESIGN_FAMILY_LABELS).map(([id,label])=><option key={id} value={id}>{label}</option>)}
       </select></label>
       <label>Ngân sách tối đa<select value={budget} onChange={event=>{setBudget(event.target.value as TemplateTier);setResults(null)}}>
-        {Object.entries(templateTierLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
+        {Object.entries(templateTierLabels).map(([id,label])=><option key={id} value={id}>{label} · {formatPrice(effectivePrice(prices,id as TemplateTier))}</option>)}
       </select></label>
       <label>Tông màu<select value={color} onChange={event=>{setColor(event.target.value as typeof color);setResults(null)}}>
         <option value="all">Mọi tông màu</option>{Object.entries(v6ColorLabels).map(([id,label])=><option key={id} value={id}>{label}</option>)}
@@ -32,7 +35,7 @@ export function TemplateAdvisor({onSelect}:{onSelect:(template:WeddingTemplate)=
       <button type="submit">Gợi ý mẫu phù hợp</button>
     </form>
     {results&&<div className="mp-v6-advisor-results" aria-live="polite">
-      {results.length?results.map(item=><button type="button" key={item.id} onClick={()=>onSelect(item)}><Heart size={15} aria-hidden="true"/><span>{item.name}<small>{templateTierLabels[item.tier]} · {item.style}</small></span><ArrowUpRight size={16} aria-hidden="true"/></button>):
+      {results.length?results.map(item=><button type="button" key={item.id} onClick={()=>onSelect(item)}><Heart size={15} aria-hidden="true"/><span>{item.name}<small>{templateTierLabels[item.tier]} · <PackagePrice tier={item.tier} compact/> · {item.style}</small></span><ArrowUpRight size={16} aria-hidden="true"/></button>):
       <p>Chưa có mẫu khớp cả ba lựa chọn. Thử bỏ điều kiện màu hoặc chọn phong cách rộng hơn.</p>}
     </div>}
   </details>;
@@ -50,7 +53,7 @@ export function TemplateCompare({ids,onRemove,onClear}:{ids:readonly string[];on
           <header><div><Dialog.Title>So sánh mẫu đã chọn</Dialog.Title><Dialog.Description>So phong cách, cách mở thiệp và các quyền lợi trước khi chọn.</Dialog.Description></div><Dialog.Close asChild><button type="button" aria-label="Đóng so sánh"><X size={21}/></button></Dialog.Close></header>
           <div className="mp-v6-compare-grid">{items.map(item=><article key={item.id}>
             <img src={item.thumbnail} width="240" height="180" alt={item.name} loading="lazy" decoding="async"/>
-            <p>{templateTierLabels[item.tier]}{item.recommended?' · Recommend':''}</p><h3>{item.name}</h3>
+            <p>{templateTierLabels[item.tier]} · <PackagePrice tier={item.tier} compact/>{item.recommended?' · Recommend':''}</p><h3>{item.name}</h3>
             <dl><div><dt>Phong cách</dt><dd>{item.style}</dd></div><div><dt>Tông màu</dt><dd>{item.paletteGroup?v6ColorLabels[item.paletteGroup]:'—'}</dd></div>
               <div><dt>Cách mở</dt><dd>{item.motionEffect||'Mở thiệp tương tác'}</dd></div><div><dt>Nổi bật</dt><dd>{item.features.join(' · ')}</dd></div></dl>
             <a href={item.route} target="_blank" rel="noopener noreferrer">Xem demo <ArrowUpRight size={16} aria-hidden="true"/></a>

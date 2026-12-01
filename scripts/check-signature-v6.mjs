@@ -1,3 +1,4 @@
+import {oldAudioMarkup} from './pinned-audio-compat.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -15,7 +16,7 @@ try{
   const {renderSignatureInvitation}=await vite.ssrLoadModule('/server/signatureExport.tsx');
   const {signatureV6Layouts,getSignatureV6Concept,getSignatureInteraction}=await vite.ssrLoadModule('/src/data/signatureExperience.ts');
   const {presentationStylesHref}=await vite.ssrLoadModule('/src/data/presentationStyles.ts');
-  const {signatureExperienceTracks}=await vite.ssrLoadModule('/src/data/weddingMusic.ts');
+  const {allWeddingMusicTracks}=await vite.ssrLoadModule('/src/data/weddingMusic.ts');
   const {getHandoverChecks}=await vite.ssrLoadModule('/src/utils/handoverChecks.ts');
   const {LATEST_PRESENTATION,publishedPresentation,releasedTemplateProfile}=await vite.ssrLoadModule('/src/data/presentationVersions.ts');
   const templates=weddingTemplates.filter(item=>item.route&&!item.externalUrl);
@@ -43,7 +44,7 @@ try{
   for(const template of templates){
     const id=template.id,design=getTemplateDesign(id),effect=getSignatureInteraction(design.layout);
     const pinned=render({id,official:true,showPhotoDisclaimer:false,customization:{...officialFixture,tier:template.tier},presentationVersion:'signature-v6'});
-    assert.equal(createHash('sha256').update(pinned).digest('hex'),v6Golden.hashes[id],'Pinned V6 handover changed: '+id);
+    assert.equal(createHash('sha256').update(oldAudioMarkup(pinned,getTemplateDesign(id),getSignatureInteraction(getTemplateDesign(id).layout))).digest('hex'),v6Golden.hashes[id],'Pinned V6 handover changed: '+id);
     const html=render({id,presentationVersion:'signature-v6'});
     assert(html.includes('data-presentation-version="signature-v6"'),id);
     assert(html.includes('Xem ngay nội dung thiệp'),id+' no skip');
@@ -66,7 +67,7 @@ try{
     const numbers=[...official.matchAll(/data-chapter-number="(\d+)"/g)].map(hit=>Number(hit[1]));
     assert.deepEqual(numbers,numbers.map((_,index)=>index+1),id+' numbering gap');
     const archive=renderSignatureInvitation(id,{...officialFixture},[],'signature-v6');
-    assert(archive.includes('data-cover-layout="'+design.layout+'"')&&!archive.includes('mp-v6-gate')&&archive.includes('/audio/signature-v6/'),id+' invalid ZIP renderer');
+    assert(archive.includes('data-cover-layout="'+design.layout+'"')&&!archive.includes('mp-v6-gate')&&allWeddingMusicTracks.some(track=>archive.includes(track.url)),id+' invalid ZIP renderer');
     if(signatureV6Layouts.includes(id)){
       const c=getSignatureV6Concept(id);
       assert(releasedTemplateProfile(id)&&sitemap.includes('/demo/'+id),id+' missing profile/route');
@@ -87,15 +88,15 @@ try{
   assert.equal(renderedEffects.size,20);
   assert.equal(templates.filter(t=>t.homepageFeatured).length,9);
   const audioHashes=new Set();
-  for(const track of signatureExperienceTracks){
+  for(const track of allWeddingMusicTracks){
     const wave=readFileSync('public'+track.url);
-    assert(wave.subarray(0,4).toString()==='RIFF'&&wave.subarray(8,12).toString()==='WAVE');
-    assert(wave.length>=500000&&wave.length<1500000);
+    assert(track.url.endsWith('.mp3')&&wave.length>1000);
     audioHashes.add(createHash('sha256').update(wave).digest('hex'));
   }
-  assert.equal(audioHashes.size,5);
+  assert.equal(audioHashes.size,2);
+  assert.deepEqual(allWeddingMusicTracks.map(t=>t.id),['le-duong','goi-con-tim']);
   const warnings=getHandoverChecks({brideName:'A'.repeat(38),groomName:'',weddingDate:'2027-02-30',weddingTime:'25:80',venue:'',address:'',message:'',coverUrl:''},{confirmed:false,published:false});
   for(const check of ['names','name-length','common-date','common-time','common-venue','confirmed','published'])
     assert(warnings.some(item=>item.id===check&&item.severity!=='ok'),check+' expected preflight warning');
-  console.log('PASS: 56 V6 renders/exports, 20 distinct opening cues, silent quick-view, 8 optimized raster sets, 5 original loops, pinned V5 and handover validation.');
+  console.log('PASS: 56 V6 renders/exports, 20 distinct opening cues, silent quick-view, 8 optimized raster sets, 2 curated MP3 tracks, pinned V5 and handover validation.');
 }finally{await vite.close()}

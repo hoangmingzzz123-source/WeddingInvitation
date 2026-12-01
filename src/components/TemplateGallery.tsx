@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -71,7 +72,7 @@ export function TemplateGallery() {
                 aria-pressed={isActive}
                 onClick={() => setActiveFilter(filter)}
               >
-                {label}
+                {label}{filter !== 'all' && <PackagePrice tier={filter} compact/>}
               </button>
             );
           })}

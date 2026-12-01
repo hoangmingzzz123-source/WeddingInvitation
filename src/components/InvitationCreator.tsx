@@ -1,3 +1,5 @@
+import {PackagePrice} from './PackagePrice';
+import {weddingMusicTracks} from '../data/weddingMusic';
 import { trackEvent } from '../utils/analytics';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
@@ -452,7 +454,7 @@ function InvitationPreview({
 }) {
   const [rsvpSent, setRsvpSent] = useState(Boolean(existingRsvp));
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [customTrack, setCustomTrack] = useState('');
+  const [selectedTrack, setSelectedTrack] = useState(weddingTrack);
   const [guestNote, setGuestNote] = useState('');
   const [guestNotes, setGuestNotes] = useState(['Chúc hai bạn mãi hạnh phúc!']);
   const [activePhoto, setActivePhoto] = useState<number | null>(null);
@@ -468,9 +470,7 @@ function InvitationPreview({
   const destination = [draft.venue, draft.address].filter(Boolean).join(', ');
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination)}`;
 
-  useEffect(() => () => {
-    if (customTrack) URL.revokeObjectURL(customTrack);
-  }, [customTrack]);
+
 
   useEffect(() => {
     setRsvpSent(Boolean(existingRsvp));
@@ -550,28 +550,18 @@ function InvitationPreview({
             {musicPlaying ? 'Tắt nhạc' : 'Bật nhạc nền'}
           </button>
           {isPremium && !compact && (
-            <label className="generated-invitation__music-upload">
-              <AudioLines aria-hidden="true" /> Chọn nhạc nền riêng
-              <input
-                type="file"
-                accept="audio/*"
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (!file) return;
-                  audioRef.current?.pause();
-                  setMusicPlaying(false);
-                  setCustomTrack(URL.createObjectURL(file));
-                }}
-              />
+            <label className="generated-invitation__music-upload"><AudioLines aria-hidden="true" /> Chọn nhạc nền
+              <select aria-label="Chọn nhạc nền" value={selectedTrack} onChange={event=>{audioRef.current?.pause();setMusicPlaying(false);setSelectedTrack(event.target.value);}}>
+                {weddingMusicTracks.map(item=><option value={item.url} key={item.id}>{item.label}</option>)}
+              </select>
             </label>
           )}
-          {customTrack && !compact && <small className="generated-invitation__music-note">Nhạc này chỉ phát thử trên thiết bị hiện tại.</small>}
-          <audio ref={audioRef} src={customTrack || weddingTrack} loop preload="none" />
+          <audio ref={audioRef} src={selectedTrack} loop preload="none" />
         </div>
       </div>
 
       <div className="generated-invitation__body">
-        <span className="generated-invitation__tier">{selectedPackage.name} · {selectedPackage.price}</span>
+        <span className="generated-invitation__tier">{selectedPackage.name} · <PackagePrice tier={selectedPackage.id} compact/></span>
         <p className="generated-invitation__quote">“{draft.message || defaultDraft.message}”</p>
         <div className="generated-invitation__details">
           <div><Clock3 aria-hidden="true" /><span><small>Thời gian</small>{draft.weddingTime || '18:00'}</span></div>
@@ -1055,7 +1045,7 @@ export function InvitationCreatorPage() {
               {weddingPackage.popular && <span className="creator-package-card__ribbon">Được chọn nhiều</span>}
               <span className="creator-package-card__topline">{draft.packageTier === weddingPackage.id ? <Check aria-hidden="true" /> : <Palette aria-hidden="true" />} {draft.packageTier === weddingPackage.id ? 'Đang chọn' : 'Chọn gói'}</span>
               <strong>{weddingPackage.name}</strong>
-              <span className="creator-package-card__price">{weddingPackage.price}</span>
+              <span className="creator-package-card__price"><PackagePrice tier={weddingPackage.id}/></span>
               <span className="creator-package-card__summary">{weddingPackage.summary}</span>
               <span className="creator-package-highlights">{weddingPackage.features.map((feature) => <span key={feature}><Check aria-hidden="true" />{feature}</span>)}</span>
             </button>
@@ -1402,7 +1392,7 @@ export function InvitationCreatorPage() {
                   <div><span>Địa điểm</span><strong>{draft.venue || 'Chưa thêm địa điểm'}{draft.city ? ` · ${draft.city}` : ''}</strong><button type="button" onClick={() => setCurrentStep(2)} aria-label="Sửa địa điểm"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Mẫu &amp; phong cách</span><strong>{selectedTemplate.name} · {themeOptions.find((theme) => theme.id === draft.theme)?.name}</strong><button type="button" onClick={() => setCurrentStep(4)} aria-label="Sửa mẫu và phong cách"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Ảnh thiệp</span><strong>{isUploadedImage(draft.cover) ? 'Ảnh bìa riêng' : 'Ảnh bìa gợi ý'} · {draft.albumPhotos.length ? `${draft.albumPhotos.length} ảnh album` : 'album gợi ý'}</strong><button type="button" onClick={() => setCurrentStep(4)} aria-label="Sửa ảnh bìa và album"><Pencil aria-hidden="true" /></button></div>
-                  <div><span>Gói thiệp</span><strong>{getWeddingPackage(draft.packageTier).name} · {getWeddingPackage(draft.packageTier).price}</strong><button type="button" onClick={() => document.querySelector('.creator-package-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label="Sửa gói thiệp"><Pencil aria-hidden="true" /></button></div>
+                  <div><span>Gói thiệp</span><strong>{getWeddingPackage(draft.packageTier).name} · <PackagePrice tier={draft.packageTier} compact/></strong><button type="button" onClick={() => document.querySelector('.creator-package-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' })} aria-label="Sửa gói thiệp"><Pencil aria-hidden="true" /></button></div>
                   <div><span>Khách mời</span><strong>{draft.packageTier === '109k' ? 'Link chung' : `${draft.guests.length} lời mời riêng`}</strong><button type="button" onClick={() => setCurrentStep(5)} aria-label="Sửa danh sách khách"><Pencil aria-hidden="true" /></button></div>
                 </div>
                 <blockquote>“{draft.message || defaultDraft.message}”</blockquote>
@@ -1555,7 +1545,7 @@ export function GeneratedInvitationPage() {
         {isManager
           ? <button type="button" onClick={() => navigateTo('/tao-thiep')}><ArrowLeft aria-hidden="true" /> Chỉnh sửa</button>
           : <span className="preview-toolbar__recipient">{guest ? `Thiệp gửi riêng cho ${guest.name}` : 'Lời mời cưới online'}</span>}
-        <span><Sparkles aria-hidden="true" /> {selectedPackage.name} · {selectedPackage.price}</span>
+        <span><Sparkles aria-hidden="true" /> {selectedPackage.name} · <PackagePrice tier={selectedPackage.id} compact/></span>
         <button type="button" onClick={copyLink}>
           <Clipboard aria-hidden="true" /> {copied ? 'Đã sao chép' : 'Sao chép link chung'}
         </button>
@@ -1585,7 +1575,7 @@ export function GeneratedInvitationPage() {
           <span><WandSparkles aria-hidden="true" /></span>
           <p>Bản xem trước · {selectedPackage.name}</p>
           <h1>Biến thiết kế này thành website cưới hoàn chỉnh</h1>
-          <p className="preview-publish-card__summary">Bản demo đang bật các tính năng theo gói {selectedPackage.name} ({selectedPackage.price}):</p>
+          <p className="preview-publish-card__summary">Bản demo đang bật các tính năng theo gói {selectedPackage.name} (<PackagePrice tier={selectedPackage.id} compact/>):</p>
           <ul>{selectedPackage.features.map((feature) => <li key={feature}><Check aria-hidden="true" /> {feature}</li>)}</ul>
           <button type="button" onClick={() => navigateTo('/yeu-cau-thiep')}>
             Điền form để xuất bản <ExternalLink aria-hidden="true" />

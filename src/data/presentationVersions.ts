@@ -1,5 +1,5 @@
 import { getSignatureV6Concept } from './signatureExperience.js';
-import manifest from './releases/signature-v1.json';
+import manifest from './releases/signature-v1.json' with { type: 'json' };
 import type { TemplateDesign } from './templateDesigns';
 import type { TemplateTier } from './templates';
 

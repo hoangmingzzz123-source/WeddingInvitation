@@ -1,3 +1,5 @@
+import {usePackagePrices} from './PackagePrice';
+import {tierNames,effectivePrice,formatPrice} from '../data/packagePrices';
 import { trackEvent } from '../utils/analytics';
 import { marketingSource } from '../utils/marketingSource';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +22,7 @@ async function getRequestChallenge(identity: UploadIdentity) {
 }
 
 export function CustomerRequestPage() {
+  const prices=usePackagePrices();
   const defaultTemplate = useMemo(() => new URLSearchParams(window.location.search).get('template') ?? '', []);
   const [form, setForm] = useState({ ...initialForm, selectedTemplateId: defaultTemplate, source:marketingSource() });
   const [phase, setPhase] = useState<'prepare' | 'upload' | 'validate'>();
@@ -193,7 +196,7 @@ export function CustomerRequestPage() {
               <select value={form.selectedTemplateId} onChange={(e) => update('selectedTemplateId', e.target.value)}>
                 <option value="">Để đội ngũ tư vấn</option>
                 {weddingTemplates.filter((item) => item.route).map((template) => (
-                  <option key={template.id} value={template.id}>{template.name} · {template.tier}</option>
+                  <option key={template.id} value={template.id}>{template.name} · {tierNames[template.tier]} · {formatPrice(effectivePrice(prices,template.tier))}</option>
                 ))}
               </select>
             </label>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AudioLines, Music2, Pause, Play, Volume2, X } from 'lucide-react';
-import { isSupportedWeddingMusicUrl, weddingMusicTracks, allWeddingMusicTracks } from '../../data/weddingMusic';
+import { weddingMusicTracks, allWeddingMusicTracks } from '../../data/weddingMusic';
 
 export function InvitationMusic({ track, customAllowed, autoStart, staticExport, pausedForVideo, root, experience = false }: {
   track: string; customAllowed: boolean; autoStart: boolean; staticExport: boolean;
@@ -14,7 +14,6 @@ export function InvitationMusic({ track, customAllowed, autoStart, staticExport,
   const [source, setSource] = useState(track);
   const [open, setOpen] = useState(false);
   const [volume, setVolume] = useState(.5);
-  const [url, setUrl] = useState('');
   const [error, setError] = useState('');
   useEffect(() => { setSource(track); setError(''); interacted.current = false; resumeAfterVideo.current = false; }, [track]);
   useEffect(() => { if (local.current) local.current.volume = volume; }, [volume, source]);
@@ -69,8 +68,6 @@ export function InvitationMusic({ track, customAllowed, autoStart, staticExport,
       <label><Volume2 aria-hidden="true" /> Âm lượng<input type="range" min="0" max="1" step=".05" value={volume} aria-label="Âm lượng" onChange={e => setVolume(Number(e.target.value))} /></label>
       {customAllowed && <div className="invitation-music__tracks">
         {tracks.map(item => <button type="button" key={item.id} aria-pressed={source === item.url} onClick={() => { setSource(item.url); interacted.current = true; resumeAfterVideo.current=false; }}>{item.label}</button>)}
-        <label>Nhạc riêng (MP3 HTTPS)<input type="url" placeholder="https://…/music.mp3" value={url} onChange={e => setUrl(e.target.value)} /></label>
-        <button type="button" onClick={() => { if (isSupportedWeddingMusicUrl(url)) { setSource(url.trim()); setError(''); interacted.current = true; resumeAfterVideo.current=false; } else setError('Vui lòng nhập link MP3 qua HTTPS.'); }}>Áp dụng link nhạc</button>
       </div>}
       {error && <p role="status">{error}</p>}
     </div>}

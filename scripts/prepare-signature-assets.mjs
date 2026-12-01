@@ -1,7 +1,7 @@
 import { mkdir,readFile,readdir,writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
-import { prepareExperienceAudio } from './signature-v6-audio.mjs';
+import { rm } from 'node:fs/promises';
 
 const readStyle=name=>readFile('src/styles/'+name+'.css','utf8');
 // Shared names used by later releases. Only copy keyframes, never earlier
@@ -45,5 +45,5 @@ await Promise.all(images.map(async file=>{
   assert(art.length<150000&&thumb.length<80000,id+' exceeded the optimized image budget');
   await Promise.all([writeFile(output+'/'+id+'.webp',art),writeFile(output+'/thumb-'+id+'.webp',thumb)]);
 }));
-await prepareExperienceAudio();
-console.log('Prepared '+Object.keys(styles).length+' independently loadable release styles, 8 illustrated covers and 5 original music loops.');
+await rm('public/audio/signature-v6',{recursive:true,force:true});
+console.log('Prepared '+Object.keys(styles).length+' independently loadable release styles, 8 illustrated covers; 2 curated MP3 tracks.');

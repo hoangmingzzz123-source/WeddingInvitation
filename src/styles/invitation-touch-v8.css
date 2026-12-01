@@ -38,3 +38,30 @@
 @keyframes mp-v8-tap-paper {0%{opacity:.65;transform:translate(-50%,-50%) scale(.6)}24%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) rotate(var(--touch-rotate)) scale(.9)}}
 @keyframes mp-v8-tap-orbit {0%{opacity:.8;transform:translate(-50%,-50%) rotate(-15deg) scale(.55)}30%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:translate(calc(-50% + var(--touch-x)),calc(-50% + var(--touch-y))) rotate(100deg) scale(.77)}}
 @media(prefers-reduced-motion:reduce) {.mp-v8-touch-burst{display:none!important}}
+
+/* Keep receipt printer and fed paper in one explicit vertical stack on phones.
+   Only latest V8: earlier handovers keep pinned CSS. */
+@media(max-width:700px) {
+  .collection-design[data-presentation-version="signature-v8"] .mp-v6-gate[data-signature-effect="paper-feed"] .mp-v6-gate-visual {
+    width:100%; min-height:0; min-block-size:0; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto; gap:0; align-content:start; padding:.35rem .4rem .65rem; overflow:hidden;
+  }
+  .collection-design[data-presentation-version="signature-v8"] .mp-v6-gate[data-signature-effect="paper-feed"] .mp-v6-gate-visual>.mp-receipt-printer {
+    grid-column:1;grid-row:1;align-self:start;justify-self:center;width:min(100%,19rem);
+    max-width:100%;margin:0;transform:none;position:relative;z-index:3;
+  }
+  .collection-design[data-presentation-version="signature-v8"] .mp-v6-gate[data-signature-effect="paper-feed"] .mp-v6-gate-object {
+    grid-column:1;grid-row:2;align-self:start;justify-self:center;width:min(82%,15rem);margin:-.12rem 0 0;z-index:2;
+  }
+  .collection-design[data-presentation-version="signature-v8"] .mp-v6-gate[data-signature-effect="paper-feed"] .mp-v6-gate-art {
+    max-width:100%;height:clamp(4.8rem,24vw,8rem);width:auto;
+  }
+}
+
+/* Receipt hero: don't let the absolutely positioned printer overlap the phone
+   header or escape horizontally; it becomes the first row of the paper. */
+@media(max-width:700px) {
+  .collection-design[data-presentation-version="signature-v8"] .collection-cover[data-cover-layout="receipt-roll"] .mp-receipt-header {position:relative;min-width:0;max-width:100%;padding-top:0;}
+  .collection-design[data-presentation-version="signature-v8"] .collection-cover[data-cover-layout="receipt-roll"] .mp-receipt-header>.mp-receipt-printer {position:relative;inset:auto;transform:none;width:min(100%,26rem);max-width:100%;margin:0 auto .3rem;box-sizing:border-box;}
+  .collection-design[data-presentation-version="signature-v8"] .collection-cover[data-cover-layout="receipt-roll"] .collection-cover__composition {max-width:100%;min-width:0;}
+}

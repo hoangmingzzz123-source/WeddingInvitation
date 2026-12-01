@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import { ArrowRight, BookOpen, CalendarCheck, Check, Heart, Image, Link2, MessageCircle, ShieldCheck, Sparkles, Users, WalletCards } from 'lucide-react';
 import { weddingFaq, guideArticles, type GuideArticle } from '../data/weddingGuide';
 import { weddingPackages } from '../data/packages';
@@ -6,13 +7,12 @@ import { Navigation } from './Navigation';
 import { EnhancedFooter } from './EnhancedFooter';
 
 const comparison: Array<[string,string,string,string]> = [
-  ['Giá tham khảo','109.000đ','159.000đ','199.000đ'],
   ['Màn mở thiệp, nhạc, bản đồ','Có','Có','Có'],
   ['Album / thư viện ảnh','Album ≤ 10 ảnh','Thư viện ≤ 30 ảnh','Thư viện ≤ 30 ảnh'],
   ['Câu chuyện tình yêu','—','Có','Có'],
   ['Link riêng từng khách','—','Có','Có'],
   ['RSVP chi tiết','Có / Không','Số khách, xe, thực đơn','Số khách, xe, thực đơn'],
-  ['Link nhạc MP3 riêng','—','Có','Có'],
+  ['Chọn nhạc nền','Mặc định','2 bài MP3','2 bài MP3'],
   ['Video, lưu bút, QR mừng cưới','—','—','Có'],
   ['Xuất báo cáo RSVP','—','—','CSV / Excel'],
   ['Thời hạn link, bàn giao, sửa đổi','Theo xác nhận đơn','Theo xác nhận đơn','Theo xác nhận đơn'],
@@ -21,7 +21,7 @@ const comparison: Array<[string,string,string,string]> = [
 export function PricingComparison() {
   return <section className="mp-content-section mp-pricing-compare" aria-labelledby="mp-pricing-compare">
     <div className="mp-content-inner"><header className="mp-content-heading"><span>CHỌN ĐÚNG NHU CẦU</span><h2 id="mp-pricing-compare">So sánh các gói thiệp</h2><p>Ba lựa chọn cho ba mức trải nghiệm, cùng một ngày vui thật trọn vẹn.</p></header>
-      <div className="mp-table-scroll" tabIndex={0} role="region" aria-label="Bảng so sánh gói thiệp có thể cuộn ngang"><table><thead><tr><th scope="col">Tính năng</th>{weddingPackages.map(p=><th scope="col" key={p.id} className={p.popular?'mp-recommended-plan':''}><small>{p.popular?'ĐƯỢC GỢI Ý':'GÓI THIỆP'}</small>{p.name}</th>)}</tr></thead><tbody>{comparison.map(row=><tr key={row[0]}><th scope="row">{row[0]}</th>{row.slice(1).map((value,i)=><td key={i}>{value==='Có'?<span className="mp-compare-yes"><Check size={16}/> Có</span>:value}</td>)}</tr>)}</tbody><tfoot><tr><th scope="row">Khám phá</th>{weddingPackages.map(p=><td key={p.id}><a href={`/templates?filter=${p.id}`}>Xem mẫu <ArrowRight size={15}/></a></td>)}</tr></tfoot></table></div>
+      <div className="mp-table-scroll" tabIndex={0} role="region" aria-label="Bảng so sánh gói thiệp có thể cuộn ngang"><table><thead><tr><th scope="col">Tính năng</th>{weddingPackages.map(p=><th scope="col" key={p.id} className={p.popular?'mp-recommended-plan':''}><small>{p.popular?'ĐƯỢC GỢI Ý':'GÓI THIỆP'}</small>{p.name}</th>)}</tr></thead><tbody><tr><th scope="row">Giá hiện tại</th>{weddingPackages.map(p=><td key={p.id}><PackagePrice tier={p.id}/></td>)}</tr>{comparison.map(row=><tr key={row[0]}><th scope="row">{row[0]}</th>{row.slice(1).map((value,i)=><td key={i}>{value==='Có'?<span className="mp-compare-yes"><Check size={16}/> Có</span>:value}</td>)}</tr>)}</tbody><tfoot><tr><th scope="row">Khám phá</th>{weddingPackages.map(p=><td key={p.id}><a href={`/templates?filter=${p.id}`}>Xem mẫu <ArrowRight size={15}/></a></td>)}</tr></tfoot></table></div>
       <p className="mp-content-note"><ShieldCheck size={18}/> Link mới mặc định 90 ngày. Thời hạn cụ thể, số lần chỉnh sửa, bàn giao, phụ phí và gia hạn được thống nhất trước khi thanh toán. <a href="/chinh-sach-dich-vu">Chính sách dịch vụ</a>.</p>
     </div>
   </section>;

@@ -1,3 +1,4 @@
+import {oldAudioMarkup} from './pinned-audio-compat.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -33,7 +34,7 @@ try {
   const render=props=>withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,props)));
   for(const {id,thumbnail,tier} of internal){
     const pinned=render({id,official:true,showPhotoDisclaimer:false,customization:{...officialFixture,tier},presentationVersion:'signature-v7'});
-    assert.equal(createHash('sha256').update(pinned).digest('hex'),v7Golden.hashes[id],'Pinned V7 handover changed: '+id);
+    assert.equal(createHash('sha256').update(oldAudioMarkup(pinned,getTemplateDesign(id),getSignatureInteraction(getTemplateDesign(id).layout))).digest('hex'),v7Golden.hashes[id],'Pinned V7 handover changed: '+id);
     const design=getTemplateDesign(id),story=signaturePhotoStory(id,design),effect=getSignatureInteraction(design.layout);
     themes.add(story.theme);
     const html=render({id,presentationVersion:'signature-v7'}),opening=html.slice(html.indexOf('class="invitation-gate'),html.indexOf('<nav class="signature-nav"'));

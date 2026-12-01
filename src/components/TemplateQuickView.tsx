@@ -1,3 +1,4 @@
+import {PackagePrice} from './PackagePrice';
 import {useState} from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import {Eye,ExternalLink,X,Smartphone,Monitor,WandSparkles,Play} from 'lucide-react';
@@ -11,7 +12,7 @@ export function TemplateQuickView({template}:{template:WeddingTemplate}){
   return <Dialog.Root open={open} onOpenChange={value=>{setOpen(value);if(value){setMode('entrance');trackEvent('template_quick_view',{template_id:template.id,template_tier:template.tier});}}}>
     <Dialog.Trigger asChild><button className="template-quick-trigger" type="button"><Eye size={16}/> Xem nhanh</button></Dialog.Trigger>
     <Dialog.Portal><Dialog.Overlay className="quick-view-overlay"/><Dialog.Content className={`quick-view-dialog ${wide?'is-wide':''}`}>
-      <header><div><small>{templateTierLabels[template.tier]} · {template.style}</small><Dialog.Title>{template.name}</Dialog.Title></div><Dialog.Close asChild><button aria-label="Đóng xem nhanh" type="button"><X/></button></Dialog.Close></header>
+      <header><div><small>{templateTierLabels[template.tier]} · <PackagePrice tier={template.tier} compact/> · {template.style}</small><Dialog.Title>{template.name}</Dialog.Title></div><Dialog.Close asChild><button aria-label="Đóng xem nhanh" type="button"><X/></button></Dialog.Close></header>
       <Dialog.Description>{template.description} <span className="mp-v6-quiet-label">Xem thử tương tác, không phát âm thanh.</span></Dialog.Description>
       <div className="quick-view-toolbar">
         <button type="button" aria-pressed={!wide} onClick={()=>setWide(false)}><Smartphone size={16}/> Điện thoại</button>

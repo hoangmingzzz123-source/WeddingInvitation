@@ -5,7 +5,7 @@ import { renderSignatureInvitation } from '../server/signatureExport.js';
 import { LATEST_PRESENTATION, publishedPresentation, releasedTemplateProfile, type PresentationVersion } from '../src/data/presentationVersions.js';
 import { presentationStylesHref } from '../src/data/presentationStyles.js';
 import { weddingTemplates } from '../src/data/templates.js';
-import { allWeddingMusicTracks, signatureExperienceTracks } from '../src/data/weddingMusic.js';
+import { allWeddingMusicTracks } from '../src/data/weddingMusic.js';
 import { sanitizeWeddingQrAccounts } from '../src/data/vietQr.js';
 import type { SignatureDemoCustomization, SignatureRsvpQuestion } from '../src/components/demos/SignatureDemos.js';
 
@@ -226,7 +226,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     : selectedTrackUrl;
   const musicUrl = studio.packageTier === '109k' ? undefined
     : studio.musicTrack === 'custom' ? safeMusicUrl(studio.customMusicUrl)
-      : signatureExperienceTracks.some(track=>track.url===selectedTrackUrl) ? selectedTrackUrl : safeMusicUrl(resolvedTrackUrl);
+      : allWeddingMusicTracks.some(track=>track.url===selectedTrackUrl) ? selectedTrackUrl : safeMusicUrl(resolvedTrackUrl);
   const selectedGallery = gallery;
   const dateValue = String(payload.weddingDate || customer.wedding_date || '');
   const dateParts = dateValue.split('-');
@@ -293,13 +293,13 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     if (content.byteLength > 512000 || content.byteLength < 16 || new TextDecoder().decode(content.slice(0,4))!=='RIFF' || new TextDecoder().decode(content.slice(8,12))!=='WEBP') throw new MediaError(502, 'Minh họa phiên bản thiệp không hợp lệ hoặc vượt giới hạn.');
     return {name:'art/'+source.split('/').at(-1),content};
   }));
-  const builtInAudio=signatureExperienceTracks.find(item=>rawMarkup.includes('src="'+item.url+'"'));
+  const builtInAudio=allWeddingMusicTracks.find(item=>rawMarkup.includes('src="'+item.url+'"'));
   const audioFiles=builtInAudio?await (async()=>{
     const result=await fetch(new URL(builtInAudio.url,origin),{signal:AbortSignal.timeout(10_000)});
     if(!result.ok) throw new MediaError(502,'Không tải được bản nhạc gốc để đóng gói.');
     const bytes=new Uint8Array(await result.arrayBuffer());
-    const decoder=new TextDecoder();
-    if(bytes.length<44||bytes.length>1_500_000||decoder.decode(bytes.slice(0,4))!=='RIFF'||decoder.decode(bytes.slice(8,12))!=='WAVE') throw new MediaError(502,'Tệp âm thanh của thiệp không hợp lệ.');
+    const mp3=bytes[0]===0x49&&bytes[1]===0x44&&bytes[2]===0x33 || bytes[0]===0xff&&(bytes[1]&0xe0)===0xe0;
+    if(bytes.length<128||bytes.length>8*1024*1024||!mp3) throw new MediaError(502,'Tệp âm thanh của thiệp không hợp lệ.');
     return [{name:builtInAudio.url.slice(1),content:bytes}];
   })():[];
   const sourceMarkup=builtInAudio?rawMarkup.replaceAll('src="'+builtInAudio.url+'"','src="'+builtInAudio.url.slice(1)+'"'):rawMarkup;
