@@ -1,0 +1,174 @@
+/* Original designs inspired by stationery, keepsakes, thermal paper and a
+   botanical stage. All ornament layers are decorative and pointer-transparent. */
+.mp-concept-frame {position:absolute;inset:0;width:100%;height:100%;color:var(--sig-accent);pointer-events:none;z-index:0;overflow:visible}
+.mp-concept-label {grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:clamp(.55rem,2cqi,1.3rem);text-align:center;position:relative;z-index:2;color:var(--cover-accent);font:600 clamp(.64rem,1.1cqi,.84rem)/1.5 'Wedding Sans',sans-serif;letter-spacing:.16em}
+.mp-concept-label>span{font:400 1.4rem/1 Georgia,serif}
+.mp-concept-label>strong{font-weight:600}
+.collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__composition{width:min(100%,72rem);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.1rem,3cqi,3.25rem);padding:clamp(1.5rem,4.8cqi,3.4rem);isolation:isolate}
+.collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__art {grid-column:1;grid-row:2}
+.collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__copy {grid-column:2;grid-row:2;justify-items:center;text-align:center;gap:clamp(.7rem,1.8cqi,1.2rem)}
+.collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__actions {justify-content:center}
+.collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"],[data-cover-layout="receipt-roll"]) .collection-cover__edition {display:none}
+.collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"],[data-cover-layout="receipt-roll"]) {--cover-heading:clamp(2.45rem,5.5cqi,5.4rem)}
+/* Little Big Day — scalloped paper, strawberry ink, photo stickers and
+   hand-drawn marginalia; the photo is the couple's actual photo, not clipart. */
+.collection-cover[data-cover-layout="doodle-card"] {--photo-radius:46% 46% 43% 43%;--photo-ratio:1/1}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__texture {background:radial-gradient(circle,var(--cover-accent) 1px,transparent 1.5px) 0 0/30px 30px;opacity:.13}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__composition {background:var(--cover-paper);box-shadow:0 16px 45px color-mix(in srgb,var(--cover-ink) 12%,transparent);border-radius:1.5rem}
+.collection-cover[data-cover-layout="doodle-card"] .mp-doodle-frame{inset:.6rem;width:calc(100% - 1.2rem);height:calc(100% - 1.2rem)}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__art{padding:1.3rem 1.5rem 2.1rem;rotate:-2deg}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__photo{border:.55rem solid var(--cover-paper);outline:2px dashed var(--cover-accent);box-shadow:0 9px 27px #52273c30}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__secondary {width:34%;inset:auto 1% 1% auto;aspect-ratio:1;transform:rotate(12deg);border-radius:.7rem;border:.45rem solid var(--cover-paper);box-shadow:0 7px 20px #52273c35}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__mark {top:.2rem;right:9%;background:var(--collection-support);border:2px dashed var(--cover-accent);rotate:14deg}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__caption{left:0;bottom:0;background:var(--cover-ink);color:var(--cover-paper);rotate:2deg;border-radius:.25rem}
+.collection-cover[data-cover-layout="doodle-card"] .collection-cover__copy h1{letter-spacing:-.07em!important}
+.collection-design[data-design="doodle-card"]{--collection-shape:.85rem;--xp-radius:1.3rem}
+.collection-design[data-design="doodle-card"] .experience-heading__motif{border:2px dashed var(--sig-accent);rotate:-7deg;background:var(--collection-support)}
+.collection-design[data-design="doodle-card"] .signature-story__photo{padding:.6rem;background:var(--sig-paper);outline:1px dashed var(--sig-accent);box-shadow:0 10px 25px #52273c20;border-radius:1rem;transform:rotate(-1.5deg)}
+.collection-design[data-design="doodle-card"] :is(.signature-event-card,.experience-gift-card,.mp-wedding-details-grid article){border:1px dashed var(--sig-accent);box-shadow:3px 4px 0 var(--collection-support)}
+.collection-design[data-design="doodle-card"] .mp-wedding-timeline ol{gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.collection-design[data-design="doodle-card"] .mp-wedding-timeline li{border:1px dashed var(--sig-accent);border-radius:1.2rem;padding:1rem;background:var(--sig-paper)}
+.collection-design[data-design="doodle-card"] .mp-wedding-timeline li:nth-child(even){transform:rotate(1deg)}
+.invitation-gate[data-opening-style="doodle"] {background:radial-gradient(circle,var(--gate-accent) 1px,transparent 1.5px) 0 0/32px 32px,var(--gate-support)}
+.invitation-gate[data-opening-style="doodle"] .invitation-gate__stage{width:min(100%,34rem);padding:.7rem}
+.invitation-gate[data-opening-style="doodle"] .invitation-gate__card{border:0;border-radius:1.2rem;padding:2.6rem 2.2rem 1.8rem}
+.invitation-gate[data-opening-style="doodle"] .invitation-gate__layer--one{background:var(--gate-ink);border-radius:.85rem;transform:rotate(-4deg);inset:.65rem .9rem}
+.invitation-gate[data-opening-style="doodle"] .invitation-gate__layer--two{background:var(--gate-surface);border:1px dashed var(--gate-accent);border-radius:1rem;transform:rotate(4deg);inset:.6rem}
+.invitation-gate[data-opening-style="doodle"] .invitation-gate__signature{background:var(--gate-support);color:var(--gate-ink);border:2px dashed var(--gate-accent);rotate:-10deg}
+.invitation-gate[data-opening-style="doodle"][data-opening="opening"] .invitation-gate__card{transform:translate(-4%,-20%) rotate(-8deg) scale(.9)}
+.invitation-gate[data-opening-style="doodle"][data-opening="opening"] .invitation-gate__layer--one{transform:translate(-75%,20%) rotate(-25deg)}
+.invitation-gate[data-opening-style="doodle"][data-opening="opening"] .invitation-gate__layer--two{transform:translate(75%,18%) rotate(25deg)}
+
+/* Velvet Nocturne — an oval cameo and a coordinated keepsake with warm
+   engraving on velvet instead of replicating a reference envelope. */
+.collection-cover[data-cover-layout="velvet-locket"]{--photo-radius:50%;--photo-ratio:4/5}
+.demo-page-content .collection-design section.collection-cover[data-cover-layout="velvet-locket"]{background:radial-gradient(ellipse at 25% 0,var(--collection-support),var(--sig-paper) 64%)}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__texture{background:repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 5px);opacity:.55}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__composition{background:color-mix(in srgb,var(--cover-paper) 87%,var(--collection-support));border:1px solid var(--cover-accent);box-shadow:0 18px 55px #0004}
+.collection-cover[data-cover-layout="velvet-locket"] .mp-velvet-frame{color:var(--cover-accent)}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__art{padding:1.6rem 1.15rem 2.3rem;max-width:24rem;justify-self:center;width:100%}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__photo{border:.55rem double var(--cover-accent);outline:1px solid var(--cover-accent);outline-offset:.5rem;box-shadow:0 22px 42px #0006}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__secondary{width:33%;aspect-ratio:1;inset:auto 0 1% auto;border-radius:50%;border:4px double var(--cover-accent);transform:rotate(8deg);box-shadow:0 6px 30px #0008}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__mark{background:var(--cover-accent);color:var(--cover-paper);border:3px double var(--cover-paper);width:clamp(2.8rem,6cqi,4.5rem);top:0;right:calc(50% - 1.6rem);box-shadow:0 8px 25px #0004}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__caption{background:var(--cover-paper);color:var(--cover-ink);bottom:0;left:50%;transform:translateX(-50%);text-align:center;width:max-content;border-block:1px solid var(--cover-accent)}
+.collection-cover[data-cover-layout="velvet-locket"] .collection-cover__copy h1{letter-spacing:-.045em}
+.collection-design[data-design="velvet-locket"]{--collection-shape:.45rem;--xp-radius:.7rem}
+.collection-design[data-design="velvet-locket"] .experience-heading__motif{border:4px double var(--sig-accent);border-radius:50%;background:var(--collection-support)}
+.collection-design[data-design="velvet-locket"] .experience-heading__rule{width:min(18rem,70%);height:5px;border-block:1px solid var(--sig-accent);justify-content:center}
+.collection-design[data-design="velvet-locket"] .signature-story__photo{border:4px double var(--sig-accent);padding:.6rem;border-radius:48% 48% .65rem .65rem;overflow:hidden}
+.collection-design[data-design="velvet-locket"] .signature-story__photo img{border-radius:48% 48% 0 0}
+.collection-design[data-design="velvet-locket"] :is(.signature-event-card,.experience-gift-card,.experience-rsvp__form,.experience-wishes__composer,.experience-wishes__ledger){border:3px double var(--sig-accent);box-shadow:0 14px 48px #0002}
+.invitation-gate[data-opening-style="locket"]{background:radial-gradient(ellipse at 50% 35%,var(--gate-support),var(--gate-surface) 78%)}
+.invitation-gate[data-opening-style="locket"] .invitation-gate__stage{width:min(100%,34rem);padding:.85rem;perspective:1000px}
+.invitation-gate[data-opening-style="locket"] .invitation-gate__card{padding:2.2rem 1.8rem 1.5rem;border:1px solid var(--gate-accent);border-radius:46% 46% .5rem .5rem / 10% 10% .5rem .5rem;box-shadow:0 18px 55px #0007}
+.invitation-gate[data-opening-style="locket"] :is(.invitation-gate__layer--one,.invitation-gate__layer--two){background:repeating-linear-gradient(90deg,#0001 0 2px,transparent 2px 7px),var(--gate-support);border:1px solid var(--gate-accent);border-radius:1rem;inset:0 50% 0 -5%;transform-origin:left}
+.invitation-gate[data-opening-style="locket"] .invitation-gate__layer--two{inset:0 -5% 0 50%;transform-origin:right}
+.invitation-gate[data-opening-style="locket"] .invitation-gate__signature{width:4.8rem;height:5.4rem;border-radius:50%;color:var(--gate-surface);background:radial-gradient(ellipse at 25% 18%,#fff1c4,var(--gate-accent));border:6px double var(--gate-surface);box-shadow:0 8px 25px #0008;font-size:1.1rem}
+.invitation-gate[data-opening-style="locket"][data-opening="opening"] .invitation-gate__layer--one{transform:translateX(-80%) rotateY(-65deg)}
+.invitation-gate[data-opening-style="locket"][data-opening="opening"] .invitation-gate__layer--two{transform:translateX(80%) rotateY(65deg)}
+.invitation-gate[data-opening-style="locket"][data-opening="opening"] .invitation-gate__card{transform:scale(1.08) translateY(-4%);opacity:0}
+
+/* Love on a Roll — original stationary press, full-length printable paper
+   ribbon, serial metadata, perforations and a monochrome photo contact sheet. */
+.mp-receipt-printer{width:min(100%,31rem);margin:0 auto;position:relative;z-index:3;border:1px solid #8b7fa4;border-radius:.8rem;background:linear-gradient(180deg,#e4dff3,#a99bc9 55%,#68577e);box-shadow:0 8px 18px #34294750,inset 0 2px 0 #fff9;padding:.65rem 1rem .85rem;color:#322744}
+.mp-receipt-printer>div{display:flex;align-items:center;gap:.4rem;color:#322744;font:700 .59rem/1.3 'Wedding Sans',sans-serif;letter-spacing:.12em}
+.mp-receipt-printer>div span{margin-right:auto}
+.mp-receipt-printer>div i{width:.45rem;height:.45rem;border-radius:50%;background:#5d926e;border:1px solid #fff8}
+.mp-receipt-printer>div i:last-child{background:#bca0df}
+.mp-receipt-printer>b{display:block;height:.35rem;margin-top:.6rem;background:#342947;border-radius:1rem;box-shadow:0 1px 0 #fff9}
+.demo-page-content .collection-design section.collection-cover[data-cover-layout="receipt-roll"] {background:radial-gradient(circle at 15% 20%,var(--collection-support),transparent 50%),radial-gradient(circle at 85% 75%,var(--collection-support),transparent 54%),color-mix(in srgb,var(--collection-support) 64%,var(--cover-accent))}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__texture{background:radial-gradient(circle,#fff9 2px,transparent 2.5px) 0 0/36px 36px;opacity:.35}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__composition{width:min(100%,45rem);grid-template-columns:minmax(0,1fr);justify-items:center;gap:1rem;padding:1.65rem clamp(1rem,5cqi,3.1rem) 2.5rem;margin-top:1.65rem;background:var(--cover-paper);box-shadow:0 14px 45px #30294635;border:1px solid var(--cover-accent)}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__composition:after{content:"";position:absolute;bottom:-9px;left:0;right:0;height:10px;background:linear-gradient(135deg,var(--cover-paper) 50%,transparent 50%) 0 0/18px 10px repeat-x,linear-gradient(225deg,var(--cover-paper) 50%,transparent 50%) 9px 0/18px 10px repeat-x;pointer-events:none}
+.mp-receipt-header{position:relative;text-align:center;display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:.55rem;color:var(--cover-ink);padding:1rem 0 .85rem;border-bottom:2px dashed var(--cover-accent)}
+.mp-receipt-header .mp-receipt-printer{position:absolute;top:-3.15rem;left:50%;transform:translateX(-50%);width:calc(100% + 2.5rem);max-width:31rem}
+.mp-receipt-header>div:not(.mp-receipt-printer):not(.mp-receipt-bars){display:flex;justify-content:space-between;gap:1rem;font:600 .62rem 'Wedding Sans',sans-serif;letter-spacing:.12em;margin-top:.55rem}
+.mp-receipt-header>strong{font:700 clamp(1.8rem,6.5cqi,3.6rem)/1.02 "Courier New",monospace;letter-spacing:-.075em}
+.mp-receipt-header>small{font:600 .69rem 'Wedding Sans',sans-serif;letter-spacing:.09em}
+.mp-receipt-bars{width:min(40%,9rem);height:1rem;margin:.15rem auto 0;background:repeating-linear-gradient(90deg,var(--cover-ink) 0 2px,transparent 2px 4px,var(--cover-ink) 4px 5px,transparent 5px 8px);opacity:.8}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__art{grid-column:1;grid-row:3;width:min(100%,20rem);padding:.6rem .65rem .75rem;border:1px solid var(--cover-ink);border-radius:0}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__photo{border-radius:0;aspect-ratio:4/3;filter:grayscale(.95);max-height:14rem}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__mark{width:2.4rem;font-size:1.1rem;inset:auto -.45rem -.4rem auto;box-shadow:none;border-radius:0;background:var(--cover-paper)}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__caption{font-family:"Courier New",monospace;background:var(--cover-paper);color:var(--cover-ink);left:0;bottom:0;font-size:.6rem;max-width:100%}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__copy{grid-column:1;grid-row:2;width:100%;gap:.75rem;justify-items:center;text-align:center;padding:0 0 1.25rem;border-bottom:2px dashed var(--cover-accent)}
+.demo-page-content .collection-design .collection-cover[data-cover-layout="receipt-roll"] h1{font-size:clamp(2rem,5.4cqi,4rem)!important;letter-spacing:-.06em;line-height:1.1!important}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__actions{justify-content:center}
+.collection-cover[data-cover-layout="receipt-roll"] .collection-cover__actions a{border-radius:.2rem}
+.collection-design[data-design="receipt-roll"]{--collection-shape:0;--xp-radius:.25rem}
+.collection-design[data-design="receipt-roll"] .experience-heading{text-align:center;justify-items:center;border-bottom:2px dashed var(--sig-accent);padding-bottom:1.2rem}
+.collection-design[data-design="receipt-roll"] .experience-heading__motif{font:700 1.4rem "Courier New",monospace;border-radius:0;border:1px dashed var(--sig-accent)}
+.collection-design[data-design="receipt-roll"] .experience-heading__rule{width:100%;border-top:1px dashed var(--sig-line);padding-top:.65rem;justify-content:center}
+.collection-design[data-design="receipt-roll"] :is(.signature-event-card,.wedding-date-calendar,.experience-rsvp__form,.mp-wedding-details-grid article){border-radius:0!important;border:1px dashed var(--sig-accent)}
+.collection-design[data-design="receipt-roll"] .signature-story__photo{padding:.55rem;border:1px solid var(--sig-accent);filter:grayscale(.85)}
+.invitation-gate[data-opening-style="receipt"]{background:radial-gradient(circle,#fff5 2px,transparent 2.5px) 0 0/36px 36px,color-mix(in srgb,var(--gate-support) 66%,var(--gate-accent))}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__stage{width:min(100%,29rem);padding:2rem 1.2rem 1rem}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__stage>.mp-receipt-printer{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(98%,29rem);z-index:4}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__card{border-radius:0;border:1px solid var(--gate-ink);padding:2.4rem 1.25rem 1.1rem;box-shadow:0 12px 25px #30294628;transform-origin:center top}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__card:after{content:"";position:absolute;left:0;right:0;bottom:-1px;border-bottom:3px dotted var(--gate-ink);pointer-events:none}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__layer--one{inset:2.6rem 1.5rem 1rem;background:#30294625;transform:rotate(2deg)}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__layer--two{display:none}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__signature{border:1px dashed var(--gate-ink);border-radius:0;background:var(--gate-surface);color:var(--gate-ink);min-width:3rem;height:2.5rem;box-shadow:none}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__names{font:700 clamp(1.7rem,4vw,2.8rem)/1.1 "Courier New",monospace!important;border-block:1px dashed var(--gate-accent);padding:.6rem 0}
+.invitation-gate[data-opening-style="receipt"] .invitation-gate__open{border-radius:.25rem}
+.invitation-gate[data-opening-style="receipt"][data-opening="opening"] .invitation-gate__card{transform:translateY(54%) scaleY(1.03);opacity:.25;transition:transform .68s cubic-bezier(.2,.66,.19,1),opacity .65s ease}
+.invitation-gate[data-opening-style="receipt"][data-opening="opening"] .mp-receipt-printer>div i:first-of-type{animation:mp-press-light .32s ease-in-out alternate 2}
+@keyframes mp-press-light{to{background:#f8cf5e;box-shadow:0 0 10px #f8cf5e}}
+
+/* Garden Ballad — a botanical theatre with line-drawn blooms instead of
+   stock floral overlays, soft sage stage curtains and a flower path timeline. */
+.collection-cover[data-cover-layout="garden-ballroom"]{--photo-radius:50% 50% .55rem .55rem;--photo-ratio:4/5}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__texture{background:radial-gradient(ellipse at 8% 15%,var(--collection-support),transparent 45%),radial-gradient(ellipse at 90% 80%,color-mix(in srgb,var(--cover-accent) 24%,var(--cover-paper)),transparent 44%);opacity:.7}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__composition{padding:clamp(2.3rem,5.5cqi,4.5rem);background:var(--cover-paper);border:1px solid var(--cover-accent);border-radius:40% 40% .8rem .8rem / 8% 8% .8rem .8rem;box-shadow:0 18px 52px #414c321e}
+.collection-cover[data-cover-layout="garden-ballroom"] .mp-garden-frame{color:var(--cover-ink);opacity:.88}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__art{padding:.85rem 1.1rem 1.35rem;width:min(100%,27rem);justify-self:center;background:var(--collection-support);border:1px solid var(--cover-accent);border-radius:50% 50% .8rem .8rem}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__photo{border:1px solid var(--cover-accent);box-shadow:0 9px 25px #414c3224}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__mark{border:4px double var(--cover-accent);background:var(--cover-paper);top:auto;bottom:-.85rem;right:calc(50% - 1.45rem);width:2.9rem}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__caption{bottom:auto;top:1rem;left:50%;transform:translateX(-50%);background:var(--cover-paper);color:var(--cover-ink);text-align:center;max-width:100%;font-size:.58rem}
+.collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__copy h1{color:var(--cover-ink)!important}
+.collection-design[data-design="garden-ballroom"]{--collection-shape:2rem 2rem .6rem .6rem;--xp-radius:1.6rem}
+.collection-design[data-design="garden-ballroom"] .experience-heading__motif{border:1px solid var(--sig-accent);border-radius:50%;background:var(--collection-support)}
+.collection-design[data-design="garden-ballroom"] .experience-heading__rule{width:min(16rem,80%);height:1px;background:var(--sig-accent);justify-content:center}
+.collection-design[data-design="garden-ballroom"] .signature-story__photo{border-radius:48% 48% .65rem .65rem;border:1px solid var(--sig-accent);padding:.6rem;background:var(--collection-support)}
+.collection-design[data-design="garden-ballroom"] .signature-story__photo img{border-radius:48% 48% .4rem .4rem}
+.collection-design[data-design="garden-ballroom"] :is(.signature-event-card,.experience-gift-card,.mp-wedding-details-grid article){border:1px solid var(--sig-accent);border-radius:3rem 3rem .8rem .8rem!important}
+.collection-design[data-design="garden-ballroom"] .mp-wedding-timeline ol{position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.collection-design[data-design="garden-ballroom"] .mp-wedding-timeline li{position:relative;padding:1rem;border:1px solid var(--sig-line);border-radius:3rem 3rem .65rem .65rem;background:var(--sig-paper);align-items:center}
+.collection-design[data-design="garden-ballroom"] .mp-wedding-timeline li:nth-child(even){margin-top:1.7rem}
+.collection-design[data-design="garden-ballroom"] .mp-wedding-timeline li svg{width:2rem;height:2rem;padding:.3rem;background:var(--collection-support);border-radius:50%;flex:none}
+.invitation-gate[data-opening-style="ballroom"]{background:linear-gradient(110deg,var(--gate-support),var(--gate-surface) 42%,var(--gate-surface) 58%,var(--gate-support))}
+.invitation-gate[data-opening-style="ballroom"] .invitation-gate__stage{width:min(100%,35rem);padding:1rem 1.3rem}
+.invitation-gate[data-opening-style="ballroom"] .invitation-gate__card{padding:2.6rem 2rem 1.6rem;border-radius:45% 45% .7rem .7rem / 10% 10% .7rem .7rem;border:1px solid var(--gate-accent)}
+.invitation-gate[data-opening-style="ballroom"] .mp-garden-frame{color:var(--gate-ink)}
+.invitation-gate[data-opening-style="ballroom"] :is(.invitation-gate__layer--one,.invitation-gate__layer--two){background:repeating-linear-gradient(100deg,color-mix(in srgb,var(--gate-support) 70%,var(--gate-ink)) 0 2px,var(--gate-support) 4px 12px);clip-path:polygon(0 0,100% 0,64% 47%,100% 100%,0 100%);inset:-1.5% 67% -1.5% -6%;border-radius:0 40% 40% 0;transform-origin:left center}
+.invitation-gate[data-opening-style="ballroom"] .invitation-gate__layer--two{inset:-1.5% -6% -1.5% 67%;transform:scaleX(-1);transform-origin:center}
+.invitation-gate[data-opening-style="ballroom"] .invitation-gate__signature{background:var(--gate-support);color:var(--gate-accent);border:3px double var(--gate-accent)}
+.invitation-gate[data-opening-style="ballroom"][data-opening="opening"] .invitation-gate__layer--one{transform:translateX(-110%) scaleX(.6)}
+.invitation-gate[data-opening-style="ballroom"][data-opening="opening"] .invitation-gate__layer--two{transform:translateX(110%) scaleX(-.6)}
+.invitation-gate[data-opening-style="ballroom"][data-opening="opening"] .invitation-gate__card{transform:translateY(-10%) scale(.98);opacity:.05}
+
+/* The printed cover is a special vertical layout even at desktop sizes. */
+@container(max-width:700px){
+ .collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__composition{grid-template-columns:minmax(0,1fr)!important;gap:1rem!important;padding:1.5rem 1.1rem 2rem!important}
+ .collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__art{grid-row:2!important;grid-column:1!important;width:min(100%,20rem)!important;max-width:100%!important;justify-self:center}
+ .collection-cover:is([data-cover-layout="doodle-card"],[data-cover-layout="velvet-locket"],[data-cover-layout="garden-ballroom"]) .collection-cover__copy{grid-row:3!important;grid-column:1!important;padding:.35rem .3rem .5rem!important;justify-items:center!important;text-align:center!important}
+ .collection-cover[data-cover-layout="doodle-card"] .collection-cover__art{padding:.9rem 1rem 1.5rem!important}
+ .collection-cover[data-cover-layout="velvet-locket"] .collection-cover__art{padding:1.2rem 1.2rem 1.8rem!important;width:min(82%,18rem)!important}
+ .collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__art{padding:.6rem .7rem 1rem!important;width:min(80%,19rem)!important}
+ .collection-cover[data-cover-layout="garden-ballroom"] .collection-cover__composition{padding-inline:1.5rem!important}
+ .collection-cover[data-cover-layout="receipt-roll"] .collection-cover__composition{padding:1.5rem .95rem 1.5rem!important;gap:.85rem!important;width:min(95%,27rem);margin-top:1.55rem}
+ .collection-cover[data-cover-layout="receipt-roll"] .collection-cover__copy{grid-column:1!important;grid-row:2!important;padding:0 0 1rem!important;justify-items:center!important;text-align:center!important}
+ .collection-cover[data-cover-layout="receipt-roll"] .collection-cover__art{grid-column:1!important;grid-row:3!important;width:min(85%,16rem)!important;padding:.4rem!important}
+ .mp-receipt-header .mp-receipt-printer{width:calc(100% + 1.5rem);top:-2.85rem}
+ .mp-concept-label{letter-spacing:.07em;font-size:.6rem}
+ .collection-design[data-design="garden-ballroom"] .mp-wedding-timeline ol{grid-template-columns:1fr}
+ .collection-design[data-design="garden-ballroom"] .mp-wedding-timeline li:nth-child(even){margin-top:0}
+}
+@media(max-width:760px){
+ .invitation-gate[data-opening-style="doodle"] .invitation-gate__card,.invitation-gate[data-opening-style="ballroom"] .invitation-gate__card{padding:1.8rem 1.25rem 1.15rem}
+ .invitation-gate[data-opening-style="locket"] .invitation-gate__card{padding:1.6rem 1.15rem 1.15rem}
+ .invitation-gate[data-opening-style="locket"] .invitation-gate__signature{height:4rem;width:3.6rem}
+ .invitation-gate[data-opening-style="receipt"] .invitation-gate__card{padding:2.3rem .9rem 1rem}
+}
+@media(prefers-reduced-motion:reduce){
+ .invitation-gate[data-opening-style="receipt"] .mp-receipt-printer *{animation:none!important}
+}

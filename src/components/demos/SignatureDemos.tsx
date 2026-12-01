@@ -143,6 +143,30 @@ const photoStory = (theme: VietnamWeddingTheme, offset = 0) => {
 };
 
 const demos: Record<string, SignatureDemoContent> = {
+  'little-big-day': {
+    id:'little-big-day', tier:'199k', label:'TIN VUI · LITTLE BIG DAY', bride:'An Nhiên', groom:'Minh Khang',
+    date:'2027-12-05', dateLabel:'05 · 12 · 2027', time:'17:00', venue:'The Little House', address:'Địa điểm minh họa · thay đổi trong Studio', city:'Hà Nội',
+    story:'Có những niềm vui nhỏ xíu nhưng làm cả ngày bỗng thật đẹp. Hai chúng mình đã gom những khoảnh khắc ấy thành một lời mời và mong được cùng bạn cười thật nhiều trong ngày đặc biệt.',
+    ...photoStory('giaTien',2),
+  },
+  'velvet-nocturne': {
+    id:'velvet-nocturne', tier:'199k', label:'VELVET NOCTURNE · THE KEEPSAKE', bride:'Phương Linh', groom:'Hoàng Bách',
+    date:'2027-11-28', dateLabel:'28 · 11 · 2027', time:'18:00', venue:'The Grand Hall', address:'Địa điểm minh họa · thay đổi trong Studio', city:'Hà Nội',
+    story:'Trong những điều đẹp nhất của thời gian, có một điều chúng mình muốn giữ lại mãi: cảm giác được yêu thương. Xin mời bạn đến cùng chứng kiến chương mới của hai đứa.',
+    ...photoStory('modernCeremony',3),
+  },
+  'love-on-a-roll': {
+    id:'love-on-a-roll', tier:'159k', label:'LOVE NO. 01 · HAPPINESS RECEIPT', bride:'Tuệ An', groom:'Khải Nguyên',
+    date:'2027-12-18', dateLabel:'18 · 12 · 2027', time:'17:30', venue:'The Love Station', address:'Địa điểm minh họa · thay đổi trong Studio', city:'Hà Nội',
+    story:'Đơn hàng đặc biệt nhất của đời mình: một người để thương, vô vàn điều để nhớ. Cảm ơn bạn đã có mặt trên hành trình này. Hẹn gặp bạn để nhận thật nhiều niềm vui nhé!',
+    ...photoStory('giaTien',1),
+  },
+  'garden-ballad': {
+    id:'garden-ballad', tier:'199k', label:'GARDEN BALLAD · IN BLOOM', bride:'Mai Vy', groom:'Minh Triết',
+    date:'2027-12-12', dateLabel:'12 · 12 · 2027', time:'16:30', venue:'The Bloom Garden', address:'Địa điểm minh họa · thay đổi trong Studio', city:'Đà Lạt',
+    story:'Tình yêu lớn lên như những nhành hoa, qua những mùa dịu dàng và cả những mùa mưa. Chúng mình muốn dành ngày hôm ấy cho những người thân yêu, cùng nhau tạo thêm một ký ức thật đẹp.',
+    ...photoStory('garden',2),
+  },
   'sen-ngoc': {
     id: 'sen-ngoc', tier: '159k', label: 'SEN NGỌC · THANH ÂM HẠNH PHÚC',
     bride: 'An Nhiên', groom: 'Minh Khôi', date: '2027-11-20', dateLabel: '20 · 11 · 2027', time: '17:30',
@@ -669,6 +693,12 @@ export function SignatureDemo({
       </section>}
 
       {customization && <WeddingGuestDetails details={customization} design={design}/>}
+      {!customization && !official && isSectionVisible('timeline') && ['doodle-card','garden-ballroom'].includes(design.layout) &&
+        <WeddingGuestDetails design={design} details={{
+          scheduleNote: `${demo.time} | Đón khách & chụp ảnh\n${timeAfter(demo.time, 30)} | Trao lời hẹn ước\n${timeAfter(demo.time, 60)} | Khai tiệc\n${timeAfter(demo.time, 120)} | Nâng ly cùng nhau`,
+          dressCode: design.layout==='garden-ballroom'?'Kem, xanh olive, hồng phấn hoặc nâu nhạt.':'Kem, đỏ berry hoặc sắc màu bạn yêu thích.',
+          thankYouNote:'Có bạn trong ngày vui là món quà ý nghĩa nhất.',
+        }}/>}
       {isSectionVisible('rsvp') && <InvitationRsvp key={id+'-rsvp'} couple={couple} design={design} deadline={demo.date ? replyDeadline(demo.date) : ''}
         guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} editable={editableRsvp} hasGuestbook={diamond && isSectionVisible('guestbook')} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
 

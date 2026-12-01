@@ -14,10 +14,19 @@ try {
   const internal = weddingTemplates.filter(template => template.route?.startsWith('/demo/'));
   const styles = new Set();
   const covers = new Set();
+  // The submit button uses the validated foreground/background pair,
+  // including dark invitation themes. WCAG normal-text contrast >= 4.5.
+  function luminance(hex) {
+    assert(/^#[0-9a-f]{6}$/i.test(hex));
+    const values=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+    return values[0]*.2126+values[1]*.7152+values[2]*.0722;
+  }
+  const contrast=(a,b)=>(Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05);
   for (const template of internal) {
     const id = template.id;
     const design = getTemplateDesign(id);
     const style = openingStyles[design.layout];
+    assert(contrast(...design.palette.slice(0,2))>=4.5, 'Insufficient RSVP contrast: '+id);
     assert(style, `Missing entrance for ${id}`);
     styles.add(style);
     covers.add(design.layout);
@@ -32,6 +41,7 @@ try {
     assert(html.includes(`data-cover-layout="${design.layout}"`), `Missing distinct cover: ${id}`);
     assert(html.includes('id="album"'), `Missing album: ${id}`);
     assert(html.includes('id="xac-nhan"'), `Missing RSVP: ${id}`);
+    assert(/<button[^>]*class="experience-button experience-rsvp__submit"[^>]*type="submit"/.test(html) && html.includes('Gửi lời hồi đáp'), 'Missing labelled submit button: '+id);
     assert(html.includes('id="su-kien"') && html.includes('id="dia-diem"'), `Missing ceremony/venue: ${id}`);
     assert(html.includes('wedding-date-calendar__selected'), `Missing calendar date: ${id}`);
     assert(html.includes('<audio') && !html.includes('class="invitation-gate"'), `Static export must remain accessible: ${id}`);
@@ -93,7 +103,37 @@ try {
   assert(renderToStaticMarkup(createElement(ServiceFaq)).includes('Link thiệp hoạt động trong bao lâu?'));
   assert(renderToStaticMarkup(createElement(GuidePreview)).includes('/huong-dan/cach-tao-thiep-cuoi-online'));
   assert.equal(covers.size, internal.length, 'Every template must have a distinct cover layout');
-  assert.equal(styles.size, 14, 'Expected 14 individual entrance directions');
+  assert.equal(styles.size, 18, 'Expected 18 individual entrance directions');
+  const newConcepts={
+    'little-big-day':['doodle-card','doodle','mp-doodle-frame'],
+    'velvet-nocturne':['velvet-locket','locket','mp-velvet-frame'],
+    'love-on-a-roll':['receipt-roll','receipt','mp-receipt-printer'],
+    'garden-ballad':['garden-ballroom','ballroom','mp-garden-frame'],
+  };
+  for(const [id,[layout,entrance,ornament]] of Object.entries(newConcepts)) {
+    const template=internal.find(item=>item.id===id);
+    assert(template?.isNew&&template.recommended&&template.homepageFeatured,'New concept not featured: '+id);
+    const preview=renderToStaticMarkup(createElement(SignatureDemo,{id}));
+    const exported=renderSignatureInvitation(id,{},[]);
+    assert(preview.includes('data-opening-style="'+entrance+'"')&&preview.includes('data-cover-layout="'+layout+'"')&&exported.includes(ornament),'Missing original composition: '+id);
+    assert(sitemap.includes('/demo/'+id),'Missing sitemap: '+id);
+    if (layout==='doodle-card'||layout==='garden-ballroom') {
+      assert(preview.includes('mp-wedding-timeline')&&preview.includes('Dress code'),'Missing illustrative guest guide: '+id);
+      const official=renderToStaticMarkup(createElement(SignatureDemo,{id,official:true,customization:{bride:'Test A',groom:'Test B'}}));
+      assert(!official.includes('mp-wedding-timeline'),'Demo itinerary cannot appear on official invitation: '+id);
+    }
+  }
+  const collectionCss=readFileSync('src/styles/collection-design.css','utf8');
+  const experienceCss=readFileSync('src/styles/invitation-experience.css','utf8');
+  const studioCss=readFileSync('src/styles/invitation-studio.css','utf8');
+  assert(!collectionCss.includes('.signature-rsvp form button {'),'Legacy RSVP rule still overrides shared form');
+  assert(experienceCss.includes('.signature-rsvp .experience-rsvp__form > button.experience-rsvp__submit')&&experienceCss.includes('background:var(--sig-ink);color:var(--sig-paper)!important;border:1px solid var(--sig-ink)'), 'Submit button needs matching ink/paper palette');
+  for(const theme of ['champagne','blush','emerald']) {
+    const block=studioCss.match(new RegExp('\\.signature-demo\\.signature-demo--theme-'+theme+'\\s*\\{([^}]+)\\}'))?.[1];
+    const paper=block?.match(/--sig-paper:\s*(#[a-f0-9]{6})/i)?.[1],ink=block?.match(/--sig-ink:\s*(#[a-f0-9]{6})/i)?.[1];
+    assert(paper&&ink&&contrast(paper,ink)>=4.5, 'Insufficient customized RSVP contrast: '+theme);
+  }
+  console.log('PASS: four original covers/gates, demo-only guest guide, recommendation and 48 template palettes plus three custom themes.');
   console.log(`Passed ${internal.length} templates in demo, studio and static-export modes; ${styles.size} entrance styles.`);
 } finally {
   await vite.close();

@@ -330,6 +330,11 @@ const templateDetails: TemplateDetails[] = [
   { id: 'the-love-gazette', name: 'The Love Gazette', style: 'Wedding Newspaper', description: 'Bản tin ngày cưới kiểu báo giấy với masthead lớn, ảnh đơn sắc, cột nội dung và thao tác mở tờ báo.', route: '/demo/the-love-gazette', tier: '159k', features: ['Mở báo giấy','Typography báo chí','Album editorial','RSVP'] },
   { id: 'paper-garden-popup', name: 'Paper Garden Pop-up', style: 'Paper Theatre · 3D Pop-up', description: 'Khung giấy gấp nhiều lớp mô phỏng sân khấu pop-up, ảnh vòm nổi và chuyển động mở thiệp theo chiều sâu.', route: '/demo/paper-garden-popup', tier: '199k', features: ['Pop-up gấp giấy','Khung ảnh nhiều lớp','Video & lưu bút','QR & RSVP'] },
 
+  { id: 'little-big-day', name: 'Little Big Day', style: 'Hand-drawn Love Notes', description: 'Thiệp kể chuyện bằng nét vẽ tay, khung giấy vui nhộn, ảnh dạng sticker, timeline có minh họa và hồi đáp.', route: '/demo/little-big-day', tier: '199k', features: ['Khung doodle','Ảnh sticker','Timeline','RSVP & lưu bút'] },
+  { id: 'velvet-nocturne', name: 'Velvet Nocturne', style: 'Vintage Velvet Romance', description: 'Sắc rượu vang và ánh kim cổ điển, mở hai lớp nhung bộc lộ mặt dây kỷ niệm, ảnh cameo và album sang trọng.', route: '/demo/velvet-nocturne', tier: '199k', features: ['Màn nhung tương tác','Mặt dây ảnh cameo','Album','RSVP & QR'] },
+  { id: 'love-on-a-roll', name: 'Love on a Roll', style: 'Interactive Wedding Receipt', description: 'Thiệp được in ra như một hóa đơn hạnh phúc, bố cục giấy nhiệt, typography mono và đường răng cưa cá tính.', route: '/demo/love-on-a-roll', tier: '159k', features: ['Máy in thiệp','Giấy receipt','Album filmstrip','RSVP'] },
+  { id: 'garden-ballad', name: 'Garden Ballad', style: 'Illustrated Garden Ballroom', description: 'Vườn hoa sắc kem và hồng berry, mở màn sân khấu thanh thoát, ảnh vòm cùng lịch trình và dress code dạng minh họa.', route: '/demo/garden-ballad', tier: '199k', features: ['Rèm sân khấu','Minh họa cành hoa','Timeline & Dress code','Album & RSVP'] },
+
 ];
 
 export const weddingTemplates: WeddingTemplate[] = templateDetails.map((template) => {

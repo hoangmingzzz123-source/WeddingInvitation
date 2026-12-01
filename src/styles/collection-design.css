@@ -279,7 +279,7 @@
 .demo-page-content .collection-design .signature-event-card--primary :is(h3,p,span,svg) { color:var(--sig-paper)!important; }
 .demo-page-content .collection-design .signature-rsvp { background:var(--sig-ink); color:var(--sig-paper); }
 .demo-page-content .collection-design .signature-rsvp h2,.demo-page-content .collection-design .signature-rsvp p,.demo-page-content .collection-design .signature-rsvp label { color:var(--sig-paper)!important; }
-.demo-page-content .collection-design .signature-rsvp form button { color:var(--sig-ink);background:var(--sig-paper); }
+.demo-page-content .collection-design .signature-rsvp form:not(.experience-rsvp__form) button { color:var(--sig-ink);background:var(--sig-paper); }
 .collection-design .signature-rsvp :is(input,select,textarea) { background:var(--sig-paper);color:var(--sig-ink); }
 .collection-design[data-family="editorial"] { --collection-shape:.15rem; }
 .collection-design[data-family="heritage"] { --collection-shape:.2rem; }

@@ -182,3 +182,20 @@
     animation: none !important;
   }
 }
+
+.collection-design[data-design="doodle-card"] {
+  --mp-motion-title:mp-chapter-pop;--mp-motion-photo:mp-chapter-polaroid;--mp-motion-card:mp-chapter-pop;
+}
+.collection-design[data-design="velvet-locket"] {
+  --mp-motion-title:mp-chapter-letterbox;--mp-motion-photo:mp-chapter-orbit;--mp-motion-card:mp-chapter-reveal;--mp-motion-duration:920ms;
+}
+.collection-design[data-design="receipt-roll"] {
+  --mp-motion-title:mp-chapter-type;--mp-motion-photo:mp-chapter-paper-feed;--mp-motion-card:mp-chapter-paper-feed;
+}
+.collection-design[data-design="garden-ballroom"] {
+  --mp-motion-title:mp-chapter-drift;--mp-motion-photo:mp-chapter-unfold;--mp-motion-card:mp-chapter-drift;--mp-motion-duration:880ms;
+}
+@keyframes mp-chapter-paper-feed {
+  from {opacity:.25;clip-path:inset(0 0 78% 0);translate:0 -10px}
+  to {opacity:1;clip-path:inset(0);translate:0 0}
+}

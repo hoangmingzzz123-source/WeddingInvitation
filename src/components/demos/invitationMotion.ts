@@ -8,7 +8,7 @@ type RevealGroup = readonly [selector: string, role: RevealRole, delay: number, 
 
 const CHAPTER_GROUPS: readonly RevealGroup[] = [
   // Cover: masthead, portrait layers, names, date and call to action.
-  ['.issue-masthead > *, .mp-gazette-masthead > *, .journal-paper > *, .premiere-timecode > *, .mp-popup-theatre-ribbon', 'title', 0, 80],
+  ['.issue-masthead > *, .mp-gazette-masthead > *, .journal-paper > *, .premiere-timecode > *, .mp-popup-theatre-ribbon, .mp-concept-label > *, .mp-receipt-header > div:not(.mp-receipt-printer), .mp-receipt-header > strong, .mp-receipt-header > small', 'title', 0, 80],
   ['.collection-cover__photo', 'photo', 0],
   ['.collection-cover__secondary', 'photo', 130],
   ['.collection-cover__eyebrow, .collection-cover__monogram, .mp-gazette-breaking', 'stamp', 80, 55],

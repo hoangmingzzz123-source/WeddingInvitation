@@ -134,7 +134,17 @@
 .experience-rsvp__guests button:disabled{opacity:.35;}
 .experience-rsvp__guests button svg{width:1.1rem;height:1.1rem;}
 .experience-rsvp__guests output{font-size:1.2rem;font-weight:600;}
-.demo-page-content .collection-design .experience-rsvp__submit {display:flex;align-items:center;justify-content:center;gap:.75rem;width:100%;min-height:3.5rem;background:var(--sig-ink);color:var(--sig-paper)!important;border-radius:var(--xp-radius)!important;margin:1.5rem 0 0;font-size:1.04rem!important;}
+/* Scope the foreground and background as a single contrasting pair.
+   The shared form must not inherit the inverted legacy RSVP button palette. */
+.demo-page-content .collection-design .signature-rsvp .experience-rsvp__form > button.experience-rsvp__submit {
+  display:flex;align-items:center;justify-content:center;gap:.75rem;width:100%;min-height:3.5rem;
+  background:var(--sig-ink);color:var(--sig-paper)!important;border:1px solid var(--sig-ink);
+  border-radius:var(--xp-radius)!important;margin:1.5rem 0 0;font-size:1.04rem!important;font-weight:600;
+}
+.demo-page-content .collection-design .signature-rsvp .experience-rsvp__form > button.experience-rsvp__submit:disabled {opacity:1;cursor:wait;transform:none;box-shadow:none;}
+.demo-page-content .collection-design .signature-rsvp .experience-rsvp__form > button.experience-rsvp__submit:focus-visible {outline:2px solid var(--sig-ink);outline-offset:4px;}
+.demo-page-content .collection-design .signature-rsvp .experience-rsvp__form :is(input,textarea)::placeholder {color:var(--sig-ink);opacity:1;}
+.demo-page-content .collection-design .signature-rsvp .experience-rsvp__form select option {background:var(--sig-paper);color:var(--sig-ink);}
 .experience-rsvp__submit svg:last-child{margin-left:auto;}
 .experience-rsvp__privacy{display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.85rem!important;color:var(--sig-muted)!important;font-size:.8rem!important;line-height:1.55;text-align:center;}
 .experience-rsvp__privacy svg{height:1rem;width:1rem;flex:none;color:var(--sig-accent);}

@@ -1,7 +1,8 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
+import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
 import type { DesignLayout, TemplateDesign } from '../../data/templateDesigns';
 
-export type OpeningStyle = 'envelope' | 'ceremonial' | 'scroll' | 'ribbon' | 'book' | 'cinema' | 'scrapbook' | 'postcard' | 'botanical' | 'celestial' | 'type' | 'vinyl' | 'newsprint' | 'popup';
+export type OpeningStyle = 'envelope' | 'ceremonial' | 'scroll' | 'ribbon' | 'book' | 'cinema' | 'scrapbook' | 'postcard' | 'botanical' | 'celestial' | 'type' | 'vinyl' | 'newsprint' | 'popup' | 'doodle' | 'locket' | 'receipt' | 'ballroom';
 
 // Each cover explicitly chooses a matching entrance; new layouts must declare one.
 export const openingStyles: Record<DesignLayout, OpeningStyle> = {
@@ -16,6 +17,7 @@ export const openingStyles: Record<DesignLayout, OpeningStyle> = {
   lace: 'ribbon', kinetic: 'type', vinyl: 'vinyl', celestial: 'celestial',
   magazine: 'book', 'cover-issue': 'book', 'wax-letter': 'envelope',
   'memory-journal': 'scrapbook', premiere: 'cinema', newsprint:'newsprint', 'popup-theatre':'popup',
+  'doodle-card':'doodle', 'velvet-locket':'locket', 'receipt-roll':'receipt', 'garden-ballroom':'ballroom',
 };
 
 const styles: Record<OpeningStyle, { caption: string; button: string }> = {
@@ -33,6 +35,10 @@ const styles: Record<OpeningStyle, { caption: string; button: string }> = {
   vinyl: { caption: 'Our favourite love song', button: 'Bật bản tình ca' },
   newsprint: {caption:'Tin đặc biệt · Chúng mình sắp cưới',button:'Mở bản tin ngày cưới'},
   popup: {caption:'Một khu vườn nở hoa vì bạn',button:'Mở thiệp pop-up'},
+  doodle: {caption:'Lời mời nhỏ cho ngày rất lớn',button:'Mở tấm thiệp vẽ tay'},
+  locket: {caption:'A keepsake for a lifetime',button:'Mở mặt dây kỷ niệm'},
+  receipt: {caption:'Một hóa đơn hạnh phúc',button:'In lời mời của bạn'},
+  ballroom: {caption:'Một khu vườn, một bản tình ca',button:'Mở màn sân khấu'},
 };
 
 export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen }: {
@@ -48,10 +54,12 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
       <div className="invitation-gate__stage">
         <div className="invitation-gate__layer invitation-gate__layer--one" aria-hidden="true" />
         <div className="invitation-gate__layer invitation-gate__layer--two" aria-hidden="true" />
+        {style==='receipt'&&<ReceiptPrinter/>}
         <div className="invitation-gate__card">
+          <ConceptFrame layout={design.layout}/>
           {style==='newsprint'&&<div className="mp-gazette-gate-masthead" aria-hidden="true"><small>EXTRA · WEDDING EDITION</small><strong>LOVE GAZETTE</strong><span>THE GOOD NEWS</span></div>}
           {style==='popup'&&<div className="mp-popup-gate-fold" aria-hidden="true"><i/><i/><i/></div>}
-          <div className="invitation-gate__signature" aria-hidden="true">{style==='popup'?<Flower2 size={27}/>:style === 'envelope' || style === 'book' ? initials : design.motif}</div>
+          <div className="invitation-gate__signature" aria-hidden="true">{style==='popup'?<Flower2 size={27}/>:style === 'envelope' || style === 'book' || style === 'locket' ? initials : design.motif}</div>
           <p className="invitation-gate__caption">{copy.caption}</p>
           <p className="invitation-gate__names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
           <time dateTime={date}>{dateLabel}</time>

@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
+import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import type { TemplateDesign } from '../../data/templateDesigns';
 
@@ -20,7 +21,7 @@ interface CollectionCoverProps {
   official?: boolean;
 }
 
-const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard', 'cover-issue', 'memory-journal']);
+const dualPhotoLayouts = new Set(['collage', 'filmstrip', 'diptych', 'polaroid', 'storybook', 'magazine', 'slide', 'postcard', 'cover-issue', 'memory-journal', 'doodle-card', 'velvet-locket']);
 
 export function CollectionCover({
   design, names, label, dateLabel, date, location, hero, secondary, heroPosition,
@@ -34,6 +35,8 @@ export function CollectionCover({
       <div className="collection-cover__texture" aria-hidden="true" />
       <div className="collection-cover__outline" aria-hidden="true" />
       <div className="collection-cover__composition">
+        <ConceptFrame layout={design.layout}/>
+        <ConceptHeader layout={design.layout}/>
         {design.layout==='cover-issue'&&<div className="issue-masthead" aria-hidden="true"><span>THE WEDDING</span><strong>JOURNAL</strong><small>VOL. 01 · SPECIAL EDITION · {dateLabel}</small></div>}
         {design.layout==='premiere'&&<div className="premiere-timecode" aria-hidden="true"><span>● REC</span><span>01:00:00:00 &nbsp; 24 FPS</span></div>}
         {design.layout==='memory-journal'&&<div className="journal-paper" aria-hidden="true"><span>MEMORY BOOK</span><small>PAGE 01 / ∞</small></div>}
