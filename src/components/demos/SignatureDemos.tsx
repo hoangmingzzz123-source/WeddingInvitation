@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
   CalendarDays,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CollectionCover } from './CollectionCover';
 import { InvitationOpening } from './InvitationOpening';
+import { startInvitationMotion } from './invitationMotion';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
 import { WeddingDateCalendar } from './WeddingDateCalendar';
 import { WeddingCalendarActions, WeddingGuestDetails, type GuestDetails } from './WeddingGuestDetails';
@@ -475,30 +476,10 @@ export function SignatureDemo({
   ].filter(Boolean).join(' ');
 
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = designRef.current;
-    if (!root || phase !== 'open' || staticExport || (embedded && !startMusicOnFirstInteraction) || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const sections = [...root.querySelectorAll<HTMLElement>('.signature-story__copy, .signature-story__photo, .signature-event-card, .experience-heading, .experience-album__grid button, .signature-venue > div, .experience-film__screen, .experience-gift-card, .experience-wishes__composer, .experience-wishes__ledger, .experience-rsvp__form')];
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.setAttribute('data-reveal', 'shown');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: .09, rootMargin: '0px 0px 50px 0px' });
-    sections.forEach((section, index) => {
-      section.style.setProperty('--entrance-delay', `${(index % 3) * 70}ms`);
-      // Keep above-the-fold content visible; animations only enhance later sections.
-      if (section.getBoundingClientRect().top < window.innerHeight + 50) return;
-      section.classList.add('collection-reveal-ready');
-      section.setAttribute('data-reveal', 'pending');
-      observer.observe(section);
-    });
-    return () => {
-      observer.disconnect();
-      sections.forEach(section => { section.classList.remove('collection-reveal-ready'); section.removeAttribute('data-reveal'); });
-    };
+    if (!root || phase !== 'open' || staticExport || (embedded && !startMusicOnFirstInteraction)) return;
+    return startInvitationMotion(root);
   }, [id, phase, staticExport, embedded, startMusicOnFirstInteraction]);
 
 

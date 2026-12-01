@@ -264,15 +264,6 @@
 @keyframes xp-click{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-130%) scale(1.3)}}
 @keyframes xp-click-orbit{0%{opacity:0;transform:translate(-50%,-50%) rotate(-30deg) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translate(-20%,-130%) rotate(160deg) scale(1.35)}}
 @keyframes xp-click-glint{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.2)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scaleX(1.7)}}
-.collection-design .collection-reveal-ready[data-reveal="shown"] { transition-delay:var(--entrance-delay,0ms); }
-.collection-design[data-entrance="unfold"] .collection-reveal-ready[data-reveal="pending"]{clip-path:inset(15% 0 15%);translate:0 1.1rem;}
-.collection-design[data-entrance="unfold"] .collection-reveal-ready[data-reveal="shown"]{clip-path:inset(0);transition:opacity .7s ease,translate .65s ease,clip-path .7s ease;transition-delay:var(--entrance-delay,0ms);}
-.collection-design[data-entrance="orbit"] .collection-reveal-ready[data-reveal="pending"]{scale:.94;translate:0 1rem;}
-.collection-design[data-entrance="orbit"] .collection-reveal-ready[data-reveal="shown"]{scale:1;transition:opacity .75s ease,scale .75s ease,translate .65s ease;}
-.collection-design[data-entrance="type"] .collection-reveal-ready[data-reveal="pending"]{translate:-1rem 0;clip-path:inset(0 8% 0 0);}
-.collection-design[data-entrance="type"] .collection-reveal-ready[data-reveal="shown"]{clip-path:inset(0);transition:opacity .6s ease,translate .6s ease,clip-path .7s ease;}
-.collection-design[data-entrance="float"] .collection-reveal-ready[data-reveal="pending"]{rotate:-1deg;scale:.96;translate:0 1rem;}
-.collection-design[data-entrance="float"] .collection-reveal-ready[data-reveal="shown"]{rotate:0deg;scale:1;transition:opacity .65s ease,rotate .7s ease,scale .7s ease,translate .7s ease;}
 .collection-design :is(.experience-heading__motif,.experience-gift-card__ornament) {animation:xp-ornament 5s ease-in-out infinite alternate;}
 @keyframes xp-ornament{from{translate:0 0}to{translate:0 -.28rem}}
 
@@ -307,7 +298,6 @@
   .experience-lightbox{width:100vw;height:100dvh;border-radius:0;padding:.75rem;inset:0;}
 }
 @media(prefers-reduced-motion:reduce){
-  .collection-design .collection-reveal-ready,.collection-design .collection-reveal-ready[data-reveal="pending"]{opacity:1!important;translate:none!important;scale:1!important;rotate:0deg!important;clip-path:none!important;}
   .collection-design .experience-section *, .collection-design .invitation-music *, .invitation-click-feedback,.experience-lightbox__overlay{animation:none!important;transition:none!important;}
   .invitation-click-feedback,.experience-celebration{display:none;}
 }

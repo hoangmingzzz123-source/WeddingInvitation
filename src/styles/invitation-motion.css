@@ -1,0 +1,184 @@
+/* Section choreography for the invitation renderer.
+   Progressive enhancement: only an intersecting element receives an
+   animation attribute, so static exports and unfocused sections stay visible. */
+.collection-design {
+  --mp-motion-title: mp-chapter-rise;
+  --mp-motion-photo: mp-chapter-reveal;
+  --mp-motion-card: mp-chapter-rise;
+  --mp-motion-stamp: mp-chapter-stamp;
+  --mp-motion-duration: 760ms;
+  --mp-motion-easing: cubic-bezier(.2,.75,.2,1);
+  --mp-motion-distance: 18px;
+}
+
+/* Each catalogue motion profile supplies its own vocabulary. */
+.collection-design[data-entrance="unfold"] {
+  --mp-motion-title: mp-chapter-page;
+  --mp-motion-photo: mp-chapter-unfold;
+  --mp-motion-card: mp-chapter-unfold;
+}
+.collection-design[data-entrance="drift"] {
+  --mp-motion-title: mp-chapter-drift;
+  --mp-motion-photo: mp-chapter-drift;
+  --mp-motion-card: mp-chapter-drift;
+  --mp-motion-duration: 880ms;
+}
+.collection-design[data-entrance="shimmer"] {
+  --mp-motion-title: mp-chapter-letterbox;
+  --mp-motion-photo: mp-chapter-reveal;
+  --mp-motion-card: mp-chapter-stamp;
+}
+.collection-design[data-entrance="film"], .collection-design[data-family="cinema"] {
+  --mp-motion-title: mp-chapter-letterbox;
+  --mp-motion-photo: mp-chapter-film;
+  --mp-motion-card: mp-chapter-reveal;
+  --mp-motion-duration: 950ms;
+  --mp-motion-easing: cubic-bezier(.16,.75,.22,1);
+}
+.collection-design[data-entrance="float"] {
+  --mp-motion-title: mp-chapter-pop;
+  --mp-motion-photo: mp-chapter-polaroid;
+  --mp-motion-card: mp-chapter-pop;
+  --mp-motion-easing: cubic-bezier(.22,.78,.26,1.12);
+}
+.collection-design[data-entrance="orbit"] {
+  --mp-motion-title: mp-chapter-drift;
+  --mp-motion-photo: mp-chapter-orbit;
+  --mp-motion-card: mp-chapter-orbit;
+  --mp-motion-duration: 850ms;
+}
+.collection-design[data-entrance="type"] {
+  --mp-motion-title: mp-chapter-type;
+  --mp-motion-photo: mp-chapter-page;
+  --mp-motion-card: mp-chapter-page;
+  --mp-motion-duration: 810ms;
+}
+.collection-design[data-entrance="spin"] {
+  --mp-motion-title: mp-chapter-pop;
+  --mp-motion-photo: mp-chapter-orbit;
+  --mp-motion-card: mp-chapter-pop;
+}
+.collection-design[data-entrance="ribbon"] {
+  --mp-motion-title: mp-chapter-drift;
+  --mp-motion-photo: mp-chapter-page;
+  --mp-motion-card: mp-chapter-drift;
+}
+
+/* Magazine, scrapbook and movie edits retain their individual rhythms. */
+.collection-design[data-design="cover-issue"], .collection-design[data-design="newsprint"] {
+  --mp-motion-title: mp-chapter-type;
+  --mp-motion-photo: mp-chapter-page;
+  --mp-motion-card: mp-chapter-column;
+}
+.collection-design[data-design="collage"], .collection-design[data-design="memory-journal"] {
+  --mp-motion-photo: mp-chapter-polaroid;
+  --mp-motion-card: mp-chapter-pop;
+}
+
+/* Do not replay the original one-shot cover effects after a chapter
+   animation ends. Decorative ongoing motion on other elements is untouched. */
+.collection-design[data-mp-choreography] .collection-cover[data-motion="reveal"] .collection-cover__photo,
+.collection-design[data-mp-choreography] .collection-cover[data-motion="film"] .collection-cover__photo,
+.collection-design[data-mp-choreography] .collection-cover[data-motion="type"] .collection-cover__copy h1 span,
+.collection-design[data-mp-choreography] .collection-cover[data-motion="spin"] .collection-cover__copy h1 {
+  animation: none;
+}
+
+.collection-design[data-invitation-phase="open"] [data-mp-reveal] {
+  animation: var(--mp-reveal-animation, mp-chapter-rise) var(--mp-motion-duration)
+    var(--mp-motion-easing) var(--mp-reveal-delay, 0ms) backwards !important;
+}
+.collection-design [data-mp-reveal="title"] { --mp-reveal-animation: var(--mp-motion-title); }
+.collection-design [data-mp-reveal="photo"] { --mp-reveal-animation: var(--mp-motion-photo); }
+.collection-design [data-mp-reveal="card"] { --mp-reveal-animation: var(--mp-motion-card); }
+.collection-design [data-mp-reveal="stamp"] { --mp-reveal-animation: var(--mp-motion-stamp); }
+.collection-design [data-mp-reveal="rule"] { --mp-reveal-animation: mp-chapter-rule; }
+.collection-design [data-mp-reveal="text"], .collection-design [data-mp-reveal="form"] {
+  --mp-reveal-animation: mp-chapter-rise;
+  --mp-motion-duration: 560ms;
+}
+/* Opposite angles on successive pictures without touching the original
+   Polaroid transform, aspect ratio, placement or hover states. */
+.collection-design [data-mp-reveal="photo"] { --mp-photo-angle: -3deg; --mp-photo-x: -8px; }
+.collection-design .experience-album__grid > button:nth-child(even),
+.collection-design .collection-cover__secondary {
+  --mp-photo-angle: 3deg;
+  --mp-photo-x: 8px;
+}
+
+/* Use independent transforms so existing photo crops and rotated scrapbook
+   frames are preserved. No pending opacity, filters, layout or scroll work. */
+@keyframes mp-chapter-rise {
+  from { opacity: 0; translate: 0 var(--mp-motion-distance); }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes mp-chapter-stamp {
+  from { opacity: 0; scale: .86; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes mp-chapter-rule {
+  from { opacity: 0; scale: .12 1; }
+  to { opacity: 1; scale: 1 1; }
+}
+@keyframes mp-chapter-reveal {
+  from { opacity: 0; scale: .975; translate: 0 10px; }
+  to { opacity: 1; scale: 1; translate: 0 0; }
+}
+@keyframes mp-chapter-letterbox {
+  from { opacity: 0; clip-path: inset(40% 0 35%); translate: 0 12px; }
+  to { opacity: 1; clip-path: inset(0); translate: 0 0; }
+}
+@keyframes mp-chapter-film {
+  from { opacity: .25; clip-path: inset(36% 0 36%); scale: 1.035; }
+  to { opacity: 1; clip-path: inset(0); scale: 1; }
+}
+@keyframes mp-chapter-type {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); translate: -10px 0; }
+  to { opacity: 1; clip-path: inset(0); translate: 0 0; }
+}
+@keyframes mp-chapter-page {
+  from { opacity: 0; clip-path: inset(0 24% 0 0); translate: -12px 0; }
+  to { opacity: 1; clip-path: inset(0); translate: 0 0; }
+}
+@keyframes mp-chapter-column {
+  from { opacity: 0; translate: -10px 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes mp-chapter-unfold {
+  from { opacity: 0; scale: 1 .93; translate: 0 12px; }
+  to { opacity: 1; scale: 1 1; translate: 0 0; }
+}
+@keyframes mp-chapter-drift {
+  from { opacity: 0; translate: 0 15px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes mp-chapter-pop {
+  0% { opacity: 0; scale: .94; translate: 0 14px; }
+  68% { opacity: 1; scale: 1.012; translate: 0 -2px; }
+  100% { scale: 1; translate: 0 0; }
+}
+@keyframes mp-chapter-polaroid {
+  from { opacity: 0; rotate: var(--mp-photo-angle); scale: .95; translate: var(--mp-photo-x) 12px; }
+  to { opacity: 1; rotate: 0deg; scale: 1; translate: 0 0; }
+}
+@keyframes mp-chapter-orbit {
+  from { opacity: 0; rotate: -2deg; translate: 0 14px; scale: .96; }
+  to { opacity: 1; rotate: 0deg; translate: 0 0; scale: 1; }
+}
+
+/* Read/input immediately when focus enters an animated region. */
+.collection-design[data-invitation-phase="open"] [data-mp-reveal]:focus-within {
+  animation: none !important;
+}
+@media (max-width: 700px) {
+  .collection-design { --mp-motion-distance: 12px; }
+  .collection-design[data-invitation-phase="open"] [data-mp-reveal] {
+    animation-duration: min(var(--mp-motion-duration), 680ms) !important;
+    animation-delay: min(var(--mp-reveal-delay, 0ms), 160ms) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-design[data-invitation-phase="open"] [data-mp-reveal] {
+    animation: none !important;
+  }
+}

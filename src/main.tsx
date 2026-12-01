@@ -14,5 +14,6 @@
   import "./styles/service-content.css";
   import "./styles/new-concepts.css";
   import "./styles/invitation-album.css";
+  import "./styles/invitation-motion.css";
 
   createRoot(document.getElementById("root")!).render(<App />);
