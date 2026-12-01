@@ -1,8 +1,15 @@
+import { useInvitationPresentation } from './InvitationPresentation';
+import { LATEST_PRESENTATION } from '../../data/presentationVersions';
 import type { DesignLayout } from '../../data/templateDesigns';
 
 /** Original, lightweight line art. No third-party illustrations or raster
  * overlays; SVG ornamentation never covers interactive controls. */
 export function ConceptFrame({ layout }: { layout: DesignLayout }) {
+  const release=useInvitationPresentation();
+  if (release===LATEST_PRESENTATION) {
+    const frame=layout==='doodle-card'?'doodle':layout==='velvet-locket'?'velvet':layout==='garden-ballroom'?'garden':null;
+    return frame?<span className={`mp-concept-frame mp-${frame}-frame mp-v4-paper-frame`} aria-hidden="true"/>:null;
+  }
   if (layout === 'doodle-card') return <svg className="mp-concept-frame mp-doodle-frame" viewBox="0 0 360 480" preserveAspectRatio="none" fill="none" aria-hidden="true">
     <path d="M19 39Q35 15 52 24T87 24T122 24T157 24T192 24T227 24T262 24T297 24T339 34L339 70Q326 86 339 102T339 134T339 166T339 198T339 230T339 262T339 294T339 326T339 358T339 390T339 422L333 449Q312 462 294 450T258 450T222 450T186 450T150 450T114 450T78 450T42 450L22 441Q8 423 21 407T21 375T21 343T21 311T21 279T21 247T21 215T21 183T21 151T21 119T21 87T21 56Z" stroke="currentColor" strokeWidth="1.8" vectorEffect="non-scaling-stroke"/>
     <path d="M20 40Q-1 10 18 13Q32 15 37 35Q50 7 61 17Q70 35 37 35L25 54M37 35L55 53M304 431Q289 397 308 407Q324 415 326 438Q344 407 354 425Q359 444 326 438L315 462M326 438L342 457" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>

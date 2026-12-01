@@ -19,6 +19,8 @@
   import "./styles/invitation-presentation-v2.css";
   import "./styles/invitation-presentation-v3-base.css";
   import "./styles/invitation-presentation-v3.css";
+  import "./styles/invitation-presentation-v4-base.css";
+  import "./styles/invitation-presentation-v4.css";
   import "./styles/catalog-art-direction-v3.css";
 
   createRoot(document.getElementById("root")!).render(<App />);

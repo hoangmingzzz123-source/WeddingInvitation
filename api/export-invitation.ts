@@ -278,7 +278,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
   const origin = publicAppOrigin();
   const { css, fonts } = await loadBuiltInvitationStyles(origin);
   const rawMarkup = renderSignatureInvitation(templateId, customization, rsvpQuestions, presentationVersion);
-  const artFiles = [...new Set([...rawMarkup.matchAll(/src="(\/images\/releases\/signature-v2\/[a-z0-9-]+\.webp)"/g)].map(match=>match[1]))];
+  const artFiles = [...new Set([...rawMarkup.matchAll(/src="(\/images\/releases\/signature-v[24]\/[a-z0-9-]+\.webp)"/g)].map(match=>match[1]))];
   const illustrationFiles = await Promise.all(artFiles.map(async source => {
     const response = await fetch(origin + source, {signal:AbortSignal.timeout(10000)});
     if (!response.ok) throw new MediaError(502, 'Không tải được minh họa của phiên bản thiệp để đóng gói.');
@@ -286,7 +286,7 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     if (content.byteLength > 512000 || content.byteLength < 16 || new TextDecoder().decode(content.slice(0,4))!=='RIFF' || new TextDecoder().decode(content.slice(8,12))!=='WEBP') throw new MediaError(502, 'Minh họa phiên bản thiệp không hợp lệ hoặc vượt giới hạn.');
     return {name:'art/'+source.split('/').at(-1),content};
   }));
-  const markup = rawMarkup.replace(/(src|href)="\/images\/releases\/signature-v2\/([a-z0-9-]+\.webp)"/g,'$1="art/$2"')
+  const markup = rawMarkup.replace(/(src|href)="\/images\/releases\/signature-v[24]\/([a-z0-9-]+\.webp)"/g,'$1="art/$2"')
     .replaceAll('src="/images/', `src="${origin}/images/`)
     .replaceAll('href="/images/', `href="${origin}/images/`)
     .replaceAll('src="/audio/', `src="${origin}/audio/`);

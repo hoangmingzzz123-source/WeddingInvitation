@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
-import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme } from './InvitationIllustrations';
+import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
@@ -34,9 +34,10 @@ export function CollectionCover({
 }: CollectionCoverProps) {
   const release=useInvitationPresentation();
   const revised=hasIllustratedPresentation(release);
-  const artDirected=release===LATEST_PRESENTATION;
+  const artDirected=release===ART_DIRECTED_PRESENTATION;
+  const rasterDirected=release===LATEST_PRESENTATION;
   const drawnHero=revised&&illustratedDemo&&hasDrawnCouple(design.layout);
-  const themed=revised&&hasIllustratedTheme(design.layout);
+  const themed=revised&&hasIllustratedTheme(design.layout)&&(!rasterDirected||hasDrawnCouple(design.layout));
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
   const hasSecondary = dualPhotoLayouts.has(design.layout) && secondary;
   const mobile = optimizeImages && hero ? weddingMobileImage(hero) : undefined;
@@ -62,9 +63,10 @@ export function CollectionCover({
           </div>
           {themed&&<div className="mp-v2-cover-accents" aria-hidden="true"><ConceptIllustration layout={design.layout} motif={design.layout==='receipt-roll'?'letter':'bouquet'} className="mp-v2-cover-accent mp-v2-cover-accent--left" eager/><ConceptIllustration layout={design.layout} motif="rings" className="mp-v2-cover-accent mp-v2-cover-accent--right" eager/></div>}
           {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} alt="" decoding="async" loading="lazy" fetchPriority="low" /></div>}
-          <span className="collection-cover__mark" aria-hidden="true">{design.layout==='popup-theatre'?<Flower2 size={27}/>:design.motif}</span>
+          <span className="collection-cover__mark" aria-hidden="true">{design.layout==='popup-theatre'&&!rasterDirected?<Flower2 size={27}/>:design.motif}</span>
           <span className="collection-cover__caption" aria-hidden="true">{location} / {dateLabel}</span>
-          {design.layout === 'lace' && <svg className="collection-cover__bow" viewBox="0 0 160 94" aria-hidden="true">
+          {design.layout === 'lace' && rasterDirected && <RasterArtwork layout={design.layout} className="collection-cover__bow" eager/>}
+          {design.layout === 'lace' && !rasterDirected && <svg className="collection-cover__bow" viewBox="0 0 160 94" aria-hidden="true">
             <path d="M80 45C51 7 6 11 11 35c4 22 43 25 69 10C42 39 29 68 17 89c24-8 45-21 63-44 19 23 39 36 63 44-9-23-25-50-63-44 26 15 65 12 69-10 5-24-40-28-69 10Z" fill="currentColor" stroke="var(--cover-paper)" strokeWidth="1.5" />
             <rect x="70" y="37" width="20" height="18" rx="6" fill="var(--cover-accent)" stroke="var(--cover-paper)" strokeWidth="1.5"/>
           </svg>}
@@ -72,7 +74,7 @@ export function CollectionCover({
           {design.layout === 'celestial' && <div className="collection-cover__constellation" aria-hidden="true"><i /><i /><i /><i /></div>}
         </div>
         <div className="collection-cover__copy">
-          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{label}</p>
+          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{rasterDirected&&!hasDrawnCouple(design.layout)&&design.layout!=='lace'&&<RasterArtwork layout={design.layout} className="mp-v4-cover-mark" eager/>}{label}</p>
           {design.layout==='newsprint'&&<span className="mp-gazette-breaking" aria-hidden="true">EXTRA! · TIN VUI</span>}
           {['monogram','seal','crest','classic','lacquer'].includes(design.layout) && <div className="collection-cover__monogram" aria-hidden="true">{initials}</div>}
           <h1 tabIndex={-1}><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>

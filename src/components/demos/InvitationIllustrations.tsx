@@ -1,5 +1,5 @@
 import { useInvitationPresentation } from './InvitationPresentation';
-import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ART_DIRECTED_PRESENTATION, LATEST_PRESENTATION } from '../../data/presentationVersions';
 import { SignatureChapterMark } from './SignatureArtwork';
 import type { DesignFamily, DesignLayout } from '../../data/templateDesigns';
 
@@ -9,6 +9,16 @@ export const hasDrawnCouple = (layout: DesignLayout) => layout === 'doodle-card'
 
 const doodle: Record<ArtMotif,string> = {couple:'couple',ceremony:'arch',reception:'cake',toast:'toast',bouquet:'bouquet',rings:'rings',outfits:'bouquet',letter:'rings',album:'couple'};
 const garden: Record<ArtMotif,string> = {couple:'couple',ceremony:'arch',reception:'table',toast:'toast',bouquet:'flowers',rings:'flowers',outfits:'outfits',letter:'flowers',album:'flowers'};
+
+/** V4 artwork is generated raster WebP, never a drawn SVG mark.
+ * Keep the V2 image collections rather than layering a second illustration. */
+export function RasterArtwork({layout,motif='couple',className='',eager=false}: {layout:DesignLayout;motif?:ArtMotif;className?:string;eager?:boolean}) {
+  const family=layout==='doodle-card'?'doodle':layout==='garden-ballroom'?'garden':null;
+  const asset=family
+    ? `/images/releases/signature-v2/${family}-${(family==='doodle'?doodle:garden)[motif]}.webp`
+    : `/images/releases/signature-v4/${layout==='velvet-locket'&&['reception','toast'].includes(motif)?'velvet-toast':layout==='receipt-roll'&&['rings','letter','reception','toast'].includes(motif)?'receipt-rings':layout}.webp`;
+  return <img className={'mp-v4-artwork '+className} src={asset} alt="" aria-hidden="true" decoding="async" loading={eager?'eager':'lazy'} draggable={false}/>;
+}
 
 /** Original SVG engraving and thermal-paper stamps. Simple independent paths
  * are inexpensive to animate and have no third-party dependencies. */
@@ -37,6 +47,8 @@ function ReceiptEngraving({motif,className}:{motif:ArtMotif;className:string}) {
 }
 
 export function ConceptIllustration({layout,motif,className='',eager=false}: {layout:DesignLayout;motif:ArtMotif;className?:string;eager?:boolean}) {
+  const release=useInvitationPresentation();
+  if(release===LATEST_PRESENTATION&&!hasDrawnCouple(layout))return <RasterArtwork layout={layout} motif={motif} className={'mp-v2-art '+className} eager={eager}/>;
   if (layout==='velvet-locket') return <VelvetEngraving motif={motif} className={'mp-v2-art '+className}/>;
   if (layout==='receipt-roll') return <ReceiptEngraving motif={motif} className={'mp-v2-art '+className}/>;
   const family=layout==='doodle-card'?'doodle':layout==='garden-ballroom'?'garden':null;
@@ -63,7 +75,11 @@ function FamilyChapterArt({family,chapter}: {family:DesignFamily;chapter:string}
   </svg>;
 }
 export function ConceptChapterArt({layout,chapter,family}: {layout:DesignLayout;chapter:string;family?:DesignFamily}) {
-  const artDirected=useInvitationPresentation()===LATEST_PRESENTATION;
+  const release=useInvitationPresentation();
+  if(release===LATEST_PRESENTATION)return <div className="mp-v4-chapter-art mp-v2-chapter-art" aria-hidden="true" data-raster-chapter={chapter}>
+    <span className="mp-v2-chapter-line"/><ConceptIllustration layout={layout} motif={chapterMotifs[chapter]??'bouquet'}/><span className="mp-v2-chapter-line"/>
+  </div>;
+  const artDirected=release===ART_DIRECTED_PRESENTATION;
   if(!hasIllustratedTheme(layout))return artDirected?<SignatureChapterMark layout={layout} chapter={chapter}/>:family?<FamilyChapterArt family={family} chapter={chapter}/>:null;
   return <div className="mp-v2-chapter-art" aria-hidden="true">
     <span className="mp-v2-chapter-line"/><ConceptIllustration layout={layout} motif={chapterMotifs[chapter]??'bouquet'}/><span className="mp-v2-chapter-line"/>{artDirected&&<SignatureChapterMark layout={layout} chapter={chapter} compact/>}

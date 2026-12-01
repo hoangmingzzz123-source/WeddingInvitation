@@ -15,7 +15,7 @@ import { InvitationPresentation } from './InvitationPresentation';
 import { SignatureChapterMark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
-import { hasIllustratedPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
@@ -406,7 +406,8 @@ export function SignatureDemo({
 }: SignatureDemoProps) {
   const release = presentationVersion ?? (official && !staticExport ? LEGACY_PRESENTATION : LATEST_PRESENTATION);
   const revised = hasIllustratedPresentation(release);
-  const artDirected = release === LATEST_PRESENTATION;
+  const artDirected = hasArtDirection(release);
+  const rasterDirected = release === LATEST_PRESENTATION;
   const profile = official || presentationVersion ? releasedTemplateProfile(id) ?? (release===LEGACY_PRESENTATION?releasedTemplateProfile('classic-minimalist'):undefined) : undefined;
   const design = profile?.design ?? getTemplateDesign(id);
   const photos = photoStory(design.photoTheme, design.photoOffset);
@@ -638,7 +639,7 @@ export function SignatureDemo({
           <div className="mp-date-column"><WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel}/><WeddingCalendarActions date={demo.date} couple={couple} location={[demo.venue,mapAddress].filter(Boolean).join(", ")}/></div>
           <div className="signature-event-grid">
             <article className="signature-event-card signature-event-card--primary">
-              {artDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="ceremony"/>:revised&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
+              {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="ceremony"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">01 / CEREMONY</span>
               <CalendarDays aria-hidden="true" />
               <h3>{ceremonyTitle}</h3>
@@ -647,7 +648,7 @@ export function SignatureDemo({
               <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue || "Địa điểm sẽ cập nhật"}</span>
             </article>
             <article className="signature-event-card">
-              {artDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="reception"/>:revised&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
+              {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="reception"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">02 / RECEPTION</span>
               <Heart aria-hidden="true" />
               <h3>{receptionTitle}</h3>

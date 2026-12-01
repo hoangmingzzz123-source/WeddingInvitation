@@ -11,7 +11,7 @@ const CHAPTER_GROUPS: readonly RevealGroup[] = [
   ['.issue-masthead > *, .mp-gazette-masthead > *, .journal-paper > *, .premiere-timecode > *, .mp-popup-theatre-ribbon, .mp-concept-label > *, .mp-receipt-header > div:not(.mp-receipt-printer), .mp-receipt-header > strong, .mp-receipt-header > small', 'title', 0, 80],
   ['.collection-cover__photo', 'photo', 0],
   ['.collection-cover__secondary', 'photo', 130],
-  ['.mp-v2-cover-accent, .mp-v2-chapter-art, .mp-v2-event-art, .mp-v2-family-ornament, .mp-v3-chapter-mark, .mp-v3-cover-mark', 'stamp', 60, 70],
+  ['.mp-v2-cover-accent, .mp-v2-chapter-art, .mp-v2-event-art, .mp-v2-family-ornament, .mp-v3-chapter-mark, .mp-v3-cover-mark, .mp-v4-cover-mark', 'stamp', 60, 70],
   ['.collection-cover__eyebrow, .collection-cover__monogram, .mp-gazette-breaking', 'stamp', 80, 55],
   ['.collection-cover__copy h1 > *', 'title', 120, 90],
   ['.collection-cover__date', 'rule', 200],

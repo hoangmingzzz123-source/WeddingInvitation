@@ -1,7 +1,7 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
-import { ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
+import { hasArtDirection, hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
 import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
@@ -52,7 +52,8 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
 }) {
   const release=useInvitationPresentation();
   const revised=hasIllustratedPresentation(release);
-  const identity=release===LATEST_PRESENTATION?getInvitationArt(design.layout):undefined;
+  const rasterDirected=release===LATEST_PRESENTATION;
+  const identity=hasArtDirection(release)?getInvitationArt(design.layout):undefined;
   const style = openingStyles[design.layout];
   const copy = styles[style];
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' & ');
@@ -64,7 +65,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
           <div className="mp-v2-feed-paper">
             <small>MP LOVE PRESS · SERIAL 01</small><strong>LOVE RECEIPT</strong>
             <div className="mp-v2-feed-dash"/>
-            {identity?<SignatureArtmark layout={design.layout} className="mp-v3-gate-mark mp-v2-feed-art" chapter="gate"/>:<ConceptIllustration layout={design.layout} motif="rings" className="mp-v2-feed-art" eager/>}
+            {identity&&!rasterDirected?<SignatureArtmark layout={design.layout} className="mp-v3-gate-mark mp-v2-feed-art" chapter="gate"/>:<ConceptIllustration layout={design.layout} motif="rings" className="mp-v2-feed-art" eager/>}
             <p className="mp-v2-feed-names">{names[0]} <i>&amp;</i> {names[1]}</p>
             <time dateTime={date}>{dateLabel}</time>
             <p>{guestGreeting==='friendly'?'Thân mời':'Trân trọng kính mời'} {guestName||'bạn và người thương'}</p>
@@ -87,7 +88,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
         {style==='receipt'&&<ReceiptPrinter/>}
         <div className="invitation-gate__card">
           <ConceptFrame layout={design.layout}/>
-          {identity&&!hasIllustratedTheme(design.layout)&&<SignatureArtmark layout={design.layout} className="mp-v3-gate-mark" chapter="gate"/>}
+          {identity&&!hasIllustratedTheme(design.layout)&&(rasterDirected?<RasterArtwork layout={design.layout} className="mp-v4-gate-mark" eager/>:<SignatureArtmark layout={design.layout} className="mp-v3-gate-mark" chapter="gate"/>)}
           {revised&&hasIllustratedTheme(design.layout)&&<div className="mp-v2-gate-art"><ConceptIllustration layout={design.layout} motif={style==='locket'?'letter':'couple'} eager/></div>}
           {style==='newsprint'&&<div className="mp-gazette-gate-masthead" aria-hidden="true"><small>EXTRA · WEDDING EDITION</small><strong>LOVE GAZETTE</strong><span>THE GOOD NEWS</span></div>}
           {style==='popup'&&<div className="mp-popup-gate-fold" aria-hidden="true"><i/><i/><i/></div>}

@@ -20,6 +20,10 @@ try {
   const v2Golden=JSON.parse(readFileSync('src/data/releases/signature-v2-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v2.css')).digest('hex'),v2Golden.cssSha256,'Existing V2 CSS changed');
   assert.equal(publishedPresentation('signature-v3'),'signature-v3');
+  assert.equal(publishedPresentation('signature-v4'),'signature-v4');
+  const v3Golden=JSON.parse(readFileSync('src/data/releases/signature-v3-golden.json','utf8'));
+  assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v3.css')).digest('hex'),v3Golden.cssSha256,'Existing V3 CSS changed');
+  const v3Failures=[];
   const v2Failures=[];
   const failures=[];
   for(const [id,profile] of Object.entries(manifest.profiles)){
@@ -39,16 +43,25 @@ try {
     assert(v3.includes('data-presentation-version="signature-v3"')&&v3.includes('data-artwork="'+profile.design.layout+'"')&&v3.includes('mp-v3-chapter-mark'),'Missing unique V3 art '+id);
     assert(v3.includes('/test/cover.webp')&&v3.includes('/test/gallery-a.webp'),'Customer photo changed: '+id);
     assert(v3.includes('Gửi lời hồi đáp'),'RSVP unavailable: '+id);
+    if(createHash('sha256').update(v3).digest('hex')!==v3Golden.hashes[id])v3Failures.push(id);
+    const v4=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{...props,presentationVersion:'signature-v4'})));
+    assert(v4.includes('data-presentation-version="signature-v4"')&&v4.includes('mp-v4-chapter-art'),'Raster release missing '+id);
+    assert(!/mp-v3-artmark|mp-v3-chapter-mark|mp-v2-engraving|mp-v2-receipt-stamp|mp-v2-family-ornament/.test(v4),'Vector illustration leaked: '+id);
+    assert(v4.includes('/test/cover.webp')&&v4.includes('/test/gallery-a.webp'),'Customer photo changed in V4: '+id);
+    assert(v4.includes('Gửi lời hồi đáp'),'V4 RSVP unavailable: '+id);
+    for(const [,path] of v4.matchAll(/src="(\/images\/releases\/signature-v[24]\/[^"]+\.webp)"/g))assert(existsSync('public'+path),'Missing V4 artwork '+path);
   }
   assert.deepEqual(failures,[],'Legacy golden SSR changed');
   assert.deepEqual(v2Failures,[],'V2 golden SSR changed');
-  for(const [id,marker] of Object.entries({'little-big-day':'doodle-couple.webp','garden-ballad':'garden-couple.webp','velvet-nocturne':'mp-v2-engraving','love-on-a-roll':'mp-v2-feed-window'})){
+  assert.deepEqual(v3Failures,[],'V3 golden SSR changed');
+  for(const [id,marker] of Object.entries({'little-big-day':'doodle-couple.webp','garden-ballad':'garden-couple.webp','velvet-nocturne':'velvet-locket.webp','love-on-a-roll':'mp-v2-feed-window'})){
     const entry=weddingTemplates.find(t=>t.id===id);assert(entry.thumbnail.includes('/images/releases/signature-v2/')&&existsSync('public'+entry.thumbnail),'Missing revised catalogue cover: '+id);
     const demo=renderToStaticMarkup(createElement(SignatureDemo,{id}));
     assert(demo.includes(marker),'Missing art/entrance: '+id);
     for(const [,path] of demo.matchAll(/src="(\/images\/releases\/signature-v2\/[^"]+\.webp)"/g))assert(existsSync('public'+path),'Missing art '+path);
     assert(renderSignatureInvitation(id,{...officialFixture},[],'signature-v1').includes('data-presentation-version="signature-v1"'));
     assert(renderSignatureInvitation(id,{...officialFixture},[],'signature-v2').includes('data-presentation-version="signature-v2"'));
+    assert(renderSignatureInvitation(id,{...officialFixture},[],'signature-v4').includes('data-presentation-version="signature-v4"'));
   }
   const css=readFileSync('src/styles/invitation-presentation-v2.css','utf8');
   // Every rule that can change UI must begin with the release root. Keyframes
@@ -64,5 +77,9 @@ try {
     for(const line of text.split('\n').map(l=>l.trim()))if(line.startsWith('.'))assert(line.startsWith('.collection-design[data-presentation-version="signature-v3"]'),'Unscoped V3 rule: '+line);
   }
   assert(readFileSync('supabase/migrations/202612010002_signature_v3_default.sql','utf8').includes("alter column presentation_version set default 'signature-v3'"));
-  console.log('PASS: 48 V1 and 48 V2 golden render fingerprints, V2 CSS unchanged, V3 unique chapter art, original customer photos and versioned exports.');
+  for(const file of ['src/styles/invitation-presentation-v4-base.css','src/styles/invitation-presentation-v4.css']){
+    for(const line of readFileSync(file,'utf8').split('\n').map(l=>l.trim()))if(line.startsWith('.'))assert(line.startsWith('.collection-design[data-presentation-version="signature-v4"]'),'Unscoped V4 rule: '+line);
+  }
+  assert(readFileSync('supabase/migrations/202612010003_signature_v4_default.sql','utf8').includes("alter column presentation_version set default 'signature-v4'"));
+  console.log('PASS: 144 V1/V2/V3 golden render fingerprints; 48 V4 raster invitation renders, no vector chapter marks, original customer photos and versioned exports.');
 } finally {await vite.close();}
