@@ -1,3 +1,4 @@
+import {optimizedImageSrcSet} from '../../data/optimizedImages.js';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { TemplateDesign } from '../../data/templateDesigns';
 import { getSignatureV6Concept } from '../../data/signatureExperience';
@@ -8,16 +9,17 @@ export type ExperienceStop={label:string;href:string};
 export interface ExperienceCoverProps {
   design:TemplateDesign;names:readonly [string,string];label:string;dateLabel:string;date:string;location:string;hero:string;
   secondary?:string;heroPosition?:string;greeting:string;firstSectionTarget:string;showRsvp:boolean;
-  disclaimer?:string;optimizeImages?:boolean;stops?:readonly ExperienceStop[];
+  disclaimer?:string;optimizeImages?:boolean;responsiveSamples?:boolean;stops?:readonly ExperienceStop[];
 }
 
 export function SignatureExperienceCover({design,names,label,dateLabel,date,location,hero,secondary,heroPosition,
-  greeting,firstSectionTarget,showRsvp,disclaimer,optimizeImages=true,stops=[]}:ExperienceCoverProps) {
+  greeting,firstSectionTarget,showRsvp,disclaimer,optimizeImages=true,responsiveSamples=false,stops=[]}:ExperienceCoverProps) {
   const concept=getSignatureV6Concept(design.layout);
   if (!concept) return null;
   const layout=design.layout;
   const notes=layout==='love-in-six-scenes'||layout==='the-love-trail';
-  const mobile=optimizeImages&&hero?weddingMobileImage(hero):undefined;
+  const responsive=responsiveSamples?optimizedImageSrcSet(hero):undefined;
+  const mobile=optimizeImages&&hero&&!responsive?weddingMobileImage(hero):undefined;
   const initials=names.map(name=>Array.from(name.trim().split(/\s+/).at(-1)??'').at(0)??'').join(' · ');
   return <section className="collection-cover mp-v6-cover" id="trang-chu" aria-label="Thiệp mời cưới" data-cover-layout={layout} data-motion={design.motion} data-cover-experience={concept.interaction.effect}>
     <div className="collection-cover__texture" aria-hidden="true"/>
@@ -34,7 +36,7 @@ export function SignatureExperienceCover({design,names,label,dateLabel,date,loca
       </div>
       <div className="mp-v6-cover-art">
         <div className="mp-v6-cover-photo collection-cover__photo">
-          {hero?<picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} alt={`Ảnh cưới của ${names[0]} và ${names[1]}`} decoding="async" fetchPriority="high" style={heroPosition?{objectPosition:heroPosition}:undefined}/></picture>:
+          {hero?<picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} srcSet={responsive} sizes={responsive?'(max-width: 700px) 88vw, 620px':undefined} alt={`Ảnh cưới của ${names[0]} và ${names[1]}`} decoding="async" fetchPriority="high" style={heroPosition?{objectPosition:heroPosition}:undefined}/></picture>:
             <div className="collection-cover__stationery" aria-label="Thiệp mời cưới không ảnh"><span>{design.motif}</span><strong>{initials}</strong><small>THE WEDDING DAY</small></div>}
         </div>
         <RasterArtwork layout={layout} className="mp-v6-cover-illustration"/>

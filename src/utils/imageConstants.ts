@@ -2,7 +2,7 @@
  * Image URLs Constants
  * Centralized image URLs for the wedding invitation website
  */
-import videoCover from '../asset/videoCover.png';
+import {introPoster} from '../data/optimizedImages';
 import { VIETNAM_WEDDING_THEMES } from '../data/vietnamWeddingPhotos';
 
 const {
@@ -30,7 +30,7 @@ export const GALLERY_IMAGES = {
 
 // Home/Hero Images
 export const HERO_IMAGES = {
-  banner: videoCover,
+  banner: introPoster,
 };
 
 // Template Gallery Images - Featured Templates

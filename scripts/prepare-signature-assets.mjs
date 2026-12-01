@@ -1,3 +1,4 @@
+import {prepareRouteAssets} from './prepare-route-assets.mjs';
 import { mkdir,readFile,readdir,writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
@@ -47,3 +48,5 @@ await Promise.all(images.map(async file=>{
 }));
 await rm('public/audio/signature-v6',{recursive:true,force:true});
 console.log('Prepared '+Object.keys(styles).length+' independently loadable release styles, 8 illustrated covers; 2 curated MP3 tracks.');
+
+await prepareRouteAssets();

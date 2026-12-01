@@ -4,7 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { Play, X } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
 import introVideo from '../asset/WeddingInvitationMP_Intro.mp4';
-import videoCover from '../asset/videoCover.png';
+import {introPoster,introPosterSrcSet} from '../data/optimizedImages';
 
 export function VideoSection() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
@@ -42,7 +42,10 @@ export function VideoSection() {
         >
           {/* Thumbnail */}
           <ImageWithFallback
-            src={videoCover}
+            src={introPoster}
+            srcSet={introPosterSrcSet}
+            sizes="(max-width: 640px) 94vw, (max-width: 1024px) 86vw, 960px"
+            loading="lazy" decoding="async" width={768} height={432}
             alt="Ảnh bìa video giới thiệu thiệp cưới"
             className="w-full h-full object-cover"
           />
@@ -94,17 +97,17 @@ export function VideoSection() {
                 </Dialog.Close>
               </div>
               <Dialog.Description className="visually-hidden">Video giới thiệu thiệp cưới online.</Dialog.Description>
-              <video
+              {isVideoOpen && <video
                 src={introVideo}
                 aria-label="Video giới thiệu thiệp cưới online"
-                poster={videoCover}
+                poster={introPoster}
                 autoPlay
                 controls
                 playsInline
-                preload="metadata"
+                preload="none"
               >
                 Trình duyệt của bạn chưa hỗ trợ video MP4.
-              </video>
+              </video>}
               <a className="home-video-modal__fallback" href={introVideo} target="_blank" rel="noopener noreferrer">Mở video trực tiếp nếu không phát được</a>
             </Dialog.Content>
           </Dialog.Portal>

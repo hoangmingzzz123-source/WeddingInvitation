@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, isValidElement, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { RouteStyleGate } from './components/RouteStyleGate';
+import { routeStyleGroup } from './utils/routeStyles';
 import { rememberMarketingSource } from './utils/marketingSource';
 import { guideArticles } from './data/weddingGuide';
 import { REAL_WEDDING_TEMPLATE_ID, REAL_WEDDING_URL, weddingTemplates } from './data/templates';
@@ -19,30 +21,41 @@ function updateMeta(selector: string, attribute: string, value: string) {
   document.querySelector<HTMLMetaElement>(selector)?.setAttribute(attribute, value);
 }
 
-const GuidePage = lazy(() => import('./components/ServiceContent').then(m=>({default:m.GuidePage})));
-const PricingPage = lazy(() => import('./components/ServiceContent').then(m=>({default:m.PricingPage})));
-const RequestTrackingPage = lazy(() => import('./components/RequestTrackingPage').then(m=>({default:m.RequestTrackingPage})));
-const ReviewsPage = lazy(() => import('./components/ReviewPages').then(m=>({default:m.ReviewsPage})));
-const ReviewSubmitPage = lazy(() => import('./components/ReviewPages').then(m=>({default:m.ReviewSubmitPage})));
-const PoliciesPage = lazy(() => import('./components/PoliciesPage').then((module) => ({ default: module.PoliciesPage })));
-const HomePage = lazy(() => import('./components/HomePage').then((module) => ({ default: module.HomePage })));
-const TemplatesPage = lazy(() => import('./components/TemplatesPage').then((module) => ({ default: module.TemplatesPage })));
-const FeaturesPage = lazy(() => import('./components/FeaturesPage').then((module) => ({ default: module.FeaturesPage })));
-const InvitationCreatorPage = lazy(() => import('./components/InvitationCreator').then((module) => ({ default: module.InvitationCreatorPage })));
-const LiveInvitationPreviewPage = lazy(() => import('./components/InvitationCreator').then((module) => ({ default: module.LiveInvitationPreviewPage })));
-const GeneratedInvitationPage = lazy(() => import('./components/InvitationCreator').then((module) => ({ default: module.GeneratedInvitationPage })));
-const CustomerRequestPage = lazy(() => import('./components/CustomerRequestPage').then((module) => ({ default: module.CustomerRequestPage })));
-const PublicDemoPage = lazy(() => import('./components/PublicDemoPage').then((module) => ({ default: module.PublicDemoPage })));
-const PublishedInvitationPage = lazy(() => import('./components/PublishedInvitationPage').then((module) => ({ default: module.PublishedInvitationPage })));
-const AdminLoginPage = lazy(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminLoginPage })));
-const AdminSetPasswordPage = lazy(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminSetPasswordPage })));
-const AdminDashboardPage = lazy(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminDashboardPage })));
-const AdminGuidePage = lazy(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminGuidePage })));
-const PublicRsvpSharePage = lazy(() => import('./components/PublicRsvpSharePage').then((module) => ({ default: module.PublicRsvpSharePage })));
-const PublicWishesSharePage = lazy(() => import('./components/PublicWishesSharePage').then((module) => ({ default: module.PublicWishesSharePage })));
-const PublicInvitationTrackingPage = lazy(() => import('./components/PublicInvitationTrackingPage').then((module) => ({ default: module.PublicInvitationTrackingPage })));
-const DemoShell = lazy(() => import('./components/DemoShell').then((module) => ({ default: module.DemoShell })));
-const SignatureDemo = lazy(() => import('./components/demos/SignatureDemos').then((module) => ({ default: module.SignatureDemo })));
+// Begin only the selected lazy module in parallel with its route CSS. Shared
+// module promises are cached by the browser, not eagerly fetched for all routes.
+const routePreloads=new Map<unknown,()=>void>();
+function lazyPage<T extends ComponentType<any>>(factory:()=>Promise<{default:T}>){
+  let pending:ReturnType<typeof factory>|undefined;
+  const load=()=>pending??(pending=factory().catch(error=>{pending=undefined;throw error;}));
+  const component=lazy(load);
+  routePreloads.set(component,()=>{void load().catch(()=>undefined);});
+  return component;
+}
+
+const GuidePage = lazyPage(() => import('./components/ServiceContent').then(m=>({default:m.GuidePage})));
+const PricingPage = lazyPage(() => import('./components/ServiceContent').then(m=>({default:m.PricingPage})));
+const RequestTrackingPage = lazyPage(() => import('./components/RequestTrackingPage').then(m=>({default:m.RequestTrackingPage})));
+const ReviewsPage = lazyPage(() => import('./components/ReviewPages').then(m=>({default:m.ReviewsPage})));
+const ReviewSubmitPage = lazyPage(() => import('./components/ReviewPages').then(m=>({default:m.ReviewSubmitPage})));
+const PoliciesPage = lazyPage(() => import('./components/PoliciesPage').then((module) => ({ default: module.PoliciesPage })));
+const HomePage = lazyPage(() => import('./components/HomePage').then((module) => ({ default: module.HomePage })));
+const TemplatesPage = lazyPage(() => import('./components/TemplatesPage').then((module) => ({ default: module.TemplatesPage })));
+const FeaturesPage = lazyPage(() => import('./components/FeaturesPage').then((module) => ({ default: module.FeaturesPage })));
+const InvitationCreatorPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.InvitationCreatorPage })));
+const LiveInvitationPreviewPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.LiveInvitationPreviewPage })));
+const GeneratedInvitationPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.GeneratedInvitationPage })));
+const CustomerRequestPage = lazyPage(() => import('./components/CustomerRequestPage').then((module) => ({ default: module.CustomerRequestPage })));
+const PublicDemoPage = lazyPage(() => import('./components/PublicDemoPage').then((module) => ({ default: module.PublicDemoPage })));
+const PublishedInvitationPage = lazyPage(() => import('./components/PublishedInvitationPage').then((module) => ({ default: module.PublishedInvitationPage })));
+const AdminLoginPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminLoginPage })));
+const AdminSetPasswordPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminSetPasswordPage })));
+const AdminDashboardPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminDashboardPage })));
+const AdminGuidePage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminGuidePage })));
+const PublicRsvpSharePage = lazyPage(() => import('./components/PublicRsvpSharePage').then((module) => ({ default: module.PublicRsvpSharePage })));
+const PublicWishesSharePage = lazyPage(() => import('./components/PublicWishesSharePage').then((module) => ({ default: module.PublicWishesSharePage })));
+const PublicInvitationTrackingPage = lazyPage(() => import('./components/PublicInvitationTrackingPage').then((module) => ({ default: module.PublicInvitationTrackingPage })));
+const DemoShell = lazyPage(() => import('./components/DemoShell').then((module) => ({ default: module.DemoShell })));
+const SignatureDemo = lazyPage(() => import('./components/demos/SignatureDemos').then((module) => ({ default: module.SignatureDemo })));
 
 function RouteLoader() {
   return (
@@ -240,11 +253,19 @@ export function Router() {
         : publishedSlug ? <PublishedInvitationPage key={publishedSlug} slug={publishedSlug} />
       : Object.hasOwn(routes, currentRoute) ? routes[currentRoute] : <NotFoundPage />;
 
+  const pageType=isValidElement(page)?page.type:undefined;
+  useEffect(()=>{
+    routePreloads.get(pageType)?.();
+    if(currentRoute.startsWith('/demo/')&&!isQuickView)routePreloads.get(DemoShell)?.();
+  },[pageType,currentRoute,isQuickView]);
+
   return (
+    <RouteStyleGate key={routeStyleGroup(currentRoute)} route={currentRoute} fallback={<RouteLoader />}>
     <Suspense fallback={<RouteLoader />}>
       <RouteScroll locationKey={locationKey} />
       {currentRoute.startsWith('/demo/') ? isQuickView ? <div className="demo-page-content demo-page-content--signature quick-demo-canvas">{page}</div> : <DemoShell route={currentRoute}>{page}</DemoShell> : page}
     </Suspense>
+    </RouteStyleGate>
   );
 }
 

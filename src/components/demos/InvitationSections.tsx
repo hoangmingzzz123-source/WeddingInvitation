@@ -1,3 +1,4 @@
+import {optimizedImageSrcSet} from '../../data/optimizedImages.js';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -33,9 +34,9 @@ export function SectionIntro({ id, kicker, title, subtitle, design }: {
 }
 
 export type { AlbumPhoto } from '../../utils/invitationMedia';
-export function InvitationAlbum({ photos: sourcePhotos, couple, title, design, staticExport, slideshow = false }: {
+export function InvitationAlbum({ photos: sourcePhotos, couple, title, design, staticExport, slideshow = false, responsiveSamples=false }: {
   photos: AlbumPhoto[]; couple: string; title?: string; design: TemplateDesign; staticExport: boolean;
-  slideshow?: boolean;
+  slideshow?: boolean; responsiveSamples?:boolean;
 }) {
   const photos = uniqueAlbumPhotos(sourcePhotos);
   const [selected, setSelected] = useState<number | null>(null);
@@ -80,7 +81,7 @@ export function InvitationAlbum({ photos: sourcePhotos, couple, title, design, s
     </div>
     <div className="experience-album__grid" data-count={shown.length} data-album-style={design.gallery}>
       {shown.map((photo, index) => <button key={photo.src} type="button" data-photo-index={index} onClick={event => openPhoto(index,event.currentTarget)} aria-label={`Phóng to ảnh ${index + 1}`}>
-        <div className="experience-album__image"><img src={photo.src} alt={`Khoảnh khắc ${index + 1} của ${couple}`} loading="lazy" decoding="async" fetchPriority="low" style={photo.position ? { objectPosition: photo.position } : undefined} /></div>
+        <div className="experience-album__image"><img src={photo.src} srcSet={responsiveSamples?optimizedImageSrcSet(photo.src):undefined} sizes={responsiveSamples&&optimizedImageSrcSet(photo.src)?'(max-width: 700px) 45vw, 400px':undefined} alt={`Khoảnh khắc ${index + 1} của ${couple}`} loading="lazy" decoding="async" fetchPriority="low" style={photo.position ? { objectPosition: photo.position } : undefined} /></div>
         <span className="experience-album__index">{String(index + 1).padStart(2, '0')} <ZoomIn aria-hidden="true" /></span>
       </button>)}
     </div>

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from './ui/button';
 import { Menu, X } from 'lucide-react';
-import logoWeb from '../asset/logoweb.jpg';
+import {brandLogo,brandLogoSrcSet} from '../data/optimizedImages';
 import { InvitationCreationLauncher } from './InvitationCreationDialog';
 
 export function Navigation() {
@@ -51,7 +51,9 @@ export function Navigation() {
             aria-label="Wedding Invitation MP - Trang chủ"
           >
             <img 
-              src={logoWeb} 
+              src={brandLogo}
+              srcSet={brandLogoSrcSet}
+              sizes="80px" width={80} height={80} decoding="async"
               alt="Thiệp Cưới Online Logo" 
               className="site-nav__logo"
             />

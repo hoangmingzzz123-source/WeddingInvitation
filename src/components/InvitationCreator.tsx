@@ -1,3 +1,5 @@
+import {useDraftHistory} from '../utils/draftHistory';
+import {StudioDevicePreview} from './StudioDevicePreview';
 import {PackagePrice} from './PackagePrice';
 import {weddingMusicTracks} from '../data/weddingMusic';
 import { trackEvent } from '../utils/analytics';
@@ -23,6 +25,8 @@ import {
   Pencil,
   QrCode,
   Save,
+  Undo2,
+  Redo2,
   Share2,
   Sparkles,
   Trash2,
@@ -326,8 +330,9 @@ function readSavedDraft() {
 function saveDraft(draft: InvitationDraft) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    return true;
   } catch {
-    // The live demo still works when storage is unavailable.
+    return false;
   }
 }
 
@@ -755,7 +760,7 @@ function InvitationGuestDashboard({ draft, rsvps }: { draft: InvitationDraft; rs
 }
 
 export function InvitationCreatorPage() {
-  const [draft, setDraft] = useState<InvitationDraft>(() => {
+  const {draft,setDraft,undo,redo,canUndo,canRedo}=useDraftHistory<InvitationDraft>(() => {
     const saved = readSavedDraft();
     const requestedId = new URLSearchParams(window.location.search).get('template');
     const requestedTemplate = editableTemplates.find((template) => template.id === requestedId);
@@ -783,6 +788,8 @@ export function InvitationCreatorPage() {
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
   const livePreviewRef = useRef<HTMLIFrameElement>(null);
+  const latestDraft=useRef(draft);
+  latestDraft.current=draft;
 
   const selectedTemplate = useMemo(
     () => editableTemplates.find((template) => template.id === draft.templateId) ?? editableTemplates[0],
@@ -795,12 +802,29 @@ export function InvitationCreatorPage() {
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      saveDraft(draft);
-      setSaveStatus('Đã lưu bản nháp');
+      setSaveStatus(saveDraft(draft)?'Đã lưu bản nháp':'Chưa lưu được — bộ nhớ thiết bị không khả dụng');
     }, 350);
     setSaveStatus('Đang lưu...');
     return () => window.clearTimeout(timeout);
   }, [draft]);
+
+  useEffect(()=>{
+    const flush=()=>{saveDraft(latestDraft.current);};
+    window.addEventListener('pagehide',flush);
+    return()=>{window.removeEventListener('pagehide',flush);flush();};
+  },[]);
+  useEffect(()=>{
+    const handle=(event:KeyboardEvent)=>{
+      if(isUploadingImages||event.defaultPrevented||!(event.ctrlKey||event.metaKey)||event.altKey)return;
+      const target=event.target as HTMLElement|null;
+      if(target?.closest('input,textarea,select,[contenteditable="true"]'))return;
+      const key=event.key.toLowerCase();
+      if(key==='z'&&!event.shiftKey&&canUndo){event.preventDefault();undo();setErrors([]);}
+      else if((key==='y'||key==='z'&&event.shiftKey)&&canRedo){event.preventDefault();redo();setErrors([]);}
+    };
+    window.addEventListener('keydown',handle);
+    return()=>window.removeEventListener('keydown',handle);
+  },[isUploadingImages,canUndo,canRedo,undo,redo]);
 
   useEffect(() => {
     const publishDraft = () => {
@@ -832,7 +856,8 @@ export function InvitationCreatorPage() {
   }, [draft]);
 
   const updateDraft = <Key extends keyof InvitationDraft>(key: Key, value: InvitationDraft[Key]) => {
-    setDraft((current) => ({ ...current, [key]: value }));
+    const group=(previewFields as readonly string[]).includes(String(key))&&typeof value==='string'?String(key):undefined;
+    setDraft((current) => ({ ...current, [key]: value }),group);
     if (errors.length) setErrors([]);
   };
 
@@ -842,9 +867,6 @@ export function InvitationCreatorPage() {
     setDraft((current) => ({
       ...current,
       templateId: template.id,
-      packageTier: template.tier,
-      fontStyle: 'template',
-      theme: 'template',
       cover: isUploadedImage(current.cover) ? current.cover : coverForTemplate(template.id),
     }));
     setShowTemplatePicker(false);
@@ -986,7 +1008,8 @@ export function InvitationCreatorPage() {
       setIsUploadingImages(true);setImageUploadStatus('Đang chuyển ảnh bản nháp cũ…');
       try{const converted=new Map<string,string>();for(const src of legacy){const [header,encoded]=src.split(',',2);const type=header.match(/^data:(image\/(?:jpeg|png|webp));base64$/i)?.[1];if(!type)throw new Error('Ảnh cũ không hợp lệ.');const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));const file=new File([bytes],`legacy-${converted.size}.${type.split('/')[1]}`,{type});converted.set(src,await uploadStudioImage(file));}shared={...draft,cover:converted.get(draft.cover)||draft.cover,albumPhotos:draft.albumPhotos.map(p=>converted.get(p)||p)};setDraft(shared);}catch(e){setImageUploadStatus(e instanceof Error?e.message:'Chưa chuyển được ảnh.');setCurrentStep(4);return;}finally{setIsUploadingImages(false);}
     }
-    saveDraft(shared);
+    latestDraft.current=shared;
+    if(!saveDraft(shared)){setSaveStatus('Chưa lưu được bản nháp. Vui lòng giải phóng bộ nhớ trình duyệt và thử lại.');return;}
     trackEvent('invitation_demo_created',{template_id:shared.templateId,template_tier:shared.packageTier});
     navigateTo(`/tao-thiep/preview?manage=1#data=${encodeURIComponent(encodePublicDraft(shared))}`);
   };
@@ -1009,7 +1032,11 @@ export function InvitationCreatorPage() {
         <a href="/" onClick={(event) => { event.preventDefault(); navigateTo('/'); }}>
           Wedding Invitation <span>MP</span>
         </a>
-        <span className="creator-save-status"><Save aria-hidden="true" /> {saveStatus}</span>
+        <div className="creator-history-actions" role="group" aria-label="Lịch sử chỉnh sửa">
+          <button type="button" disabled={!canUndo||isUploadingImages} onClick={()=>{undo();setErrors([]);}} title="Hoàn tác (Ctrl/Cmd+Z)" aria-label="Hoàn tác chỉnh sửa"><Undo2 aria-hidden="true"/> <span>Hoàn tác</span></button>
+          <button type="button" disabled={!canRedo||isUploadingImages} onClick={()=>{redo();setErrors([]);}} title="Làm lại (Ctrl/Cmd+Shift+Z)" aria-label="Làm lại chỉnh sửa"><Redo2 aria-hidden="true"/> <span>Làm lại</span></button>
+        </div>
+        <span className="creator-save-status" role="status"><Save aria-hidden="true" /> {saveStatus}</span>
       </header>
 
       <section className="creator-intro">
@@ -1416,17 +1443,8 @@ export function InvitationCreatorPage() {
             <span><i /> Xem trước trực tiếp</span>
             <small>{getWeddingPackage(draft.packageTier).name}</small>
           </div>
-          <motion.div layout className="creator-phone">
-            <iframe
-              ref={livePreviewRef}
-              src="/tao-thiep/live"
-              title={`Chỉnh sửa trực tiếp mẫu ${selectedTemplate.name}`}
-              onLoad={() => livePreviewRef.current?.contentWindow?.postMessage(
-                { type: 'mp-wedding-preview-draft', draft },
-                window.location.origin,
-              )}
-            />
-          </motion.div>
+          <StudioDevicePreview frameRef={livePreviewRef} title={`Chỉnh sửa trực tiếp mẫu ${selectedTemplate.name}`}
+            onLoad={() => livePreviewRef.current?.contentWindow?.postMessage({ type:'mp-wedding-preview-draft',draft },window.location.origin)}/>
           <p>Chạm vào tên, ngày, lời mời hoặc ảnh để chỉnh ngay trên thiệp. Bản nháp được đồng bộ tự động.</p>
         </aside>
       </div>

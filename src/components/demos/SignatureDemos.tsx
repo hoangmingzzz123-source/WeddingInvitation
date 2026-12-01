@@ -762,7 +762,7 @@ export function SignatureDemo({
       )}
 
       {illustratedJourney && guestDetailsSection}
-      {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
+      {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} responsiveSamples={release===TOUCH_PRESENTATION && !official && !staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
       {diamond && videoLink && isSectionVisible('video') && <InvitationFilm key={id+'-film'} cover={customization?.videoBackground}
         position={customization?.videoBackgroundPosition} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
       {showGifts && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}

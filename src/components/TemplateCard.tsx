@@ -1,3 +1,4 @@
+import {optimizedImageSrcSet} from '../data/optimizedImages';
 import {PackagePrice} from './PackagePrice';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { getTemplateDesign } from '../data/templateDesigns';
@@ -84,7 +85,7 @@ export function TemplateCard({ template, priority = false, compare }: TemplateCa
         <div className="template-card__media">
           <ImageWithFallback
             src={template.thumbnail}
-            srcSet={template.thumbnailSrcSet}
+            srcSet={template.thumbnailSrcSet ?? optimizedImageSrcSet(template.thumbnail)}
             sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 960px) calc((100vw - 3.5rem) / 2), (max-width: 1280px) calc((100vw - 7rem) / 3), 400px"
             width={800}
             height={1000}
