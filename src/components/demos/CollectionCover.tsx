@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { showRefinedCoverMark } from './RefinedChapters';
+import { ART_DIRECTED_PRESENTATION, hasIllustratedPresentation, hasRasterPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
@@ -35,7 +36,7 @@ export function CollectionCover({
   const release=useInvitationPresentation();
   const revised=hasIllustratedPresentation(release);
   const artDirected=release===ART_DIRECTED_PRESENTATION;
-  const rasterDirected=release===LATEST_PRESENTATION;
+  const rasterDirected=hasRasterPresentation(release);
   const drawnHero=revised&&illustratedDemo&&hasDrawnCouple(design.layout);
   const themed=revised&&hasIllustratedTheme(design.layout)&&(!rasterDirected||hasDrawnCouple(design.layout));
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
@@ -74,7 +75,7 @@ export function CollectionCover({
           {design.layout === 'celestial' && <div className="collection-cover__constellation" aria-hidden="true"><i /><i /><i /><i /></div>}
         </div>
         <div className="collection-cover__copy">
-          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{rasterDirected&&!hasDrawnCouple(design.layout)&&design.layout!=='lace'&&<RasterArtwork layout={design.layout} className="mp-v4-cover-mark" eager/>}{label}</p>
+          <p className="collection-cover__eyebrow">{artDirected&&<SignatureArtmark layout={design.layout} className="mp-v3-cover-mark" chapter="cover"/>}{rasterDirected&&!hasDrawnCouple(design.layout)&&design.layout!=='lace'&&(release!==LATEST_PRESENTATION||showRefinedCoverMark(design))&&<RasterArtwork layout={design.layout} className="mp-v4-cover-mark" eager/>}{label}</p>
           {design.layout==='newsprint'&&<span className="mp-gazette-breaking" aria-hidden="true">EXTRA! · TIN VUI</span>}
           {['monogram','seal','crest','classic','lacquer'].includes(design.layout) && <div className="collection-cover__monogram" aria-hidden="true">{initials}</div>}
           <h1 tabIndex={-1}><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></h1>

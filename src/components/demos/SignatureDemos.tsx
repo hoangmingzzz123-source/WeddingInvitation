@@ -12,15 +12,16 @@ import {
 } from 'lucide-react';
 import { CollectionCover } from './CollectionCover';
 import { InvitationPresentation } from './InvitationPresentation';
+import { InvitationChapterOrder, RefinedChapterKicker, RefinedFooterArt } from './RefinedChapters';
 import { SignatureChapterMark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
-import { hasArtDirection, hasIllustratedPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { uniqueAlbumPhotos } from '../../utils/invitationMedia';
 import { WeddingDateCalendar } from './WeddingDateCalendar';
-import { WeddingCalendarActions, WeddingGuestDetails, type GuestDetails } from './WeddingGuestDetails';
+import { WeddingCalendarActions, WeddingGuestDetails, hasWeddingGuestDetails, type GuestDetails } from './WeddingGuestDetails';
 import { getTemplateDesign } from '../../data/templateDesigns';
 import { InvitationMusic } from './InvitationMusic';
 import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, InvitationRsvp, SectionIntro } from './InvitationSections';
@@ -407,7 +408,8 @@ export function SignatureDemo({
   const release = presentationVersion ?? (official && !staticExport ? LEGACY_PRESENTATION : LATEST_PRESENTATION);
   const revised = hasIllustratedPresentation(release);
   const artDirected = hasArtDirection(release);
-  const rasterDirected = release === LATEST_PRESENTATION;
+  const rasterDirected = hasRasterPresentation(release);
+  const refined = release === LATEST_PRESENTATION;
   const profile = official || presentationVersion ? releasedTemplateProfile(id) ?? (release===LEGACY_PRESENTATION?releasedTemplateProfile('classic-minimalist'):undefined) : undefined;
   const design = profile?.design ?? getTemplateDesign(id);
   const photos = photoStory(design.photoTheme, design.photoOffset);
@@ -475,13 +477,14 @@ export function SignatureDemo({
     return true;
   };
   const illustratedJourney = revised && ['doodle-card','garden-ballroom'].includes(design.layout);
-  const guestDetailsSection = customization ? <WeddingGuestDetails details={customization} design={design}/> :
-    !official && isSectionVisible('timeline') && ['doodle-card','garden-ballroom'].includes(design.layout) ?
-      <WeddingGuestDetails design={design} details={{
+  const guestDetails: GuestDetails | undefined = customization ??
+    (!official && isSectionVisible('timeline') && ['doodle-card','garden-ballroom'].includes(design.layout) ?
+      {
         scheduleNote: `${demo.time} | Đón khách & chụp ảnh\n${timeAfter(demo.time, 30)} | Trao lời hẹn ước\n${timeAfter(demo.time, 60)} | Khai tiệc\n${timeAfter(demo.time, 120)} | Nâng ly cùng nhau`,
         dressCode: design.layout==='garden-ballroom'?'Kem, xanh olive, hồng phấn hoặc nâu nhạt.':'Kem, đỏ berry hoặc sắc màu bạn yêu thích.',
         thankYouNote:'Có bạn trong ngày vui là món quà ý nghĩa nhất.',
-      }}/> : null;
+      } : undefined);
+  const guestDetailsSection = guestDetails ? <WeddingGuestDetails details={guestDetails} design={design}/> : null;
   const qrSide = currentInvitationSide(sideOverride);
   const giftCards: Array<{ key: 'shared' | 'groom' | 'bride'; title: string; account?: WeddingQrAccount }> =
     customization?.qrSeparateSides
@@ -492,6 +495,23 @@ export function SignatureDemo({
           { key: 'bride', title: 'Mã mừng cưới nhà gái', account: customization.qrAccounts?.bride },
         ]
       : [{ key: 'shared', title: 'Mã mừng cưới dùng chung', account: customization?.qrAccounts?.shared }];
+  const showGifts = diamond && isSectionVisible('qr') && (!official || giftCards.some(card=>weddingQrAccountHasDetails(card.account)));
+  const showPlayfulGuide = !official && demo.visualStyle === 'playful-handdrawn' && isSectionVisible('timeline');
+  const showGuestDetails=Boolean(guestDetails&&hasWeddingGuestDetails(guestDetails));
+  // Same sequence as the actual rendered chapters; no gaps for hidden,
+  // unconfigured, lower-tier or guest-specific sections.
+  const chapterOrder: string[] = [];
+  if (premium && isSectionVisible('story')) chapterOrder.push('story');
+  if (isSectionVisible('events')) chapterOrder.push('signature-events-title');
+  if (showPlayfulGuide) chapterOrder.push('signature-playful-guide-title');
+  if (illustratedJourney && showGuestDetails) chapterOrder.push('mp-wedding-details-title');
+  if (isSectionVisible('album')) chapterOrder.push('signature-gallery-title');
+  if (diamond && videoLink && isSectionVisible('video')) chapterOrder.push('film-title');
+  if (showGifts) chapterOrder.push('gift-title');
+  if (diamond && isSectionVisible('guestbook')) chapterOrder.push('wish-title');
+  if (isSectionVisible('venue')) chapterOrder.push('venue');
+  if (!illustratedJourney && showGuestDetails) chapterOrder.push('mp-wedding-details-title');
+  if (isSectionVisible('rsvp')) chapterOrder.push('signature-rsvp-title');
   const firstSectionTarget = premium && isSectionVisible('story') ? '#cau-chuyen'
     : isSectionVisible('events') ? '#su-kien'
       : isSectionVisible('album') ? '#album'
@@ -564,7 +584,7 @@ export function SignatureDemo({
   }, [id, staticExport, embedded, showMusicPlayer, design.motion, design.family, design.motif, artDirected]);
 
   return (
-    <InvitationPresentation.Provider value={release}><main ref={designRef} className={appearanceClasses} style={designStyle} data-presentation-version={release} data-v3-material={identity?.material} data-v3-motion={identity?.motion} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
+    <InvitationPresentation.Provider value={release}><InvitationChapterOrder.Provider value={chapterOrder}><main ref={designRef} className={appearanceClasses} style={designStyle} data-presentation-version={release} data-v3-material={identity?.material} data-v3-motion={identity?.motion} data-design={design.layout} data-family={design.family} data-gallery={design.gallery} data-typeface={design.typeface} data-entrance={design.motion} data-invitation-phase={phase} data-interactive={openingEnabled}>
       {phase !== 'open' && <InvitationOpening design={design} names={[coupleNames[0], coupleNames[1]]}
         date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
         opening={phase === 'opening'} onOpen={openInvitation} />}
@@ -621,9 +641,8 @@ export function SignatureDemo({
       {premium && isSectionVisible('story') && (
         <section className="signature-story" data-no-photo={official&&!customization?.mainPhoto&&!demo.gallery.length&&!demo.hero} id="cau-chuyen" aria-labelledby="signature-story-title">
           <div className="signature-story__copy">
-            {revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="story"/>}
-            <SmallLabel>OUR STORY</SmallLabel>
-            <h2 id="signature-story-title">{design.storyTitle}<br /><em>{design.storySubtitle}</em></h2>
+            {refined?<RefinedChapterKicker chapter="story" label="OUR STORY" design={design}/>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="story"/>}<SmallLabel>OUR STORY</SmallLabel></>}
+            {refined?<><h2 id="signature-story-title">{design.storyTitle}</h2><p className="mp-v5-story-subtitle">{design.storySubtitle}</p></>:<h2 id="signature-story-title">{design.storyTitle}<br /><em>{design.storySubtitle}</em></h2>}
             <p>{demo.story}</p>
           </div>
           {(!official || customization?.mainPhoto || demo.gallery.length || demo.hero) && <figure className="signature-story__photo">
@@ -639,7 +658,7 @@ export function SignatureDemo({
           <div className="mp-date-column"><WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel}/><WeddingCalendarActions date={demo.date} couple={couple} location={[demo.venue,mapAddress].filter(Boolean).join(", ")}/></div>
           <div className="signature-event-grid">
             <article className="signature-event-card signature-event-card--primary">
-              {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="ceremony"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
+              {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="ceremony"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&(!refined||design.layout!=='velvet-locket')&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">01 / CEREMONY</span>
               <CalendarDays aria-hidden="true" />
               <h3>{ceremonyTitle}</h3>
@@ -648,7 +667,7 @@ export function SignatureDemo({
               <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue || "Địa điểm sẽ cập nhật"}</span>
             </article>
             <article className="signature-event-card">
-              {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="reception"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
+              {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="reception"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&(!refined||design.layout!=='velvet-locket')&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">02 / RECEPTION</span>
               <Heart aria-hidden="true" />
               <h3>{receptionTitle}</h3>
@@ -660,10 +679,10 @@ export function SignatureDemo({
         </div>
       </section>}
 
-      {!official && demo.visualStyle === 'playful-handdrawn' && isSectionVisible('timeline') && (
+      {showPlayfulGuide && (
         <section className="signature-playful-guide" aria-labelledby="signature-playful-guide-title">
           <header className="signature-section-heading">
-            <SmallLabel>NHỚ NHA!</SmallLabel>
+            {refined?<RefinedChapterKicker chapter="signature-playful-guide-title" label="NHỚ NHA!" design={design}/>:<SmallLabel>NHỚ NHA!</SmallLabel>}
             <h2 id="signature-playful-guide-title">Tối hôm ấy</h2>
             <p>Một chiếc lịch trình nhỏ để bạn không bỏ lỡ phần vui nhất.</p>
           </header>
@@ -701,13 +720,12 @@ export function SignatureDemo({
       {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
       {diamond && videoLink && isSectionVisible('video') && <InvitationFilm key={id+'-film'} cover={customization?.videoBackground}
         position={customization?.videoBackgroundPosition} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
-      {diamond && isSectionVisible('qr') && (!official || giftCards.some(c=>weddingQrAccountHasDetails(c.account))) && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}
+      {showGifts && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}
       {diamond && isSectionVisible('guestbook') && <InvitationWishes key={id+'-wishes'} couple={couple} design={design} initialWishes={initialWishes} onSubmit={onWishSubmit} staticExport={staticExport} />}
 
       {isSectionVisible('venue') && <section className="signature-venue" id="dia-diem" aria-labelledby="signature-venue-title">
         <div>
-          {revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="venue"/>}
-          <SmallLabel>{customization?.venueLabel || 'THE PLACE'}</SmallLabel>
+          {refined?<RefinedChapterKicker chapter="venue" label={customization?.venueLabel || 'THE PLACE'} design={design}/>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="venue"/>}<SmallLabel>{customization?.venueLabel || 'THE PLACE'}</SmallLabel></>}
           <h2 id="signature-venue-title">Chúng mình đợi bạn tại đây</h2>
           <h3>{demo.venue}</h3>
           <p>{customization?.receptionAddress || demo.address}{demo.city ? `, ${demo.city}` : ''}</p>
@@ -727,13 +745,12 @@ export function SignatureDemo({
         guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} editable={editableRsvp} hasGuestbook={diamond && isSectionVisible('guestbook')} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
 
       <footer className="signature-footer">
-        {revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="end"/>}
-        <span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span>
+        {refined?<div className="mp-v5-footer-identity"><RefinedFooterArt design={design}/><span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span></div>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="end"/>}<span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span></>}
         <p>{customization?.signatureText || `Made with love · ${demo.dateLabel}`}</p>
         <a href="#trang-chu">Về đầu thiệp</a>
       </footer>
 
 
-    </main></InvitationPresentation.Provider>
+    </main></InvitationChapterOrder.Provider></InvitationPresentation.Provider>
   );
 }

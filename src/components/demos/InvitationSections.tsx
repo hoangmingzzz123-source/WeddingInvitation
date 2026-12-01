@@ -8,13 +8,20 @@ import { uniqueAlbumPhotos, distinctWishes, type AlbumPhoto } from '../../utils/
 import { useInvitationPresentation } from './InvitationPresentation';
 import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
 import { ConceptChapterArt } from './InvitationIllustrations';
+import { RefinedChapterKicker } from './RefinedChapters';
 import type { TemplateDesign } from '../../data/templateDesigns';
 import type { SignatureRsvpPayload, SignatureRsvpQuestion, SignatureWishEntry, SignatureWishPayload } from './SignatureDemos';
 
 export function SectionIntro({ id, kicker, title, subtitle, design }: {
   id: string; kicker: string; title: string; subtitle?: string; design: TemplateDesign;
 }) {
-  const revised=hasIllustratedPresentation(useInvitationPresentation());
+  const release=useInvitationPresentation();
+  const revised=hasIllustratedPresentation(release);
+  if(release===LATEST_PRESENTATION) return <header className="experience-heading mp-v5-section-heading" data-heading-chapter={id}>
+    <RefinedChapterKicker chapter={id} label={kicker} design={design} section/>
+    <h2 id={id}>{id==='signature-rsvp-title'?'Bạn có thể đến chung vui không?':title}</h2>
+    {subtitle && <p className="experience-heading__subtitle">{subtitle}</p>}
+  </header>;
   return <header className="experience-heading">
     {revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter={id}/>}
     <span className="experience-heading__motif" aria-hidden="true">{design.motif}</span>

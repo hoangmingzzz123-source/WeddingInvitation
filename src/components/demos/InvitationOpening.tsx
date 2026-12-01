@@ -1,6 +1,6 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasArtDirection, hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
@@ -52,7 +52,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
 }) {
   const release=useInvitationPresentation();
   const revised=hasIllustratedPresentation(release);
-  const rasterDirected=release===LATEST_PRESENTATION;
+  const rasterDirected=hasRasterPresentation(release);
   const identity=hasArtDirection(release)?getInvitationArt(design.layout):undefined;
   const style = openingStyles[design.layout];
   const copy = styles[style];

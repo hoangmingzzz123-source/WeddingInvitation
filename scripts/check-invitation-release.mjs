@@ -23,6 +23,11 @@ try {
   assert.equal(publishedPresentation('signature-v4'),'signature-v4');
   const v3Golden=JSON.parse(readFileSync('src/data/releases/signature-v3-golden.json','utf8'));
   assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v3.css')).digest('hex'),v3Golden.cssSha256,'Existing V3 CSS changed');
+  assert.equal(publishedPresentation('signature-v5'),'signature-v5');
+  const v4Golden=JSON.parse(readFileSync('src/data/releases/signature-v4-golden.json','utf8'));
+  assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4.css')).digest('hex'),v4Golden.cssSha256,'Existing V4 CSS changed');
+  assert.equal(createHash('sha256').update(readFileSync('src/styles/invitation-presentation-v4-base.css')).digest('hex'),v4Golden.baseCssSha256,'Existing V4 base CSS changed');
+  const v4Failures=[];
   const v3Failures=[];
   const v2Failures=[];
   const failures=[];
@@ -49,11 +54,17 @@ try {
     assert(!/mp-v3-artmark|mp-v3-chapter-mark|mp-v2-engraving|mp-v2-receipt-stamp|mp-v2-family-ornament/.test(v4),'Vector illustration leaked: '+id);
     assert(v4.includes('/test/cover.webp')&&v4.includes('/test/gallery-a.webp'),'Customer photo changed in V4: '+id);
     assert(v4.includes('Gửi lời hồi đáp'),'V4 RSVP unavailable: '+id);
+    if(createHash('sha256').update(v4).digest('hex')!==v4Golden.hashes[id])v4Failures.push(id);
+    const v5=withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,{...props,presentationVersion:'signature-v5'})));
+    assert(v5.includes('data-presentation-version="signature-v5"')&&v5.includes('mp-v5-kicker-row'),'V5 release missing '+id);
+    assert(v5.includes('/test/cover.webp')&&v5.includes('/test/gallery-a.webp')&&v5.includes('Gửi lời hồi đáp'),'V5 customer content lost '+id);
+    assert(!/mp-v4-chapter-art|mp-v3-artmark|mp-v2-engraving/.test(v5),'Previous ornaments leaked: '+id);
     for(const [,path] of v4.matchAll(/src="(\/images\/releases\/signature-v[24]\/[^"]+\.webp)"/g))assert(existsSync('public'+path),'Missing V4 artwork '+path);
   }
   assert.deepEqual(failures,[],'Legacy golden SSR changed');
   assert.deepEqual(v2Failures,[],'V2 golden SSR changed');
   assert.deepEqual(v3Failures,[],'V3 golden SSR changed');
+  assert.deepEqual(v4Failures,[],'V4 golden SSR changed');
   for(const [id,marker] of Object.entries({'little-big-day':'doodle-couple.webp','garden-ballad':'garden-couple.webp','velvet-nocturne':'velvet-locket.webp','love-on-a-roll':'mp-v2-feed-window'})){
     const entry=weddingTemplates.find(t=>t.id===id);assert(entry.thumbnail.includes('/images/releases/signature-v2/')&&existsSync('public'+entry.thumbnail),'Missing revised catalogue cover: '+id);
     const demo=renderToStaticMarkup(createElement(SignatureDemo,{id}));
@@ -81,5 +92,6 @@ try {
     for(const line of readFileSync(file,'utf8').split('\n').map(l=>l.trim()))if(line.startsWith('.'))assert(line.startsWith('.collection-design[data-presentation-version="signature-v4"]'),'Unscoped V4 rule: '+line);
   }
   assert(readFileSync('supabase/migrations/202612010003_signature_v4_default.sql','utf8').includes("alter column presentation_version set default 'signature-v4'"));
-  console.log('PASS: 144 V1/V2/V3 golden render fingerprints; 48 V4 raster invitation renders, no vector chapter marks, original customer photos and versioned exports.');
+  assert(readFileSync('supabase/migrations/202612010004_signature_v5_default.sql','utf8').includes("alter column presentation_version set default 'signature-v5'"));
+  console.log('PASS: 192 V1/V2/V3/V4 golden render fingerprints; 48 V5 refined invitation renders, no vector chapter marks, original customer photos and versioned exports.');
 } finally {await vite.close();}

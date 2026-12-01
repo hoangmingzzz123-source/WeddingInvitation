@@ -1,12 +1,12 @@
 import { useInvitationPresentation } from './InvitationPresentation';
-import { LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasRasterPresentation } from '../../data/presentationVersions';
 import type { DesignLayout } from '../../data/templateDesigns';
 
 /** Original, lightweight line art. No third-party illustrations or raster
  * overlays; SVG ornamentation never covers interactive controls. */
 export function ConceptFrame({ layout }: { layout: DesignLayout }) {
   const release=useInvitationPresentation();
-  if (release===LATEST_PRESENTATION) {
+  if (hasRasterPresentation(release)) {
     const frame=layout==='doodle-card'?'doodle':layout==='velvet-locket'?'velvet':layout==='garden-ballroom'?'garden':null;
     return frame?<span className={`mp-concept-frame mp-${frame}-frame mp-v4-paper-frame`} aria-hidden="true"/>:null;
   }

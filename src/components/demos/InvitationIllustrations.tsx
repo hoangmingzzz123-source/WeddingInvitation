@@ -1,5 +1,5 @@
 import { useInvitationPresentation } from './InvitationPresentation';
-import { ART_DIRECTED_PRESENTATION, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { ART_DIRECTED_PRESENTATION, RASTER_PRESENTATION, hasRasterPresentation } from '../../data/presentationVersions';
 import { SignatureChapterMark } from './SignatureArtwork';
 import type { DesignFamily, DesignLayout } from '../../data/templateDesigns';
 
@@ -48,7 +48,7 @@ function ReceiptEngraving({motif,className}:{motif:ArtMotif;className:string}) {
 
 export function ConceptIllustration({layout,motif,className='',eager=false}: {layout:DesignLayout;motif:ArtMotif;className?:string;eager?:boolean}) {
   const release=useInvitationPresentation();
-  if(release===LATEST_PRESENTATION&&!hasDrawnCouple(layout))return <RasterArtwork layout={layout} motif={motif} className={'mp-v2-art '+className} eager={eager}/>;
+  if(hasRasterPresentation(release)&&!hasDrawnCouple(layout))return <RasterArtwork layout={layout} motif={motif} className={'mp-v2-art '+className} eager={eager}/>;
   if (layout==='velvet-locket') return <VelvetEngraving motif={motif} className={'mp-v2-art '+className}/>;
   if (layout==='receipt-roll') return <ReceiptEngraving motif={motif} className={'mp-v2-art '+className}/>;
   const family=layout==='doodle-card'?'doodle':layout==='garden-ballroom'?'garden':null;
@@ -76,7 +76,7 @@ function FamilyChapterArt({family,chapter}: {family:DesignFamily;chapter:string}
 }
 export function ConceptChapterArt({layout,chapter,family}: {layout:DesignLayout;chapter:string;family?:DesignFamily}) {
   const release=useInvitationPresentation();
-  if(release===LATEST_PRESENTATION)return <div className="mp-v4-chapter-art mp-v2-chapter-art" aria-hidden="true" data-raster-chapter={chapter}>
+  if(release===RASTER_PRESENTATION)return <div className="mp-v4-chapter-art mp-v2-chapter-art" aria-hidden="true" data-raster-chapter={chapter}>
     <span className="mp-v2-chapter-line"/><ConceptIllustration layout={layout} motif={chapterMotifs[chapter]??'bouquet'}/><span className="mp-v2-chapter-line"/>
   </div>;
   const artDirected=release===ART_DIRECTED_PRESENTATION;

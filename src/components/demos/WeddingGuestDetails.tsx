@@ -1,7 +1,7 @@
 import { CalendarDays, Camera, Clock3, Heart, MapPin, Phone, Shirt, Users, Wine, Sparkles } from 'lucide-react';
 import type { TemplateDesign } from '../../data/templateDesigns';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasIllustratedPresentation, LATEST_PRESENTATION } from '../../data/presentationVersions';
+import { hasIllustratedPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, type ArtMotif } from './InvitationIllustrations';
 import { SectionIntro } from './InvitationSections';
 
@@ -12,6 +12,11 @@ export interface GuestDetails {
   guestGuide?: string;
   contactPhone?: string;
   thankYouNote?: string;
+}
+export function hasWeddingGuestDetails(details:GuestDetails):boolean {
+  const phone=details.contactPhone?.trim();
+  return Boolean([details.familyNote,details.scheduleNote,details.dressCode,details.guestGuide,details.thankYouNote].some(value=>value?.trim())
+    ||(phone&&/^\+?[0-9 ()-]{7,24}$/.test(phone)&&phone.replace(/[^+0-9]/g,'')));
 }
 const escapeIcs = (value: string) => value.replaceAll('\\','\\\\').replaceAll('\n','\\n').replaceAll('\r','').replaceAll(';','\\;').replaceAll(',','\\,');
 export function saveWeddingDate(date: string, couple: string, location: string) {

@@ -5,17 +5,19 @@ import type { TemplateTier } from './templates';
 export const LEGACY_PRESENTATION = 'signature-v1' as const;
 export const ILLUSTRATED_PRESENTATION = 'signature-v2' as const;
 export const ART_DIRECTED_PRESENTATION = 'signature-v3' as const;
-export const LATEST_PRESENTATION = 'signature-v4' as const;
-export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof LATEST_PRESENTATION;
+export const RASTER_PRESENTATION = 'signature-v4' as const;
+export const LATEST_PRESENTATION = 'signature-v5' as const;
+export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof LATEST_PRESENTATION;
 export const hasIllustratedPresentation = (value: PresentationVersion) => value === ILLUSTRATED_PRESENTATION || hasArtDirection(value);
-export const hasArtDirection = (value: PresentationVersion) => value === ART_DIRECTED_PRESENTATION || value === LATEST_PRESENTATION;
+export const hasArtDirection = (value: PresentationVersion) => value === ART_DIRECTED_PRESENTATION || hasRasterPresentation(value);
+export const hasRasterPresentation = (value: PresentationVersion) => value === RASTER_PRESENTATION || value === LATEST_PRESENTATION;
 
 interface ReleasedProfile { tier: TemplateTier; label: string; design: TemplateDesign; legacyRenderSha256: string }
 const profiles = manifest.profiles as unknown as Record<string, ReleasedProfile>;
 
 /** Missing metadata (previous DB schema) must never silently opt into a redesign. */
 export function publishedPresentation(value: unknown): PresentationVersion {
-  return value === LATEST_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
+  return value === LATEST_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
 }
 
 /** v2 changes illustration/choreography only; it intentionally keeps the same

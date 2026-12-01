@@ -25,7 +25,7 @@ try{
   const {SignatureDemo}=await vite.ssrLoadModule('/src/components/demos/SignatureDemos.tsx');
   const manifest=JSON.parse(readFileSync('src/data/releases/signature-v1.json','utf8'));
   for (const [id,{design}] of Object.entries(manifest.profiles)){
-    const html=renderToStaticMarkup(createElement(SignatureDemo,{id}));
+    const html=renderToStaticMarkup(createElement(SignatureDemo,{id,presentationVersion:'signature-v4'}));
     assert(html.includes('data-presentation-version="signature-v4"'));
     const chapters=[...html.matchAll(/<div class="mp-v4-chapter-art[^"]*"[^>]*>(.*?)<\/div>/gs)];
     assert(chapters.length>2,id+' missing chapter images');
