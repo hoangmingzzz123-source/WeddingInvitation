@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Gift, MonitorPlay } from 'lucide-react';
+import { ArrowLeft, BookOpen, Gift, MonitorPlay } from 'lucide-react';
 import { defaultGiftLetter, weddingGiftGroups, type GiftInvitation, type LiveGiftSettings } from '../../data/weddingGifts';
 import { readAdminSession, refreshAdminSession } from '../../lib/supabaseRest';
 import type { MemoryFeatures } from './memoriesClient';
@@ -26,7 +26,10 @@ const localDate = (value: string | null) => value ? new Date(Date.parse(value) +
 
 export function AdminGiftsLink() {
   if (!readAdminSession()) return null;
-  return <div className="wg-admin-shortcut"><a className="wg-secondary" href="/admin/gifts"><Gift size={16} aria-hidden="true"/> Quản lý quà cưới</a></div>;
+  return <div className="wg-admin-shortcut wg-actions">
+    <a className="wg-secondary" href="/admin/gifts/guide"><BookOpen size={16} aria-hidden="true"/> Hướng dẫn thiết lập quà cưới</a>
+    <a className="wg-secondary" href="/admin/gifts"><Gift size={16} aria-hidden="true"/> Quản lý quà cưới</a>
+  </div>;
 }
 
 export function AdminGiftsPage() {
@@ -107,7 +110,10 @@ export function AdminGiftsPage() {
   }
 
   return <main className="wg-admin">
-    <a href="/admin" className="wg-secondary"><ArrowLeft size={16}/> Quay lại quản trị</a>
+    <div className="wg-actions">
+      <a href="/admin" className="wg-secondary"><ArrowLeft size={16} aria-hidden="true"/> Quay lại quản trị</a>
+      <a href="/admin/gifts/guide" className="wg-secondary"><BookOpen size={16} aria-hidden="true"/> Hướng dẫn thiết lập quà cưới</a>
+    </div>
     <header className="wg-center__title"><Gift aria-hidden="true"/><div><h1>Quản lý quà cưới</h1><p>Cấp quyền và cấu hình quà cho từng thiệp đã xuất bản.</p></div></header>
     <div className="wg-admin__catalogue" aria-label="Danh mục quà cưới">
       {weddingGiftGroups.map((group, index) => <article key={group.code}><h2>{group.name}</h2><p>{group.description}</p><small>{index < 2 ? 'Có thể cấp' : 'Giai đoạn tiếp theo'}</small></article>)}

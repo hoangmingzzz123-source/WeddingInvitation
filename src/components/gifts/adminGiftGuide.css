@@ -1,0 +1,18 @@
+.ag-guide{max-width:1190px;gap:clamp(16px,3vw,34px)}
+.ag-guide__links{justify-content:space-between}
+.ag-guide__index{display:flex;flex-wrap:wrap;gap:8px}
+.ag-guide__index a{padding:.5rem .78rem;border:1px solid var(--wg-border);border-radius:8px;background:var(--wg-paper);color:var(--wg-accent);font-weight:650}
+.ag-guide__step{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start;gap:clamp(14px,3.5vw,39px);
+  border-top:1px solid var(--wg-border);padding-top:clamp(20px,3.5vw,36px);scroll-margin-top:14px
+}
+.ag-guide__step h2{font:600 clamp(1.4rem,3vw,2.2rem)/1.2 "Wedding Serif",Georgia,serif}
+.ag-guide__instructions{display:grid;gap:1rem}
+.ag-guide__instructions ol{list-style:decimal;margin:0;padding:0 0 0 1.4rem}
+.ag-guide__instructions li{margin-bottom:.78rem;padding-left:.15rem;line-height:1.6}
+.ag-guide__instructions li::marker{color:var(--wg-accent);font-weight:750}
+.ag-guide__instructions code{overflow-wrap:anywhere;background:#f8eee8;padding:.08em .23em;border-radius:4px;font-size:.88em}
+.ag-guide__step figure{margin:0;padding:clamp(7px,1.4vw,14px);border:1px solid var(--wg-border);border-radius:14px;background:var(--wg-paper)}
+.ag-guide__step img{display:block;width:100%;height:auto;border-radius:8px}
+.ag-guide__step figcaption{padding:.55rem .18rem 0;color:var(--wg-muted);font-size:.92rem;line-height:1.45}
+@media(max-width:730px){.ag-guide__step{grid-template-columns:minmax(0,1fr)}}

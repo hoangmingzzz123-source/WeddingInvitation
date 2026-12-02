@@ -54,6 +54,7 @@ const AdminLoginPage = lazyPage(() => import('./components/admin/AdminPages').th
 const AdminSetPasswordPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminSetPasswordPage })));
 const AdminDashboardPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminDashboardPage })));
 const AdminGiftsPage = lazyPage(() => import('./components/gifts/AdminGiftsPage').then(m => ({ default: m.AdminGiftsPage })));
+const AdminGiftGuidePage = lazyPage(() => import('./components/gifts/AdminGiftGuidePage').then(m => ({ default: m.AdminGiftGuidePage })));
 const AdminGiftsLink = lazyPage(() => import('./components/gifts/AdminGiftsPage').then(m => ({ default: m.AdminGiftsLink })));
 const LiveGiftPage = lazyPage(() => import('./components/gifts/LiveGiftPage').then(m => ({ default: m.LiveGiftPage })));
 const WeddingMemoriesPage = lazyPage(() => import('./components/gifts/WeddingMemoriesPage').then(m => ({ default: m.WeddingMemoriesPage })));
@@ -257,6 +258,7 @@ export function Router() {
     '/admin/setup-password': <AdminSetPasswordPage />,
     '/admin': <><Suspense fallback={null}><AdminGiftsLink /></Suspense><AdminDashboardPage /></>,
     '/admin/gifts': <AdminGiftsPage />,
+    '/admin/gifts/guide': <AdminGiftGuidePage />,
     '/admin/guide': <AdminGuidePage />,
     ...demoRoutes,
   };

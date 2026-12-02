@@ -161,3 +161,6 @@ src/asset/WeddingInvitationMP_Intro.mp4 -filter -diff -merge -text
 
 # V6 source illustrations (optimized locally at build time).
 src/asset/signature-v6/*.png -filter -diff -merge -text
+
+# Admin guide illustrations are bundled directly by Vite.
+src/components/gifts/admin-guide/*.webp -filter -diff -merge -text

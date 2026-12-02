@@ -1,7 +1,7 @@
 import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, SwitchCamera } from 'lucide-react';
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { BoothFramePreview } from './BoothFramePreview';
-import { boothDimensions, boothFrames, boothLayouts, boothThumbnail, createBoothPhoto, frameFor, takeSnapshot, withPhotoFile, type BoothLayout } from './boothFrames';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { BoothFramePicker, BoothFramePreview } from './BoothFramePreview';
+import { boothDimensions, boothFramesFor, boothLayouts, boothThumbnail, createBoothPhoto, takeSnapshot, withPhotoFile, type BoothFrame, type BoothLayout } from './boothFrames';
 import { GiftQr } from './GiftQr';
 import { MemoryShareForm } from './MemoryShareForm';
 import { GiftRequestError, giftError, requestGift } from './giftClient';
@@ -33,7 +33,9 @@ function saveToDevice(url: string) {
 }
 
 export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo }) {
-  const frame = frameFor(info.templateId);
+  const frames = useMemo(() => boothFramesFor(info.templateId), [info.templateId]);
+  const [variant, setVariant] = useState<BoothFrame['variant']>(0);
+  const frame = frames[variant];
   const [layout, setLayout] = useState<BoothLayout>('single');
   const [previews, setPreviews] = useState<string[]>([]);
   const photos = useRef<HTMLCanvasElement[]>([]);
@@ -230,11 +232,14 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
   return <section className="wm-booth" aria-labelledby="wm-booth-title">
     <div className="wm-booth__stage">
       <h2 id="wm-booth-title">Photo Booth</h2>
-      {!result && <div className="wg-actions wm-layouts" role="group" aria-label="Bố cục ảnh">
-        {(Object.keys(boothLayouts) as BoothLayout[]).map(key =>
-          <button type="button" key={key} aria-pressed={layout === key} disabled={busy || previews.length > 0} onClick={() => changeLayout(key)}>{boothLayouts[key].label}</button>
-        )}
-      </div>}
+      {!result && <>
+        <div className="wg-actions wm-layouts" role="group" aria-label="Bố cục ảnh">
+          {(Object.keys(boothLayouts) as BoothLayout[]).map(key =>
+            <button type="button" key={key} aria-pressed={layout === key} disabled={busy || previews.length > 0} onClick={() => changeLayout(key)}>{boothLayouts[key].label}</button>
+          )}
+        </div>
+        <BoothFramePicker frames={frames} layout={layout} selected={variant} onSelect={setVariant} disabled={busy || previews.length > 0} compact/>
+      </>}
       <div className="wm-booth__view">
         {result ? <img className="wm-booth__result" data-layout={layout} src={result.url} alt="Ảnh đã ghép khung cưới" {...boothDimensions(layout)}/> :
           <BoothFramePreview frame={frame} layout={layout} names={info.names} date={info.date} renderSlot={index =>
@@ -261,7 +266,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
       {working && <p role="status">Đang xử lý ảnh…</p>}
     </div>
     <div className="wm-booth__tools">
-      <p><strong>{boothFrames[frame].name}</strong> · {boothLayouts[layout].label}</p>
+      <p><strong>{frame.label}</strong> · {boothLayouts[layout].label}</p>
       {!result && required > 1 && <p role="status">{previews.length}/{required} ảnh · Chụp từng ảnh hoặc chọn ảnh có sẵn.</p>}
       {!result && <p className="wm-photo-note">Ảnh được lưu về thiết bị và có bản tạm 30 phút để tải qua QR.</p>}
       {!result && previews.length > 0 && <div className="wg-actions"><button type="button" disabled={busy} onClick={() => {

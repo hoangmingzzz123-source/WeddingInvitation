@@ -2,6 +2,7 @@ import { BookOpen, Camera, Gift, Images, MonitorPlay, QrCode } from 'lucide-reac
 import type { ReactNode } from 'react';
 import { Navigation } from '../Navigation';
 import { BoothFramePreview } from './BoothFramePreview';
+import { boothFramesFor } from './boothFrames';
 import '../FeaturesPage.css';
 import './weddingMemories.css';
 import './weddingGiftGuide.css';
@@ -18,6 +19,7 @@ const samplePhotos = [
   { src: '/images/vietnam-modern/coast-01.webp', alt: 'Cặp đôi chụp ảnh cưới bên bờ biển', caption: 'Ngày vui của hai bạn' },
   { src: '/images/wedding-hero-576.webp', alt: 'Cô dâu và chú rể trong lễ cưới', caption: 'Bên nhau trong ngày cưới' },
 ];
+const sampleFrame = boothFramesFor('the-wedding-journal')[0];
 
 function GuideSteps({ title, children }: { title: string; children: ReactNode }) {
   return <div className="gg-instructions">
@@ -45,14 +47,6 @@ export function WeddingGiftGuideContent() {
           <li><strong>Ghi tên quà vào yêu cầu làm thiệp.</strong><p>Mở <a href="/yeu-cau-thiep">Gửi yêu cầu làm thiệp</a>. Trong ô <strong>Lời nhắn hoặc yêu cầu</strong>, ghi rõ, ví dụ “Mình muốn dùng Photo Booth và Tường ảnh khách mời”. Nếu đã có thiệp, gửi đội ngũ link thiệp công khai và tên quà muốn thêm.</p></li>
           <li><strong>Kiểm tra quà sau khi được cấp.</strong><p>Khi thiệp đã xuất bản và đội ngũ đã bật quà, mở <strong>link theo dõi riêng của chủ thiệp</strong>, chọn tab <strong>Quà cưới</strong>. Lấy mã QR hoặc link khách mời ngay trong tab này.</p></li>
         </GuideSteps>
-        <details className="gg-details">
-          <summary>Các bước dành cho quản trị viên</summary>
-          <ol>
-            <li>Mở <strong>Quản lý quà cưới</strong> trong Admin và chọn thiệp ở danh sách <strong>Thiệp đã xuất bản</strong>. Có thể tìm bằng phần cuối của link thiệp.</li>
-            <li>Ở <strong>Live Board</strong>, tích <strong>Cấp Live Board cho thiệp này</strong>, thiết lập hạn dùng và bấm <strong>Lưu cấu hình</strong>.</li>
-            <li>Ở <strong>Wedding Memories</strong>, tích <strong>Photo Booth</strong>, <strong>Tường ảnh khách mời</strong> hoặc cả hai, rồi bấm <strong>Lưu Wedding Memories</strong>.</li>
-          </ol>
-        </details>
       </div>
       <figure className="gg-figure">
         <div className="gg-request-preview">
@@ -95,7 +89,7 @@ export function WeddingGiftGuideContent() {
         <p>Chủ thiệp vào <strong>Quà cưới → Wedding Memories → QR Wedding Memories</strong>, chọn <strong>Mở trang dành cho khách</strong> để thử hoặc <strong>Tải mã QR</strong> để đặt tại tiệc.</p>
         <GuideSteps title="Khách mời chụp và tải ảnh">
           <li><strong>Mở trang chụp ảnh.</strong><p>Quét QR Wedding Memories hoặc QR trên Tường ảnh để vào thẳng trang chụp và chia sẻ. Nếu mở từ trang có hai tab, chọn <strong>Photo Booth</strong>.</p></li>
-          <li><strong>Chọn bố cục ảnh.</strong><p>Chọn <strong>1 ảnh</strong>, <strong>3 ảnh dọc</strong> hoặc <strong>2×2</strong>. Khung sẽ theo phong cách thiệp và có tên cặp đôi cùng ngày cưới.</p></li>
+          <li><strong>Chọn bố cục và mẫu khung.</strong><p>Chọn <strong>1 ảnh</strong>, <strong>3 ảnh dọc</strong> hoặc <strong>2×2</strong>, rồi chọn một trong ba mẫu khung của thiệp. Ảnh ghép có tên cặp đôi và ngày cưới.</p></li>
           <li><strong>Chụp hoặc chọn ảnh có sẵn.</strong><p>Bấm <strong>Mở camera</strong> và cho phép dùng camera. Có thể bấm <strong>Đổi camera</strong>, rồi <strong>Chụp ảnh</strong> và đợi đếm ngược. Chụp đủ số ô trong khung. Nếu muốn ghép từ thư viện, bấm <strong>Chọn ảnh</strong>.</p></li>
           <li><strong>Chia sẻ từ ngay dưới khung.</strong><p>Nếu thiệp có Tường ảnh, tích <strong>Đồng ý chia sẻ ảnh và tên của mình lên Tường ảnh ngày cưới</strong>. Sau khi chụp xong, điền tên, thêm ghi chú nếu muốn và bấm <strong>Chia sẻ lên Tường ảnh</strong>.</p></li>
           <li><strong>Lưu ảnh đã ghép.</strong><p>Ảnh sẽ được tải khi ghép xong nếu trình duyệt cho phép. Bạn cũng có thể bấm <strong>Lưu ảnh</strong>, <strong>Tải JPG</strong> hoặc quét mã QR bằng thiết bị khác. QR tải ảnh có hạn 30 phút và mã cũ hết hiệu lực khi chụp lại.</p></li>
@@ -104,7 +98,7 @@ export function WeddingGiftGuideContent() {
       </div>
       <figure className="gg-figure">
         <div className="gg-booth-preview">
-          <BoothFramePreview frame="editorial" layout="strip" names={['Cô dâu', 'Chú rể']} date="2027-11-20" lazy
+          <BoothFramePreview frame={sampleFrame} layout="strip" names={['Cô dâu', 'Chú rể']} date="2027-11-20"
             renderSlot={index => <img src={samplePhotos[index].src} alt={samplePhotos[index].alt} loading="lazy" decoding="async"/>}/>
         </div>
         <figcaption>Ảnh minh họa bố cục 3 ảnh dọc sau khi ghép khung.</figcaption>
