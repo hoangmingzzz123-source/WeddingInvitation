@@ -1,183 +1,95 @@
-import {PackagePrice} from './PackagePrice';
-import { ArrowDown, ArrowRight, Check, Heart, MapPin, MessageCircle, Music2, Users, Video } from 'lucide-react';
+import { ArrowDown, ArrowRight, CalendarDays, Gift, Heart, Images, Mail, MapPin, Music2, Smartphone, Users } from 'lucide-react';
+import { Navigation } from './Navigation';
+import { PackagePrice } from './PackagePrice';
 import { weddingPackages } from '../data/packages';
 import { InvitationCreationLauncher } from './InvitationCreationDialog';
-import { Navigation } from './Navigation';
 import './FeaturesPage.css';
 
-const featureItems = [
-  {
-    number: '01',
-    icon: Heart,
-    title: 'Một tấm thiệp mang câu chuyện của hai bạn',
-    description: 'Chọn thiết kế, thay tên, ngày cưới, lời mời, ảnh và phong cách. Thiệp hiển thị rõ ràng trên điện thoại lẫn máy tính.',
-    tone: 'rose',
-  },
-  {
-    number: '02',
-    icon: Users,
-    title: 'Một link, hai cách đón tiếp hai gia đình',
-    description: 'Dùng cùng link và thêm lựa chọn theo phía nhận thiệp. Mỗi bên có thể có tiêu đề lễ, tiêu đề tiệc và địa chỉ riêng.',
-    tone: 'green',
-  },
-  {
-    number: '03',
-    icon: MessageCircle,
-    title: 'Lời mời riêng cho từng khách',
-    description: 'Tạo link có tên và lời chào dành riêng cho khách mời. Khách phản hồi tham dự, còn bạn theo dõi RSVP theo từng người.',
-    tone: 'gold',
-  },
-  {
-    number: '04',
-    icon: MapPin,
-    title: 'Thông tin ngày vui trong cùng một nơi',
-    description: 'Giờ, địa điểm, địa chỉ và bản đồ giúp khách xem lịch trình và tìm đường ngay từ thiệp.',
-    tone: 'blue',
-  },
-  {
-    number: '05',
-    icon: Music2,
-    title: 'Ảnh, nhạc và những chi tiết đáng nhớ',
-    description: 'Chọn ảnh bìa, sắp xếp album và thêm nhạc hoặc các phần tương tác theo mẫu thiệp và gói đã chọn.',
-    tone: 'plum',
-  },
-  {
-    number: '06',
-    icon: Video,
-    title: 'RSVP để chuẩn bị chu đáo hơn',
-    description: 'Tùy gói, khách có thể xác nhận tham dự, số người, nhu cầu đưa đón hoặc chế độ ăn; phản hồi được tổng hợp để bạn tiện theo dõi.',
-    tone: 'coral',
-  },
+const details = [
+  { icon: Images, title: 'Album ảnh cưới', text: 'Ảnh bìa, album và những khoảnh khắc hai bạn muốn kể.' },
+  { icon: CalendarDays, title: 'Lịch trình ngày cưới', text: 'Ngày, giờ và các sự kiện để khách dễ sắp xếp thời gian.' },
+  { icon: MapPin, title: 'Bản đồ & chỉ đường', text: 'Khách mở chỉ đường ngay từ điện thoại.' },
+  { icon: Music2, title: 'Âm nhạc & mở thiệp', text: 'Nhạc nền và hiệu ứng mở thiệp theo phong cách của từng mẫu.' },
+  { icon: Mail, title: 'Lời chúc của khách', text: 'Gửi lời chúc ngay trên thiệp để hai bạn đọc lại sau ngày cưới.' },
+  { icon: Smartphone, title: 'Gửi và xem trên điện thoại', text: 'Chia sẻ qua Zalo hoặc tin nhắn để khách mở thiệp bằng trình duyệt.' },
 ];
 
 export function FeaturesPage() {
   return (
-    <main className="features-page">
-      <Navigation />
-
-      <section className="features-hero" aria-labelledby="features-title">
-        <img src="/images/vietnam/wedding-19476296.webp" alt="Cặp đôi trong trang phục cưới truyền thống Việt Nam" loading="eager" />
-        <div className="features-hero__shade" />
-        <div className="features-hero__content">
-          <p className="features-eyebrow"><span /> THIỆP CƯỚI, THEO CÁCH CỦA HAI BẠN</p>
-          <h1 id="features-title">Ngày vui của mình.<br /><em>Lời mời dành cho mọi người.</em></h1>
-          <p className="features-hero__lede">Từ một tấm thiệp chung đến lời mời riêng cho từng khách, mọi thông tin cần thiết đều nằm trong một đường link dễ gửi.</p>
-          <div className="features-hero__actions">
-            <a className="features-button features-button--light" href="#ways-to-invite">Khám phá cách gửi <ArrowDown aria-hidden="true" /></a>
-            <a className="features-button features-button--outline" href="/templates">Xem mẫu thiệp <ArrowRight aria-hidden="true" /></a>
+    <main className="mp-feature-page">
+      <Navigation/>
+      <section className="mp-feature-hero mp-feature-wrap" aria-labelledby="mp-features-title">
+        <div className="mp-feature-hero__copy">
+          <p className="mp-feature-kicker">Tính năng thiệp cưới</p>
+          <h1 id="mp-features-title">Một tấm thiệp,<br/><em>trọn ngày vui.</em></h1>
+          <p className="mp-feature-lede">Gửi lời mời riêng cho từng người, theo dõi hồi âm và mang những lời chúc lên màn chiếu trong tiệc cưới.</p>
+          <div className="mp-feature-actions">
+            <a className="mp-feature-button" href="/templates">Khám phá mẫu thiệp <ArrowRight aria-hidden="true"/></a>
+            <a className="mp-feature-button mp-feature-button--outline" href="/tinh-nang/qua-cuoi"><Gift aria-hidden="true"/> Xem quà cưới</a>
           </div>
         </div>
-        <span className="features-hero__caption">MỘT CÂU CHUYỆN · NHIỀU CÁCH GỬI</span>
+        <figure className="mp-feature-cover">
+          <img src="/images/vietnam-modern/ao-dai-02.webp" alt="Cô dâu và chú rể trong trang phục cưới Việt Nam" fetchPriority="high" decoding="async"/>
+          <figcaption><Heart size={17} aria-hidden="true"/> Lời mời của hai bạn</figcaption>
+        </figure>
       </section>
 
-      <section className="features-intro" id="ways-to-invite" aria-labelledby="ways-title">
-        <div className="features-intro__label"><span>01</span><i /></div>
-        <div className="features-intro__copy">
-          <p className="features-eyebrow features-eyebrow--dark">GỬI THIỆP ĐÚNG NGƯỜI</p>
-          <h2 id="ways-title">Một ngày vui,<br />nhiều lời mời riêng.</h2>
-        </div>
-        <p className="features-intro__body">Chia sẻ một trang thiệp thống nhất, nhưng vẫn có thể điều chỉnh cách xưng lễ, địa chỉ và lời chào theo từng nhóm khách.</p>
-      </section>
-
-      <section className="features-family" aria-labelledby="family-title">
-        <div className="features-family__copy">
-          <p className="features-eyebrow features-eyebrow--dark">CHO HAI BÊN GIA ĐÌNH</p>
-          <h2 id="family-title">Cùng một link.<br />Đúng lễ từng nhà.</h2>
-          <p>Thiết lập nội dung riêng cho nhà trai và nhà gái trong Studio. Mỗi link mở cùng một thiết kế, nhưng hiển thị đúng tiêu đề lễ, tên tiệc và địa chỉ tương ứng.</p>
-          <div className="features-family__links">
-            <span><i>01</i> Nhà trai </span>
-            <span><i>02</i> Nhà gái </span>
+      <section className="mp-feature-band" aria-labelledby="mp-guest-feature">
+        <div className="mp-feature-wrap mp-feature-band__layout">
+          <div>
+            <p className="mp-feature-kicker">Gửi thiệp & theo dõi</p>
+            <h2 id="mp-guest-feature">Mời từng người.<br/>Chuẩn bị cho từng vị khách.</h2>
+            <p>Mỗi bên gia đình có thể dùng lời mời và địa điểm riêng. Với gói hỗ trợ link cá nhân, lời chào hiển thị đúng tên khách.</p>
+            <a className="mp-feature-link" href="/bang-gia">So sánh gói thiệp <ArrowRight aria-hidden="true"/></a>
+          </div>
+          <div className="mp-feature-guest-stack">
+            <article><Users aria-hidden="true"/><h3>Link nhà trai và nhà gái</h3><p>Cùng thiết kế, đúng lời mời và địa chỉ của từng bên.</p></article>
+            <article><Mail aria-hidden="true"/><h3>Lời mời theo tên khách</h3><p>Khách mở đúng lời mời, hai bạn dễ đối chiếu hồi âm.</p></article>
+            <article><CalendarDays aria-hidden="true"/><h3>RSVP tập trung</h3><p>Theo dõi ai sẽ đến và số người tham dự để chuẩn bị bàn tiệc.</p></article>
           </div>
         </div>
-        <div className="features-family__visual" aria-label="Ví dụ nội dung thiệp hai bên gia đình">
-          <article className="features-family__invite features-family__invite--groom">
-            <span>NHÀ TRAI</span><i />
-            <strong>Lễ Thành Hôn</strong>
-            <small>Đón khách tại địa chỉ nhà trai</small>
-          </article>
-          <article className="features-family__invite features-family__invite--bride">
-            <span>NHÀ GÁI</span><i />
-            <strong>Lễ Vu Quy</strong>
-            <small>Đón khách tại địa chỉ nhà gái</small>
-          </article>
-          <div className="features-family__connector"><Heart aria-hidden="true" /></div>
+      </section>
+
+      <section className="mp-feature-wrap mp-feature-section" aria-labelledby="mp-detail-feature">
+        <h2 id="mp-detail-feature">Mọi thông tin trong cùng một link.</h2>
+        <div className="mp-feature-detail-grid">
+          {details.map(({ icon: Icon, title, text }) => <article key={title}>
+            <span className="mp-feature-icon"><Icon aria-hidden="true"/></span><h3>{title}</h3><p>{text}</p>
+          </article>)}
         </div>
       </section>
 
-      <section className="features-guest" aria-labelledby="guest-title">
-        <div className="features-guest__photo">
-          <img src="/images/vietnam-modern/ao-dai-02.webp" alt="Cô dâu và chú rể trong bộ áo dài cưới" loading="lazy" />
-          <span>THÂN MỜI THAM DỰ TIỆC MỪNG</span>
-        </div>
-        <div className="features-guest__copy">
-          <p className="features-eyebrow features-eyebrow--dark">CHO TỪNG KHÁCH MỜI</p>
-          <h2 id="guest-title">Không chỉ là<br />“gửi một tấm thiệp”.</h2>
-          <p>Ở gói Premium trở lên, tạo lời mời có tên khách và lời chào cá nhân hóa. Link riêng giúp khách mở đúng lời mời của mình và gửi RSVP thuận tiện.</p>
-          <ul>
-            <li><Check aria-hidden="true" /> Lời chào theo tên khách</li>
-            <li><Check aria-hidden="true" /> RSVP gắn với khách mời</li>
-            <li><Check aria-hidden="true" /> Theo dõi phản hồi tập trung</li>
-          </ul>
-          <a className="features-text-link" href="#packages">Xem gói có link khách mời <ArrowRight aria-hidden="true" /></a>
+      <section className="mp-feature-wrap mp-feature-gift-callout" aria-labelledby="mp-gift-feature">
+        <div className="mp-feature-gift-callout__inner">
+          <div>
+            <p className="mp-feature-kicker">Quà cưới</p>
+            <h2 id="mp-gift-feature">Đọc lời chúc ngay trong ngày vui.</h2>
+            <p>Với Live Board, khách quét QR để gửi lời chúc. Hai bạn duyệt và trình chiếu lên TV hoặc máy chiếu tại tiệc.</p>
+            <a className="mp-feature-button" href="/tinh-nang/qua-cuoi">Khám phá Quà cưới <ArrowRight aria-hidden="true"/></a>
+          </div>
+          <div className="mp-feature-gift-note"><Gift aria-hidden="true"/><strong>Live Board</strong><span>Lời chúc của khách mời</span></div>
         </div>
       </section>
 
-      <section className="features-overview" aria-labelledby="overview-title">
-        <div className="features-section-heading">
-          <p className="features-eyebrow features-eyebrow--dark">MỌI CHI TIẾT TRONG MỘT TẤM THIỆP</p>
-          <h2 id="overview-title">Đẹp để ngắm.<br /><em>Tiện để dùng.</em></h2>
+      <section id="packages" className="mp-feature-wrap mp-feature-section" aria-labelledby="mp-feature-packages">
+        <h2 id="mp-feature-packages">Chọn gói thiệp phù hợp.</h2>
+        <div className="mp-feature-detail-grid mp-feature-prices">
+          {weddingPackages.map(plan => <article key={plan.id}>
+            <h3>{plan.name}</h3>
+            <PackagePrice tier={plan.id}/>
+            <p>{plan.summary}</p>
+          </article>)}
         </div>
-        <div className="features-overview__grid">
-          {featureItems.map(({ number, icon: Icon, title, description, tone }) => (
-            <article className={`features-item features-item--${tone}`} key={number}>
-              <div><span>{number}</span><Icon aria-hidden="true" /></div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
-          ))}
-        </div>
+        <a className="mp-feature-link" href="/bang-gia">So sánh quyền lợi từng gói <ArrowRight aria-hidden="true"/></a>
       </section>
 
-      <section className="features-packages" id="packages" aria-labelledby="packages-title">
-        <div className="features-section-heading">
-          <p className="features-eyebrow">CHỌN VỪA ĐỦ CHO NGÀY VUI</p>
-          <h2 id="packages-title">Ba gói thiệp.<br /><em>Một câu chuyện của bạn.</em></h2>
-        </div>
-        <div className="features-packages__grid">
-          {weddingPackages.map((weddingPackage, index) => (
-            <article className={`features-package${weddingPackage.popular ? ' is-popular' : ''}`} key={weddingPackage.id}>
-              <div className="features-package__top"><span>0{index + 1} / 03</span>{weddingPackage.popular && <b>ĐƯỢC CHỌN NHIỀU</b>}</div>
-              <h3>{weddingPackage.name}</h3>
-              <p>{weddingPackage.summary}</p>
-              <strong className="features-package__price"><PackagePrice tier={weddingPackage.id}/></strong>
-              <ul>{weddingPackage.features.map((feature) => <li key={feature}><Check aria-hidden="true" />{feature}</li>)}</ul>
-              <InvitationCreationLauncher>
-                {(openOptions) => <button className="features-package__button" type="button" onClick={openOptions}>Chọn gói này <ArrowRight aria-hidden="true" /></button>}
-              </InvitationCreationLauncher>
-            </article>
-          ))}
+      <section className="mp-feature-wrap mp-feature-end" aria-label="Bắt đầu tạo thiệp">
+        <h2>Bắt đầu từ tấm thiệp của hai bạn.</h2>
+        <div className="mp-feature-actions">
+          <InvitationCreationLauncher>{open => <button type="button" className="mp-feature-button" onClick={open}>Tạo thiệp <ArrowRight aria-hidden="true"/></button>}</InvitationCreationLauncher>
+          <a className="mp-feature-button mp-feature-button--outline" href="/bang-gia">Xem các gói <ArrowDown aria-hidden="true"/></a>
         </div>
       </section>
-
-      <section className="features-last-call" aria-labelledby="last-call-title">
-        <p className="features-eyebrow">BẮT ĐẦU TỪ MỘT LỜI MỜI</p>
-        <h2 id="last-call-title">Cùng kể câu chuyện<br /><em>ngày vui của bạn.</em></h2>
-        <div>
-          <InvitationCreationLauncher>
-            {(openOptions) => <button className="features-button features-button--light" type="button" onClick={openOptions}>Bắt đầu tạo thiệp <ArrowRight aria-hidden="true" /></button>}
-          </InvitationCreationLauncher>
-          <a className="features-button features-button--outline" href="/templates">Khám phá thư viện mẫu</a>
-        </div>
-      </section>
-
-      <footer className="features-footer">
-        <a className="features-brand" href="/" aria-label="Wedding Invitation MP, trang chủ">
-          <span className="features-brand__mark">MP</span>
-          <span>Wedding Invitation<small>THIỆP CƯỚI ONLINE</small></span>
-        </a>
-        <span>Thiệp cưới online, gửi trọn lời thương.</span>
-        <a href="mailto:wedding.invitation.mp@gmail.com">Liên hệ tư vấn <ArrowRight aria-hidden="true" /></a>
-      </footer>
     </main>
   );
 }

@@ -1,0 +1,54 @@
+.mp-handover-panel {
+  --handover-accent: #773b4d;
+  border-color: #e4d4cc;
+  background: #fffaf5;
+}
+.mp-handover-panel .mp-handover-panel__head { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.mp-handover-panel__head strong { color:#412731; font-size:.95rem; }
+.mp-handover-panel__head p { margin:.2rem 0 0; color:#635359; font-size:.77rem; }
+.mp-handover-panel .mp-handover-trigger {
+  display:inline-flex; gap:.5rem; align-items:center; justify-content:center;
+  min-height:44px; padding:.55rem 1.1rem;
+  border:1px solid #773b4d; border-radius:999px;
+  background:linear-gradient(145deg,#92586a,#6d3446); color:#fff;
+  font-weight:750; box-shadow:0 4px 10px #773b4d32;
+}
+.mp-handover-panel .mp-handover-trigger:hover { background:#633043; }
+.mp-handover-panel .mp-handover-rotate {
+  justify-self:start; min-height:40px; padding:.35rem .55rem;
+  background:transparent; color:#773b4d; text-decoration:underline; text-underline-offset:3px;
+}
+.mp-handover-panel .admin-demo-rsvp__share-link span { display:flex; align-items:center; gap:6px; }
+.mp-handover-overlay { position:fixed; inset:0; z-index:120; background:#261b24a3; }
+.mp-handover-dialog {
+  position:fixed; z-index:121; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:min(46rem,calc(100% - 1.5rem)); max-height:calc(100dvh - 2.5rem);
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; border:1px solid #e3d5c9;
+  border-radius:18px; background:#fffcf7; color:#3e2730; box-shadow:0 16px 80px #21132650; overflow:hidden;
+  font-family:"Wedding Sans",system-ui,sans-serif;
+}
+.mp-handover-top,.mp-handover-footer { padding:12px clamp(12px,3vw,20px); background:#fffaf4; }
+.mp-handover-top { display:flex; align-items:start; justify-content:space-between; gap:10px; border-bottom:1px solid #ebded5; }
+.mp-handover-top h2 { margin:0; font:700 clamp(1.2rem,3vw,1.6rem)/1.22 "Wedding Serif",Georgia,serif; }
+.mp-handover-top p,.mp-handover-footer p { margin:4px 0 0; font-size:.77rem; color:#5c4b50; line-height:1.42; }
+.mp-handover-top button {
+  flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid #e5d7cf; background:#fff; color:#773b4d; cursor:pointer;
+}
+.mp-handover-body { overflow:auto; overscroll-behavior:contain; min-width:0; padding:clamp(10px,3vw,18px); background:#f2eae3; }
+.mp-handover-footer { border-top:1px solid #ebded5; }
+.mp-handover-actions { display:flex; flex-wrap:wrap; gap:7px; }
+.mp-handover-actions button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.37rem; min-height:44px; padding:.5rem .72rem;
+  border:1px solid #decac1; border-radius:9px; color:#653349; background:#fff;
+  cursor:pointer; font:700 .78rem/1.25 "Wedding Sans",sans-serif; text-align:center;
+}
+.mp-handover-actions .mp-handover-primary { background:#773b4d; border-color:#773b4d; color:#fff; }
+.mp-handover-actions button:hover { border-color:#773b4d; }
+.mp-handover-dialog :focus-visible,.mp-handover-panel :focus-visible { outline:2px solid #aa6938; outline-offset:3px; }
+.mp-handover-manual { width:100%; padding:10px; border:1px solid #b69387; border-radius:8px; margin-top:12px; font-size:16px; }
+@media (max-width:520px) {
+  .mp-handover-actions button { flex:1 1 125px; }
+  .mp-handover-actions .mp-handover-primary { flex-basis:100%; }
+  .mp-handover-dialog { max-height:calc(100dvh - 1.5rem - env(safe-area-inset-bottom,0px)); }
+}

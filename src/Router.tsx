@@ -41,6 +41,7 @@ const PoliciesPage = lazyPage(() => import('./components/PoliciesPage').then((mo
 const HomePage = lazyPage(() => import('./components/HomePage').then((module) => ({ default: module.HomePage })));
 const TemplatesPage = lazyPage(() => import('./components/TemplatesPage').then((module) => ({ default: module.TemplatesPage })));
 const FeaturesPage = lazyPage(() => import('./components/FeaturesPage').then((module) => ({ default: module.FeaturesPage })));
+const WeddingGiftsIntroPage = lazyPage(() => import('./components/gifts/WeddingGiftsIntroPage').then(m => ({ default: m.WeddingGiftsIntroPage })));
 const InvitationCreatorPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.InvitationCreatorPage })));
 const LiveInvitationPreviewPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.LiveInvitationPreviewPage })));
 const GeneratedInvitationPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.GeneratedInvitationPage })));
@@ -149,6 +150,9 @@ export function Router() {
     } else if (currentRoute === '/templates') {
       title = 'Thư viện mẫu thiệp cưới | Wedding Invitation MP';
       description = `Khám phá ${weddingTemplates.length} mẫu thiệp cưới online hiện đại, responsive và giàu tương tác.`;
+    } else if (currentRoute === '/tinh-nang/qua-cuoi') {
+      title = 'Quà cưới & Live Board | Wedding Invitation MP';
+      description = 'Khách quét QR để gửi lời chúc. Cô dâu và chú rể duyệt lời chúc rồi trình chiếu tại tiệc cưới với Live Board.';
     } else if (currentRoute === '/tinh-nang') {
       title = 'Tính năng thiệp cưới online | Wedding Invitation MP';
       description = 'Khám phá thiệp cưới cá nhân hóa, link riêng cho hai bên gia đình và khách mời, RSVP, bản đồ, album ảnh và các gói thiệp.';
@@ -200,7 +204,7 @@ export function Router() {
       || ['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)
       || currentRoute === '/danh-gia'
       || currentRoute === '/templates'
-      || currentRoute === '/tinh-nang'
+      || ['/tinh-nang','/tinh-nang/qua-cuoi'].includes(currentRoute)
       || currentRoute === '/tao-thiep'
       || currentRoute === '/yeu-cau-thiep'
       || Boolean(demoTemplate);
@@ -233,6 +237,7 @@ export function Router() {
     '/chinh-sach-dich-vu': <PoliciesPage path="/chinh-sach-dich-vu" />,
     '/templates': <TemplatesPage key={locationKey} />,
     '/tinh-nang': <FeaturesPage />,
+    '/tinh-nang/qua-cuoi': <WeddingGiftsIntroPage />,
     '/tao-thiep': new URLSearchParams(window.location.search).get('template') === REAL_WEDDING_TEMPLATE_ID
       ? <RealWeddingRedirect />
       : <InvitationCreatorPage key={locationKey} />,

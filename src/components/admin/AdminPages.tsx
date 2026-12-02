@@ -1,3 +1,4 @@
+import { AdminTrackingHandover } from './AdminTrackingHandover';
 import { DraftHandoverSummary, SignatureHandoverReview } from './SignatureHandoverReview';
 import { OrderKanban } from './OrderKanban';
 import { MarketingInsights } from './MarketingInsights';
@@ -34,7 +35,6 @@ import {
   UserRound,
   Users,
   WandSparkles,
-  X,
 } from 'lucide-react';
 import { navigateTo } from '../../Router';
 import { PreviewInspector } from '../PreviewInspector';
@@ -94,10 +94,6 @@ const customerStatuses = Object.keys(customerStatusLabels) as CustomerStatus[];
 
 function publicInvitationUrl(slug: string) {
   return `${window.location.origin}/invite/${slug}`;
-}
-
-function shareLinkCacheKey(demoId: string) {
-  return `mp-admin-share-link:tracking:${demoId}`;
 }
 
 type CustomerEditor = Omit<CustomerRecord, 'id' | 'createdAt' | 'updatedAt' | 'confirmedAt' | 'exportedAt'>;
@@ -984,177 +980,6 @@ function AdminDemoWishesPanel({ demoId, accessToken }: { demoId: string; accessT
   );
 }
 
-function AdminDemoTrackingPanel({ demoId, accessToken }: { demoId: string; accessToken: string }) {
-  const [shareLink, setShareLink] = useState('');
-  const [ownerLink,setOwnerLink]=useState('');
-  const [status, setStatus] = useState('');
-  const [error, setError] = useState('');
-  const [creating, setCreating] = useState(false);
-
-  useEffect(() => {
-    try {
-      setShareLink(window.localStorage.getItem(shareLinkCacheKey(demoId)) ?? '');
-      setOwnerLink(window.localStorage.getItem(shareLinkCacheKey(demoId)+':owner')??'');
-    } catch (cacheError) {
-      setError(cacheError instanceof Error ? `Không tải được link theo dõi đã lưu: ${cacheError.message}` : 'Không tải được link theo dõi đã lưu.');
-    }
-  }, [demoId]);
-
-  const createShareLink = async () => {
-    setCreating(true);
-    setStatus('');
-    setError('');
-    try {
-      const { token,ownerProof } = await mediaRequest<{ token: string;ownerProof?:string }>('create-invitation-tracking-share', { demoId }, accessToken);
-      const link = `${window.location.origin}/tracking/${token}`;
-      setShareLink(link);
-      const managerLink=ownerProof?link+'#owner='+encodeURIComponent(ownerProof):'';
-      setOwnerLink(managerLink);
-      try {
-        window.localStorage.setItem(shareLinkCacheKey(demoId), link);
-        window.localStorage.setItem(shareLinkCacheKey(demoId)+':owner',managerLink);
-      } catch (cacheError) {
-        setError(cacheError instanceof Error ? `Không lưu được link theo dõi vào bộ nhớ trình duyệt: ${cacheError.message}` : 'Không lưu được link theo dõi vào bộ nhớ trình duyệt.');
-      }
-      try {
-        await navigator.clipboard.writeText(link);
-        setStatus('Đã sao chép link chung xem RSVP và lời chúc. Link trước đó sẽ mất hiệu lực.');
-      } catch {
-        setStatus('Link theo dõi đã được lưu bên dưới nhưng chưa sao chép.');
-      }
-    } catch (shareError) {
-      setError(shareError instanceof Error ? shareError.message : 'Không tạo được link theo dõi.');
-    } finally {
-      setCreating(false);
-    }
-  };
-
-  const copyShareLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareLink);
-      setStatus('Đã sao chép link theo dõi.');
-      setError('');
-    } catch (copyError) {
-      setError(copyError instanceof Error ? `Không thể sao chép link theo dõi: ${copyError.message}` : 'Không thể sao chép link theo dõi.');
-    }
-  };
-
-  return (
-    <section className="admin-demo-rsvp admin-demo-tracking" aria-label="Link theo dõi RSVP và lời chúc">
-      <header>
-        <button type="button" onClick={() => void createShareLink()} disabled={creating}>
-          {creating ? <LoaderCircle className="is-spinning" aria-hidden="true" /> : <Link2 aria-hidden="true" />}
-          Tạo link xem chung
-        </button>
-      </header>
-      {status && <p className="admin-demo-rsvp__status" role="status">{status}</p>}
-      {error && <p className="admin-demo-rsvp__error" role="alert">{error}</p>}
-      {shareLink && <label className="admin-demo-rsvp__share-link">
-        <span>Một link để xem RSVP và lời chúc</span>
-        <div>
-          <input readOnly value={shareLink} aria-label="Link theo dõi chung" />
-          <button type="button" onClick={() => void copyShareLink()} aria-label="Sao chép link theo dõi"><Clipboard aria-hidden="true" /></button>
-          <a href={shareLink} target="_blank" rel="noreferrer" aria-label="Mở link theo dõi"><ExternalLink aria-hidden="true" /></a>
-        </div>
-      </label>}
-      {ownerLink&&<label className="admin-demo-rsvp__share-link"><span>Link quản lý riêng của cô dâu/chú rể (không gửi cho khách mời)</span><div><input readOnly value={ownerLink} aria-label="Link quản lý riêng"/><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(ownerLink);setStatus('Đã sao chép link quản lý riêng.')}catch{setError('Không thể sao chép, hãy chọn đường link.')}}} aria-label="Sao chép link quản lý riêng"><Clipboard/></button><a href={ownerLink} target="_blank" rel="noopener noreferrer" aria-label="Mở link quản lý riêng"><ExternalLink/></a></div></label>}
-    </section>
-  );
-}
-
-function AdminDemoHandover({ demoId, brideName, groomName, weddingDate, slug }: {
-  demoId: string;
-  brideName: string;
-  groomName: string;
-  weddingDate: string;
-  slug: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const [trackingLink, setTrackingLink] = useState('');
-  const [message, setMessage] = useState('');
-
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [open]);
-
-  const showHandover = () => {
-    setMessage('');
-    try {
-      const savedLink = window.localStorage.getItem(shareLinkCacheKey(demoId)) ?? '';
-      setTrackingLink(savedLink);
-      if (!savedLink) {
-        setMessage('Hãy tạo link theo dõi bằng nút “Tạo link xem chung” trước khi bàn giao.');
-        return;
-      }
-      setOpen(true);
-    } catch (storageError) {
-      setMessage(storageError instanceof Error
-        ? `Không thể đọc link theo dõi đã lưu: ${storageError.message}`
-        : 'Không thể đọc link theo dõi đã lưu.');
-    }
-  };
-
-  const invitationUrl = publicInvitationUrl(slug);
-  const titleNames = [brideName, groomName].filter(Boolean).join(' - ');
-  const titleDate = dateDots(weddingDate);
-
-  return (
-    <>
-      <button type="button" className="is-primary" onClick={showHandover}>
-        <Mail aria-hidden="true" /> Bàn giao
-      </button>
-      {message && <small className="admin-form-actions__notice" role="status">{message}</small>}
-      {open && (
-        <div className="demo-consent admin-handover" onClick={() => setOpen(false)}>
-          <section role="dialog" aria-modal="true" aria-labelledby={`handover-title-${demoId}`} onClick={(event) => event.stopPropagation()}>
-            <button className="admin-handover__close" type="button" aria-label="Đóng thông báo bàn giao" onClick={() => setOpen(false)}>
-              <X aria-hidden="true" />
-            </button>
-            <h2 id={`handover-title-${demoId}`} className="admin-handover__title">💌 BÀN GIAO WEBSITE THIỆP CƯỚI ONLINE</h2>
-            <p className="admin-handover__couple">{titleNames}{titleNames && titleDate ? ' - ' : ''}{titleDate}</p>
-            <div className="admin-handover__message">
-              <p>Chào bạn! ❤️</p>
-              <p>
-                Website thiệp cưới online của bạn đã hoàn thiện. Mình gửi bạn các đường link để xem, kiểm tra và chia sẻ thiệp đến người thân, bạn bè nhé!
-              </p>
-              <p>🌸 <strong>1. Thiệp cưới nhà gái (Cô dâu):</strong><br />
-                <a href={`${invitationUrl}?side=bride`} target="_blank" rel="noreferrer">{`${invitationUrl}?side=bride`}</a>
-              </p>
-              <p>🤵 <strong>2. Thiệp cưới nhà trai (Chú rể):</strong><br />
-                <a href={`${invitationUrl}?side=groom`} target="_blank" rel="noreferrer">{`${invitationUrl}?side=groom`}</a>
-              </p>
-              <p>📊 <strong>3. Link theo dõi phản hồi khách mời:</strong><br />
-                <a href={trackingLink} target="_blank" rel="noreferrer">{trackingLink}</a>
-              </p>
-              <p>Thông qua link theo dõi, bạn có thể:</p>
-              <ul>
-                <li>Quản lý danh sách khách mời.</li>
-                <li>Theo dõi số lượng khách xác nhận tham dự.</li>
-                <li>Xem phản hồi và thông tin xác nhận từ khách mời.</li>
-              </ul>
-              <p><strong>Một chút lưu ý:</strong></p>
-              <ul>
-                <li>Bạn có thể chia sẻ link thiệp tương ứng cho khách mời để mọi người xem thông tin và xác nhận tham dự.</li>
-                <li>Hãy lưu lại link theo dõi để thuận tiện quản lý phản hồi.</li>
-                <li>Bạn nhớ kiểm tra lại toàn bộ thông tin trên thiệp trước khi gửi đến khách mời nhé!</li>
-              </ul>
-              <p>
-                ✨ Cảm ơn bạn đã tin tưởng và sử dụng dịch vụ của mình. Hy vọng chiếc thiệp online này sẽ góp phần lưu giữ những khoảnh khắc đẹp và giúp ngày trọng đại của hai bạn thêm trọn vẹn.
-              </p>
-              <p>Chúc hai bạn có một hành trình hôn nhân thật hạnh phúc, viên mãn và mãi mãi yêu thương nhau! 💕</p>
-            </div>
-          </section>
-        </div>
-      )}
-    </>
-  );
-}
-
 export function AdminDashboardPage() {
   const [session, setSession] = useState<AdminSession | null>(readAdminSession);
   const [profile, setProfile] = useState<AdminProfile | null>(null);
@@ -2018,12 +1843,13 @@ export function AdminDashboardPage() {
                         item.demoId === demo.id ? { ...item, expiresAt } : item
                       )))}
                     />}
-                    {publishedSlug && selectedCustomer.status === 'completed' && <AdminDemoHandover
+                    {session && <AdminTrackingHandover
                       demoId={demo.id}
-                      brideName={demo.payload.brideName}
-                      groomName={demo.payload.groomName}
-                      weddingDate={demo.payload.weddingDate}
-                      slug={publishedSlug}
+                      accessToken={session.accessToken}
+                      invitationUrl={publishedSlug && selectedCustomer.status === 'completed' ? invitationUrl : undefined}
+                      couple={[demo.payload.brideName, demo.payload.groomName].filter(Boolean).join(' & ')}
+                      date={dateDots(demo.payload.weddingDate)}
+                      hasGuestRoster={!demo.payload.customTemplateId && ['159k','199k'].includes(demo.payload.studio?.packageTier??'')}
                     />}
                     <small className="admin-demo-zip-hint">Tải ZIP mới nhất, sửa index.html hoặc styles.css, rồi nạp lại vào đúng demo để cập nhật preview và link thiệp.</small>
                     <div className="admin-demo-list__actions">
@@ -2049,7 +1875,6 @@ export function AdminDashboardPage() {
                     </div>
                     {session && <AdminDemoRsvpPanel demoId={demo.id} accessToken={session.accessToken} />}
                     {session && <AdminDemoWishesPanel demoId={demo.id} accessToken={session.accessToken} />}
-                    {session && <AdminDemoTrackingPanel demoId={demo.id} accessToken={session.accessToken} />}
                   </article>
                 );
               })}

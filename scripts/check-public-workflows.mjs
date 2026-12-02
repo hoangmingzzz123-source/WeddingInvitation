@@ -24,6 +24,9 @@ try {
   const customerId='c0000000-0000-4000-8000-000000000001';
   const token='a'.repeat(64);
   const shareToken='d0000000-0000-4000-8000-000000000001';
+  let currentShareToken=shareToken;
+  let competingShareToken;
+  let shareWrites=0;
   const ownerProof=createHmac('sha256','test-owner-only').update('tracking-owner-v1:'+shareToken).digest('hex');
   let data={brideName:'Test bride',groomName:'Test groom',weddingDate:'2027-03-20',weddingTime:'18:00',venue:'Test venue',address:'Test address',
     studio:{packageTier:'199k',guests:[{id:guestId,name:'Khách kiểm thử',greeting:'formal',side:'bride'},{id:secondGuest,name:'Không công khai',greeting:'friendly'}],
@@ -54,7 +57,23 @@ try {
     }
     if(path==='customers')return Response.json([{status:customerStatus,request_code:'REQ-TEST',photo_sync_status:'ready',updated_at:'2026-11-30T00:00:00Z'}]);
     if(path==='invitation_wishes')return Response.json([]);
-    if(path==='invitation_rsvp_shares') return Response.json([{demo_id:demoId}]);
+    if(path==='invitation_rsvp_shares') {
+      const tokenFilter=url.searchParams.get('token');
+      if(init.method==='POST') {
+        assert(init.headers.Prefer.includes('ignore-duplicates'));
+        shareWrites++;
+        currentShareToken ||= competingShareToken || JSON.parse(init.body).token;
+        competingShareToken=undefined;
+        return new Response(null,{status:201});
+      }
+      if(init.method==='PATCH') {
+        if(tokenFilter!=='eq.'+currentShareToken) return Response.json([]);
+        shareWrites++;
+        currentShareToken=JSON.parse(init.body).token;
+        return Response.json([{token:currentShareToken}]);
+      }
+      return Response.json(currentShareToken&&(!tokenFilter||tokenFilter==='eq.'+currentShareToken)?[{demo_id:demoId,token:currentShareToken}]:[]);
+    }
     if(path==='invitation_rsvps'&&(!init.method||init.method==='GET'))return Response.json(writes.length?[writes.at(-1).body]:[]);
     if(path==='photo_upload_sessions')return Response.json([{customer_id:customerId,completed_at:'2026-11-30T00:00:00Z',expires_at:'2026-12-01T00:00:00Z'}]);
     if(path==='customer_photos')return Response.json(photoRows);
@@ -121,6 +140,30 @@ try {
   assert.equal(manager.guestManager.guests.length,2);
   assert.equal(manager.guestManager.guests[0].attending,'no');
   assert.equal(manager.guestManager.guests[1].attending,undefined);
+  const trackingBody={demoId};
+  const getLink=()=>post('get-invitation-tracking-share',trackingBody,'mock-admin');
+  const createLink=()=>post('create-invitation-tracking-share',trackingBody,'mock-admin');
+  assert.equal((await post('get-invitation-tracking-share',trackingBody)).status,401);
+  assert.equal((await post('get-invitation-tracking-share',trackingBody,'not-admin')).status,403);
+  assert.deepEqual(await (await getLink()).json(),{token:shareToken,ownerProof});
+  assert.deepEqual(await (await createLink()).json(),{token:shareToken,ownerProof});
+  assert.deepEqual(await (await post('create-invitation-rsvp-share',trackingBody,'mock-admin')).json(),{token:shareToken});
+  assert.equal(shareWrites,0,'Reading or creating again must never rotate an issued token');
+  currentShareToken=null;
+  assert.deepEqual(await (await getLink()).json(),{token:null,ownerProof:null});
+  competingShareToken='ddaaaaaa-0000-4000-8000-000000000000';
+  const created=await (await createLink()).json();
+  assert.equal(created.token,'ddaaaaaa-0000-4000-8000-000000000000','A concurrent creation wins without being overwritten');
+  assert.equal((await (await getLink()).json()).token,created.token);
+  assert.equal((await post('rotate-invitation-tracking-share',{demoId,expectedToken:shareToken},'mock-admin')).status,409);
+  assert.equal(shareWrites,1);
+  const rotate=await post('rotate-invitation-tracking-share',{demoId,expectedToken:created.token},'mock-admin');
+  assert.equal(rotate.status,200);
+  const rotated=await rotate.json();
+  assert.notEqual(rotated.token,created.token);
+  assert.equal((await (await getLink()).json()).ownerProof,rotated.ownerProof);
+  assert.equal((await post('invitation-owner-dashboard',created)).status,404);
+  currentShareToken=shareToken;
   // Admin manages the private roster independently of the delivered design.
   const scope={demoId,customerId};
   const readRoster=()=>post('invitation-guests-admin',scope,'mock-admin');
@@ -205,7 +248,7 @@ try {
   assert.equal(saveWeddingDate('2027-02-29','A','B'),null);
   assert.equal(normalizeMarketingSource(' Facebook '),'facebook');
   assert.equal(normalizeMarketingSource('private-account'),undefined);
-  console.log('PASS: admin roster read/save with authorization, bulk 250 guests, stable IDs, revoke/restore, concurrency protection, official guest isolation, owner-only guest access, stable RSVP upsert, invalid guest rejection, published status, private tracking receipt, 30-photo limit, Excel/CSV paste, calendar leap-day handling and channel whitelist.');
+  console.log('PASS: admin roster read/save with authorization, bulk 250 guests, stable IDs, revoke/restore, concurrency protection, official guest isolation, owner-only guest access, stable RSVP upsert, invalid guest rejection, published status, persistent tracking and explicit rotation, 30-photo limit, Excel/CSV paste, calendar leap-day handling and channel whitelist.');
 } finally {
   globalThis.fetch=originalFetch;
   if(originalPublicKey===undefined)delete process.env.SUPABASE_PUBLISHABLE_KEY;else process.env.SUPABASE_PUBLISHABLE_KEY=originalPublicKey;

@@ -646,16 +646,8 @@ async function deleteInvitationRsvp(body: Record<string, unknown>) {
 }
 
 async function createInvitationRsvpShare(body: Record<string, unknown>) {
-  const demoId = uuid(body.demoId);
-  const [demo] = await db<Array<{ id: string }>>(`invitation_demos?id=eq.${demoId}&select=id&limit=1`);
-  if (!demo) throw new MediaError(404, 'Không tìm thấy thiệp.');
-  const token = randomUUID();
-  const response = await supabase('/rest/v1/invitation_rsvp_shares?on_conflict=demo_id', {
-    method: 'POST',
-    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ demo_id: demoId, token }),
-  });
-  return json({ token });
+  const demoId = await trackingDemoId(body);
+  return json({ token: await getOrCreateTrackingToken(demoId) });
 }
 
 async function publicInvitationRsvps(tokenValue: unknown) {
@@ -735,17 +727,53 @@ async function createInvitationWishesShare(body: Record<string, unknown>) {
   return json({ token });
 }
 
-async function createInvitationTrackingShare(body: Record<string, unknown>) {
+async function trackingDemoId(body: Record<string, unknown>) {
   const demoId = uuid(body.demoId);
   const [demo] = await db<Array<{ id: string }>>(`invitation_demos?id=eq.${demoId}&select=id&limit=1`);
   if (!demo) throw new MediaError(404, 'Không tìm thấy thiệp.');
-  const token = randomUUID();
+  return demoId;
+}
+
+const trackingSharePath = (demoId: string) => `invitation_rsvp_shares?demo_id=eq.${demoId}`;
+
+async function readTrackingToken(demoId: string) {
+  const [row] = await db<Array<{ token: string }>>(trackingSharePath(demoId) + '&select=token&limit=1');
+  return row?.token ?? null;
+}
+
+async function getOrCreateTrackingToken(demoId: string) {
+  const existing = await readTrackingToken(demoId);
+  if (existing) return existing;
   await supabase('/rest/v1/invitation_rsvp_shares?on_conflict=demo_id', {
     method: 'POST',
-    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: JSON.stringify({ demo_id: demoId, token }),
+    headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+    body: JSON.stringify({ demo_id: demoId, token: randomUUID() }),
   });
-  return json({ token, ownerProof: uploadDigest('tracking-owner-v1', token) });
+  // If another admin tab created the row first, return the token that was saved.
+  const token = await readTrackingToken(demoId);
+  if (!token) throw new MediaError(503, 'Chưa tải được link theo dõi. Vui lòng thử lại.');
+  return token;
+}
+
+async function manageInvitationTrackingShare(body: Record<string, unknown>, action: string) {
+  const demoId = await trackingDemoId(body);
+  if (action === 'rotate-invitation-tracking-share') {
+    const expected = uuid(body.expectedToken);
+    const token = randomUUID();
+    const ownerProof = uploadDigest('tracking-owner-v1', token);
+    const response = await supabase('/rest/v1/' + trackingSharePath(demoId) + '&token=eq.' + expected + '&select=token', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ token }),
+    });
+    const changed = await response.json() as Array<{ token: string }>;
+    if (changed[0]?.token !== token) throw new MediaError(409, 'Link theo dõi đã thay đổi. Hãy tải lại link hiện tại.');
+    return json({ token, ownerProof });
+  }
+  const token = action === 'create-invitation-tracking-share'
+    ? await getOrCreateTrackingToken(demoId)
+    : await readTrackingToken(demoId);
+  return json({ token, ownerProof: token ? uploadDigest('tracking-owner-v1', token) : null });
 }
 
 async function publicInvitationTracking(tokenValue: unknown, ownerProofValue?: unknown) {
@@ -1292,7 +1320,9 @@ export default {
       if (action === 'invitation-rsvps-admin') return await adminInvitationRsvps(body);
       if (action === 'delete-invitation-rsvp') return await deleteInvitationRsvp(body);
       if (action === 'create-invitation-rsvp-share') return await createInvitationRsvpShare(body);
-      if (action === 'create-invitation-tracking-share') return await createInvitationTrackingShare(body);
+      if (action === 'get-invitation-tracking-share' || action === 'create-invitation-tracking-share' || action === 'rotate-invitation-tracking-share') {
+        return await manageInvitationTrackingShare(body, action);
+      }
       if (action === 'invitation-wishes-admin') return await adminInvitationWishes(body);
       if (action === 'delete-invitation-wish') return await deleteInvitationWish(body);
       if (action === 'create-invitation-wishes-share') return await createInvitationWishesShare(body);
