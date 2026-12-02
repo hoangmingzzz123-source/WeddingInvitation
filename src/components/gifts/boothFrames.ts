@@ -3,23 +3,45 @@ import { weddingDateText } from './giftClient';
 
 const frameArtSize = { width: 1200, height: 1500 };
 const stripSize = { width: 570, height: 1500 };
-const serifFont = '"Wedding Serif", Georgia, serif';
 export const boothFrames = {
-  editorial: { name: 'Wedding Editorial', window: [107, 133, 985, 1055], color: '#382920', font: serifFont },
-  playful: { name: 'Little Big Day', window: [96, 130, 1007, 1075], color: '#661f37', font: '"Wedding Sans", sans-serif' },
-  cinematic: { name: 'Wedding Premiere', window: [97, 121, 1006, 1084], color: '#fff1c9', font: serifFont },
-  heritage: { name: 'Hỷ Sự Đỏ Son', window: [117, 153, 966, 1025], color: '#ffebac', font: serifFont },
-  garden: { name: 'Botanical Garden', window: [103, 128, 992, 1067], color: '#344a3f', font: serifFont },
-  postcard: { name: 'Destination Postcard', window: [104, 117, 961, 1073], color: '#264759', font: serifFont },
-  modern: { name: 'Cobalt Studio', window: [105, 150, 985, 1048], color: '#233783', font: '"Wedding Sans", sans-serif' },
-  receipt: { name: 'Love on a Roll', window: [106, 133, 977, 1045], color: '#342347', font: 'monospace' },
-  sealed: { name: 'Sealed with Love', window: [114, 138, 972, 1050], color: '#563426', font: serifFont },
+  editorial: { name: 'Wedding Editorial', window: [107, 133, 985, 1055], color: '#382920' },
+  playful: { name: 'Little Big Day', window: [96, 130, 1007, 1075], color: '#661f37' },
+  cinematic: { name: 'Wedding Premiere', window: [97, 121, 1006, 1084], color: '#fff1c9' },
+  heritage: { name: 'Hỷ Sự Đỏ Son', window: [117, 153, 966, 1025], color: '#ffebac' },
+  garden: { name: 'Botanical Garden', window: [103, 128, 992, 1067], color: '#344a3f' },
+  postcard: { name: 'Destination Postcard', window: [104, 117, 961, 1073], color: '#264759' },
+  modern: { name: 'Cobalt Studio', window: [105, 150, 985, 1048], color: '#233783' },
+  receipt: { name: 'Love on a Roll', window: [106, 133, 977, 1045], color: '#342347' },
+  sealed: { name: 'Sealed with Love', window: [114, 138, 972, 1050], color: '#563426' },
 } as const;
 
 export type BoothFrame = keyof typeof boothFrames;
 export const boothLayouts = { single: { label: '1 ảnh', count: 1 }, strip: { label: '3 ảnh dọc', count: 3 }, grid: { label: '2×2', count: 4 } } as const;
 export type BoothLayout = keyof typeof boothLayouts;
 export const boothDimensions = (layout: BoothLayout) => layout === 'strip' ? stripSize : frameArtSize;
+const nameTypeface = '"Booth Serif", Georgia, serif';
+const dateTypeface = '"Booth Date", sans-serif';
+const nameFont = (size: number) => `italic 400 ${size}px ${nameTypeface}`;
+
+export function boothCaption(frame: BoothFrame, layout: BoothLayout, names: string[], date: string) {
+  const formatted = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const compactDate = formatted ? [formatted[3], formatted[2], formatted[1]].join(' · ') : weddingDateText(date);
+  const strip = layout === 'strip';
+  const besideSeal = frame === 'sealed' && strip;
+  const name = names.map(value => value.trim()).filter(Boolean).join(' & ');
+  const maxWidth = besideSeal ? 386 : strip ? 450 : 950;
+  const estimatedWidth = Math.max(1, Array.from(name).length) * .54;
+  return {
+    name,
+    date: compactDate,
+    centerX: besideSeal ? 268 : boothDimensions(layout).width / 2,
+    nameY: compactDate ? 1296 : 1334,
+    dateY: 1390,
+    nameSize: Math.min(strip ? 56 : 88, maxWidth / estimatedWidth),
+    dateSize: strip ? 27 : 33,
+    maxWidth,
+  };
+}
 
 export function boothWindow(frame: BoothFrame, layout: BoothLayout) {
   const [x, y, width, height] = boothFrames[frame].window;
@@ -140,19 +162,36 @@ export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: Boot
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = config.color;
-  const strip = layout === 'strip';
-  const nameLabel = names.join(' & ');
-  const dateLabel = date ? weddingDateText(date) : '';
-  const nameFont = `600 ${strip ? 45 : 74}px ${config.font}`;
-  const dateFont = `${strip ? 27 : 34}px "Wedding Sans", sans-serif`;
+  const caption = boothCaption(frame, layout, names, date);
+  const center = caption.centerX;
+  const dateFont = `500 ${caption.dateSize}px ${dateTypeface}`;
   if (document.fonts) {
-    await Promise.allSettled([document.fonts.load(nameFont, nameLabel), document.fonts.load(dateFont, dateLabel)]);
+    await Promise.allSettled([document.fonts.load(nameFont(caption.nameSize), caption.name), document.fonts.load(dateFont, caption.date)]);
   }
-  context.font = nameFont;
-  context.fillText(nameLabel, size.width / 2, date ? 1300 : 1334, strip ? 450 : 980);
-  if (dateLabel) {
+  if (caption.name) {
+    context.font = nameFont(caption.nameSize);
+    const width = context.measureText(caption.name).width;
+    context.font = nameFont(Math.min(caption.nameSize, caption.nameSize * caption.maxWidth / width));
+    context.fillText(caption.name, center, caption.nameY, caption.maxWidth);
+  }
+  if (caption.date) {
     context.font = dateFont;
-    context.fillText(dateLabel, size.width / 2, 1390, strip ? 448 : 950);
+    context.fillText(caption.date, center, caption.dateY, caption.maxWidth);
+    const inner = context.measureText(caption.date).width / 2 + size.width * .03;
+    const outer = inner + size.width * .063;
+    if (outer < caption.maxWidth / 2) {
+      context.save();
+      context.strokeStyle = config.color;
+      context.globalAlpha = .45;
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(center - outer, caption.dateY);
+      context.lineTo(center - inner, caption.dateY);
+      context.moveTo(center + inner, caption.dateY);
+      context.lineTo(center + outer, caption.dateY);
+      context.stroke();
+      context.restore();
+    }
   }
   return jpeg(canvas, .91);
 }

@@ -17,7 +17,7 @@ try{
  const {weddingTemplates}=await vite.ssrLoadModule('/src/data/templates.ts');
  const {getTemplateDesign}=await vite.ssrLoadModule('/src/data/templateDesigns.ts');
  const {latestEntranceLabel}=await vite.ssrLoadModule('/src/utils/entranceLabels.ts');
- const {getSignatureEntrance,signatureEntranceProfiles,entranceModeLabels}=await vite.ssrLoadModule('/src/data/signatureEntrance.ts');
+ const {getSignatureEntrance,signatureEntranceProfiles,entranceModeLabels,stationeryScene}=await vite.ssrLoadModule('/src/data/signatureEntrance.ts');
  const {LATEST_PRESENTATION,hasPhotoPresentation,hasTouchPresentation,publishedPresentation}=await vite.ssrLoadModule('/src/data/presentationVersions.ts');
  const {renderSignatureInvitation}=await vite.ssrLoadModule('/server/signatureExport.tsx');
  const old=JSON.parse(readFileSync('src/data/releases/signature-v8-golden.json','utf8'));
@@ -29,7 +29,7 @@ try{
  assert.equal(createHash('sha256').update(v8css).digest('hex'),old.cssSha256,'Pinned V8 style changed');
  assert(!v8css.includes('mp-v9-entrance'));
  assert(v9css.includes('mp-v9-entrance')&&v9css.includes('mp-v8-touch-particle'));
- assert.equal(LATEST_PRESENTATION,'signature-v9.4');
+ assert.equal(LATEST_PRESENTATION,'signature-v9.5');
  assert.equal(publishedPresentation(LATEST_PRESENTATION),LATEST_PRESENTATION);
  assert.equal(createHash('sha256').update(v9css).digest('hex'),v9Golden.cssSha256,'Pinned V9 stylesheet changed');
  const patchCss=['invitation-doodle-v91','invitation-receipt-v91'].map(name=>readFileSync('src/styles/'+name+'.css','utf8')).join('\n');
@@ -43,7 +43,11 @@ try{
  const v93Built=readFileSync('public/invitation-styles/signature-v9.3.css','utf8');
  assert.equal(v93Built,v92Css.replaceAll('signature-v9.2','signature-v9.3')+'\n'+v93Css);
  const v94Css=readFileSync('src/styles/invitation-entrance-v94.css','utf8');
- assert.equal(readFileSync('public/invitation-styles/signature-v9.4.css','utf8'),v93Built.replaceAll('signature-v9.3','signature-v9.4')+'\n'+v94Css);
+ const v94Built=readFileSync('public/invitation-styles/signature-v9.4.css','utf8');
+ assert.equal(v94Built,v93Built.replaceAll('signature-v9.3','signature-v9.4')+'\n'+v94Css);
+ const v95Css=readFileSync('src/styles/invitation-entrance-v95.css','utf8');
+ assert.equal(readFileSync('public/invitation-styles/signature-v9.5.css','utf8'),v94Built.replaceAll('signature-v9.4','signature-v9.5')+'\n'+v95Css);
+ postcss.parse(v95Css);
  postcss.parse(v94Css);
  postcss.parse(v93Css);
  postcss.parse(printCss);
@@ -71,7 +75,8 @@ try{
  for(const template of templates){
   const {id,tier}=template,design=getTemplateDesign(id),p=getSignatureEntrance(design.layout);
   assert(p.duration>=1400&&p.duration<=1840);
-  assert.equal(latestEntranceLabel(template),entranceModeLabels[p.mode]);
+  const scene=stationeryScene(design,p.mode);
+  assert.equal(latestEntranceLabel(template),({garden:'Mở thiệp hoa',orbit:'Xoay quỹ đạo',curtain:'Mở rèm sân khấu'})[scene]??entranceModeLabels[p.mode]);
   const pinned=render({id,official:true,customization:{...officialFixture,tier},showPhotoDisclaimer:false,presentationVersion:'signature-v8'});
   assert.equal(createHash('sha256').update(pinned).digest('hex'),old.hashes[id],id+' published V8 markup changed');
   const pinnedV9=render({id,official:true,customization:{...officialFixture,tier},showPhotoDisclaimer:false,presentationVersion:'signature-v9'});
@@ -79,7 +84,7 @@ try{
   const pinnedV91=render({id,official:true,customization:{...officialFixture,tier},showPhotoDisclaimer:false,presentationVersion:'signature-v9.1'});
   assert.equal(createHash('sha256').update(pinnedV91).digest('hex'),v91Golden.hashes[id],id+' published V9.1 markup changed');
   const html=render({id});
-  assert(html.includes('data-presentation-version="signature-v9.4"'));
+  assert(html.includes('data-presentation-version="signature-v9.5"'));
   const gate=extractGate(html);
   assert(gate.includes('data-v93-unified="true"')&&!gate.includes('mp-v9-card-date'),id+' has one integrated invitation');
   const pinnedV92=extractGate(render({id,official:true,customization:{...officialFixture,tier},presentationVersion:'signature-v9.2'}));
@@ -112,7 +117,7 @@ try{
   'our-place':'trail','sealed-with-love':'envelope',
  };
  for (const [id,artwork] of Object.entries(revisedEntrances)) {
-  const html=render({id}),gate=extractGate(html);
+  const html=render({id,presentationVersion:'signature-v9.4'}),gate=extractGate(html);
   assert(gate.includes('data-v94-artwork="'+artwork+'"')&&!gate.includes('mp-v9-panel'),id+' uses the redesigned scene');
   const previous=render({id,presentationVersion:'signature-v9.3'});
   assert(!previous.includes('data-v94-artwork')&&!previous.includes('mp-v94-journey-map'),id+' pinned V9.3 is independent');
@@ -122,6 +127,25 @@ try{
    assert(gate.includes('class="mp-v9-stage"><div class="mp-v94-envelope">'),'the physical seal must be keyboard-accessible');
   }
  }
+ const stationeryEntrances={
+  envelope:['sealed-with-love','classic-minimalist','luxury-gold-frame','art-deco-royal-basic'],
+  scroll:['hy-su-do-son','vietnamese-traditional-219k'],
+  curtain:['burgundy-cinema-219k','afterglow-premiere','luxury-gold-cinematic'],
+  garden:['garden-ballad','verdant-veil','hoa-moc-editorial','green-elegance','romantic-watercolor','paper-garden-popup','soft-fade-floral'],
+  orbit:['lunar-promise','bloom-crystal-3d','bloom-crystal-3d-basic','moonlit-chrome'],
+  doodle:['little-big-day'],
+ };
+ for(const [scene,ids] of Object.entries(stationeryEntrances)) for(const id of ids){
+  const gate=extractGate(render({id}));
+  assert(gate.includes('data-v95-scene="'+scene+'"'),id+' has the requested opening');
+  assert(!extractGate(render({id,presentationVersion:'signature-v9.4'})).includes('data-v95-scene'),id+' keeps its pinned appearance');
+  if(scene==='scroll'||scene==='curtain')assert.equal((gate.match(/mp-v95-panel--/g)||[]).length,2);
+  if(scene==='garden')assert(gate.indexOf('mp-v9-names')<gate.indexOf('mp-v95-garden-couple')&&gate.includes('garden-flowers.webp'));
+  if(scene==='doodle')assert(gate.includes('mp-v95-doodle-deck')&&gate.includes('doodle-couple.webp')&&gate.includes('--mp-v9-duration:1080ms'));
+ }
+ const personalGarden=extractGate(render({id:'garden-ballad',official:true,presentationVersion:LATEST_PRESENTATION,customization:{...officialFixture,tier:'199k',heroPosition:'28% 34%'}}));
+ assert(personalGarden.includes('mp-v95-garden-photo')&&personalGarden.includes('/test/cover.webp')&&personalGarden.includes('object-position:28% 34%'));
+ assert(!personalGarden.includes('mp-v95-garden-couple'));
  const receipt=extractGate(render({id:'love-on-a-roll'}));
  const printedPaper=receipt.slice(receipt.indexOf('class="mp-receipt-print__paper"'),receipt.indexOf('class="mp-receipt-print__controls"'));
  assert(printedPaper.includes('LOVE RECEIPT')&&printedPaper.includes('mp-receipt-print__names')&&printedPaper.includes('<time'));
@@ -155,6 +179,8 @@ try{
  const unifiedMigration=readFileSync('supabase/migrations/202612020006_signature_v93_default.sql','utf8');
  const portraitMigration=readFileSync('supabase/migrations/202612020007_signature_v94_default.sql','utf8');
  assert(portraitMigration.includes("set default 'signature-v9.4'")&&!/update\s+public\.published_invitations/i.test(portraitMigration));
+ const stationeryMigration=readFileSync('supabase/migrations/202612020008_signature_v95_default.sql','utf8');
+ assert(stationeryMigration.includes("set default 'signature-v9.5'")&&!/update\s+public\.published_invitations/i.test(stationeryMigration));
  assert(unifiedMigration.includes("set default 'signature-v9.3'")&&!/update\s+public\.published_invitations/i.test(unifiedMigration));
  assert(receiptMigration.includes("set default 'signature-v9.2'")&&!/update\s+public\.published_invitations/i.test(receiptMigration));
  const patchMigration=readFileSync('supabase/migrations/202612010010_signature_v9_1_default.sql','utf8');

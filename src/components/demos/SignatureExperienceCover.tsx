@@ -4,7 +4,7 @@ import type { TemplateDesign } from '../../data/templateDesigns';
 import { getSignatureV6Concept } from '../../data/signatureExperience';
 import { weddingMobileImage } from '../../data/responsiveWeddingImages';
 import { RasterArtwork } from './InvitationIllustrations';
-import { PORTRAIT_ENTRANCE_PRESENTATION } from '../../data/presentationVersions';
+import { hasPortraitEntrancePresentation } from '../../data/presentationVersions';
 import { useInvitationPresentation } from './InvitationPresentation';
 
 export type ExperienceStop={label:string;href:string};
@@ -22,7 +22,7 @@ export function SignatureExperienceCover({design,names,label,dateLabel,date,loca
   const layout=design.layout;
   const notes=layout==='love-in-six-scenes'||layout==='the-love-trail';
   const journey=layout==='our-place'||layout==='the-love-trail';
-  const separatedMap=journey&&release===PORTRAIT_ENTRANCE_PRESENTATION;
+  const separatedMap=journey&&hasPortraitEntrancePresentation(release);
   const responsive=responsiveSamples?optimizedImageSrcSet(hero):undefined;
   const mobile=optimizeImages&&hero&&!responsive?weddingMobileImage(hero):undefined;
   const initials=names.map(name=>Array.from(name.trim().split(/\s+/).at(-1)??'').at(0)??'').join(' · ');

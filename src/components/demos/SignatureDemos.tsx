@@ -21,7 +21,7 @@ import { presentationStylesHref } from '../../data/presentationStyles';
 import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
 import { signaturePhotoStory } from '../../data/signaturePhotoStories';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, ENTRANCE_PRESENTATION, hasTouchPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, ENTRANCE_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasTouchPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { startInvitationClickFeedback } from './invitationClickFeedback';
@@ -629,8 +629,9 @@ export function SignatureDemo({
         date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
         opening={phase === 'opening'} onOpen={openInvitation}
         portrait={experience?demo.hero:undefined} secondPhoto={experience&&demo.gallery[0]!==demo.hero?demo.gallery[0]:undefined}
-        portraitPosition={release===ENTRANCE_PRESENTATION?(customization?.heroPosition || (!official&&!hasOwnPhotos?'center 25%':undefined)):undefined}
-        secondPosition={release===ENTRANCE_PRESENTATION?customization?.galleryPositions?.[0]:undefined}
+        hasOwnPortrait={hasOwnPhotos}
+        portraitPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION?(customization?.heroPosition || (!official&&!hasOwnPhotos?'center 25%':undefined)):undefined}
+        secondPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION?customization?.galleryPositions?.[0]:undefined}
         withMusic={experience&&(!embedded||startMusicOnFirstInteraction)} />}
       {staticExport && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={false} staticExport pausedForVideo={videoPlaying} root={designRef} experience={experience} />}
 

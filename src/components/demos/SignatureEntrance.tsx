@@ -1,7 +1,7 @@
 import { ArrowDownToLine, BookOpen, Camera, Disc3, Flower2, Heart, MailOpen, MapPin, Play, Printer, ScrollText, Sparkles, Ticket, type LucideIcon } from 'lucide-react';
 import type {DesignLayout,TemplateDesign} from '../../data/templateDesigns';
-import {getSignatureEntrance,type EntranceMode} from '../../data/signatureEntrance';
-import { ENTRANCE_REFINEMENT_PRESENTATION, PORTRAIT_ENTRANCE_PRESENTATION, hasUnifiedEntrancePresentation } from '../../data/presentationVersions';
+import {getSignatureEntrance,stationeryScene,type EntranceMode} from '../../data/signatureEntrance';
+import { ENTRANCE_REFINEMENT_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasPortraitEntrancePresentation, hasUnifiedEntrancePresentation } from '../../data/presentationVersions';
 import { useInvitationPresentation } from './InvitationPresentation';
 import {RasterArtwork} from './InvitationIllustrations';
 import {ReceiptPrinter} from './InvitationMotifs';
@@ -32,7 +32,7 @@ const portraitArt: Partial<Record<EntranceMode, string>> = {
 };
 interface EntryProps {
   design:TemplateDesign;style:OpeningStyle;names:readonly [string,string];date:string;dateLabel:string;
-  guestName?:string;guestGreeting:'formal'|'friendly';opening:boolean;onOpen:()=>void;portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic:boolean;restoreDoodle?:boolean;onReveal?:()=>void;
+  guestName?:string;guestGreeting:'formal'|'friendly';opening:boolean;onOpen:()=>void;portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic:boolean;restoreDoodle?:boolean;onReveal?:()=>void;hasOwnPortrait?:boolean;
 }
 function Photo({src,layout,position,extra=false,polaroid=false}:{src?:string;layout:DesignLayout;position?:string;extra?:boolean;polaroid?:boolean}){
   const srcSet=optimizedImageSrcSet(src);
@@ -41,14 +41,16 @@ function Photo({src,layout,position,extra=false,polaroid=false}:{src?:string;lay
     <span aria-hidden="true" className="mp-v9-photo-foot">WEDDING · MP</span>
   </div>;
 }
-export function SignatureEntrance({design,style,names,date,dateLabel,guestName,guestGreeting,opening,onOpen,portrait,secondPhoto,portraitPosition,secondPosition,withMusic,restoreDoodle=false,onReveal}:EntryProps){
+export function SignatureEntrance({design,style,names,date,dateLabel,guestName,guestGreeting,opening,onOpen,portrait,secondPhoto,portraitPosition,secondPosition,withMusic,restoreDoodle=false,onReveal,hasOwnPortrait=false}:EntryProps){
   const release = useInvitationPresentation();
   const profile = getSignatureEntrance(design.layout, release);
   const slowReceipt = release === ENTRANCE_REFINEMENT_PRESENTATION && profile.mode === 'receipt';
   const {mode,material,edition,format,duration}=profile;
   const Icon=icons[mode]??Sparkles;
   const unified = hasUnifiedEntrancePresentation(release);
-  const artwork = release === PORTRAIT_ENTRANCE_PRESENTATION ? portraitArt[mode] : undefined;
+  const artwork = hasPortraitEntrancePresentation(release) ? portraitArt[mode] : undefined;
+  const scene = release === STATIONERY_ENTRANCE_PRESENTATION ? stationeryScene(design, mode) : undefined;
+  const titleAboveArt = scene === 'garden' || scene === 'orbit';
   const envelope = artwork === 'envelope';
   const sealed = unified && !envelope && (mode === 'wax' || mode === 'envelope');
   const [playing, setPlaying] = useState(false);
@@ -78,12 +80,13 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
     data-v6-start-music={withMusic?true:undefined} onClick={startOpening}>
     <Icon aria-hidden="true" size={23} strokeWidth={1.7}/><span>{copy[mode]??'Mở thiệp'}</span>
   </button>;
-  return <div className="invitation-gate mp-v9-entrance" data-opening-style={style} data-opening-layout={design.layout}
-    data-opening={openingActive?'opening':'closed'} data-v9-mode={mode} data-v9-material={material} data-v9-format={format} data-v91-doodle={restoreDoodle||undefined} data-v91-receipt={slowReceipt||undefined} data-v93-unified={unified||undefined} data-v93-sealed={sealed||undefined}
-    data-v94-artwork={artwork}
-    style={{'--mp-v9-duration':duration+'ms'} as CSSProperties} role="region" aria-label="Mở thiệp mời cưới">
-    <div className="mp-v9-ambient" aria-hidden="true"><i/><i/><i/></div>
-    <div className="mp-v9-scene">
+  const heading = <>
+    <p className="mp-v9-edition">{edition}</p>
+    <p className="mp-v9-names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
+    <time dateTime={date}>{dateLabel}</time>
+  </>;
+  const invitation = <div className="mp-v9-scene">
+      {titleAboveArt && <div className="mp-v95-card-heading">{heading}</div>}
       <div className="mp-v9-stage" aria-hidden={envelope ? undefined : 'true'}>
         {envelope ? <div className="mp-v94-envelope">
           <div className="mp-v94-envelope-back" aria-hidden="true"/>
@@ -91,6 +94,19 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
           <div className="mp-v94-envelope-pocket" aria-hidden="true"/>
           <div className="mp-v94-envelope-flap" aria-hidden="true"/>
           {openButton}
+        </div> : scene === 'scroll' || scene === 'curtain' ? <div className="mp-v95-horizontal">
+          <div className="mp-v95-horizontal-photo">{primaryPhoto}</div>
+          <div className="mp-v95-panel mp-v95-panel--start"/>
+          <div className="mp-v95-panel mp-v95-panel--end"/>
+        </div> : scene === 'garden' ? <div className="mp-v95-garden-art">
+          {hasOwnPortrait && portrait ? <div className="mp-v95-garden-photo">{primaryPhoto}</div>
+            : <RasterArtwork layout="garden-ballroom" className="mp-v95-garden-couple" eager/>}
+          <RasterArtwork layout="garden-ballroom" motif="bouquet" className="mp-v95-garden-flowers mp-v95-garden-flowers--start" eager/>
+          <RasterArtwork layout="garden-ballroom" motif="bouquet" className="mp-v95-garden-flowers mp-v95-garden-flowers--end" eager/>
+        </div> : scene === 'orbit' ? <div className="mp-v95-orbit">
+          <div className="mp-v95-orbit-halo"><i/><i/></div>
+          <div className="mp-v95-orbit-photo">{primaryPhoto}</div>
+          <div className="mp-v95-orbit-moon"/>
         </div> : artwork ? <div className="mp-v94-portrait">
           <div className="mp-v94-portrait-photo">{primaryPhoto}</div>
           {artwork === 'botanical' && <RasterArtwork layout={design.layout} motif="bouquet" className="mp-v94-bouquet" eager/>}
@@ -129,13 +145,17 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
         </>}
       </div>
       <div className="mp-v9-copy">
-        <p className="mp-v9-edition">{edition}</p>
-        <p className="mp-v9-names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
-        <time dateTime={date}>{dateLabel}</time>
+        {!titleAboveArt && heading}
         <p className="mp-v9-invite">{guestGreeting==='friendly'?'Thân mời':'Trân trọng kính mời'}<strong>{guestName||'bạn và người thương'}</strong></p>
         {(sealed || envelope) && <p className="mp-v93-seal-hint" aria-hidden="true">Chạm dấu sáp để mở thiệp</p>}
         {!envelope && openButton}
       </div>
-    </div>
+  </div>;
+  return <div className="invitation-gate mp-v9-entrance" data-opening-style={style} data-opening-layout={design.layout}
+    data-opening={openingActive?'opening':'closed'} data-v9-mode={mode} data-v9-material={material} data-v9-format={format} data-v91-doodle={restoreDoodle||undefined} data-v91-receipt={slowReceipt||undefined} data-v93-unified={unified||undefined} data-v93-sealed={sealed||undefined}
+    data-v94-artwork={artwork} data-v95-scene={scene}
+    style={{'--mp-v9-duration':duration+'ms'} as CSSProperties} role="region" aria-label="Mở thiệp mời cưới">
+    <div className="mp-v9-ambient" aria-hidden="true"><i/><i/><i/></div>
+    {scene === 'doodle' ? <div className="mp-v95-doodle-deck">{invitation}</div> : invitation}
   </div>;
 }

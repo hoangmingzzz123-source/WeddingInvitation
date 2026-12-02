@@ -54,10 +54,10 @@ const styles: Record<OpeningStyle, { caption: string; button: string }> = {
   ballroom: {caption:'Một khu vườn, một bản tình ca',button:'Mở màn sân khấu'},
 };
 
-export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen, portrait, secondPhoto, portraitPosition, secondPosition, withMusic = false }: {
+export function InvitationOpening({ design, names, date, dateLabel, guestName, guestGreeting, opening, onOpen, portrait, secondPhoto, portraitPosition, secondPosition, withMusic = false, hasOwnPortrait = false }: {
   design: TemplateDesign; names: readonly [string, string]; date: string; dateLabel: string;
   guestName?: string; guestGreeting: 'formal' | 'friendly'; opening: boolean; onOpen: (skip?: boolean) => void;
-  portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic?:boolean;
+  portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic?:boolean;hasOwnPortrait?:boolean;
 }) {
   const release=useInvitationPresentation();
   if (hasReceiptPrintPresentation(release) && design.layout === 'receipt-roll') {
@@ -71,7 +71,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
       date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting} opening={opening}
       onOpen={() => onOpen()} onReveal={refinedEntrance ? () => onOpen(true) : undefined}
       portrait={portrait} secondPhoto={secondPhoto} portraitPosition={portraitPosition}
-      secondPosition={secondPosition} withMusic={withMusic} restoreDoodle={refinedEntrance && design.layout === 'doodle-card'}/>;
+      secondPosition={secondPosition} withMusic={withMusic} hasOwnPortrait={hasOwnPortrait} restoreDoodle={refinedEntrance && design.layout === 'doodle-card'}/>;
   }
   const revised=hasIllustratedPresentation(release);
   const rasterDirected=hasRasterPresentation(release);

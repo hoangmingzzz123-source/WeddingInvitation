@@ -36,6 +36,7 @@ styles['signature-v9.1']=styles['signature-v9'].replaceAll('signature-v9','signa
 styles['signature-v9.2']=styles['signature-v9.1'].replaceAll('signature-v9.1','signature-v9.2')+'\n'+await readStyle('invitation-receipt-v92');
 styles['signature-v9.3']=styles['signature-v9.2'].replaceAll('signature-v9.2','signature-v9.3')+'\n'+await readStyle('invitation-entrance-v93');
 styles['signature-v9.4']=styles['signature-v9.3'].replaceAll('signature-v9.3','signature-v9.4')+'\n'+await readStyle('invitation-entrance-v94');
+styles['signature-v9.5']=styles['signature-v9.4'].replaceAll('signature-v9.4','signature-v9.5')+'\n'+await readStyle('invitation-entrance-v95');
 await mkdir('public/invitation-styles',{recursive:true});
 await Promise.all(Object.entries(styles).map(([version,css])=>writeFile('public/invitation-styles/'+version+'.css',css)));
 const input='src/asset/signature-v6',output='public/images/releases/signature-v6';

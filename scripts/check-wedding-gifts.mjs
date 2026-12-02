@@ -19,8 +19,14 @@ try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
-  const { boothDimensions, boothFrames, boothSlots } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
+  const { boothCaption, boothDimensions, boothFrames, boothSlots } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
   assert.deepEqual(boothDimensions('strip'), { width: 570, height: 1500 });
+  const caption = boothCaption('editorial', 'strip', [' Hải Yến ', 'Gia Huy'], '2027-11-20');
+  assert.equal(caption.name, 'Hải Yến & Gia Huy');
+  assert.equal(caption.date, '20 · 11 · 2027');
+  assert(boothCaption('editorial', 'strip', ['Nguyễn Thị Phương Anh', 'Trần Hoàng Minh Khôi'], '').nameSize < caption.nameSize);
+  const sealedCaption = boothCaption('sealed', 'strip', ['Hải Yến', 'Gia Huy'], '2027-11-20');
+  assert(sealedCaption.centerX + sealedCaption.maxWidth / 2 < 465);
   for (const layout of ['single', 'grid']) assert.deepEqual(boothDimensions(layout), { width: 1200, height: 1500 });
   for (const frame of Object.keys(boothFrames)) {
     const slots = boothSlots(frame, 'strip');

@@ -1,9 +1,19 @@
-import type {DesignLayout} from './templateDesigns';
-import { ENTRANCE_REFINEMENT_PRESENTATION, PORTRAIT_ENTRANCE_PRESENTATION, hasReceiptPrintPresentation, type PresentationVersion } from './presentationVersions';
+import type {DesignLayout, TemplateDesign} from './templateDesigns';
+import { ENTRANCE_REFINEMENT_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasPortraitEntrancePresentation, hasReceiptPrintPresentation, type PresentationVersion } from './presentationVersions';
 export type EntranceMode='envelope'|'wax'|'doors'|'scroll'|'ribbon'|'book'|'fold'|'postcard'|'passport'|'ticket'|'trail'|'sunset'|'curtain'|'shutter'|'filmstrip'|'projector'|'stack'|'doodle'|'arch'|'petals'|'leaf'|'wash'|'split'|'crystal'|'orbit'|'stars'|'chrome'|'type'|'grid'|'press'|'slide'|'vinyl'|'locket'|'receipt'|'popup'|'vellum'|'newspaper';
 type Material='ivory'|'gold'|'velvet'|'lacquer'|'linen'|'ink'|'silver'|'pastel'|'polaroid'|'kraft'|'garden'|'film'|'blue'|'brocade';
 export type EntranceProfile={mode:EntranceMode;material:Material;edition:string;duration:number;format:'spread'|'portrait'|'panorama'};
 const p=(mode:EntranceMode,material:Material,edition:string,duration:number,format:EntranceProfile['format']='spread'):EntranceProfile=>({mode,material,edition,duration,format});
+const gardenModes = new Set<EntranceMode>(['arch','petals','leaf','wash','popup']);
+const orbitModes = new Set<EntranceMode>(['crystal','orbit','stars','chrome']);
+
+export function stationeryScene(design: TemplateDesign, mode: EntranceMode) {
+  if (mode === 'envelope' || mode === 'wax') return 'envelope';
+  if (mode === 'scroll' || mode === 'doodle') return mode;
+  if (mode === 'curtain' || mode === 'shutter') return 'curtain';
+  if (orbitModes.has(mode)) return 'orbit';
+  if (gardenModes.has(mode) || design.layout === 'diptych' || (design.family === 'botanical' && mode !== 'trail')) return 'garden';
+}
 /** Every released design has an explicit art direction. Mechanisms may share
  * physical principles, but their material, format, edition and pacing differ. */
 export const signatureEntranceProfiles={
@@ -70,8 +80,10 @@ export function getSignatureEntrance(layout: DesignLayout, release?: Presentatio
     if (release && hasReceiptPrintPresentation(release)) return { ...profile, duration: 5600 };
     if (release === ENTRANCE_REFINEMENT_PRESENTATION) return { ...profile, duration: 2880 };
   }
-  if (release === PORTRAIT_ENTRANCE_PRESENTATION && (profile.mode === 'wax' || profile.mode === 'envelope'))
+  if (release && hasPortraitEntrancePresentation(release) && (profile.mode === 'wax' || profile.mode === 'envelope'))
     return { ...profile, duration: 2250 };
+  if (release === STATIONERY_ENTRANCE_PRESENTATION && profile.mode === 'doodle')
+    return { ...profile, duration: 1080 };
   return profile;
 }
 export const entranceModeLabels:Record<EntranceMode,string>={
