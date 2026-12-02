@@ -39,7 +39,6 @@ export function AdminGiftsPage() {
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [expires, setExpires] = useState('');
-  const [count, setCount] = useState(8);
   const [interval, setInterval] = useState(10);
   const [letter, setLetter] = useState('');
 
@@ -58,7 +57,6 @@ export function AdminGiftsPage() {
       setConfig(result);
       setEnabled(result.configured);
       setExpires(localDate(result.expiresAt));
-      setCount(result.maxVisible);
       setInterval(result.intervalSeconds);
       setLetter(result.letterOverride);
     }).catch(error => { if (!controller.signal.aborted) setError(giftError(error)); });
@@ -73,7 +71,7 @@ export function AdminGiftsPage() {
     setError('');
     setNotice('');
     try {
-      await adminGift('admin-save', { demoId: selected, enabled, expiresAt: endOfLocalDate(expires), maxVisible: count, intervalSeconds: interval, letter });
+      await adminGift('admin-save', { demoId: selected, enabled, expiresAt: endOfLocalDate(expires), maxVisible: config.maxVisible, intervalSeconds: interval, letter });
       setConfig({ ...config, configured: enabled, linkActive: enabled && config.linkActive });
       setNotice('Đã lưu cấu hình cho thiệp ' + config.invitation.slug + '.');
     } catch (error) {
@@ -125,9 +123,9 @@ export function AdminGiftsPage() {
         <label className="wg-checkbox"><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)}/> Cấp Live Board cho thiệp này</label>
         <div className="wg-admin__inputs">
           <label>Hạn dùng theo giờ Việt Nam<input type="date" value={expires} onChange={event => setExpires(event.target.value)}/><small>Để trống để dùng theo hạn của thiệp.</small></label>
-          <label>Giới hạn lời chúc cùng lúc<input type="number" min={2} max={20} required value={count} onChange={event => setCount(Number(event.target.value))}/><small>Màn rộng sử dụng tối đa 6 làn. Màn nhỏ dùng ít làn hơn để giữ lời chúc dễ đọc.</small></label>
-          <label>Đổi lượt sau (giây)<input type="number" min={6} max={24} required value={interval} onChange={event => setInterval(Number(event.target.value))}/></label>
+          <label>Nhịp đưa lời chúc lên (giây)<input type="number" min={6} max={24} required value={interval} onChange={event => setInterval(Number(event.target.value))}/></label>
         </div>
+        <small>Màn rộng trình chiếu tối đa 2 bong bóng. Màn nhỏ chiếu lần lượt từng lời chúc.</small>
         <label>Thư chúc mừng của đội ngũ<textarea maxLength={1200} rows={4} value={letter} onChange={event => setLetter(event.target.value)} placeholder={defaultGiftLetter}/></label>
       </fieldset>
       <p>Khi cấp quà, chủ thiệp có thể tạo link chiếu từ tab Quà cưới trong link theo dõi riêng.</p>

@@ -30,8 +30,5 @@ export function takeNextWish(queue: WishQueue, active: ReadonlySet<string>, prio
 }
 
 export function wishLaneCount(width: number, compact: boolean) {
-  if (compact) return width >= 420 ? 2 : 1;
-  if (width >= 1580) return 6;
-  if (width >= 1080) return 4;
-  return width >= 620 ? 2 : 1;
+  return !compact && width >= 1020 ? 2 : 1;
 }

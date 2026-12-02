@@ -82,38 +82,101 @@
 .wg-board__title h1{font:600 clamp(1.9rem,5.1vw,4.8rem)/1.02 "Wedding Serif",Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
 .wg-board__title time{font-size:clamp(.8rem,1.8vw,1.08rem)}
 .wg-flight-stage{
-  position:relative;display:grid;grid-template-rows:minmax(0,1fr);gap:clamp(6px,1vw,18px);
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
   min-width:0;min-height:0;isolation:isolate;overflow:hidden;pointer-events:none;
 }
+.wg-flight-stage--wings{grid-template-columns:minmax(0,1fr) 44% minmax(0,1fr)}
 .wg-flight-lane{position:relative;grid-row:1;min-width:0}
 .wg-flight{
-  width:min(var(--wg-size),350px);position:absolute;bottom:0;left:50%;margin-left:max(calc(var(--wg-size) / -2),-175px);
-  animation:wg-flight-up var(--wg-flight-time) linear both;
+  --wg-bubble-width:310px;
+  width:min(calc(100% - 28px),var(--wg-bubble-width));position:absolute;bottom:16px;left:50%;
+  margin-left:max(calc(-50% + 14px),calc(var(--wg-bubble-width) / -2));
+  animation:wg-flight-up var(--wg-flight-time) cubic-bezier(.29,.42,.48,.8) both;
 }
+.wg-flight--round{--wg-bubble-width:258px}
+.wg-flight--full{--wg-bubble-width:414px}
 .wg-flight__sway{height:100%;position:relative;animation:wg-flight-sway var(--wg-sway-time) ease-in-out infinite alternate}
 .wg-flight__fit{width:100%;position:absolute;bottom:0;transform:scale(var(--wg-fit,1));transform-origin:center bottom}
 .wg-flight__card{
-  min-width:0;margin:0;padding:clamp(9px,1.05vw,18px);border:1px solid #fff9;border-radius:24px 24px 24px 8px;
-  background:#fff9f1ed;color:#36252d;box-shadow:0 5px 16px #24182250;
-  backdrop-filter:blur(8px);
+  --wg-rim:#b9d8f69e;--wg-glow:#f4b2cb8c;
+  position:relative;min-width:0;margin:0;padding:clamp(16px,1.55vw,29px) clamp(22px,1.8vw,34px);
+  border:1px solid #fffefaeb;border-radius:46px 50px 48px 50px;
+  background:radial-gradient(ellipse at 15% 0%,#fff 2%,#fff5 32%,transparent 51%),
+    linear-gradient(145deg,#fffcf6ec,#fff2eded 70%,#fffbf5f4);
+  color:#3a2634;box-shadow:inset 0 0 13px var(--wg-rim),inset -3px -4px 12px #fff9,
+    inset 2px 2px 6px #fff,0 0 13px var(--wg-glow),0 8px 20px #22132055;
+  backdrop-filter:blur(6px);
 }
-.wg-flight__card--new{border-color:#e89aaa;box-shadow:0 0 16px #fa9fb68f;animation:wg-flight-pop .68s ease-out both}
+.wg-flight--round .wg-flight__card{
+  border-radius:48% 52% 47% 49% / 51% 49% 52% 49%;
+  padding:clamp(23px,2.05vw,34px) clamp(25px,2vw,38px);text-align:center;
+}
+.wg-flight--oval .wg-flight__card{border-radius:56px 50px 53px 48px}
+.wg-flight--full .wg-flight__card{padding:clamp(15px,1.23vw,24px) clamp(17px,1.42vw,27px)}
+.wg-flight--full .wg-flight__card p{line-height:1.32}
+.wg-flight__card[data-tint="1"]{--wg-rim:#b4e2e8d1;--wg-glow:#bddee974}
+.wg-flight__card[data-tint="2"]{--wg-rim:#efc1d8c4;--wg-glow:#fbd09f85}
+.wg-flight__card::before{
+  content:"";position:absolute;left:16%;top:7px;width:24%;height:6px;pointer-events:none;
+  border-radius:50%;background:linear-gradient(90deg,transparent,#fff 45%,#fff9 69%,transparent);
+  transform:rotate(-10deg);
+}
+.wg-flight__card--new{
+  border-color:#fff7e4;
+  box-shadow:inset 0 0 15px var(--wg-rim),inset 3px 3px 7px #fff,0 0 25px #ffc1d7bd,0 8px 24px #22132055;
+  animation:wg-flight-pop .9s ease-out both;
+}
 .wg-flight__card strong,.wg-flight__card p{overflow-wrap:anywhere;margin:0}
-.wg-flight__card strong{display:block;color:#78364a;font-size:clamp(.82rem,1.05vw,1.11rem);line-height:1.25}
-.wg-flight__card strong span{margin-inline-end:6px}
-.wg-flight__card p{font-size:clamp(.78rem, .92vw,.99rem);line-height:1.4;margin-top:5px}
+.wg-flight__card strong{display:block;color:#713852;font-size:clamp(.9rem,1.12vw,1.25rem);line-height:1.2}
+.wg-flight__card strong span{margin-inline-end:.33em}
+.wg-flight__card p{font-size:clamp(.9rem,1vw,1.125rem);line-height:1.36;margin-top:5px}
 .wg-flight-stage--compact{min-height:200px}
-.wg-flight-stage--compact .wg-flight__card{padding:11px;border-radius:18px 18px 18px 6px}
-.wg-flight-stage--compact .wg-flight__card strong,.wg-flight-stage--compact .wg-flight__card p{font-size:.8rem}
-.wg-flight-stage--still :is(.wg-flight,.wg-flight__sway,.wg-flight__card){animation-play-state:paused}
-@keyframes wg-flight-up{
-  0%{transform:translate3d(0,38%,0);opacity:0}
-  12%{opacity:1}
-  84%{opacity:1}
-  100%{transform:translate3d(0,min(0px,calc(100% - var(--wg-flight-height) + 8px)),0);opacity:0}
+.wg-flight-stage--compact .wg-flight{--wg-bubble-width:310px}
+.wg-flight-stage--compact .wg-flight--round{--wg-bubble-width:232px}
+.wg-flight-stage--compact .wg-flight__card{padding:17px 25px}
+.wg-flight-stage--compact .wg-flight--round .wg-flight__card{padding:24px 32px}
+.wg-flight-stage--compact .wg-flight__card strong,.wg-flight-stage--compact .wg-flight__card p{font-size:.875rem}
+.wg-flight-shimmer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wg-flight-droplet{
+  --wg-drop-size:24px;--wg-drop-duration:16s;--wg-drop-delay:-2s;--wg-drop-drift:22px;--wg-drop-opacity:.7;
+  position:absolute;bottom:7%;width:var(--wg-drop-size);height:var(--wg-drop-size);border:1px solid #f7e9ffe8;border-radius:50%;
+  background:radial-gradient(circle at 29% 24%,#fff 4%,#fff9 11%,transparent 27%),
+    radial-gradient(circle at 73% 74%,#b6ddfa8a,transparent 52%),
+    radial-gradient(circle at 37% 39%,transparent 38%,#e4acd28c 74%,#c0d9f5bb);
+  box-shadow:inset 0 0 3px #fff9,0 0 10px #f8d8f168;
+  animation:wg-droplet var(--wg-drop-duration) var(--wg-drop-delay) ease-in-out infinite;
 }
-@keyframes wg-flight-sway{from{transform:translate3d(-4px,0,0)}to{transform:translate3d(4px,0,0)}}
-@keyframes wg-flight-pop{0%{transform:scale(.9)}62%{transform:scale(1.025)}100%{transform:scale(1)}}
+.wg-flight-droplet--pearl{left:5%;--wg-drop-size:31px;--wg-drop-delay:-7s}
+.wg-flight-droplet--dew{left:19%;--wg-drop-size:16px;--wg-drop-delay:-1s;--wg-drop-drift:-13px}
+.wg-flight-droplet--rose{right:6%;--wg-drop-size:29px;--wg-drop-duration:19s;--wg-drop-delay:-5s;--wg-drop-drift:-25px}
+.wg-flight-droplet--mist{right:20%;--wg-drop-size:16px;--wg-drop-duration:13s;--wg-drop-delay:-10s;--wg-drop-drift:12px}
+.wg-flight-droplet--glint,.wg-flight-droplet--shine{
+  width:15px;height:15px;border:0;border-radius:0;box-shadow:none;--wg-drop-opacity:1;
+  background:radial-gradient(ellipse at center,#fffdf0 9%,#ffe5ac80 24%,transparent 67%),
+    radial-gradient(ellipse 2px 7px at center,#fff3cf,transparent),
+    radial-gradient(ellipse 7px 2px at center,#fff3cf,transparent);
+  animation-name:wg-glint;
+}
+.wg-flight-droplet--glint{left:11%;--wg-drop-delay:-7s;--wg-drop-duration:12s}
+.wg-flight-droplet--shine{right:12%;--wg-drop-delay:-3s;--wg-drop-duration:14s}
+.wg-flight-stage--still :is(.wg-flight,.wg-flight__sway,.wg-flight__card,.wg-flight-droplet){animation-play-state:paused}
+@keyframes wg-flight-up{
+  0%{transform:translate3d(0,8px,0);opacity:0}
+  12%,84%{opacity:1}
+  100%{transform:translate3d(0,calc(-1 * var(--wg-rise)),0);opacity:0}
+}
+@keyframes wg-flight-sway{from{transform:translate3d(-7px,0,0)}to{transform:translate3d(7px,0,0)}}
+@keyframes wg-flight-pop{0%{transform:scale(.91)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+@keyframes wg-droplet{
+  0%{opacity:0;transform:translate3d(0,12px,0) scale(.65)}
+  21%,65%{opacity:var(--wg-drop-opacity)}
+  100%{opacity:0;transform:translate3d(var(--wg-drop-drift),-30vh,0) scale(1.1)}
+}
+@keyframes wg-glint{
+  0%,100%{opacity:0;transform:translate3d(-2px,8px,0) scale(.4)}
+  42%{opacity:.95;transform:translate3d(8px,-13vh,0) scale(1.22)}
+  61%{opacity:0;transform:translate3d(12px,-18vh,0) scale(.65)}
+}
 .wg-board__empty{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;background:#312129cb;padding:9px 14px;border-radius:12px;font-weight:700;margin:0}
 .wg-board__foot{display:flex;align-items:end;justify-content:space-between;gap:12px}
 .wg-board__qr{display:grid;justify-items:center;gap:4px;background:#fffaf4;border-radius:12px;padding:6px 9px 9px;color:#432e35;font-size:.76rem;font-weight:800;text-align:center;text-decoration:none}
@@ -127,7 +190,12 @@
   .wg-board__controls{justify-content:end}
   .wg-board__controls button{padding:7px 9px;font-size:.74rem}
 }
+@media(max-width:379px){
+  .wg-board{grid-template-rows:auto minmax(390px,1fr) auto}
+  .wg-board .wg-flight--full{width:calc(100% - 18px);margin-left:calc(-50% + 9px)}
+}
 @media(prefers-reduced-motion:reduce){
   .wg-flight{bottom:auto;top:50%;transform:translateY(-50%)}
   .wg-flight,.wg-flight__sway,.wg-flight__card--new{animation:none}
+  .wg-flight-shimmer{display:none}
 }

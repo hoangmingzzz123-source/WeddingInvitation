@@ -230,9 +230,9 @@ try {
   assert.equal(next.isNew, true);
   assert.notEqual(takeNextWish(queue, new Set(['new']), true).wish.id, 'new');
   assert(!queue.wishes.has('0'));
-  assert.equal(wishLaneCount(1920, false), 6);
+  assert.equal(wishLaneCount(1920, false), 2);
   assert.equal(wishLaneCount(390, false), 1);
-  assert.equal(wishLaneCount(480, true), 2);
+  assert.equal(wishLaneCount(480, true), 1);
   const qr = renderToStaticMarkup(createElement(GiftQr, { url: 'https://gift-test.invalid/gifts/guest/fixture-wedding' }));
   assert(qr.includes('Mã QR gửi lời chúc') && qr.includes('<path'));
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));

@@ -8,7 +8,7 @@ import '../FeaturesPage.css';
 
 const exampleWishes = [
   { name: 'Một người bạn', message: 'Chúc hai bạn luôn tìm thấy niềm vui trong những điều nhỏ nhất!' },
-  { name: 'Một người thân', message: 'Mong hai bạn có thật nhiều chuyến đi và câu chuyện để kể cùng nhau.' },
+  { name: 'Một người thân', message: 'Mong hai bạn có thật nhiều chuyến đi và câu chuyện để kể cùng nhau. Chúc mỗi lần trở về nhà đều có một người đợi sẵn, một bữa cơm ngon và thật nhiều tiếng cười. Hẹn gặp cả hai ở ngày vui!' },
   { name: 'Một người đồng nghiệp', message: 'Chúc mừng ngày vui! Chúc tổ ấm của hai bạn luôn đầy ắp tiếng cười.' },
 ].map((wish, index) => ({ ...wish, id: 'example-' + index, submittedAt: '2027-02-14T10:00:00Z' }));
 
@@ -37,7 +37,7 @@ export function WeddingGiftsIntroPage() {
         <figure className="mp-gifts-preview">
           <img src="/images/vietnam-modern/ao-dai-02.webp" alt="" fetchPriority="high" decoding="async"/>
           <figcaption><MonitorPlay size={16} aria-hidden="true"/> Minh họa Live Board</figcaption>
-          <FloatingWishes wishes={exampleWishes} maxVisible={2} intervalSeconds={6} paused={paused} compact/>
+          <FloatingWishes wishes={exampleWishes} maxVisible={1} intervalSeconds={6} paused={paused} compact/>
           <div className="mp-gifts-preview__buttons">
             <button type="button" onClick={() => setPaused(value => !value)}>
               {paused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}
