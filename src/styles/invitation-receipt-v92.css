@@ -1,0 +1,304 @@
+/* Full-length paper feed for the new receipt presentation. */
+.collection-design[data-presentation-version="signature-v9.2"] .mp-receipt-print {
+  padding-block: clamp(1.2rem, 5svh, 3.2rem);
+  background: radial-gradient(circle, #fff9 1px, transparent 2px) 0 0 / 26px 26px,
+    radial-gradient(ellipse at 50% 32%, var(--gate-surface), var(--gate-support) 74%);
+}
+.mp-receipt-print__scene {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 19rem);
+  align-items: start;
+  justify-content: center;
+  gap: clamp(1.1rem, 5vw, 4.6rem);
+  width: min(100%, 47rem);
+  min-width: 0;
+}
+.mp-receipt-print__press { min-width: 0; }
+.mp-receipt-print__press > .mp-receipt-printer {
+  width: 100%;
+  padding: .58rem .83rem .29rem;
+}
+.mp-receipt-print__press > .mp-receipt-printer > b {
+  margin-top: .42rem;
+}
+.mp-receipt-print__feed {
+  position: relative;
+  display: grid;
+  grid-template-rows: 0fr;
+  width: min(88%, 20rem);
+  min-width: 0;
+  margin: -.33rem auto 0;
+  z-index: 1;
+  filter: drop-shadow(0 7px 12px #33274030);
+}
+.mp-receipt-print__clip {
+  min-height: .72rem;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 0 0 .15rem .15rem;
+}
+.mp-receipt-print__paper {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: .44rem;
+  justify-items: center;
+  background: var(--gate-surface);
+  color: var(--gate-ink);
+  padding: .8rem clamp(.55rem, 3vw, 1rem) .85rem;
+  border-inline: 1px solid color-mix(in srgb, var(--gate-accent) 45%, transparent);
+  border-bottom: 2px dashed var(--gate-accent);
+  text-align: center;
+}
+.mp-receipt-print__paper p { margin: 0; font-size: .8rem !important; line-height: 1.35; overflow-wrap: anywhere; }
+.mp-receipt-print__paper .mp-receipt-print__serial {
+  display: flex;
+  justify-content: space-between;
+  gap: .4rem;
+  width: 100%;
+  border-bottom: 1px dashed var(--gate-accent);
+  padding-bottom: .4rem;
+  font: 700 .61rem/1.15 "Wedding Sans", sans-serif !important;
+  letter-spacing: .06em;
+}
+.mp-receipt-print__title {
+  font: 700 clamp(1.15rem, 5vw, 1.65rem)/1.05 "Courier New", monospace;
+  letter-spacing: -.055em;
+}
+.mp-receipt-print__paper .mp-receipt-print__names {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .25em;
+  color: var(--gate-ink);
+  font: 700 clamp(1rem, 4.1vw, 1.35rem)/1.14 "Courier New", monospace !important;
+}
+.mp-receipt-print__names i, .mp-receipt-print__intro i { color: var(--gate-accent); font-weight: 500; }
+.mp-receipt-print__paper time { font: 600 .76rem/1.25 "Courier New", monospace; }
+.mp-receipt-print__photo {
+  display: block;
+  width: 100%;
+  height: clamp(5.2rem, 24svh, 9.5rem);
+  object-fit: cover;
+  border: 1px solid color-mix(in srgb, var(--gate-accent) 40%, transparent);
+}
+.mp-receipt-print__barcode {
+  width: min(50%, 7rem);
+  height: .74rem;
+  margin-top: .15rem;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px);
+}
+.mp-receipt-print__controls {
+  display: grid;
+  justify-items: center;
+  gap: .72rem;
+  padding-top: .4rem;
+  text-align: center;
+}
+.mp-receipt-print__controls .mp-receipt-print__intro {
+  margin: 0;
+  color: var(--gate-ink);
+  font: 700 clamp(1.35rem, 4.3vw, 2.6rem)/1.13 "Courier New", monospace !important;
+  overflow-wrap: anywhere;
+}
+.mp-receipt-print__controls .mp-receipt-print__button {
+  min-height: 44px;
+  min-width: 8.3rem;
+  justify-content: center;
+  gap: .45rem;
+  border-radius: .45rem;
+  font-size: .9rem !important;
+}
+.mp-receipt-print__button:disabled { cursor: default; opacity: .84; }
+
+/* The shared gate fades after 720ms. This scene stays opaque until its own paper animation ends. */
+.collection-design[data-presentation-version="signature-v9.2"] .mp-receipt-print[data-opening="opening"] {
+  animation: none;
+}
+.mp-receipt-print[data-opening="opening"] .mp-receipt-print__intro {
+  display: none;
+}
+.mp-receipt-print[data-opening="opening"] .mp-receipt-print__feed {
+  animation: mp-receipt-print-feed var(--mp-receipt-duration) linear both;
+}
+.mp-receipt-print[data-opening="opening"] .mp-receipt-printer i:first-of-type {
+  animation: mp-receipt-print-light .58s ease-in-out 8;
+}
+/* Short pauses between feeds, then a hold at full length before the handoff. */
+@keyframes mp-receipt-print-feed {
+  0%, 7% { grid-template-rows: 0fr; }
+  20%, 22% { grid-template-rows: .18fr; }
+  36%, 38% { grid-template-rows: .37fr; }
+  52%, 54% { grid-template-rows: .57fr; }
+  68%, 70% { grid-template-rows: .77fr; }
+  84%, 100% { grid-template-rows: 1fr; }
+}
+@keyframes mp-receipt-print-light {
+  50% { opacity: .35; }
+}
+
+/* The heading receives programmatic focus at the handoff to announce the page. */
+.collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__copy h1[tabindex="-1"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+@container (max-width: 700px) {
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__composition {
+    max-width: 30rem !important;
+    width: 100% !important;
+    margin: 0 auto;
+    padding: .8rem clamp(.75rem, 4cqi, 1.25rem) 1.15rem !important;
+    gap: .66rem !important;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-header {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    min-width: 0;
+    padding: 0 0 .5rem;
+    gap: .32rem;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-header > .mp-receipt-printer {
+    display: none;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-header > div:not(.mp-receipt-printer):not(.mp-receipt-bars) {
+    margin-top: 0;
+    gap: .35rem;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-header > strong {
+    font-size: clamp(1.32rem, 5.5cqi, 1.88rem);
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-header > small {
+    font-size: .52rem;
+    letter-spacing: .065em;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-header > .mp-receipt-bars {
+    height: .42rem;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__composition > .collection-cover__art {
+    grid-row: 2 !important;
+    min-width: 0;
+    width: min(100%, 24rem) !important;
+    padding: .34rem !important;
+    margin: 0 auto;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__photo {
+    aspect-ratio: 16 / 9;
+    max-height: clamp(5.8rem, 20svh, 10.8rem);
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__caption {
+    position: static;
+    display: block;
+    max-width: 100%;
+    padding: .24rem .26rem 0;
+    text-align: center;
+    font-size: .61rem;
+    overflow-wrap: anywhere;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__mark {
+    display: none;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__composition > .collection-cover__copy {
+    grid-row: 3 !important;
+    gap: .38rem;
+    padding: .16rem 0 0 !important;
+    border-bottom: 0;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover h1 {
+    --mp-motion-title: mp-chapter-rise;
+    --mp-motion-duration: 320ms;
+    --mp-motion-distance: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    justify-content: center;
+    align-items: baseline;
+    gap: .12em .3em;
+    font-size: clamp(1.25rem, 6.45cqi, 2.17rem) !important;
+    letter-spacing: -.055em;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover h1 span { max-width: 100%; }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__copy .collection-cover__greeting {
+    line-height: 1.38;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__disclaimer {
+    position: static;
+    margin: .75rem auto 0;
+    max-width: 38ch;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .collection-cover__actions a {
+    min-height: 44px;
+    padding: .45rem .7rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .demo-shell:has(.collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"]) {
+    --demo-toolbar-height: 3.45rem;
+    --demo-controls-height: calc(4.5rem + var(--demo-safe-bottom));
+  }
+  .demo-shell:has(.collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"]) .demo-toolbar {
+    inset-inline: .5rem;
+    bottom: calc(.4rem + var(--demo-safe-bottom));
+    padding-block: .2rem;
+  }
+  .demo-shell:has(.collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"]) .demo-toolbar button {
+    min-height: 44px;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .mp-receipt-print {
+    align-content: start;
+    padding-block: clamp(1rem, 7svh, 4rem) 1rem;
+    min-height: max(0px, calc(100svh - 4.5rem - env(safe-area-inset-bottom, 0px)));
+  }
+  .mp-receipt-print__scene {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 22rem);
+    gap: .65rem;
+  }
+  .mp-receipt-print__photo { height: clamp(4.4rem, 17svh, 8.35rem); }
+  .mp-receipt-print__controls { padding-top: .2rem; gap: .5rem; }
+  .demo-page-content .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .signature-nav {
+    position: relative;
+    inset: auto !important;
+    width: calc(100% - .9rem);
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+    gap: .1rem .32rem;
+    padding: .2rem .48rem .2rem;
+    margin: .42rem auto .2rem !important;
+    border-radius: .9rem;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .signature-nav .mp-v6-quick-trigger {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .signature-nav .invitation-music {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .signature-nav :is(.signature-nav__rsvp,.mp-v6-quick-trigger) {
+    min-height: 44px;
+    padding-inline: .55rem;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .signature-nav__links {
+    gap: .02rem .55rem;
+    padding: 0;
+  }
+  .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] .signature-nav__links a {
+    min-height: 1.55rem;
+  }
+  .demo-page-content .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] section[id] {
+    scroll-margin-top: 1rem !important;
+  }
+  .demo-page-content .collection-design[data-presentation-version="signature-v9.2"][data-design="receipt-roll"] section.collection-cover {
+    min-height: 0 !important;
+    padding: .8rem .75rem 1.45rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-receipt-print[data-opening="opening"] .mp-receipt-print__feed {
+    grid-template-rows: 1fr;
+    animation: none;
+  }
+}

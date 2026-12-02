@@ -2,7 +2,7 @@ import { optimizedImageSrcSet } from '../../data/optimizedImages.js';
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
 import { showRefinedCoverMark } from './RefinedChapters';
-import { ENTRANCE_REFINEMENT_PRESENTATION, ART_DIRECTED_PRESENTATION, hasTouchPresentation, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation } from '../../data/presentationVersions';
+import { hasRefinedEntrancePresentation, ART_DIRECTED_PRESENTATION, hasTouchPresentation, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
@@ -46,7 +46,7 @@ export function CollectionCover({
   const revised=hasIllustratedPresentation(release);
   const artDirected=release===ART_DIRECTED_PRESENTATION;
   const rasterDirected=hasRasterPresentation(release);
-  const restoreDoodle=release===ENTRANCE_REFINEMENT_PRESENTATION&&design.layout==='doodle-card';
+  const restoreDoodle=hasRefinedEntrancePresentation(release)&&design.layout==='doodle-card';
   const drawnHero=restoreDoodle||(revised&&illustratedDemo&&hasDrawnCouple(design.layout));
   const themed=revised&&hasIllustratedTheme(design.layout)&&(!rasterDirected||hasDrawnCouple(design.layout));
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');

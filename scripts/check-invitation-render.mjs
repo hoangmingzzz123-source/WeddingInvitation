@@ -33,7 +33,7 @@ try {
     const interactive = renderToStaticMarkup(createElement(SignatureDemo, { id }));
     assert(interactive.includes('data-invitation-phase="closed"'), `Gate missing: ${id}`);
     assert(interactive.includes(`data-opening-style="${style}"`), `Wrong gate style: ${id}`);
-    assert(interactive.includes('mp-v9-open')&&!interactive.includes('invitation-gate__skip'), `Expected one opening touch: ${id}`);
+    assert(interactive.includes(id === 'love-on-a-roll' ? 'mp-receipt-print__button' : 'mp-v9-open')&&!interactive.includes('invitation-gate__skip'), `Expected one opening touch: ${id}`);
     assert(interactive.includes('class="invitation-music"'), `Missing music: ${id}`);
     const studio = renderToStaticMarkup(createElement(SignatureDemo, { id, embedded: true }));
     assert(studio.includes('data-invitation-phase="open"') && !studio.includes('class="invitation-gate"'), `Gate obstructs studio: ${id}`);

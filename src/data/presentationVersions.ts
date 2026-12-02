@@ -15,12 +15,15 @@ export const TOUCH_PRESENTATION = 'signature-v8' as const;
 export const ENTRANCE_PRESENTATION = 'signature-v9' as const;
 // A minor visual refinement still gets a new immutable pin.
 export const ENTRANCE_REFINEMENT_PRESENTATION = 'signature-v9.1' as const;
-export const LATEST_PRESENTATION = ENTRANCE_REFINEMENT_PRESENTATION;
-export const hasEntrancePresentation = (value: PresentationVersion) => value === ENTRANCE_PRESENTATION || value === ENTRANCE_REFINEMENT_PRESENTATION;
+export const RECEIPT_PRINT_PRESENTATION = 'signature-v9.2' as const;
+export const LATEST_PRESENTATION = RECEIPT_PRINT_PRESENTATION;
+export const hasRefinedEntrancePresentation = (value: PresentationVersion) =>
+  value === ENTRANCE_REFINEMENT_PRESENTATION || value === RECEIPT_PRINT_PRESENTATION;
+export const hasEntrancePresentation = (value: PresentationVersion) => value === ENTRANCE_PRESENTATION || hasRefinedEntrancePresentation(value);
 export const hasTouchPresentation = (value: PresentationVersion) => value === TOUCH_PRESENTATION || hasEntrancePresentation(value);
 export const hasPhotoPresentation = (value: PresentationVersion) => value === PHOTO_PRESENTATION || hasTouchPresentation(value);
 export const hasExperiencePresentation = (value: PresentationVersion) => value === EXPERIENCE_PRESENTATION || hasPhotoPresentation(value);
-export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION | typeof PHOTO_PRESENTATION | typeof TOUCH_PRESENTATION | typeof ENTRANCE_PRESENTATION | typeof ENTRANCE_REFINEMENT_PRESENTATION;
+export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION | typeof PHOTO_PRESENTATION | typeof TOUCH_PRESENTATION | typeof ENTRANCE_PRESENTATION | typeof ENTRANCE_REFINEMENT_PRESENTATION | typeof RECEIPT_PRINT_PRESENTATION;
 export const hasIllustratedPresentation = (value: PresentationVersion) => value === ILLUSTRATED_PRESENTATION || hasArtDirection(value);
 export const hasArtDirection = (value: PresentationVersion) => value === ART_DIRECTED_PRESENTATION || hasRasterPresentation(value);
 export const hasRasterPresentation = (value: PresentationVersion) => value === RASTER_PRESENTATION || hasRefinedPresentation(value);
@@ -31,7 +34,7 @@ const profiles = manifest.profiles as unknown as Record<string, ReleasedProfile>
 
 /** Missing metadata (previous DB schema) must never silently opt into a redesign. */
 export function publishedPresentation(value: unknown): PresentationVersion {
-  return value === ENTRANCE_REFINEMENT_PRESENTATION || value === ENTRANCE_PRESENTATION || value === TOUCH_PRESENTATION || value === PHOTO_PRESENTATION || value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
+  return value === RECEIPT_PRINT_PRESENTATION || value === ENTRANCE_REFINEMENT_PRESENTATION || value === ENTRANCE_PRESENTATION || value === TOUCH_PRESENTATION || value === PHOTO_PRESENTATION || value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
 }
 
 /** v2 changes illustration/choreography only; it intentionally keeps the same

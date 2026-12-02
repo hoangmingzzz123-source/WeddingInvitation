@@ -33,6 +33,7 @@ const styles={
   'signature-v9':shared+v5.replaceAll('signature-v5','signature-v9')+'\n'+v6.replaceAll('signature-v6','signature-v9')+'\n'+v7.replaceAll('signature-v7','signature-v9')+'\n'+v8.replaceAll('signature-v8','signature-v9')+'\n'+v9,
 };
 styles['signature-v9.1']=styles['signature-v9'].replaceAll('signature-v9','signature-v9.1')+'\n'+await readStyle('invitation-doodle-v91')+'\n'+await readStyle('invitation-receipt-v91');
+styles['signature-v9.2']=styles['signature-v9.1'].replaceAll('signature-v9.1','signature-v9.2')+'\n'+await readStyle('invitation-receipt-v92');
 await mkdir('public/invitation-styles',{recursive:true});
 await Promise.all(Object.entries(styles).map(([version,css])=>writeFile('public/invitation-styles/'+version+'.css',css)));
 const input='src/asset/signature-v6',output='public/images/releases/signature-v6';

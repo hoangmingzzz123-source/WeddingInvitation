@@ -1,6 +1,6 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { ENTRANCE_REFINEMENT_PRESENTATION, hasEntrancePresentation, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
+import { RECEIPT_PRINT_PRESENTATION, hasRefinedEntrancePresentation, hasEntrancePresentation, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
@@ -8,6 +8,8 @@ import { ConceptFrame, ReceiptPrinter } from './InvitationMotifs';
 import { getSignatureInteraction } from '../../data/signatureExperience';
 import { OpeningTouch } from './OpeningTouch';
 import { SignatureEntrance } from './SignatureEntrance';
+import { ReceiptPrintEntrance } from './ReceiptPrintEntrance';
+import { getSignatureEntrance } from '../../data/signatureEntrance';
 import { SignatureExperienceGate } from './SignatureExperienceGate';
 import type { DesignLayout, TemplateDesign } from '../../data/templateDesigns';
 
@@ -58,8 +60,13 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic?:boolean;
 }) {
   const release=useInvitationPresentation();
+  if (release === RECEIPT_PRINT_PRESENTATION && design.layout === 'receipt-roll') {
+    return <ReceiptPrintEntrance names={names} date={date} dateLabel={dateLabel} guestName={guestName}
+      guestGreeting={guestGreeting} portrait={portrait} portraitPosition={portraitPosition} withMusic={withMusic}
+      duration={getSignatureEntrance(design.layout, release).duration} onReveal={() => onOpen(true)}/>;
+  }
   if (hasEntrancePresentation(release)) {
-    const refinedEntrance = release === ENTRANCE_REFINEMENT_PRESENTATION;
+    const refinedEntrance = hasRefinedEntrancePresentation(release);
     return <SignatureEntrance key={design.layout} design={design} style={openingStyles[design.layout]} names={names}
       date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting} opening={opening}
       onOpen={() => onOpen()} onReveal={refinedEntrance ? () => onOpen(true) : undefined}
