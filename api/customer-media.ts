@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, ORIGINALS, MediaError, db, photosFor, requireAdmin, selectedPhotos, signAsset, supabase, supabaseUrl, type PhotoRef } from '../server/customerMedia.js';
+import { cleanupStudioDraftImages } from '../server/studioDraftCleanup.js';
 import { checkDrive, syncDrive, cleanupUploads, deleteDriveCustomer } from '../server/driveSync.js';
 import { isSupportedWeddingMusicUrl, allWeddingMusicTracks } from '../src/data/weddingMusic.js';
 import { normalizeMarketingSource } from '../src/utils/marketingSource.js';
@@ -506,6 +507,13 @@ async function deleteCustomerDemo(body: Record<string, unknown>) {
   const revisions = await db<Array<{ id: string }>>(
     `custom_invitation_templates?owner_customer_id=eq.${customerId}&owner_demo_id=eq.${demoId}&select=id`,
   );
+  if (revisions.length) {
+    const ids = revisions.map(({ id }) => uuid(id)).join(',');
+    const dependent = await db<Array<{ id: string }>>(
+      `invitation_demos?customer_id=eq.${customerId}&id=neq.${demoId}&payload->>customTemplateId=in.(${ids})&select=id&limit=1`,
+    );
+    if (dependent.length) throw new MediaError(409, 'Có bản nháp đang dùng mẫu ZIP của demo này. Hãy đổi mẫu hoặc xóa bản nháp trước.');
+  }
   const [exportFiles, revisionFiles] = await Promise.all([
     storageFiles(EXPORTS, `exports/${customerId}/${demoId}/`),
     Promise.all(revisions.map((revision) => storageFiles(CUSTOM_TEMPLATES, `${revision.id}/`))),
@@ -1108,6 +1116,35 @@ async function publicDemo(token: string) {
   return json({ ...details, customTemplate: await customTemplateForPayload(payload), payload: { ...invitation, photos, studio, customTemplateId: payload.customTemplateId } });
 }
 
+async function studioSnapshot(action: string, body: Record<string, unknown>) {
+  const customerId = uuid(body.customerId);
+  const demoId = uuid(body.demoId);
+  const scope = `studio_approval_snapshots?demo_id=eq.${demoId}&customer_id=eq.${customerId}&select=captured_at,capture_source&limit=1`;
+  if (action === 'studio-snapshot-capture') {
+    const [publication] = await db<Array<{ demo_id: string }>>(
+      `published_invitations?demo_id=eq.${demoId}&customer_id=eq.${customerId}&select=demo_id&limit=1`,
+    );
+    if (!publication) throw new MediaError(404, 'Không tìm thấy thiệp đã bàn giao của hồ sơ này.');
+    await db('rpc/capture_current_studio_snapshot', { p_demo: demoId, p_customer: customerId });
+  }
+  const [snapshot] = await db<Array<{ captured_at: string; capture_source: string }>>(scope).catch(error => {
+    if (error instanceof MediaError && error.status === 404) {
+      throw new MediaError(503, 'Chưa kích hoạt bản chốt Studio trên Supabase.');
+    }
+    throw error;
+  });
+  if (action !== 'studio-snapshot-restore') return json({
+    snapshot: snapshot ? { capturedAt: snapshot.captured_at, source: snapshot.capture_source } : null,
+  });
+  if (!snapshot) throw new MediaError(404, 'Không tìm thấy bản chốt Studio.');
+  const restoredId = await db<string>('rpc/restore_studio_snapshot', { p_demo: demoId, p_customer: customerId, p_request: uuid(body.requestId) });
+  const [demo] = await db<Array<{ id: string; public_token: string; expires_at: string }>>(
+    `invitation_demos?id=eq.${uuid(restoredId)}&customer_id=eq.${customerId}&select=id,public_token,expires_at&limit=1`,
+  );
+  if (!demo) throw new MediaError(404, 'Không tìm thấy bản nháp đã khôi phục.');
+  return json({ demoId: demo.id, publicToken: demo.public_token, expiresAt: demo.expires_at });
+}
+
 function invitationSlug(value: unknown) {
   const slug = clean(value, 80).toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new MediaError(400, 'Đường dẫn thiệp không hợp lệ.');
@@ -1188,23 +1225,26 @@ async function publicInvitation(slugValue: unknown, guestId?: unknown) {
   if (guestId && !guest) throw new MediaError(404, 'Link khách mời không còn hợp lệ. Vui lòng xin lại link thiệp.');
 
   const refs = (Array.isArray(payload.photos) ? payload.photos : []) as PhotoRef[];
-  const selected = await selectedPhotos(published.customer_id, refs);
+  const pinnedTemplateId = published.presentation_template_id || demo.template_id;
+  const pinnedCustomTemplateId = Object.hasOwn(published, 'presentation_custom_template_id') ? published.presentation_custom_template_id : payload.customTemplateId;
+  const [selected, wishes, customTemplate] = await Promise.all([
+    selectedPhotos(published.customer_id, refs),
+    db<Array<Record<string, unknown>>>(
+      `invitation_wishes?demo_id=eq.${published.demo_id}&select=id,guest_name,message,side,created_at&order=created_at.desc&limit=100`,
+    ),
+    customTemplateForPayload({ customTemplateId: pinnedCustomTemplateId }),
+  ]);
   const photos = selected.map(({ ref }) => ({
     ...ref,
     url: `/api/customer-media?action=invitation-photo&slug=${encodeURIComponent(slug)}&photoId=${encodeURIComponent(ref.photoId)}`,
   }));
-  const wishes = await db<Array<Record<string, unknown>>>(
-    `invitation_wishes?demo_id=eq.${published.demo_id}&select=id,guest_name,message,side,created_at&order=created_at.desc&limit=100`,
-  );
   const publicWishes = wishes.map((row) => ({
     id: row.id, name: row.guest_name, message: row.message, side: row.side, submittedAt: row.created_at,
   }));
   const publicFields = ['brideName', 'groomName', 'weddingDate', 'weddingTime', 'venue', 'address', 'message', 'coverUrl'];
   const invitation = Object.fromEntries(publicFields.map((key) => [key, String(payload[key] ?? '')]));
   const studio = publicStudio(payload.studio);
-  const pinnedTemplateId = published.presentation_template_id || demo.template_id;
-  const pinnedCustomTemplateId = Object.hasOwn(published, 'presentation_custom_template_id') ? published.presentation_custom_template_id : payload.customTemplateId;
-  return json({ templateId: pinnedTemplateId, presentationVersion: publishedPresentation(published.presentation_version), ...(guest ? { guest: {name: guest.name, greeting: guest.greeting, side: guest.side} } : {}), customTemplate: await customTemplateForPayload({ customTemplateId: pinnedCustomTemplateId }), payload: { ...invitation, studio, photos, wishes: publicWishes, customTemplateId: pinnedCustomTemplateId } });
+  return json({ templateId: pinnedTemplateId, presentationVersion: publishedPresentation(published.presentation_version), ...(guest ? { guest: {name: guest.name, greeting: guest.greeting, side: guest.side} } : {}), customTemplate, payload: { ...invitation, studio, photos, wishes: publicWishes, customTemplateId: pinnedCustomTemplateId } });
 }
 
 async function publicInvitationPhoto(slugValue: unknown, photoIdValue: unknown) {
@@ -1223,10 +1263,12 @@ async function publicInvitationPhoto(slugValue: unknown, photoIdValue: unknown) 
   ]);
   if (!customerRow || !['confirmed', 'completed'].includes(customerRow.status)) throw new MediaError(404, 'Thiệp này không còn được xuất bản.');
   const refs = (Array.isArray(demo?.payload?.photos) ? demo.payload.photos : []) as PhotoRef[];
-  const selected = await selectedPhotos(published.customer_id, refs);
-  const photo = selected.find(({ ref }) => ref.photoId === photoId);
-  if (!photo) throw new MediaError(404, 'Ảnh thiệp không tồn tại.');
-  const image = await supabase(`/storage/v1/object/authenticated/${ASSETS}/${photo.path}`);
+  if (!refs.some(ref => ref?.photoId === photoId)) throw new MediaError(404, 'Ảnh thiệp không tồn tại.');
+  const [photo] = await db<Array<{ web_storage_path: string | null }>>(
+    `customer_photos?id=eq.${photoId}&customer_id=eq.${published.customer_id}&select=web_storage_path&limit=1`,
+  );
+  if (!photo?.web_storage_path) throw new MediaError(404, 'Ảnh thiệp không tồn tại.');
+  const image = await supabase(`/storage/v1/object/authenticated/${ASSETS}/${photo.web_storage_path}`);
   return new Response(image.body, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, no-store' } });
 }
 
@@ -1254,15 +1296,21 @@ export default {
   async fetch(request: Request) {
     const action = new URL(request.url).searchParams.get('action');
     try {
-      if (request.method === 'GET' && action === 'worker') {
+      if (request.method === 'GET' && (action === 'worker' || action === 'studio-draft-cleanup')) {
         const key = process.env.CRON_SECRET;
         const supplied = request.headers.get('authorization') ?? '';
         const expected = `Bearer ${key}`;
         if (!key || Buffer.byteLength(supplied) !== Buffer.byteLength(expected)
           || !timingSafeEqual(Buffer.from(supplied), Buffer.from(expected))) throw new MediaError(401, 'Không có quyền chạy đồng bộ.');
+        if (action === 'studio-draft-cleanup') {
+          const execute = new URL(request.url).searchParams.get('mode') === 'execute';
+          if (execute && !flag('STUDIO_DRAFT_CLEANUP_ENABLED')) throw new MediaError(409, 'Chưa bật dọn ảnh nháp.');
+          return json(await cleanupStudioDraftImages(!execute));
+        }
         if (flag('GOOGLE_DRIVE_ENABLED')) await syncDrive();
         await cleanupUploads();
-        return json({ ok: true });
+        const studioDraftCleanup = flag('STUDIO_DRAFT_CLEANUP_ENABLED') ? await cleanupStudioDraftImages(false) : undefined;
+        return json({ ok: true, ...(studioDraftCleanup ? { studioDraftCleanup } : {}) });
       }
       if (request.method === 'GET' && action === 'invitation-photo') {
         const url = new URL(request.url);
@@ -1316,6 +1364,10 @@ export default {
       if (action === 'submit-invitation-rsvp') return await submitInvitationRsvp(body);
       if (action === 'submit-invitation-wish') return await submitInvitationWish(body);
       if (!rosterSave) await requireAdmin(request);
+      if (action === 'studio-draft-cleanup-preview') return json(await cleanupStudioDraftImages(true));
+      if (action === 'studio-snapshot-state' || action === 'studio-snapshot-capture' || action === 'studio-snapshot-restore') {
+        return await studioSnapshot(action, body);
+      }
       if (action === 'invitation-guests-admin' || rosterSave) return await adminInvitationGuests(body, rosterSave);
       if (action === 'invitation-rsvps-admin') return await adminInvitationRsvps(body);
       if (action === 'delete-invitation-rsvp') return await deleteInvitationRsvp(body);

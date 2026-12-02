@@ -1,6 +1,6 @@
 import {PackagePrice} from './PackagePrice';
 import React, { useSyncExternalStore } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Button } from './ui/button';
 import { Sparkles, Heart, Play } from 'lucide-react';
 import { ImageWithFallback } from './figma/ImageWithFallback';
@@ -10,7 +10,6 @@ const compactQuery='(max-width: 700px), (prefers-reduced-motion: reduce)';
 const subscribeMotion=(notify:()=>void)=>{const q=window.matchMedia(compactQuery);q.addEventListener('change',notify);return()=>q.removeEventListener('change',notify);};
 const compactSnapshot=()=>window.matchMedia(compactQuery).matches;
 export function HeroSection() {
-  const reduceMotion = useReducedMotion();
   const compactMotion=useSyncExternalStore(subscribeMotion,compactSnapshot,()=>true);
   return (
     <section id="home" className="home-hero relative min-h-screen flex items-center justify-center px-4 md:px-16 pt-28 pb-16 overflow-hidden">
@@ -20,13 +19,13 @@ export function HeroSection() {
       <div className="home-hero__layout relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         {/* Left Content */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, x: -50 }}
+          initial={compactMotion ? false : { opacity: 0, x: -50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           className="home-hero__copy space-y-6 text-center lg:text-left"
         >
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            initial={compactMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="inline-flex items-center gap-2 px-4 py-2 bg-[#FFF4D3] rounded-full shadow-lg"
@@ -36,7 +35,7 @@ export function HeroSection() {
           </motion.div>
 
           <motion.h1
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            initial={compactMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
             className="text-5xl md:text-7xl text-[#C29B43] tracking-wide"
@@ -46,7 +45,7 @@ export function HeroSection() {
             }}
           >
             <motion.span
-              animate={{
+              animate={compactMotion ? undefined : {
                 textShadow: [
                   '0 0 10px rgba(194, 155, 67, 0.3)',
                   '0 0 20px rgba(194, 155, 67, 0.5)',
@@ -64,7 +63,7 @@ export function HeroSection() {
           </motion.h1>
 
           <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            initial={compactMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15 }}
             className="text-xl md:text-2xl text-[#4A4A4A]"
@@ -78,7 +77,7 @@ export function HeroSection() {
           </motion.p>
 
           <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+            initial={compactMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
@@ -104,7 +103,7 @@ export function HeroSection() {
                 {/* Shimmer Animation */}
                 <motion.div
                   className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                  animate={{
+                  animate={compactMotion ? undefined : {
                     x: ['-200%', '200%'],
                   }}
                   transition={{
@@ -143,7 +142,7 @@ export function HeroSection() {
 
           {/* Quick Links to Packages */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={compactMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.3 }}
             className="flex flex-wrap gap-3 justify-center lg:justify-start pt-4"
@@ -179,15 +178,15 @@ export function HeroSection() {
 
         {/* Right Content - Mockup */}
         <motion.div
-          initial={reduceMotion ? false : { opacity: 0, x: 50 }}
+          initial={compactMotion ? false : { opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
           className="home-hero__visual relative"
         >
           <motion.div
             animate={{ 
-              y: reduceMotion ? 0 : [0, -12, 0],
-              rotate: reduceMotion ? 0 : [2, 3, 2],
+              y: compactMotion ? 0 : [0, -12, 0],
+              rotate: compactMotion ? 0 : [2, 3, 2],
             }}
             transition={{
               duration: 6,
@@ -200,7 +199,7 @@ export function HeroSection() {
               <motion.div
                 className="absolute inset-0 blur-3xl opacity-30 rounded-3xl"
                 style={{ background: 'radial-gradient(circle, #FFDDB0 0%, transparent 70%)' }}
-                animate={{
+                animate={compactMotion ? undefined : {
                   scale: [1, 1.1, 1],
                   opacity: [0.3, 0.5, 0.3],
                 }}

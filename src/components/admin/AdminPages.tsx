@@ -1,3 +1,4 @@
+import { StudioDraftCleanupPreview, StudioSnapshot } from './StudioSnapshot';
 import { AdminTrackingHandover } from './AdminTrackingHandover';
 import { DraftHandoverSummary, SignatureHandoverReview } from './SignatureHandoverReview';
 import { OrderKanban } from './OrderKanban';
@@ -1685,6 +1686,7 @@ export function AdminDashboardPage() {
         {session&&<MarketingInsights customers={customers} demos={demos}/>}
         {session&&<PackagePricingManager session={session}/>}
         {session&&<ReviewManager session={session} customers={customers}/>}
+        {session && <StudioDraftCleanupPreview session={session}/>}
         <section className="admin-workspace">
           <div className="admin-customer-list">
             <div className="admin-panel-heading"><div><p>CRM khách hàng</p><h2>Danh sách yêu cầu</h2></div><span>{filteredCustomers.length}</span></div>
@@ -1835,6 +1837,8 @@ export function AdminDashboardPage() {
                       confirmed={canExport} pinnedVersion={publishedInvitation?.presentationVersion} photoSources={new Map(demoPhotos.flatMap(photo=>photo.url?[[photo.photoId,photo.url] as const]:[]))}/>
                     {publishedSlug && session && !demo.payload.customTemplateId && ['159k','199k'].includes(demo.payload.studio?.packageTier??'') && <AdminGuestRoster demoId={demo.id} customerId={demo.customerId} baseUrl={invitationUrl} session={session} disabled={studioOpen||Boolean(actionLoading)} onSaved={(result,previousUpdatedAt)=>setDemos(current=>current.map(item=>item.id===demo.id&&item.updatedAt===previousUpdatedAt&&item.payload.studio?{...item,updatedAt:result.updatedAt,payload:{...item.payload,studio:{...item.payload.studio,guests:result.guests.map(({attending:_attending,guestCount:_guestCount,...guest})=>guest)}}}:item))}/>}
                     {publishedInvitation && !demo.payload.customTemplateId && <p className="mp-release-note" role="status">Phiên bản thiết kế: <strong>{publishedInvitation.presentationVersion || 'signature-v1 (tương thích)'}</strong>{!publishedInvitation.presentationVersion && ' · Chưa kích hoạt khóa phiên bản trong DB.'}</p>}
+                    {publishedInvitation && session && <StudioSnapshot customerId={demo.customerId} demoId={demo.id}
+                      session={session} onRestored={() => loadData(demo.customerId)}/>}
                     {publishedInvitation && session && <PublishedInvitationExpiry
                       demoId={demo.id}
                       accessToken={session.accessToken}

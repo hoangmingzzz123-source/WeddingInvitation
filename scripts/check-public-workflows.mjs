@@ -10,6 +10,7 @@ const originalUrl=process.env.SUPABASE_URL,originalKey=process.env.SUPABASE_SECR
 try {
   const {default:handler}=await vite.ssrLoadModule('/api/customer-media.ts');
   const {guestRsvpId,findInvitationGuest}=await vite.ssrLoadModule('/server/invitationGuests.ts');
+  const {cleanupStudioDraftImages}=await vite.ssrLoadModule('/server/studioDraftCleanup.ts');
   const {selectedPhotos}=await vite.ssrLoadModule('/server/customerMedia.ts');
   const {parseGuestRows}=await vite.ssrLoadModule('/src/utils/guestImport.ts');
   const {saveWeddingDate}=await vite.ssrLoadModule('/src/components/demos/WeddingGuestDetails.tsx');
@@ -39,13 +40,48 @@ try {
   let simulateConcurrentWrite=false;
   let expired=false;
   const photoRows=Array.from({length:30},(_,i)=>({id:'photo-'+i,customer_id:customerId,web_storage_path:'web/'+i+'.webp'}));
+  const restoredId='b0000000-0000-4000-8000-000000000099';
+  const requestId='d0000000-0000-4000-8000-000000000099';
+  const assetId='e0000000-0000-4000-8000-000000000099';
+  const draftId='f0000000-0000-4000-8000-000000000099';
+  const draftPhoto={id:draftId,original_path:draftId+'/original.jpg',web_path:draftId+'/preview.webp',original_size:12345,expires_at:'2026-11-01T00:00:00Z'};
+  let snapshot=null;
+  let cleanupError=false;
+  let cleanupOps=[];
+  let photoQuery;
   globalThis.fetch=async (input,init={})=>{
     const url=new URL(String(input));
     assert.equal(url.origin,'https://supabase-test.invalid','Unexpected network request during test');
     const path=url.pathname.split('/').at(-1);
+    if(path==='studio_approval_snapshots')return Response.json(url.searchParams.get('customer_id')==='eq.'+customerId&&snapshot?[snapshot]:[]);
+    if(path==='capture_current_studio_snapshot'){
+      const params=JSON.parse(init.body);
+      assert.deepEqual(params,{p_demo:demoId,p_customer:customerId});
+      snapshot??={captured_at:'2026-12-02T00:00:00Z',capture_source:'current',payload:{private:true}};
+      return new Response(null,{status:200});
+    }
+    if(path==='restore_studio_snapshot'){
+      assert.deepEqual(JSON.parse(init.body),{p_demo:demoId,p_customer:customerId,p_request:requestId});
+      return Response.json(restoredId);
+    }
+    if(path==='studio_draft_images'){
+      assert(url.searchParams.get('expires_at')?.startsWith('lte.'));
+      if(init.method==='DELETE'){
+        cleanupOps.push('row');
+        assert.equal(url.searchParams.get('id'),'in.('+draftId+')');
+        return Response.json([{id:draftId}]);
+      }
+      return Response.json([draftPhoto,{...draftPhoto,id:restoredId}, {...draftPhoto,id:assetId,expires_at:'2028-01-01T00:00:00Z'}]);
+    }
+    if(path==='studio-draft-images'){
+      cleanupOps.push('storage');
+      assert.deepEqual(JSON.parse(init.body).prefixes,[draftPhoto.original_path,draftPhoto.web_path]);
+      return cleanupError?new Response(null,{status:500}):Response.json([]);
+    }
     if(path==='is_admin')return Response.json(init.headers.Authorization==='Bearer mock-admin');
     if(path==='published_invitations')return Response.json(url.searchParams.has('customer_id')&&url.searchParams.get('customer_id')!=='eq.'+customerId?[]:[{slug:'test-wedding',customer_id:customerId,demo_id:demoId,expires_at:expired?'2020-01-01T00:00:00Z':null,...publicationPin}]);
     if(path==='invitation_demos'){
+      if(url.searchParams.get('id')==='eq.'+restoredId)return Response.json([{id:restoredId,public_token:'a'.repeat(48),expires_at:'2026-12-09T00:00:00Z'}]);
       if(url.searchParams.has('customer_id')&&url.searchParams.get('customer_id')!=='eq.'+customerId)return Response.json([]);
       if(init.method==='PATCH'){
         if(simulateConcurrentWrite||url.searchParams.get('updated_at')!=='eq.'+updatedAt)return Response.json([]);
@@ -76,11 +112,51 @@ try {
     }
     if(path==='invitation_rsvps'&&(!init.method||init.method==='GET'))return Response.json(writes.length?[writes.at(-1).body]:[]);
     if(path==='photo_upload_sessions')return Response.json([{customer_id:customerId,completed_at:'2026-11-30T00:00:00Z',expires_at:'2026-12-01T00:00:00Z'}]);
-    if(path==='customer_photos')return Response.json(photoRows);
+    if(path==='customer_photos'){
+      if(url.searchParams.has('id')){
+        photoQuery=url.searchParams;
+        return Response.json([{web_storage_path:'selected.webp'}]);
+      }
+      return Response.json(photoRows);
+    }
+    if(path==='selected.webp')return new Response('selected image');
     if(path==='invitation_rsvps'&&init.method==='POST'){writes.push({url,headers:init.headers,body:JSON.parse(init.body)});return new Response(null,{status:201});}
     throw new Error('Unexpected mock path '+path);
   };
   const post=(action,body,auth)=>handler.fetch(new Request('https://test.invalid/api/customer-media?action='+action,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)}));
+  const dry=await cleanupStudioDraftImages(true,Date.parse('2026-12-02T00:00:00Z'));
+  assert.deepEqual(dry.candidates,[{id:draftId,expiresAt:draftPhoto.expires_at,originalBytes:12345}]);
+  assert.equal(dry.skipped,2);assert.deepEqual(cleanupOps,[]);
+  cleanupError=true;
+  await assert.rejects(cleanupStudioDraftImages(false,Date.parse('2026-12-02T00:00:00Z')));
+  assert.deepEqual(cleanupOps,['storage']);
+  cleanupError=false;cleanupOps=[];
+  assert.equal((await cleanupStudioDraftImages(false,Date.parse('2026-12-02T00:00:00Z'))).removed,1);
+  assert.deepEqual(cleanupOps,['storage','row']);
+  const invalidWorker=await handler.fetch(new Request('https://test.invalid/api/customer-media?action=studio-draft-cleanup'));
+  assert.equal(invalidWorker.status,401);
+
+  assert.equal((await post('studio-draft-cleanup-preview',{})).status,401);
+  assert.equal((await (await post('studio-draft-cleanup-preview',{},'mock-admin')).json()).dryRun,true);
+  assert.deepEqual(cleanupOps,['storage','row']);
+  const snapshotScope={customerId,demoId};
+  assert.equal((await post('studio-snapshot-state',snapshotScope)).status,401);
+  assert.equal((await post('studio-snapshot-state',snapshotScope,'someone')).status,403);
+  assert.equal((await (await post('studio-snapshot-state',snapshotScope,'mock-admin')).json()).snapshot,null);
+  const captured=await (await post('studio-snapshot-capture',snapshotScope,'mock-admin')).json();
+  assert.deepEqual(captured,{snapshot:{capturedAt:'2026-12-02T00:00:00Z',source:'current'}});
+  assert.equal((await post('studio-snapshot-restore',{...snapshotScope,customerId:restoredId,requestId},'mock-admin')).status,404);
+  assert.equal((await (await post('studio-snapshot-restore',{...snapshotScope,requestId},'mock-admin')).json()).demoId,restoredId);
+
+  const photo=(id)=>handler.fetch(new Request('https://test.invalid/api/customer-media?action=invitation-photo&slug=test-wedding&photoId='+id));
+  data.photos=[{photoId:assetId,role:'cover',order:0}];
+  assert.equal((await photo(restoredId)).status,404);
+  assert.equal(photoQuery,undefined);
+  assert.equal(await (await photo(assetId)).text(),'selected image');
+  assert.equal(photoQuery.get('customer_id'),'eq.'+customerId);
+  assert.equal(photoQuery.get('select'),'web_storage_path');
+  delete data.photos;
+
   const common=await post('invitation',{slug:'test-wedding'});
   assert.equal(common.status,200);
   const commonJson=await common.json();
@@ -248,7 +324,7 @@ try {
   assert.equal(saveWeddingDate('2027-02-29','A','B'),null);
   assert.equal(normalizeMarketingSource(' Facebook '),'facebook');
   assert.equal(normalizeMarketingSource('private-account'),undefined);
-  console.log('PASS: admin roster read/save with authorization, bulk 250 guests, stable IDs, revoke/restore, concurrency protection, official guest isolation, owner-only guest access, stable RSVP upsert, invalid guest rejection, published status, persistent tracking and explicit rotation, 30-photo limit, Excel/CSV paste, calendar leap-day handling and channel whitelist.');
+  console.log('PASS: admin roster read/save with authorization, bulk 250 guests, stable IDs, revoke/restore, concurrency protection, official guest isolation, owner-only guest access, stable RSVP upsert, invalid guest rejection, published status, persistent tracking and explicit rotation, 30-photo limit, Excel/CSV paste, calendar leap-day handling, channel whitelist, Studio cleanup dry-run/retry, snapshot authorization and scoped photo reads.');
 } finally {
   globalThis.fetch=originalFetch;
   if(originalPublicKey===undefined)delete process.env.SUPABASE_PUBLISHABLE_KEY;else process.env.SUPABASE_PUBLISHABLE_KEY=originalPublicKey;

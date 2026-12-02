@@ -1,0 +1,25 @@
+.admin-studio-snapshot {
+  background: #fffaf3;
+  border: 1px solid #e5d7ca;
+  border-radius: .8rem;
+  color: #48362f;
+  padding: .85rem 1rem;
+}
+.admin-studio-snapshot--demo { grid-column: 1 / -1; }
+.admin-studio-snapshot summary { font-weight: 700; cursor: pointer; }
+.admin-studio-snapshot p { margin: .5rem 0; line-height: 1.5; }
+.admin-studio-snapshot ul { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+.admin-studio-snapshot a { text-decoration: underline; text-underline-offset: .15em; }
+.admin-studio-snapshot svg { width: 1rem; height: 1rem; }
+.admin-studio-snapshot button {
+  display: inline-flex;
+  gap: .4rem;
+  align-items: center;
+  min-height: 2.75rem;
+  border: 1px solid #cdbdaf;
+  background: white;
+  border-radius: .55rem;
+  padding: .45rem .65rem;
+  font-weight: 650;
+}
+.admin-studio-snapshot button:disabled { opacity: .65; }
