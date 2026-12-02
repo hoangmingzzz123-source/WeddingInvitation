@@ -3,10 +3,11 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BoothFramePreview } from './BoothFramePreview';
 import { boothFrames, boothLayouts, boothThumbnail, createBoothPhoto, frameFor, takeSnapshot, withPhotoFile, type BoothLayout } from './boothFrames';
 import { GiftQr } from './GiftQr';
-import { giftError, requestGift } from './giftClient';
+import { GiftRequestError, giftError, requestGift } from './giftClient';
 import { uploadMemory, type BoothTake, type MemoriesInfo } from './memoriesClient';
 
 const filename = 'wedding-photobooth.jpg';
+const qrTimeout = 35_000;
 type Result = { blob: Blob; url: string };
 
 function deviceKey(slug: string) {
@@ -38,10 +39,11 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
   const required = boothLayouts[layout].count;
   const [result, setResult] = useState<Result>();
   const [take, setTake] = useState<BoothTake>();
-  const [recording, setRecording] = useState(false);
+  const [camera, setCamera] = useState<MediaStream | null>(null);
   const [waitingCamera, setWaitingCamera] = useState(false);
   const [ready, setReady] = useState(false);
   const [facing, setFacing] = useState<'user' | 'environment'>('user');
+  const mirrored = (camera?.getVideoTracks()[0]?.getSettings().facingMode || facing) === 'user';
   const [countdown, setCountdown] = useState<number>();
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
@@ -74,16 +76,27 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
   }, [slug]);
 
   useEffect(() => {
-    if (!recording || !video.current) return;
-    video.current.srcObject = stream.current;
+    if (!camera || !video.current) return;
+    video.current.srcObject = camera;
     void video.current.play().catch(() => undefined);
-  }, [recording, facing, previews.length]);
+  }, [camera, previews.length]);
+
+  useEffect(() => {
+    if (!take) return;
+    const expiresIn = Math.max(0, Date.parse(take.expiresAt) - Date.now());
+    const timer = window.setTimeout(() => {
+      setTake(undefined);
+      setQrError('QR đã hết hạn. Bạn có thể tạo mã mới cho ảnh này.');
+    }, expiresIn);
+    return () => window.clearTimeout(timer);
+  }, [take]);
 
   async function openCamera(direction = facing) {
     setError('');
     setReady(false);
     setWaitingCamera(true);
     stopCamera();
+    setCamera(null);
     const generation = cameraGeneration.current;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera unavailable');
@@ -93,10 +106,9 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
       if (generation !== cameraGeneration.current) { next.getTracks().forEach(track => track.stop()); return; }
       stream.current = next;
       setFacing(direction);
-      setRecording(true);
+      setCamera(next);
     } catch {
       if (generation !== cameraGeneration.current) return;
-      setRecording(false);
       setError('Chưa mở được camera. Hãy cấp quyền camera hoặc chọn ảnh từ thiết bị.');
     } finally {
       if (generation === cameraGeneration.current) setWaitingCamera(false);
@@ -107,9 +119,14 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
     setQrError('');
     setTake(undefined);
     try {
-      const qr = await uploadMemory<BoothTake>('take', photo, { slug, device: device.current ??= deviceKey(slug) });
+      const qr = await uploadMemory<BoothTake>(
+        'take', photo, { slug, device: device.current ??= deviceKey(slug) }, AbortSignal.timeout?.(qrTimeout),
+      );
       if (mounted.current) setTake(qr);
-    } catch (reason) { if (mounted.current) setQrError(giftError(reason)); }
+    } catch (reason) {
+      if (mounted.current) setQrError(reason instanceof GiftRequestError
+        ? reason.message : 'Chưa tạo được QR. Ảnh vẫn có thể lưu về thiết bị.');
+    }
   }
 
   async function collectPhotos(read: () => Promise<HTMLCanvasElement[]>) {
@@ -131,7 +148,7 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
       photos.current = [];
       setPreviews([]);
       stopCamera();
-      setRecording(false);
+      setCamera(null);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
       const url = URL.createObjectURL(blob);
       objectUrl.current = url;
@@ -152,7 +169,7 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
       }
       setCountdown(undefined);
       const current = video.current;
-      if (current) void collectPhotos(async () => [takeSnapshot(current, facing === 'user')]);
+      if (current) void collectPhotos(async () => [takeSnapshot(current, mirrored)]);
     };
     step(3);
   }
@@ -179,7 +196,11 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
     setWorking(true);
     setError('');
     try {
-      await requestGift('memories-clear', { slug, device: device.current ??= deviceKey(slug) });
+      if (take && Date.parse(take.expiresAt) > Date.now()) {
+        await requestGift('memories-clear', { slug, device: device.current ??= deviceKey(slug) }, {
+          signal: AbortSignal.timeout?.(qrTimeout),
+        });
+      }
       if (!mounted.current) return;
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
       objectUrl.current = undefined;
@@ -187,7 +208,9 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
       setTake(undefined);
       setQrError('');
       void openCamera();
-    } catch (reason) { if (mounted.current) setError(giftError(reason)); }
+    } catch {
+      if (mounted.current) setError('Chưa thu hồi được QR cũ. Kiểm tra kết nối rồi bấm Chụp lại.');
+    }
     finally { if (mounted.current) setWorking(false); }
   }
 
@@ -207,8 +230,8 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
       {result ? <img className="wm-booth__result" src={result.url} alt="Ảnh đã ghép khung cưới" width={1200} height={1500}/> :
         <BoothFramePreview frame={frame} layout={layout} names={info.names} date={info.date} renderSlot={index =>
           previews[index] ? <img src={previews[index]} alt={`Ảnh ${index + 1} đã chụp`}/> : <>
-            {recording && index === previews.length
-              ? <video ref={video} className={facing === 'user' ? 'wm-camera--mirror' : ''} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
+            {camera && index === previews.length
+              ? <video ref={video} className={mirrored ? 'wm-camera--mirror' : ''} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
               : <div className="wm-camera-placeholder"><Camera aria-hidden="true"/><span>{required === 1 ? 'Camera sẽ hiển thị tại đây' : `Ảnh ${index + 1}`}</span></div>}
             {index === previews.length && countdown !== undefined && <span className="wm-countdown" role="status" aria-label={`Chụp sau ${countdown} giây`}>{countdown}</span>}
           </>
@@ -225,12 +248,17 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
       {!result && required > 1 && <p role="status">{previews.length}/{required} ảnh · Chụp từng ảnh hoặc chọn ảnh có sẵn.</p>}
       {!result && <p className="wm-photo-note">Ảnh được lưu về thiết bị và có bản tạm 30 phút để tải qua QR. Bạn quyết định có chia sẻ lên tường ảnh hay không.</p>}
       {!result && <div className="wg-actions">
-        {recording ? <>
+        {camera ? <>
           <button type="button" className="wg-primary" disabled={busy || !ready} onClick={shutter}><Camera size={18} aria-hidden="true"/> Chụp ảnh{required > 1 && ` ${previews.length + 1}`}</button>
           <button type="button" disabled={busy} onClick={() => void openCamera(facing === 'user' ? 'environment' : 'user')}><SwitchCamera size={18} aria-hidden="true"/> Đổi camera</button>
         </> : <button type="button" className="wg-primary" disabled={busy} onClick={() => void openCamera()}><Camera size={18} aria-hidden="true"/> Mở camera</button>}
         <label className="wg-secondary wm-file"><ImagePlus size={18} aria-hidden="true"/> Chọn ảnh<input type="file" accept="image/*" multiple={required - previews.length > 1} disabled={busy} onChange={selectedFiles}/></label>
-        {previews.length > 0 && <button type="button" disabled={busy} onClick={() => { photos.current = []; setPreviews([]); setError(''); }}>Làm lại lượt này</button>}
+        {previews.length > 0 && <button type="button" disabled={busy} onClick={() => {
+          photos.current = [];
+          setReady(false);
+          setPreviews([]);
+          setError('');
+        }}>Làm lại lượt này</button>}
       </div>}
       {error && <p className="wg-error" role="alert">{error}</p>}
       {working && <p role="status">Đang xử lý ảnh…</p>}

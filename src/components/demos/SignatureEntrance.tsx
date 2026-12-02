@@ -106,6 +106,7 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
         <p className="mp-v9-names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
         <time dateTime={date}>{dateLabel}</time>
         <p className="mp-v9-invite">{guestGreeting==='friendly'?'Thân mời':'Trân trọng kính mời'}<strong>{guestName||'bạn và người thương'}</strong></p>
+        {sealed && <p className="mp-v93-seal-hint" aria-hidden="true">Chạm dấu sáp để mở thiệp</p>}
         <button type="button" className="invitation-gate__open mp-v9-open" disabled={openingActive} aria-label="Mở thiệp" aria-busy={openingActive||undefined}
           data-v6-start-music={withMusic?true:undefined} onClick={startOpening}>
           <Icon aria-hidden="true" size={23} strokeWidth={1.7}/><span>{copy[mode]??'Mở thiệp'}</span>

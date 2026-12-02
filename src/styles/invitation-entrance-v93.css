@@ -148,6 +148,10 @@
 .mp-v9-entrance[data-v93-sealed] .mp-v9-names { font-size: clamp(1.8rem, 7cqi, 2.75rem); }
 .mp-v9-entrance[data-v93-sealed] .mp-v9-names :is(span, i) { display: inline-block; }
 .mp-v9-entrance[data-v93-sealed] .mp-v9-names i { margin-inline: .2em; }
+.mp-v9-entrance .mp-v93-seal-hint {
+  margin: .15rem 0 0;
+  font: 600 .875rem/1.4 "Wedding Sans", sans-serif;
+}
 .collection-design[data-presentation-version="signature-v9.3"] .mp-v9-entrance[data-v93-sealed] .mp-v9-open {
   position: absolute;
   z-index: 9;

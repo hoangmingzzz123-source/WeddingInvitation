@@ -83,6 +83,7 @@ try{
   const latestProfile=getSignatureEntrance(design.layout,LATEST_PRESENTATION);
   if (p.mode === 'receipt') assert(gate.includes('mp-receipt-print__feed') && gate.includes('--mp-receipt-duration:'+latestProfile.duration+'ms'));
   else assert(gate.includes('data-v9-mode="'+p.mode+'"')&&gate.includes('data-v9-material="'+p.material+'"')&&gate.includes('--mp-v9-duration:'+latestProfile.duration+'ms'),id);
+  assert.equal(gate.includes('mp-v93-seal-hint'),['wax','envelope'].includes(latestProfile.mode),id+' seal interaction cue');
   assert.equal((gate.match(/<button\b/g)||[]).length,1,id+' exactly one opening button');
   assert(gate.includes(p.mode==='receipt'?'aria-label="In thiệp"':'aria-label="Mở thiệp"')&&gate.includes('data-v6-start-music="true"')&&!gate.includes('invitation-gate__skip'));
   for(const hit of gate.matchAll(/src="(\/images\/[^"]+)"/g))assert(existsSync('public'+hit[1]),id+' missing asset '+hit[1]);
