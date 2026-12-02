@@ -1,4 +1,5 @@
 import type {DesignLayout} from './templateDesigns';
+import { ENTRANCE_REFINEMENT_PRESENTATION, type PresentationVersion } from './presentationVersions';
 export type EntranceMode='envelope'|'wax'|'doors'|'scroll'|'ribbon'|'book'|'fold'|'postcard'|'passport'|'ticket'|'trail'|'sunset'|'curtain'|'shutter'|'filmstrip'|'projector'|'stack'|'doodle'|'arch'|'petals'|'leaf'|'wash'|'split'|'crystal'|'orbit'|'stars'|'chrome'|'type'|'grid'|'press'|'slide'|'vinyl'|'locket'|'receipt'|'popup'|'vellum'|'newspaper';
 type Material='ivory'|'gold'|'velvet'|'lacquer'|'linen'|'ink'|'silver'|'pastel'|'polaroid'|'kraft'|'garden'|'film'|'blue'|'brocade';
 export type EntranceProfile={mode:EntranceMode;material:Material;edition:string;duration:number;format:'spread'|'portrait'|'panorama'};
@@ -63,7 +64,13 @@ export const signatureEntranceProfiles={
   'love-in-six-scenes':p('filmstrip','ink','Six Scenes · A wedding film',1780,'panorama'),
   'the-love-trail':p('trail','kraft','The Love Trail · A place called us',1785),
 } satisfies Record<DesignLayout,EntranceProfile>;
-export const getSignatureEntrance=(layout:DesignLayout):EntranceProfile=>signatureEntranceProfiles[layout];
+export function getSignatureEntrance(layout: DesignLayout, release?: PresentationVersion): EntranceProfile {
+  const profile = signatureEntranceProfiles[layout];
+  if (release === ENTRANCE_REFINEMENT_PRESENTATION && profile.mode === 'receipt') {
+    return { ...profile, duration: 2880 };
+  }
+  return profile;
+}
 export const entranceModeLabels:Record<EntranceMode,string>={
   envelope:'Mở phong thư',wax:'Mở dấu sáp',doors:'Mở cánh cửa',scroll:'Trải cuộn thiệp',ribbon:'Tháo dải lụa',book:'Lật bìa thiệp',
   fold:'Bung nếp giấy',postcard:'Lật bưu thiếp',passport:'Đóng dấu hộ chiếu',ticket:'Xé cuống vé',trail:'Vẽ đường hành trình',

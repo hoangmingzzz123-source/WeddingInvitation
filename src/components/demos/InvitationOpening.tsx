@@ -1,6 +1,6 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { ENTRANCE_PRESENTATION, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
+import { ENTRANCE_REFINEMENT_PRESENTATION, hasEntrancePresentation, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
@@ -58,9 +58,14 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic?:boolean;
 }) {
   const release=useInvitationPresentation();
-  if(release===ENTRANCE_PRESENTATION)return <SignatureEntrance design={design} style={openingStyles[design.layout]} names={names}
-    date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting} opening={opening}
-    onOpen={()=>onOpen()} portrait={portrait} secondPhoto={secondPhoto} portraitPosition={portraitPosition} secondPosition={secondPosition} withMusic={withMusic}/>;
+  if (hasEntrancePresentation(release)) {
+    const refinedEntrance = release === ENTRANCE_REFINEMENT_PRESENTATION;
+    return <SignatureEntrance key={design.layout} design={design} style={openingStyles[design.layout]} names={names}
+      date={date} dateLabel={dateLabel} guestName={guestName} guestGreeting={guestGreeting} opening={opening}
+      onOpen={() => onOpen()} onReveal={refinedEntrance ? () => onOpen(true) : undefined}
+      portrait={portrait} secondPhoto={secondPhoto} portraitPosition={portraitPosition}
+      secondPosition={secondPosition} withMusic={withMusic} restoreDoodle={refinedEntrance && design.layout === 'doodle-card'}/>;
+  }
   const revised=hasIllustratedPresentation(release);
   const rasterDirected=hasRasterPresentation(release);
   const identity=hasArtDirection(release)?getInvitationArt(design.layout):undefined;

@@ -1,0 +1,67 @@
+/* Align the paper clipping window with the physical slot at every stage size. */
+.mp-v9-entrance[data-v91-receipt="true"] {
+  --receipt-printer-top: 7%;
+  --receipt-printer-height: 3.25rem;
+  --receipt-slot-center: 2.42rem;
+  --v9-card-motion: mp-v91-receipt-feed;
+}
+
+.mp-v9-entrance[data-v91-receipt="true"] .mp-v9-printer {
+  top: var(--receipt-printer-top);
+}
+
+.mp-v9-entrance[data-v91-receipt="true"] .mp-v9-printer .mp-receipt-printer {
+  height: var(--receipt-printer-height);
+  padding: .7rem .85rem;
+}
+
+.mp-v9-entrance[data-v91-receipt="true"] .mp-receipt-printer > b {
+  position: absolute;
+  inset: var(--receipt-slot-center) 8% auto;
+  margin: 0;
+  transform: translateY(-50%);
+}
+
+.mp-v9-entrance[data-v91-receipt="true"] .mp-v9-object {
+  inset: calc(var(--receipt-printer-top) + var(--receipt-slot-center)) 8% 5%;
+  overflow: hidden;
+}
+
+.mp-v9-entrance[data-v91-receipt="true"] .mp-v9-card {
+  inset: 0 14% 5%;
+  transform: translateY(calc(-100% + .38rem));
+  border-style: solid;
+  border-bottom: 3px dotted #a79ab8;
+}
+
+.mp-v9-entrance[data-v91-receipt="true"] .mp-v9-panel {
+  display: none;
+}
+
+.mp-v9-entrance[data-v91-receipt="true"][data-opening="opening"] .mp-v9-card {
+  animation-timing-function: linear;
+}
+
+.mp-v9-entrance[data-v91-receipt="true"][data-opening="opening"] .mp-v9-printer i:first-of-type {
+  animation-iteration-count: 5;
+}
+
+@keyframes mp-v91-receipt-feed {
+  0%, 7% { transform: translateY(calc(-100% + .38rem)); }
+  22% { transform: translateY(-79%); }
+  39% { transform: translateY(-58%); }
+  54% { transform: translateY(-38%); }
+  69% { transform: translateY(-17%); }
+  82%, 100% { transform: translateY(0); }
+}
+
+@container (max-width: 350px) {
+  .mp-v9-entrance[data-v91-receipt="true"] {
+    --receipt-printer-height: 2.8rem;
+    --receipt-slot-center: 2.05rem;
+  }
+
+  .mp-v9-entrance[data-v91-receipt="true"] .mp-v9-printer .mp-receipt-printer {
+    padding: .55rem .7rem;
+  }
+}

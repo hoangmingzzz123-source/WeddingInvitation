@@ -1,10 +1,12 @@
 import { ArrowDownToLine, BookOpen, Camera, Disc3, Flower2, Heart, MailOpen, MapPin, Play, Printer, ScrollText, Sparkles, Ticket, type LucideIcon } from 'lucide-react';
 import type {DesignLayout,TemplateDesign} from '../../data/templateDesigns';
 import {getSignatureEntrance,type EntranceMode} from '../../data/signatureEntrance';
+import { ENTRANCE_REFINEMENT_PRESENTATION } from '../../data/presentationVersions';
+import { useInvitationPresentation } from './InvitationPresentation';
 import {RasterArtwork} from './InvitationIllustrations';
 import {ReceiptPrinter} from './InvitationMotifs';
 import {optimizedImageSrcSet} from '../../data/optimizedImages';
-import type {CSSProperties} from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type {OpeningStyle} from './InvitationOpening';
 const icons:Partial<Record<EntranceMode,LucideIcon>>={
   envelope:MailOpen,wax:Heart,doors:Heart,scroll:ScrollText,ribbon:Heart,book:BookOpen,fold:MailOpen,newspaper:BookOpen,
@@ -24,22 +26,45 @@ const paperModes=new Set<EntranceMode>(['envelope','wax','scroll','ribbon','book
 const stars=new Set<EntranceMode>(['crystal','orbit','stars','chrome']);
 interface EntryProps {
   design:TemplateDesign;style:OpeningStyle;names:readonly [string,string];date:string;dateLabel:string;
-  guestName?:string;guestGreeting:'formal'|'friendly';opening:boolean;onOpen:()=>void;portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic:boolean;
+  guestName?:string;guestGreeting:'formal'|'friendly';opening:boolean;onOpen:()=>void;portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic:boolean;restoreDoodle?:boolean;onReveal?:()=>void;
 }
-function Photo({src,layout,position,extra=false}:{src?:string;layout:DesignLayout;position?:string;extra?:boolean}){
+function Photo({src,layout,position,extra=false,polaroid=false}:{src?:string;layout:DesignLayout;position?:string;extra?:boolean;polaroid?:boolean}){
   const srcSet=optimizedImageSrcSet(src);
-  return <div className={'mp-v9-photo'+(extra?' mp-v9-photo--extra':'')}>
-    {src?<img src={src} srcSet={srcSet} sizes={srcSet?'(max-width:700px) 78vw, 520px':undefined} alt="" decoding="async" loading="eager" fetchPriority={extra?'low':'high'} style={position?{objectPosition:position}:undefined} draggable={false}/>:<div className="mp-v9-paper-photo"><RasterArtwork layout={layout} className="mp-v9-placeholder" eager/></div>}
+  return <div className={'mp-v9-photo'+(extra?' mp-v9-photo--extra':'')+(polaroid?' mp-v91-doodle-polaroid':'')}>
+    {src?<img src={src} srcSet={srcSet} sizes={srcSet?(polaroid?'(max-width:700px) 24vw, 140px':'(max-width:700px) 78vw, 520px'):undefined} alt="" decoding="async" loading="eager" fetchPriority={extra?'low':'high'} style={position?{objectPosition:position}:undefined} draggable={false}/>:<div className="mp-v9-paper-photo"><RasterArtwork layout={layout} className="mp-v9-placeholder" eager/></div>}
     <span aria-hidden="true" className="mp-v9-photo-foot">WEDDING · MP</span>
   </div>;
 }
-export function SignatureEntrance({design,style,names,date,dateLabel,guestName,guestGreeting,opening,onOpen,portrait,secondPhoto,portraitPosition,secondPosition,withMusic}:EntryProps){
-  const profile=getSignatureEntrance(design.layout);
+export function SignatureEntrance({design,style,names,date,dateLabel,guestName,guestGreeting,opening,onOpen,portrait,secondPhoto,portraitPosition,secondPosition,withMusic,restoreDoodle=false,onReveal}:EntryProps){
+  const release = useInvitationPresentation();
+  const profile = getSignatureEntrance(design.layout, release);
+  const slowReceipt = release === ENTRANCE_REFINEMENT_PRESENTATION && profile.mode === 'receipt';
   const {mode,material,edition,format,duration}=profile;
   const Icon=icons[mode]??Sparkles;
+  const [playing, setPlaying] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function startOpening() {
+    if (!onReveal) {
+      onOpen();
+      return;
+    }
+    if (timer.current !== undefined) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onReveal();
+      return;
+    }
+    setPlaying(true);
+    timer.current = window.setTimeout(onReveal, duration);
+  }
+
+  const openingActive = opening || playing;
+  const focus = portraitPosition ?? (onReveal && optimizedImageSrcSet(portrait) ? 'center 25%' : undefined);
   const initials=names.map(n=>n.trim().split(/\s+/).at(-1)?.charAt(0)??'').join(' & ');
   return <div className="invitation-gate mp-v9-entrance" data-opening-style={style} data-opening-layout={design.layout}
-    data-opening={opening?'opening':'closed'} data-v9-mode={mode} data-v9-material={material} data-v9-format={format}
+    data-opening={openingActive?'opening':'closed'} data-v9-mode={mode} data-v9-material={material} data-v9-format={format} data-v91-doodle={restoreDoodle||undefined} data-v91-receipt={slowReceipt||undefined}
     style={{'--mp-v9-duration':duration+'ms'} as CSSProperties} role="region" aria-label="Mở thiệp mời cưới">
     <div className="mp-v9-ambient" aria-hidden="true"><i/><i/><i/></div>
     <div className="mp-v9-scene">
@@ -48,13 +73,14 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
         {mode==='receipt'&&<div className="mp-v9-printer"><ReceiptPrinter/></div>}
         {cinemaModes.has(mode)&&<div className="mp-v9-film-mark"><span>REC ●</span><span>MP · 01:01</span></div>}
         <div className="mp-v9-object">
-          {showSecond.has(mode)&&secondPhoto&&secondPhoto!==portrait&&<Photo src={secondPhoto} layout={design.layout} position={secondPosition} extra/>}
+          {!restoreDoodle&&showSecond.has(mode)&&secondPhoto&&secondPhoto!==portrait&&<Photo src={secondPhoto} layout={design.layout} position={secondPosition} extra/>}
           <div className="mp-v9-card">
             <div className="mp-v9-card-label">{edition}<small>THE WEDDING DAY · {initials}</small></div>
-            <Photo src={portrait} layout={design.layout} position={portraitPosition}/>
+            {restoreDoodle?<div className="mp-v91-doodle-portrait"><RasterArtwork layout={design.layout} motif="couple" className="mp-v91-doodle-couple" eager/></div>:<Photo src={portrait} layout={design.layout} position={focus}/>}
             <span className="mp-v9-card-date">{dateLabel}</span>
             {mode==='receipt'&&<div className="mp-v9-barcode"/>}
           </div>
+          {restoreDoodle&&(portrait||secondPhoto)&&<Photo src={portrait||secondPhoto} layout={design.layout} position={portrait?focus:secondPosition} extra polaroid/>}
           <div className="mp-v9-panel mp-v9-panel--a"><span className="mp-v9-panel-border"/>{paperModes.has(mode)&&<RasterArtwork layout={design.layout} className="mp-v9-paper-art" eager/>}</div>
           <div className="mp-v9-panel mp-v9-panel--b"><span className="mp-v9-panel-border"/></div>
           {(mode==='wax'||mode==='envelope'||mode==='doors'||mode==='ribbon'||mode==='locket'||mode==='press')&&<div className="mp-v9-seal"><span>{mode==='doors'?'囍':initials}</span></div>}
@@ -78,8 +104,8 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
         <p className="mp-v9-names"><span>{names[0]}</span><i>&amp;</i><span>{names[1]}</span></p>
         <time dateTime={date}>{dateLabel}</time>
         <p className="mp-v9-invite">{guestGreeting==='friendly'?'Thân mời':'Trân trọng kính mời'}<strong>{guestName||'bạn và người thương'}</strong></p>
-        <button type="button" className="invitation-gate__open mp-v9-open" disabled={opening} aria-label="Mở thiệp" aria-busy={opening||undefined}
-          data-v6-start-music={withMusic?true:undefined} onClick={onOpen}>
+        <button type="button" className="invitation-gate__open mp-v9-open" disabled={openingActive} aria-label="Mở thiệp" aria-busy={openingActive||undefined}
+          data-v6-start-music={withMusic?true:undefined} onClick={startOpening}>
           <Icon aria-hidden="true" size={23} strokeWidth={1.7}/><span>{copy[mode]??'Mở thiệp'}</span>
         </button>
       </div>

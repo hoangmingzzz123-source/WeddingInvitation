@@ -2,7 +2,7 @@ import { optimizedImageSrcSet } from '../../data/optimizedImages.js';
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
 import { showRefinedCoverMark } from './RefinedChapters';
-import { ART_DIRECTED_PRESENTATION, hasTouchPresentation, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation } from '../../data/presentationVersions';
+import { ENTRANCE_REFINEMENT_PRESENTATION, ART_DIRECTED_PRESENTATION, hasTouchPresentation, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasDrawnCouple, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { ConceptFrame, ConceptHeader } from './InvitationMotifs';
@@ -46,14 +46,16 @@ export function CollectionCover({
   const revised=hasIllustratedPresentation(release);
   const artDirected=release===ART_DIRECTED_PRESENTATION;
   const rasterDirected=hasRasterPresentation(release);
-  const drawnHero=revised&&illustratedDemo&&hasDrawnCouple(design.layout);
+  const restoreDoodle=release===ENTRANCE_REFINEMENT_PRESENTATION&&design.layout==='doodle-card';
+  const drawnHero=restoreDoodle||(revised&&illustratedDemo&&hasDrawnCouple(design.layout));
   const themed=revised&&hasIllustratedTheme(design.layout)&&(!rasterDirected||hasDrawnCouple(design.layout));
   const initials = names.map(name => name.trim().split(/\s+/).at(-1)?.charAt(0) || '').join(' · ');
-  const hasSecondary = dualPhotoLayouts.has(design.layout) && secondary;
+  const supplementary=restoreDoodle?(hero||secondary):secondary;
+  const hasSecondary = dualPhotoLayouts.has(design.layout) && supplementary;
   const responsive=liveSampleImages?optimizedImageSrcSet(hero):undefined;
   const mobile = optimizeImages && hero && !responsive ? weddingMobileImage(hero) : undefined;
   return (
-    <section className="collection-cover" id="trang-chu" aria-label="Thiệp mời cưới" data-cover-layout={design.layout} data-motion={design.motion}>
+    <section className={restoreDoodle?"collection-cover mp-v91-doodle-cover":"collection-cover"} id="trang-chu" aria-label="Thiệp mời cưới" data-cover-layout={design.layout} data-motion={design.motion}>
       <div className="collection-cover__texture" aria-hidden="true" />
       <div className="collection-cover__outline" aria-hidden="true" />
       <div className="collection-cover__composition">
@@ -73,7 +75,7 @@ export function CollectionCover({
             {drawnHero ? <div className="mp-v2-drawn-stage" role="img" aria-label="Minh họa cô dâu chú rể"><ConceptIllustration layout={design.layout} motif="couple" eager/></div> : hero ? <picture>{mobile&&<source media="(max-width: 700px)" srcSet={mobile}/>}<img src={hero} srcSet={responsive} sizes={responsive?'(max-width: 700px) 88vw, 620px':undefined} alt={`Ảnh cưới ${official ? "" : "minh họa "}của ${names[0]} và ${names[1]}`} fetchPriority="high" decoding="async" style={heroPosition ? { objectPosition: heroPosition } : undefined} /></picture> : <div className="collection-cover__stationery" aria-label="Thiệp mời cưới không ảnh"><span>{design.motif}</span><strong>{initials}</strong><small>THE WEDDING DAY</small></div>}
           </div>
           {themed&&<div className="mp-v2-cover-accents" aria-hidden="true"><ConceptIllustration layout={design.layout} motif={design.layout==='receipt-roll'?'letter':'bouquet'} className="mp-v2-cover-accent mp-v2-cover-accent--left" eager/><ConceptIllustration layout={design.layout} motif="rings" className="mp-v2-cover-accent mp-v2-cover-accent--right" eager/></div>}
-          {hasSecondary && <div className="collection-cover__secondary"><img src={secondary} srcSet={liveSampleImages?optimizedImageSrcSet(secondary):undefined} sizes={liveSampleImages&&optimizedImageSrcSet(secondary)?'(max-width: 700px) 40vw, 350px':undefined} alt="" decoding="async" loading="lazy" fetchPriority="low" /></div>}
+          {hasSecondary && <div className="collection-cover__secondary"><img src={supplementary} srcSet={liveSampleImages?optimizedImageSrcSet(supplementary):undefined} sizes={liveSampleImages&&optimizedImageSrcSet(supplementary)?(restoreDoodle?'(max-width: 700px) 25vw, 150px':'(max-width: 700px) 40vw, 350px'):undefined} alt={restoreDoodle?"Ảnh cưới "+names.join(" và "):""} decoding="async" loading="lazy" fetchPriority="low" style={restoreDoodle&&hero&&heroPosition?{objectPosition:heroPosition}:undefined} /></div>}
           <span className="collection-cover__mark" aria-hidden="true">{design.layout==='popup-theatre'&&!rasterDirected?<Flower2 size={27}/>:design.motif}</span>
           <span className="collection-cover__caption" aria-hidden="true">{location} / {dateLabel}</span>
           {design.layout === 'lace' && rasterDirected && <RasterArtwork layout={design.layout} className="collection-cover__bow" eager/>}

@@ -1,0 +1,43 @@
+/* Only Little Big Day on the new pin: original illustrated couple, not stock
+   photography. The V9 scrapbook/fan exit remains unchanged. */
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v9-stage{
+  background:radial-gradient(circle,var(--v9-accent) .8px,transparent 1.3px) 0 0/22px 22px,
+    linear-gradient(135deg,var(--v9-soft),var(--v9-paper));
+}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v9-object{inset:5% 9%}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v9-card{
+  inset:3% 12% 5% 8%;transform:rotate(-4deg);padding:.6rem;
+  border-radius:1rem;border:2px dashed color-mix(in srgb,var(--v9-accent) 72%,var(--v9-paper));
+  box-shadow:8px 9px 0 var(--v9-ink),0 10px 24px #52273c30;
+}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v91-doodle-portrait{
+  display:grid;place-items:center;min-width:0;min-height:0;height:100%;
+}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v91-doodle-couple{
+  display:block;width:100%;height:100%;object-fit:contain;filter:none;
+}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v91-doodle-polaroid{
+  inset:auto 1% 1% auto;width:26%;height:auto;aspect-ratio:1.03;z-index:5;
+  transform:rotate(11deg);border:clamp(.22rem,1cqi,.46rem) solid var(--v9-paper);
+  border-bottom-width:clamp(.38rem,1.7cqi,.75rem);
+}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v9-doodle-note{width:19%;right:1%;top:0}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v9-botanic{width:20%;height:25%;bottom:0;left:0}
+.mp-v9-entrance[data-v91-doodle="true"] .mp-v9-panel{opacity:.55;z-index:1}
+.collection-design[data-presentation-version="signature-v9.1"] .mp-v91-doodle-cover .collection-cover__art{
+  padding:clamp(.45rem,1.5cqi,1.1rem) clamp(.85rem,3cqi,1.6rem) 2.5rem;
+  rotate:0deg;
+}
+.collection-design[data-presentation-version="signature-v9.1"] .mp-v91-doodle-cover .mp-v2-drawn-stage .mp-v2-art{
+  width:100%;height:100%;max-height:29rem;object-fit:contain;filter:none;
+}
+.collection-design[data-presentation-version="signature-v9.1"] .mp-v91-doodle-cover .collection-cover__secondary{
+  width:27%;max-width:9.5rem;inset:auto 4% 2% auto;
+  aspect-ratio:1;transform:rotate(11deg);
+  border:.42rem solid var(--cover-paper);border-bottom-width:.75rem;
+}
+.collection-design[data-presentation-version="signature-v9.1"] .mp-v91-doodle-cover .collection-cover__mark{display:none}
+@container(max-width:680px){
+  .mp-v9-entrance[data-v91-doodle="true"] .mp-v9-stage{aspect-ratio:5/4;max-height:17rem}
+  .collection-design[data-presentation-version="signature-v9.1"] .mp-v91-doodle-cover .mp-v2-drawn-stage .mp-v2-art{max-height:23rem}
+}
