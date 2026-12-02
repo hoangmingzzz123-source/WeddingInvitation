@@ -16,21 +16,34 @@
   min-height:100svh;padding:clamp(18px,4vw,54px);background:#faf3e9;color:#38262b;
   font-family:"Wedding Sans",system-ui,sans-serif
 }
-.wm-page__head,.wm-booth,.wm-wall{max-width:1020px;margin-inline:auto}
+.wm-page__head,.wm-booth,.wm-library-share{max-width:1020px;margin-inline:auto}
 .wm-page__head{display:grid;gap:8px;margin-bottom:clamp(24px,5vw,52px)}
 .wm-page__head>.wm-page__links{margin-bottom:8px}
 .wm-page__head>p{color:#763b51;font-size:.8rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
 .wm-page h1,.wm-page h2,.wm-intro h2{font-family:"Wedding Serif",Georgia,serif;line-height:1.06}
 .wm-page h1{font-size:clamp(2.15rem,6vw,4.25rem);overflow-wrap:anywhere}
 .wm-page h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:0}
+.wm-page[data-view="capture"] .wm-page__head{margin-bottom:clamp(10px,2vw,22px)}
+.wm-page[data-view="capture"] .wm-page__head h1{font-size:clamp(1.4rem,3.8vw,2.8rem)}
 .wm-tabs{margin-top:12px}
 .wm-tabs button[aria-pressed=true]{background:#713e50;border-color:#713e50;color:#fff}
-.wm-booth{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,54px)}
+.wm-booth{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);align-items:start;gap:clamp(14px,4vw,46px)}
+.wm-booth__stage{
+  min-width:0;display:grid;justify-items:center;gap:10px;padding:clamp(10px,2vw,20px);
+  background:#fffaf4;border:1px solid #e7d6ca;border-radius:18px
+}
+.wm-booth__stage h2{font-size:clamp(1.15rem,3vw,1.8rem);text-align:center}
+.wm-booth__stage .wg-actions{justify-content:center}
+.wm-booth__stage .wg-actions :is(button,.wm-file){min-height:42px}
+.wm-booth__stage .wm-layouts button{min-height:35px;padding:.25rem .72rem}
+.wm-booth__capture{margin-top:2px}
 .wm-photo-note{color:#674e55;font-size:.9rem}
-.wm-booth__view{width:min(100%,440px);justify-self:center}
+.wm-booth__view{width:100%;display:grid;justify-items:center}
+.wm-booth__view>:is(.wm-frame,.wm-booth__result){width:min(100%,340px,38svh)}
+.wm-booth__view>:is(.wm-frame,.wm-booth__result)[data-layout="strip"]{width:min(100%,175px,18svh)}
 .wm-booth__result{display:block;width:100%;height:auto;border-radius:12px}
-.wm-booth__tools,.wm-wall{display:grid;gap:14px}
-.wm-booth__tools p,.wm-wall p{line-height:1.55;margin:0}
+.wm-booth__tools{display:grid;gap:14px;padding:.85rem .15rem}
+.wm-booth__tools p{line-height:1.55;margin:0}
 .wm-frame{
   width:100%;isolation:isolate;position:relative;overflow:hidden;
   container-type:inline-size;border-radius:10px;background:#f8f0e0;box-shadow:0 12px 38px #5a272628
@@ -69,7 +82,6 @@
 .wm-download>svg{width:114px;height:auto}
 .wm-download strong{display:flex;align-items:center;gap:5px}
 .wm-download a{margin-top:8px}
-.wm-wall__intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .wm-wall__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:12px}
 .wm-polaroid{
   display:grid;align-content:start;gap:6px;min-width:0;margin:0;padding:8px 8px 12px;text-align:left;
@@ -78,10 +90,16 @@
 .wm-polaroid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:5px}
 .wm-polaroid span,.wm-polaroid figcaption{font-size:.83rem}
 .wm-polaroid button{min-height:36px;font-size:.82rem;padding:4px 10px}
-button.wm-polaroid{cursor:pointer}
-button.wm-polaroid:hover{border-color:#a05771}
-.wm-share{width:min(100%,555px);margin-top:20px}
-.wm-empty{padding:18px;background:#fff7ec;border-radius:10px}
+.wm-library-share{width:min(100%,550px)}
+.wm-library-share.wg-letter{margin-block:18px 0;margin-inline:auto}
+.wm-library-share>.wm-share-form{margin-top:.65rem}
+.wm-share-form{width:100%;min-width:0}
+.wm-share-form--capture{max-width:390px;gap:8px}
+.wm-share__consent{padding:.55rem .7rem;background:#f8eee6;border:1px solid #eddbd0;border-radius:9px;font-size:.86rem}
+.wm-share__consent input{width:18px;height:18px;flex:none;accent-color:#713e50}
+.wm-share__fields{display:grid;gap:8px}
+.wm-share__picker>span{display:flex;align-items:center;gap:5px}
+.wm-share__result{width:100%;margin:0}
 .wm-lightbox{
   position:fixed;inset:0;width:min(92vw,640px);max-height:90svh;margin:auto;padding:14px;
   background:#fffaf3;color:#38262b;border-radius:12px
@@ -89,17 +107,78 @@ button.wm-polaroid:hover{border-color:#a05771}
 .wm-lightbox::backdrop{background:#271620cb}
 .wm-lightbox form{display:flex;justify-content:flex-end;margin-bottom:8px}
 .wm-lightbox img{width:auto;max-width:100%;max-height:66svh;margin:auto;object-fit:contain}
-.wm-intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr);gap:clamp(20px,5vw,54px);padding-block:clamp(35px,6vw,80px)}
-.wm-intro h2{font-size:clamp(1.95rem,4.5vw,3.8rem);margin:.3em 0 .55em}
-.wm-intro__demo{width:min(100%,360px);margin:0;justify-self:center}
-.wm-intro__demo figcaption{margin:8px 0;font-size:.86rem;color:#644956}
-.wm-intro__demo label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.88rem;margin-top:6px}
-.wm-intro__demo select{padding:6px 8px;color:#4e2638;background:white;border:1px solid #dfccd1;border-radius:8px}
-.wm-intro__wall{grid-column:1/-1;display:flex;justify-content:center;gap:20px}
-.wm-intro__wall figure{width:min(39%,162px);transform:rotate(-4deg)}
-.wm-intro__wall figure:nth-child(2){transform:rotate(4deg);margin-top:12px}
+.wm-wallboard{
+  grid-template-rows:auto minmax(230px,1fr) auto;min-height:clamp(510px,78svh,820px);
+  border-radius:16px;margin-inline:auto;max-width:1200px;
+  background:radial-gradient(ellipse at 49% 22%,#825060,#322331 76%)
+}
+.wm-board-page>.wm-wallboard,.wm-wallboard:fullscreen{min-height:100dvh;max-width:none;border-radius:0}
+.wm-wallboard .wg-board__wash{background:linear-gradient(180deg,#2b1725b8,#301d2b58 52%,#2b1725df)}
+.wm-wallboard .wg-board__title h2{font:600 clamp(1.6rem,4.8vw,3.8rem)/1.05 "Wedding Serif",Georgia,serif;margin:.22em 0;overflow-wrap:anywhere}
+.wm-wallboard .wg-board__title p,.wm-wallboard__actions p,.wm-wallboard__photo figcaption p{color:inherit}
+.wm-wallboard__stage{min-width:0;display:grid;align-items:center}
+.wm-wallboard__photos{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(9px,1.75vw,25px);align-items:start;width:min(100%,1100px);margin-inline:auto}
+.wm-wallboard__photos[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wm-wallboard__photos[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wm-wallboard__photo{
+  min-width:0;width:min(100%,410px);margin:0 auto;padding:8px 8px 10px;border:1px solid #ffe7ed88;
+  background:#321c2bdf;color:#fff6ef;border-radius:14px;box-shadow:0 11px 30px #21112061;
+  animation:wm-wallboard-in .42s ease both
+}
+.wm-wallboard__photo button{display:grid;place-items:center;width:100%;height:clamp(150px,35svh,380px);padding:0;background:#1f1320;border:0;border-radius:8px;cursor:pointer}
+.wm-wallboard__photo img{width:100%;height:100%;min-height:0;object-fit:contain}
+.wm-wallboard__photo figcaption{padding:.45rem .45rem 0;font-size:clamp(1rem,1.45vw,1.5rem);line-height:1.35;overflow-wrap:anywhere}
+.wm-wallboard__photo figcaption p{margin:.15rem 0 0;font-size:.85em}
+.wm-wallboard__empty{text-align:center;padding:1rem;background:#2d1b2bc9;border-radius:10px;margin:auto;color:#fff9f2}
+.wm-wallboard__foot{gap:12px;flex-wrap:wrap}
+.wm-wallboard__actions{display:grid;gap:5px}
+.wm-wallboard__actions .wg-board__controls{flex-wrap:wrap}
+.wm-wallboard .wg-board__qr svg{width:clamp(62px,10vw,132px)}
+@keyframes wm-wallboard-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.wm-wallboard__photo{animation:none}}
+
+.wm-intro{display:grid;gap:clamp(20px,3.5vw,44px);padding-block:clamp(35px,6vw,80px)}
+.wm-intro h2{font-size:clamp(1.95rem,4.5vw,3.8rem);margin:.3em 0 .55em;max-width:21ch}
+.wm-intro__copy .mp-feature-guest-stack{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wm-showcase{
+  display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:clamp(12px,3vw,40px);align-items:start;
+  padding:clamp(10px,2.4vw,30px);border:1px solid #e3cfc2;border-radius:20px;background:#fff9f2
+}
+.wm-showcase__preview{
+  display:grid;justify-items:center;align-items:center;align-content:center;min-width:0;gap:12px;
+  margin:0;padding:clamp(12px,2.5vw,26px);border-radius:14px;background:radial-gradient(ellipse at 50% 16%,#fff8ef,#eee0d3)
+}
+.wm-showcase__preview .wm-frame{width:min(100%,270px)}
+.wm-showcase__preview .wm-frame[data-layout="strip"]{width:min(100%,148px)}
+.wm-showcase__preview figcaption{font-size:.89rem;color:#654650;text-align:center}
+.wm-showcase__controls{display:grid;gap:12px;min-width:0}
+.wm-showcase__layouts{display:flex;flex-wrap:wrap;gap:6px}
+.wm-showcase__layouts button{
+  min-height:42px;padding:.3rem .78rem;border:1px solid #cfb3b3;border-radius:999px;
+  background:#fffdf8;color:#633d4b;font:650 .86rem/1.35 "Wedding Sans",system-ui,sans-serif;cursor:pointer
+}
+.wm-showcase__layouts button[aria-pressed="true"]{background:#713e50;color:#fff;border-color:#713e50}
+.wm-showcase__frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.wm-showcase__frame{
+  display:grid;justify-items:center;align-content:start;gap:6px;min-width:0;
+  border:1px solid #ead9ce;border-radius:11px;background:white;color:#513442;padding:7px 4px;
+  font:650 .78rem/1.25 "Wedding Sans",system-ui,sans-serif;text-align:center;overflow-wrap:anywhere;cursor:pointer
+}
+.wm-showcase__frame[aria-pressed="true"]{border:2px solid #784053;background:#f8ecea;padding:6px 3px}
+.wm-showcase__art{position:relative;width:min(100%,57px);aspect-ratio:4/5}
+.wm-showcase__art img{display:block;width:100%;height:100%;object-fit:cover;border-radius:3px}
+.wm-showcase__art svg{position:absolute;right:-5px;bottom:-4px;background:#784053;color:#fff;border-radius:50%;padding:2px}
 @media(max-width:690px){
-  .wm-booth,.wm-intro{grid-template-columns:minmax(0,1fr)}
-  .wm-booth__view{max-width:min(330px,42svh)}
+  .wm-page[data-view="capture"]{padding:10px}
+  .wm-page[data-view="capture"] .wm-page__head{gap:4px}
+  .wm-page[data-view="capture"] .wm-page__links{margin-bottom:2px}
+  .wm-page[data-view="capture"] .wm-page__links a,.wm-page[data-view="capture"] .wm-tabs button{min-height:36px;padding:.25rem .7rem}
+  .wm-page[data-view="capture"] .wm-tabs{margin-top:2px}
+  .wm-booth,.wm-showcase,.wm-intro__copy .mp-feature-guest-stack{grid-template-columns:minmax(0,1fr)}
+  .wm-booth__stage{gap:6px}
+  .wm-booth__stage .wg-actions{gap:5px}
+  .wm-booth__stage .wg-actions :is(button,.wm-file){padding:.3rem .55rem;font-size:.84rem}
+  .wm-booth__view>:is(.wm-frame,.wm-booth__result){width:min(100%,265px,29svh)}
+  .wm-booth__view>:is(.wm-frame,.wm-booth__result)[data-layout="strip"]{width:min(100%,115px,13.5svh)}
   .wm-wall__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

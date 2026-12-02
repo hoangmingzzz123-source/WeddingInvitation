@@ -1,8 +1,9 @@
-import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, Share2, SwitchCamera } from 'lucide-react';
+import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, SwitchCamera } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BoothFramePreview } from './BoothFramePreview';
 import { boothDimensions, boothFrames, boothLayouts, boothThumbnail, createBoothPhoto, frameFor, takeSnapshot, withPhotoFile, type BoothLayout } from './boothFrames';
 import { GiftQr } from './GiftQr';
+import { MemoryShareForm } from './MemoryShareForm';
 import { GiftRequestError, giftError, requestGift } from './giftClient';
 import { uploadMemory, type BoothTake, type MemoriesInfo } from './memoriesClient';
 
@@ -31,7 +32,7 @@ function saveToDevice(url: string) {
   anchor.remove();
 }
 
-export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: MemoriesInfo; sharePhoto?: (photo: Blob) => void }) {
+export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo }) {
   const frame = frameFor(info.templateId);
   const [layout, setLayout] = useState<BoothLayout>('single');
   const [previews, setPreviews] = useState<string[]>([]);
@@ -46,6 +47,7 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
   const mirrored = (camera?.getVideoTracks()[0]?.getSettings().facingMode || facing) === 'user';
   const [countdown, setCountdown] = useState<number>();
   const [working, setWorking] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [error, setError] = useState('');
   const [qrError, setQrError] = useState('');
   const device = useRef<string | undefined>(undefined);
@@ -226,49 +228,50 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
 
   const busy = working || waitingCamera || countdown !== undefined;
   return <section className="wm-booth" aria-labelledby="wm-booth-title">
-    <div className="wm-booth__view">
-      {result ? <img className="wm-booth__result" data-layout={layout} src={result.url} alt="Ảnh đã ghép khung cưới" {...boothDimensions(layout)}/> :
-        <BoothFramePreview frame={frame} layout={layout} names={info.names} date={info.date} renderSlot={index =>
-          previews[index] ? <img src={previews[index]} alt={`Ảnh ${index + 1} đã chụp`}/> : <>
-            {camera && index === previews.length
-              ? <video ref={video} className={mirrored ? 'wm-camera--mirror' : ''} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
-              : <div className="wm-camera-placeholder"><Camera aria-hidden="true"/><span>{required === 1 ? 'Camera sẽ hiển thị tại đây' : `Ảnh ${index + 1}`}</span></div>}
-            {index === previews.length && countdown !== undefined && <span className="wm-countdown" role="status" aria-label={`Chụp sau ${countdown} giây`}>{countdown}</span>}
-          </>
-        }/>}
-    </div>
-    <div className="wm-booth__tools">
-      <h2 id="wm-booth-title">Wedding Photo Booth</h2>
-      <p>Khung {boothFrames[frame].name} · {boothLayouts[layout].label}</p>
+    <div className="wm-booth__stage">
+      <h2 id="wm-booth-title">Photo Booth</h2>
       {!result && <div className="wg-actions wm-layouts" role="group" aria-label="Bố cục ảnh">
         {(Object.keys(boothLayouts) as BoothLayout[]).map(key =>
           <button type="button" key={key} aria-pressed={layout === key} disabled={busy || previews.length > 0} onClick={() => changeLayout(key)}>{boothLayouts[key].label}</button>
         )}
       </div>}
-      {!result && required > 1 && <p role="status">{previews.length}/{required} ảnh · Chụp từng ảnh hoặc chọn ảnh có sẵn.</p>}
-      {!result && <p className="wm-photo-note">Ảnh được lưu về thiết bị và có bản tạm 30 phút để tải qua QR. Bạn quyết định có chia sẻ lên tường ảnh hay không.</p>}
-      {!result && <div className="wg-actions">
+      <div className="wm-booth__view">
+        {result ? <img className="wm-booth__result" data-layout={layout} src={result.url} alt="Ảnh đã ghép khung cưới" {...boothDimensions(layout)}/> :
+          <BoothFramePreview frame={frame} layout={layout} names={info.names} date={info.date} renderSlot={index =>
+            previews[index] ? <img src={previews[index]} alt={`Ảnh ${index + 1} đã chụp`}/> : <>
+              {camera && index === previews.length
+                ? <video ref={video} className={mirrored ? 'wm-camera--mirror' : ''} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
+                : <div className="wm-camera-placeholder"><Camera aria-hidden="true"/><span>{required === 1 ? 'Camera sẽ hiển thị tại đây' : `Ảnh ${index + 1}`}</span></div>}
+              {index === previews.length && countdown !== undefined && <span className="wm-countdown" role="status" aria-label={`Chụp sau ${countdown} giây`}>{countdown}</span>}
+            </>
+          }/>}
+      </div>
+      {!result ? <div className="wg-actions wm-booth__capture">
         {camera ? <>
           <button type="button" className="wg-primary" disabled={busy || !ready} onClick={shutter}><Camera size={18} aria-hidden="true"/> Chụp ảnh{required > 1 && ` ${previews.length + 1}`}</button>
           <button type="button" disabled={busy} onClick={() => void openCamera(facing === 'user' ? 'environment' : 'user')}><SwitchCamera size={18} aria-hidden="true"/> Đổi camera</button>
         </> : <button type="button" className="wg-primary" disabled={busy} onClick={() => void openCamera()}><Camera size={18} aria-hidden="true"/> Mở camera</button>}
         <label className="wg-secondary wm-file"><ImagePlus size={18} aria-hidden="true"/> Chọn ảnh<input type="file" accept="image/*" multiple={required - previews.length > 1} disabled={busy} onChange={selectedFiles}/></label>
-        {previews.length > 0 && <button type="button" disabled={busy} onClick={() => {
-          photos.current = [];
-          setReady(false);
-          setPreviews([]);
-          setError('');
-        }}>Làm lại lượt này</button>}
+      </div> : <div className="wg-actions wm-booth__capture">
+        <button className="wg-primary" type="button" onClick={() => void saveAgain()}><Download size={18} aria-hidden="true"/> Lưu ảnh</button>
+        <button type="button" disabled={working || sharing} onClick={() => void retake()}><RefreshCcw size={17} aria-hidden="true"/> Chụp lại</button>
       </div>}
+      {info.memoryWall && <MemoryShareForm slug={slug} capture photo={result?.blob} onBusyChange={setSharing}/>}
       {error && <p className="wg-error" role="alert">{error}</p>}
       {working && <p role="status">Đang xử lý ảnh…</p>}
+    </div>
+    <div className="wm-booth__tools">
+      <p><strong>{boothFrames[frame].name}</strong> · {boothLayouts[layout].label}</p>
+      {!result && required > 1 && <p role="status">{previews.length}/{required} ảnh · Chụp từng ảnh hoặc chọn ảnh có sẵn.</p>}
+      {!result && <p className="wm-photo-note">Ảnh được lưu về thiết bị và có bản tạm 30 phút để tải qua QR.</p>}
+      {!result && previews.length > 0 && <div className="wg-actions"><button type="button" disabled={busy} onClick={() => {
+        photos.current = [];
+        setReady(false);
+        setPreviews([]);
+        setError('');
+      }}>Làm lại lượt này</button></div>}
       {result && <>
         <p>Ảnh đã sẵn sàng. Nếu trình duyệt chưa tải ảnh, bấm Lưu ảnh.</p>
-        <div className="wg-actions">
-          <button className="wg-primary" type="button" onClick={() => void saveAgain()}><Download size={18} aria-hidden="true"/> Lưu ảnh</button>
-          <button type="button" disabled={working} onClick={() => void retake()}><RefreshCcw size={17} aria-hidden="true"/> Chụp lại</button>
-          {sharePhoto && <button type="button" disabled={working} onClick={() => sharePhoto(result.blob)}><Share2 size={17} aria-hidden="true"/> Chia sẻ lên tường ảnh</button>}
-        </div>
         {qrError && <div className="wg-error" role="alert">{qrError} <button type="button" disabled={working} onClick={async () => {
           setWorking(true); await createTake(result.blob); if (mounted.current) setWorking(false);
         }}>Thử tạo lại QR</button></div>}

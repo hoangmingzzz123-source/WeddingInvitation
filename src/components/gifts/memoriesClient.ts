@@ -9,6 +9,7 @@ export interface MemoriesInfo extends MemoryFeatures {
   names: string[];
   templateId: string;
   date: string;
+  cover?: string | null;
 }
 
 export interface MemoryPhoto {
@@ -22,8 +23,12 @@ export interface MemoryPhoto {
 
 export type PhotoPage = { photos: MemoryPhoto[]; next: number | null };
 export type BoothTake = { download: string; expiresAt: string };
+export type PhotoApprovalSettings = { autoApprove: boolean; autoApproveAvailable: boolean };
+export type MemoryShare = { ok: true; state?: 'pending' | 'approved' };
 
 export const memoriesPath = (slug: string) => '/gifts/memories/' + encodeURIComponent(slug);
+export const memoriesCapturePath = (slug: string) => memoriesPath(slug) + '/chup-anh';
+export const memoriesBoardPath = (slug: string) => memoriesPath(slug) + '/trinh-chieu';
 
 export async function uploadMemory<T>(action: 'take' | 'share', photo: Blob, values: Record<string, string>, signal?: AbortSignal): Promise<T> {
   const body = new FormData();

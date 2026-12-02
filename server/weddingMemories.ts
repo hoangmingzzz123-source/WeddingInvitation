@@ -3,6 +3,7 @@ import { db, MediaError, requireAdmin, signAsset, supabase } from './customerMed
 
 type Publication = { demo_id: string; customer_id: string; slug: string; expires_at: string | null };
 type Features = { memoryWall: boolean; photoBooth: boolean };
+type MemoryGrant = { feature: string; enabled: boolean; expires_at: string | null; auto_approve_photos?: boolean };
 type Access = {
   publication: (filter: string) => Promise<Publication>;
   activePublication: (row: Publication) => Promise<Publication>;
@@ -17,10 +18,18 @@ const bucket = 'wedding-memory-wall';
 const maxImage = 1_572_864;
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 const tokenPattern = /^[a-f0-9]{64}$/;
+const photoIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const offsetLimit = 20;
 const headers = { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex, nofollow' };
 const reply = (value: unknown) => Response.json(value, { headers });
 const photoPath = (photo: Pick<Photo, 'demo_id' | 'id'>) => `${photo.demo_id}/${photo.id}.jpg`;
+const wallGrantPath = (demoId: string) => `invitation_gift_grants?demo_id=eq.${demoId}&feature=eq.memory_wall`;
+
+export function giftCoverLink(photos: unknown, slug: string) {
+  const refs = Array.isArray(photos) ? photos : [];
+  const cover = refs.find(ref => ref?.role === 'cover' && typeof ref.photoId === 'string' && photoIdPattern.test(ref.photoId));
+  return cover ? `/api/customer-media?action=invitation-photo&slug=${encodeURIComponent(slug)}&photoId=${cover.photoId}` : null;
+}
 
 function token(value: unknown) {
   if (typeof value !== 'string' || !tokenPattern.test(value)) throw new MediaError(404, 'Link ảnh không hợp lệ.');
@@ -28,12 +37,18 @@ function token(value: unknown) {
 }
 
 async function features(demoId: string): Promise<Features> {
-  const rows = await db<Array<{ feature: string; enabled: boolean; expires_at: string | null }>>(
+  const rows = await db<MemoryGrant[]>(
     `invitation_gift_grants?demo_id=eq.${demoId}&feature=in.(memory_wall,photo_booth)&select=feature,enabled,expires_at`,
   );
   const active = (name: string) => rows.some(row => row.feature === name && row.enabled
     && (row.expires_at === null || Date.parse(row.expires_at) > Date.now()));
   return { memoryWall: active('memory_wall'), photoBooth: active('photo_booth') };
+}
+
+async function photoApprovalSettings(demoId: string) {
+  // Reading the grant without a new column projection also works before the migration.
+  const [grant] = await db<MemoryGrant[]>(wallGrantPath(demoId) + '&select=*&limit=1');
+  return { autoApprove: grant?.auto_approve_photos === true, autoApproveAvailable: typeof grant?.auto_approve_photos === 'boolean' };
 }
 
 export async function weddingMemoryAccess(demoId: string) {
@@ -65,6 +80,21 @@ async function normalizePhoto(file: FormDataEntryValue | null) {
 
 async function storageDelete(photo: Pick<Photo, 'demo_id' | 'id'>) {
   await supabase('/storage/v1/object/' + bucket, { method: 'DELETE', body: JSON.stringify({ prefixes: [photoPath(photo)] }) });
+}
+
+async function finalizePhoto(photo: Pick<Photo, 'demo_id' | 'id'>) {
+  try {
+    const state = await db<Photo['state'] | null>('rpc/finalize_wedding_memory_photo', { p_demo: photo.demo_id, p_photo: photo.id });
+    if (state === 'pending' || state === 'approved') return state;
+    throw new MediaError(410, 'Yêu cầu chia sẻ này đã đóng.');
+  } catch (error) {
+    if (!(error instanceof MediaError && error.status === 404)) throw error;
+    const updated = await supabase(`/rest/v1/wedding_memory_photos?id=eq.${photo.id}&demo_id=eq.${photo.demo_id}&state=eq.uploading&select=id`, {
+      method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ state: 'pending' }),
+    });
+    if (!(await updated.json()).length) throw new MediaError(410, 'Yêu cầu chia sẻ này đã đóng.');
+    return 'pending' as const;
+  }
 }
 
 export async function cleanWeddingMemoryUploads() {
@@ -129,30 +159,29 @@ async function upload(action: string, request: Request, access: Access) {
     await supabase(`/storage/v1/object/${bucket}/${photoPath(photo)}`, {
       method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: new Uint8Array(asset),
     });
-    const updated = await supabase(`/rest/v1/wedding_memory_photos?id=eq.${photo.id}&state=eq.uploading&select=id`, {
-      method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ state: 'pending' }),
-    });
-    if (!(await updated.json()).length) throw new MediaError(410, 'Yêu cầu chia sẻ này đã đóng.');
+    const state = await finalizePhoto(photo);
+    return reply({ ok: true, state });
   } catch (error) {
-    await storageDelete(photo).then(() => supabase(`/rest/v1/wedding_memory_photos?id=eq.${photo.id}&state=eq.uploading`, { method: 'DELETE' })).catch(() => undefined);
+    // Leave completed photos intact even when the finalization response was lost.
+    await supabase(`/rest/v1/wedding_memory_photos?id=eq.${photo.id}&demo_id=eq.${photo.demo_id}&state=eq.uploading`,
+      { method: 'DELETE' }).catch(() => undefined);
     throw error;
   }
-  return reply({ ok: true });
 }
 
-async function listPhotos(row: Publication, offset: unknown, owner: boolean) {
+async function listPhotos(row: Publication, offset: unknown, owner: boolean, limit = offsetLimit) {
   const page = typeof offset === 'number' && Number.isInteger(offset) && offset >= 0 && offset < 200 ? offset : 0;
   const state = owner ? 'state=in.(pending,approved,hidden)' : 'state=eq.approved';
   const photos = await db<Photo[]>(
-    `wedding_memory_photos?demo_id=eq.${row.demo_id}&${state}&select=id,demo_id,guest_name,caption,state,created_at&order=created_at.desc,id.desc&offset=${page}&limit=${offsetLimit + 1}`,
+    `wedding_memory_photos?demo_id=eq.${row.demo_id}&${state}&select=id,demo_id,guest_name,caption,state,created_at&order=created_at.desc,id.desc&offset=${page}&limit=${limit + 1}`,
   );
-  const items = await Promise.all(photos.slice(0, offsetLimit).map(async photo => ({
+  const items = await Promise.all(photos.slice(0, limit).map(async photo => ({
     id: photo.id, name: photo.guest_name, caption: photo.caption, createdAt: photo.created_at, state: photo.state,
     url: owner
       ? await signAsset(bucket, photoPath(photo), 300).catch(() => '')
       : `/api/wedding-gifts?action=memories-photo&slug=${encodeURIComponent(row.slug)}&id=${photo.id}`,
   })));
-  return reply({ photos: items, next: photos.length > offsetLimit ? page + offsetLimit : null });
+  return reply({ photos: items, next: photos.length > limit ? page + limit : null });
 }
 
 async function download(request: Request, action: string, access: Access) {
@@ -227,10 +256,23 @@ export async function weddingMemoriesAction(request: Request, action: string, ac
     return reply(await features(row.demo_id));
   }
 
-  if (action === 'memories-owner-list' || action === 'memories-owner-moderate') {
+  if (['memories-owner-list', 'memories-owner-moderate', 'memories-owner-settings', 'memories-owner-auto-approve'].includes(action)) {
     const demoId = await access.ownerDemo(body);
     const row = await access.activePublication(await access.publication('demo_id=eq.' + demoId));
     if (!(await features(demoId)).memoryWall) throw new MediaError(410, 'Memory Wall đã đóng.');
+    if (action === 'memories-owner-settings') return reply(await photoApprovalSettings(demoId));
+    if (action === 'memories-owner-auto-approve') {
+      if (typeof body.enabled !== 'boolean') throw new MediaError(400, 'Cấu hình tự động duyệt ảnh không hợp lệ.');
+      if (!(await photoApprovalSettings(demoId)).autoApproveAvailable) throw new MediaError(409, 'Cần cập nhật cơ sở dữ liệu để bật tự động duyệt ảnh.');
+      const response = await supabase('/rest/v1/' + wallGrantPath(demoId)
+        + `&enabled=eq.true&or=(expires_at.is.null,expires_at.gt.${new Date().toISOString()})&select=auto_approve_photos`, {
+        method: 'PATCH', headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ auto_approve_photos: body.enabled }),
+      });
+      const [updated] = await response.json() as MemoryGrant[];
+      if (!updated) throw new MediaError(410, 'Tường ảnh đã đóng.');
+      return reply({ autoApprove: updated.auto_approve_photos === true, autoApproveAvailable: true });
+    }
     if (action === 'memories-owner-list') return listPhotos(row, body.offset, true);
     const id = access.id(body.id);
     if (body.state !== 'approved' && body.state !== 'hidden' && body.state !== 'deleting') throw new MediaError(400, 'Trạng thái ảnh không hợp lệ.');
@@ -254,6 +296,7 @@ export async function weddingMemoriesAction(request: Request, action: string, ac
     return reply({ ok: true });
   }
   if (action === 'memories-list' && scope.memoryWall) return listPhotos(scope.row, body.offset, false);
+  if (action === 'memories-board' && scope.memoryWall) return listPhotos(scope.row, 0, false, 200);
   if (action === 'memories-info' && (scope.photoBooth || scope.memoryWall)) {
     const [[demo], [pinned]] = await Promise.all([
       db<Array<{ template_id: string; payload: Record<string, unknown> }>>(
@@ -269,6 +312,7 @@ export async function weddingMemoriesAction(request: Request, action: string, ac
       templateId: pinned?.presentation_template_id || demo.template_id,
       names: [demo.payload?.brideName, demo.payload?.groomName].map(name => typeof name === 'string' ? name.trim().slice(0, 100) : '').filter(Boolean),
       date: typeof demo.payload?.weddingDate === 'string' ? demo.payload.weddingDate.slice(0, 45) : '',
+      cover: giftCoverLink(demo.payload?.photos, scope.row.slug),
     });
   }
   throw new MediaError(410, 'Wedding Memories chưa mở cho thiệp này.');

@@ -1,4 +1,4 @@
-import { BookOpen, Camera, Check, Gift, Images, MonitorPlay, QrCode } from 'lucide-react';
+import { BookOpen, Camera, Gift, Images, MonitorPlay, QrCode } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Navigation } from '../Navigation';
 import { BoothFramePreview } from './BoothFramePreview';
@@ -94,9 +94,10 @@ export function WeddingGiftGuideContent() {
         <h2 id="gg-booth">Photo Booth</h2>
         <p>Chủ thiệp vào <strong>Quà cưới → Wedding Memories → QR Wedding Memories</strong>, chọn <strong>Mở trang dành cho khách</strong> để thử hoặc <strong>Tải mã QR</strong> để đặt tại tiệc.</p>
         <GuideSteps title="Khách mời chụp và tải ảnh">
-          <li><strong>Mở trang Wedding Memories.</strong><p>Quét QR Wedding Memories hoặc mở link chủ thiệp gửi. Bấm <strong>Photo Booth</strong> nếu trang có cả hai tab.</p></li>
+          <li><strong>Mở trang chụp ảnh.</strong><p>Quét QR Wedding Memories hoặc QR trên Tường ảnh để vào thẳng trang chụp và chia sẻ. Nếu mở từ trang có hai tab, chọn <strong>Photo Booth</strong>.</p></li>
           <li><strong>Chọn bố cục ảnh.</strong><p>Chọn <strong>1 ảnh</strong>, <strong>3 ảnh dọc</strong> hoặc <strong>2×2</strong>. Khung sẽ theo phong cách thiệp và có tên cặp đôi cùng ngày cưới.</p></li>
           <li><strong>Chụp hoặc chọn ảnh có sẵn.</strong><p>Bấm <strong>Mở camera</strong> và cho phép dùng camera. Có thể bấm <strong>Đổi camera</strong>, rồi <strong>Chụp ảnh</strong> và đợi đếm ngược. Chụp đủ số ô trong khung. Nếu muốn ghép từ thư viện, bấm <strong>Chọn ảnh</strong>.</p></li>
+          <li><strong>Chia sẻ từ ngay dưới khung.</strong><p>Nếu thiệp có Tường ảnh, tích <strong>Đồng ý chia sẻ ảnh và tên của mình lên Tường ảnh ngày cưới</strong>. Sau khi chụp xong, điền tên, thêm ghi chú nếu muốn và bấm <strong>Chia sẻ lên Tường ảnh</strong>.</p></li>
           <li><strong>Lưu ảnh đã ghép.</strong><p>Ảnh sẽ được tải khi ghép xong nếu trình duyệt cho phép. Bạn cũng có thể bấm <strong>Lưu ảnh</strong>, <strong>Tải JPG</strong> hoặc quét mã QR bằng thiết bị khác. QR tải ảnh có hạn 30 phút và mã cũ hết hiệu lực khi chụp lại.</p></li>
         </GuideSteps>
         <a className="mp-feature-link" href="/tinh-nang/qua-cuoi#wedding-memories">Thử bố cục khung Photo Booth</a>
@@ -114,23 +115,29 @@ export function WeddingGiftGuideContent() {
       <div className="gg-copy">
         <h2 id="gg-wall">Tường ảnh khách mời</h2>
         <GuideSteps title="Khách mời gửi ảnh">
-          <li><strong>Mở Tường ảnh từ link hoặc QR Wedding Memories.</strong><p>Bấm <strong>Tường ảnh → Gửi ảnh</strong> để chọn tối đa 5 ảnh mỗi lượt. Nếu vừa chụp Photo Booth, có thể bấm <strong>Chia sẻ lên tường ảnh</strong> ngay ở ảnh kết quả.</p></li>
-          <li><strong>Điền tên và gửi để duyệt.</strong><p>Có thể thêm chú thích. Tích ô đồng ý cho ảnh và tên xuất hiện, rồi bấm <strong>Gửi ảnh để duyệt</strong>. Khi chủ thiệp duyệt, ảnh mới xuất hiện trên tường.</p></li>
+          <li><strong>Quét mã QR trên màn hình Tường ảnh.</strong><p>Bạn sẽ vào trang gửi ảnh. Nếu thiệp có Photo Booth, bạn có thể chụp tại đây hoặc mở <strong>Gửi nhiều ảnh có sẵn từ thiết bị</strong> để chọn tối đa 5 ảnh mỗi lượt.</p></li>
+          <li><strong>Điền tên và bấm Chia sẻ lên Tường ảnh.</strong><p>Có thể thêm ghi chú. Tích ô đồng ý cho ảnh và tên xuất hiện. Ảnh được đăng ngay nếu chủ thiệp đã bật tự động duyệt, hoặc hiện sau khi chủ thiệp duyệt.</p></li>
         </GuideSteps>
-        <GuideSteps title="Chủ thiệp duyệt ảnh">
+        <GuideSteps title="Chủ thiệp duyệt và trình chiếu ảnh">
+          <li><strong>Mở màn chiếu Tường ảnh.</strong><p>Trong <strong>Quà cưới → Wedding Memories</strong>, bấm <strong>Mở màn chiếu Tường ảnh</strong>. Trên máy nối TV hoặc máy chiếu, bấm <strong>Toàn màn hình</strong>. Ảnh đã duyệt tự luân phiên cùng tên và ghi chú của khách.</p></li>
+          <li><strong>Chọn cách duyệt.</strong><p>Bật <strong>Tự động duyệt ảnh mới</strong> nếu muốn đăng ảnh mới ngay khi khách đã đồng ý chia sẻ. Ảnh gửi trước đó giữ trạng thái hiện tại.</p></li>
           <li><strong>Mở mục Duyệt ảnh khách mời.</strong><p>Trong link theo dõi riêng, vào <strong>Quà cưới → Wedding Memories → Duyệt ảnh khách mời</strong>. Bấm <strong>Làm mới</strong> để lấy ảnh mới gửi.</p></li>
           <li><strong>Chọn ảnh muốn đăng.</strong><p>Bấm <strong>Duyệt</strong> để hiện ảnh hoặc <strong>Ẩn</strong> để gỡ khỏi tường. Dùng <strong>Xóa</strong> khi muốn bỏ hẳn ảnh đã gửi.</p></li>
         </GuideSteps>
       </div>
       <figure className="gg-figure">
         <div className="gg-wall-preview">
-          {samplePhotos.slice(0, 2).map(photo => <div key={photo.src} className="wm-polaroid">
-            <img src={photo.src} alt={photo.alt} width={200} height={250} loading="lazy" decoding="async"/>
-            <strong>{photo.caption}</strong>
-            <span><Check size={14} aria-hidden="true"/> Đã duyệt</span>
-          </div>)}
+          <strong className="gg-wall-preview__title">Tường ảnh ngày cưới</strong>
+          <div className="gg-wall-preview__photos">
+            {samplePhotos.slice(0, 2).map((photo, index) => <div key={photo.src} className="wm-polaroid">
+              <img src={photo.src} alt={photo.alt} width={200} height={250} loading="lazy" decoding="async"/>
+              <strong>{index === 0 ? 'Mai Anh' : 'Hoàng Linh'}</strong>
+              <span>{photo.caption}</span>
+            </div>)}
+          </div>
+          <div className="gg-wall-preview__qr"><QrCode size={25} aria-hidden="true"/> QR chụp và gửi ảnh</div>
         </div>
-        <figcaption>Minh họa các ảnh được duyệt để xuất hiện trên tường.</figcaption>
+        <figcaption>Minh họa màn chiếu với tên, ghi chú của khách và vị trí mã QR.</figcaption>
       </figure>
     </section>
 

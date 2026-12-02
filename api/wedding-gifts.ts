@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { weddingMemoriesAction, weddingMemoryAccess } from '../server/weddingMemories.js';
+import { giftCoverLink, weddingMemoriesAction, weddingMemoryAccess } from '../server/weddingMemories.js';
 import { MediaError, db, requireAdmin, supabase } from '../server/customerMedia.js';
 import { defaultGiftLetter, type GiftInvitation, type GiftWish, type LiveGiftSettings, type ReviewableGiftWish } from '../src/data/weddingGifts.js';
 
@@ -99,15 +99,13 @@ async function invitationInfo(row: Publication): Promise<GiftInvitation> {
   const [demo] = await db<Array<{ payload: Record<string, unknown> }>>(`invitation_demos?id=eq.${row.demo_id}&select=payload&limit=1`);
   if (!demo) throw new MediaError(404, 'Thiệp không tồn tại.');
   const payload = demo.payload ?? {};
-  const refs = Array.isArray(payload.photos) ? payload.photos : [];
-  const cover = refs.find(ref => ref?.role === 'cover' && typeof ref.photoId === 'string' && uuidPattern.test(ref.photoId));
   return {
     slug: row.slug,
     couple: [payload.brideName, payload.groomName].map((name, index) =>
       typeof name === 'string' && name.trim() ? name.trim().slice(0, 100) : (index ? 'Chú rể' : 'Cô dâu'),
     ).join(' & '),
     date: typeof payload.weddingDate === 'string' ? payload.weddingDate.slice(0, 45) : '',
-    cover: cover ? `/api/customer-media?action=invitation-photo&slug=${encodeURIComponent(row.slug)}&photoId=${cover.photoId}` : null,
+    cover: giftCoverLink(payload.photos, row.slug),
   };
 }
 function settings(row: Publication | undefined, grant: Grant | undefined): LiveGiftSettings {

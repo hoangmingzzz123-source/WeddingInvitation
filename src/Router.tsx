@@ -268,9 +268,10 @@ export function Router() {
   const trackingShareToken = /^\/tracking\/([a-f0-9-]{36})$/i.exec(currentRoute)?.[1];
   const liveGiftToken = /^\/gifts\/live\/([0-9a-f]{64})$/.exec(currentRoute)?.[1];
   const guestGiftSlug = /^\/gifts\/guest\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(currentRoute)?.[1];
-  const memoriesSlug = /^\/gifts\/memories\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(currentRoute)?.[1];
+  const memoryRoute = /^\/gifts\/memories\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/(chup-anh|trinh-chieu))?$/.exec(currentRoute);
+  const memoryView = memoryRoute?.[2] === 'chup-anh' ? 'capture' : memoryRoute?.[2] === 'trinh-chieu' ? 'board' : 'tabs';
   const page = liveGiftToken ? <LiveGiftPage key={liveGiftToken} token={liveGiftToken} />
-    : memoriesSlug ? <WeddingMemoriesPage key={memoriesSlug} slug={memoriesSlug} />
+    : memoryRoute ? <WeddingMemoriesPage key={memoryRoute[0]} slug={memoryRoute[1]} view={memoryView} />
     : guestGiftSlug ? <GuestGiftPage key={guestGiftSlug} slug={guestGiftSlug} />
     : previewToken
     ? <PublicDemoPage key={previewToken} token={previewToken} />

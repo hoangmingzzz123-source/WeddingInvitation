@@ -20,6 +20,9 @@ try {
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   const { boothCaption, boothDimensions, boothFrames, boothSlots } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
+  const { PhotoBooth } = await vite.ssrLoadModule('/src/components/gifts/PhotoBooth.tsx');
+  const { MemoriesIntro } = await vite.ssrLoadModule('/src/components/gifts/MemoriesIntro.tsx');
+  const { MemoryWallBoard } = await vite.ssrLoadModule('/src/components/gifts/MemoryWallBoard.tsx');
   assert.deepEqual(boothDimensions('strip'), { width: 570, height: 1500 });
   const caption = boothCaption('editorial', 'strip', [' Hải Yến ', 'Gia Huy'], '2027-11-20');
   assert.equal(caption.name, 'Hải Yến & Gia Huy');
@@ -48,6 +51,8 @@ try {
   const hash = token => createHash('sha256').update(token).digest('hex');
   let grant;
   let memoryGrants = [];
+  let photoApprovalMigrated = false;
+  let failMemoryUpload = false;
   const takes = new Map();
   const wall = new Map();
   const storage = new Map();
@@ -84,8 +89,19 @@ try {
     if (path === 'invitation_gift_grants') {
       if (q.get('feature') === 'in.(memory_wall,photo_booth)') return ok(memoryGrants);
       if (Array.isArray(body)) {
-        memoryGrants = body.map(row => ({ ...row, expires_at: null }));
+        memoryGrants = body.map(row => ({
+          expires_at: null,
+          ...memoryGrants.find(previous => previous.feature === row.feature),
+          ...row,
+        }));
         return new Response(null, { status: 201 });
+      }
+      if (q.get('feature') === 'eq.memory_wall') {
+        assert.equal(q.get('demo_id'), 'eq.' + demoId);
+        const photoGrant = memoryGrants.find(row => row.feature === 'memory_wall');
+        if (!photoGrant || (init.method === 'PATCH' && !photoGrant.enabled)) return ok([]);
+        if (init.method === 'PATCH') Object.assign(photoGrant, body);
+        return ok([photoGrant]);
       }
       if (init.method === 'POST') {
         grant = { display_token_hash: null, feed_revision: 0, ...grant, ...body };
@@ -119,6 +135,16 @@ try {
       wall.set(body.p_id, { id: body.p_id, demo_id: demoId, guest_name: body.p_name, caption: body.p_caption, state: 'uploading', created_at: '2026-12-02T00:00:00Z' });
       return new Response(null, { status: 200 });
     }
+    if (path === 'finalize_wedding_memory_photo') {
+      if (!photoApprovalMigrated) return new Response(null, { status: 404 });
+      assert.equal(body.p_demo, demoId);
+      assert(storage.has(body.p_photo + '.jpg'), 'Complete the file upload before approval');
+      const photo = wall.get(body.p_photo);
+      if (photo?.state !== 'uploading') return ok(null);
+      const photoGrant = memoryGrants.find(row => row.feature === 'memory_wall');
+      photo.state = photoGrant?.enabled && photoGrant.auto_approve_photos ? 'approved' : 'pending';
+      return ok(photo.state);
+    }
     if (path === 'wedding_memory_photos') {
       const rows = [...wall.values()].filter(row => (!q.has('id') || q.get('id') === 'eq.' + row.id)
         && (!q.has('demo_id') || q.get('demo_id') === 'eq.' + row.demo_id)
@@ -136,6 +162,7 @@ try {
         return ok([]);
       }
       if (init.method === 'POST') {
+        if (failMemoryUpload) return new Response(null, { status: 502 });
         storage.set(path, init.body);
         return ok({ id: path });
       }
@@ -290,7 +317,12 @@ try {
   assert.deepEqual(await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: true }, 200, true),
     { photoBooth: true, memoryWall: true });
   assert.equal((await call('owner-state', auth)).memoriesSlug, publication.slug);
-  assert((await call('memories-info', memoryScope)).photoBooth);
+  const memoryInfo = await call('memories-info', memoryScope);
+  assert(memoryInfo.photoBooth);
+  assert.equal(memoryInfo.cover, '/api/customer-media?action=invitation-photo&slug=fixture-wedding&photoId=' + uuid(4));
+  assert.deepEqual(await call('memories-owner-settings', auth), { autoApprove: false, autoApproveAvailable: false });
+  await call('memories-owner-auto-approve', { token: trackingToken, enabled: true }, 403);
+  await call('memories-owner-auto-approve', { ...auth, enabled: true }, 409);
   const png = await sharp({ create: { width: 12, height: 16, channels: 3, background: '#b8466d' } }).png().toBuffer();
   const upload = async (action, metadata, status = 200, bytes = png) => {
     const form = new FormData();
@@ -318,7 +350,7 @@ try {
   assert.equal((await get(anotherDevice.download)).status, 200);
 
   await upload('share', { name: 'Một người bạn' }, 400);
-  await upload('share', { name: 'Một người bạn', caption: 'Ngày vui!', consent: 'true' });
+  assert.deepEqual(await upload('share', { name: 'Một người bạn', caption: 'Ngày vui!', consent: 'true' }), { ok: true, state: 'pending' });
   assert.equal((await call('memories-list', memoryScope)).photos.length, 0);
   await call('memories-owner-list', { token: trackingToken }, 403);
   const pendingPhoto = (await call('memories-owner-list', auth)).photos[0];
@@ -334,6 +366,54 @@ try {
   assert.equal(storage.size, 0);
   assert.equal(wall.size, 0);
   assert.equal((await get('/api/wedding-gifts?action=memories-cleanup')).status, 401);
+
+  photoApprovalMigrated = true;
+  const wallGrant = memoryGrants.find(row => row.feature === 'memory_wall');
+  wallGrant.auto_approve_photos = false;
+  assert.deepEqual(await call('memories-owner-settings', auth), { autoApprove: false, autoApproveAvailable: true });
+  assert.equal((await upload('share', { name: 'Khách gửi trước', consent: 'true' })).state, 'pending');
+  await call('memories-owner-auto-approve', { ...auth, enabled: 'true' }, 400);
+  assert.deepEqual(await call('memories-owner-auto-approve', { ...auth, enabled: true }), { autoApprove: true, autoApproveAvailable: true });
+  await upload('share', { name: 'Khách chưa đồng ý', consent: 'false' }, 400);
+  assert.equal(wall.size, 1);
+  failMemoryUpload = true;
+  await upload('share', { name: 'Ảnh lỗi', consent: 'true' }, 502);
+  failMemoryUpload = false;
+  assert.equal(wall.size, 1);
+  assert.equal((await upload('share', { name: 'Khách chia sẻ', caption: 'Ngày vui!', consent: 'true' })).state, 'approved');
+  const projected = (await call('memories-board', memoryScope)).photos;
+  assert.equal(projected.length, 1);
+  const [approved] = projected;
+  assert.equal(approved.name, 'Khách chia sẻ');
+  assert.equal(approved.caption, 'Ngày vui!');
+  assert.equal((await get(approved.url)).status, 200);
+  assert.equal((await call('memories-owner-list', auth)).photos.find(row => row.name === 'Khách gửi trước').state, 'pending');
+  await call('memories-owner-moderate', { ...auth, id: approved.id, state: 'hidden' });
+  assert.equal((await call('memories-board', memoryScope)).photos.length, 0);
+  assert.equal((await get(approved.url)).status, 404);
+  await call('memories-owner-auto-approve', { ...auth, enabled: false });
+  assert.equal((await upload('share', { name: 'Khách gửi sau', consent: 'true' })).state, 'pending');
+  await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: false }, 200, true);
+  await call('memories-board', memoryScope, 410);
+  await call('memories-owner-auto-approve', { ...auth, enabled: true }, 410);
+
+  const boothMarkup = renderToStaticMarkup(createElement(PhotoBooth, { slug: publication.slug, info: memoryInfo }));
+  const frameStart = boothMarkup.indexOf('wm-booth__view');
+  const cameraControls = boothMarkup.indexOf('wm-booth__capture');
+  const consentControl = boothMarkup.indexOf('Đồng ý chia sẻ ảnh và tên');
+  assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
+  const introMarkup = renderToStaticMarkup(createElement(MemoriesIntro));
+  assert(introMarkup.includes('3 ảnh dọc') && introMarkup.includes('2×2'));
+  const originalWindow = globalThis.window;
+  try {
+    globalThis.window = { location: { origin: 'https://gift-test.invalid' } };
+    const boardMarkup = renderToStaticMarkup(createElement(MemoryWallBoard, { slug: publication.slug, info: memoryInfo }));
+    assert(boardMarkup.includes('https://gift-test.invalid/gifts/memories/fixture-wedding/chup-anh'));
+    assert(boardMarkup.includes('Mã QR mở trang chụp và chia sẻ ảnh'));
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
 
   const data = Array.from({ length: 513 }, (_, index) => ({ id: String(index), name: 'Khách', message: 'Chúc mừng!', submittedAt: '2027-01-01T00:00:00Z' }));
   let queue = reconcileWishQueue(null, data);
@@ -419,7 +499,7 @@ try {
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));
   const configJSON = JSON.parse(readFileSync('vercel.json', 'utf8'));
   assert(configJSON.headers.some(rule => rule.source.includes('tracking|gifts') && rule.headers.some(header => header.key === 'Referrer-Policy' && header.value === 'no-referrer')));
-  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, blocked-wish bypass and path reservation, token/expiry checks, Photo Booth rotation and Wall consent/moderation.');
+  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, token/expiry checks, Photo Booth controls, Wall QR, opt-in auto-approval, and prior-schema compatibility.');
 } finally {
   globalThis.fetch = originalFetch;
   for (const [key, value] of Object.entries(originalEnv)) {
