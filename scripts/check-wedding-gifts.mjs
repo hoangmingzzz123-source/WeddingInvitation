@@ -19,45 +19,50 @@ try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
-  const { boothCaption, boothDimensions, boothFramesFor, boothLayouts, boothSlots } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
-  const { boothArtworkColors } = await vite.ssrLoadModule('/src/components/gifts/boothArtwork.ts');
+  const { boothCaption, boothDimensions, boothFrameFor, boothLayouts } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
   const { weddingTemplates } = await vite.ssrLoadModule('/src/data/templates.ts');
-  const { getTemplateDesign } = await vite.ssrLoadModule('/src/data/templateDesigns.ts');
   const { PhotoBooth } = await vite.ssrLoadModule('/src/components/gifts/PhotoBooth.tsx');
   const { MemoriesIntro } = await vite.ssrLoadModule('/src/components/gifts/MemoriesIntro.tsx');
   const { MemoryWallBoard } = await vite.ssrLoadModule('/src/components/gifts/MemoryWallBoard.tsx');
   const { WeddingGiftGuideContent } = await vite.ssrLoadModule('/src/components/gifts/WeddingGiftGuidePage.tsx');
   const { AdminGiftGuideContent, AdminGiftGuidePage } = await vite.ssrLoadModule('/src/components/gifts/AdminGiftGuidePage.tsx');
   assert.deepEqual(boothDimensions('strip'), { width: 570, height: 1500 });
-  const editorial = boothFramesFor('the-wedding-journal')[0];
-  const caption = boothCaption(editorial, 'strip', [' Hải Yến ', 'Gia Huy'], '2027-11-20');
+  const editorial = boothFrameFor('the-wedding-journal', 'strip');
+  const caption = boothCaption(editorial, [' Hải Yến ', 'Gia Huy'], '2027-11-20');
   assert.equal(caption.name, 'Hải Yến & Gia Huy');
   assert.equal(caption.date, '20 · 11 · 2027');
-  assert(boothCaption(editorial, 'strip', ['Nguyễn Thị Phương Anh', 'Trần Hoàng Minh Khôi'], '').nameSize < caption.nameSize);
-  assert.equal(boothFramesFor('sealed-with-love')[0].motif, 'sealed');
-  assert.equal(boothFramesFor('love-on-a-roll')[0].motif, 'receipt');
-  assert.equal(boothFramesFor('lunar-promise')[0].motif, 'orbit');
-  assert.deepEqual(boothFramesFor('older-template'), boothFramesFor('classic-minimalist'));
-  for (const layout of ['single', 'grid']) assert.deepEqual(boothDimensions(layout), { width: 1200, height: 1500 });
+  assert(boothCaption(editorial, ['Nguyễn Thị Phương Anh', 'Trần Hoàng Minh Khôi'], '').nameSize < caption.nameSize);
+  assert.equal(boothFrameFor('sealed-with-love', 'grid').theme, 'sealed');
+  assert.equal(boothFrameFor('love-on-a-roll', 'strip').theme, 'receipt');
+  assert.equal(boothFrameFor('lunar-promise', 'single').theme, 'orbital');
+  assert.deepEqual(boothFrameFor('older-template', 'single'), boothFrameFor('classic-minimalist', 'single'));
+  const assetsChecked = new Set();
   for (const template of weddingTemplates.filter(template => template.route)) {
-    const frames = boothFramesFor(template.id);
-    assert.equal(new Set(frames.map(frame => frame.label)).size, 3, template.id);
-    assert.equal(new Set(frames.map(frame => boothArtworkColors(frame).base)).size, 3, template.id);
+    const frames = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout));
+    assert.equal(new Set(frames.map(frame => frame.theme)).size, 1, template.id);
+    assert.equal(new Set(frames.map(frame => frame.src)).size, 3, template.id);
     for (const frame of frames) {
-      assert.equal(frame.accent, getTemplateDesign(template.id).palette[2]);
-      for (const [layout, size] of Object.entries(boothLayouts)) {
-        const slots = boothSlots(frame, layout);
-        assert.equal(slots.length, size.count);
-        const rows = new Set(slots.map(slot => slot.y));
-        const columns = new Set(slots.map(slot => slot.x));
-        assert.equal(rows.size, layout === 'strip' ? 3 : layout === 'grid' ? 2 : 1);
-        assert.equal(columns.size, layout === 'grid' ? 2 : 1);
-        const text = boothCaption(frame, layout, ['Hải Yến', 'Gia Huy'], '2027-11-20');
-        for (const slot of slots) {
-          assert(slot.width > 0 && slot.height > 0);
-          assert(slot.x > 0 && slot.x + slot.width < size.width);
-          assert(slot.y > 0 && slot.y + slot.height < text.nameY - text.nameSize * .65);
+      const { layout, src, slots } = frame;
+      const { width, height } = boothDimensions(layout);
+      assert.equal(slots.length, boothLayouts[layout].count);
+      if (!assetsChecked.has(src)) {
+        const metadata = await sharp('public' + src).metadata();
+        assert.deepEqual([metadata.format, metadata.width, metadata.height], ['webp', width, height], src);
+        assetsChecked.add(src);
+      }
+      const caption = boothCaption(frame, ['Hải Yến', 'Gia Huy'], '2027-11-20');
+      for (const [index, slot] of slots.entries()) {
+        assert(slot.width > 0 && slot.height > 0, src);
+        assert(slot.x > 0 && slot.x + slot.width < width, src);
+        assert(slot.y > 0 && slot.y + slot.height < caption.nameY - caption.nameSize * .51, src);
+        for (const next of slots.slice(index + 1)) {
+          assert(slot.x + slot.width <= next.x || slot.y + slot.height <= next.y, src + ' overlapping photo slots');
         }
+      }
+      if (layout === 'strip') assert(slots.every((slot, i) => i === 0 || slot.y > slots[i - 1].y), src);
+      if (layout === 'grid') {
+        assert(slots[0].x + slots[0].width < slots[1].x && slots[2].x + slots[2].width < slots[3].x, src);
+        assert(slots[0].y + slots[0].height < slots[2].y && slots[1].y + slots[1].height < slots[3].y, src);
       }
     }
   }
@@ -426,7 +431,8 @@ try {
   const cameraControls = boothMarkup.indexOf('wm-booth__capture');
   const consentControl = boothMarkup.indexOf('Đồng ý chia sẻ ảnh và tên');
   assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
-  for (const frame of boothFramesFor('sealed-with-love')) assert(boothMarkup.includes(frame.label));
+  assert(boothMarkup.includes(boothFrameFor('sealed-with-love', 'single').src));
+  assert(boothMarkup.includes('4 ảnh 2×2') && !boothMarkup.includes('Chọn mẫu khung Photo Booth'));
   const introMarkup = renderToStaticMarkup(createElement(MemoriesIntro));
   assert(introMarkup.includes('3 ảnh dọc') && introMarkup.includes('2×2') && introMarkup.includes('Chủ đề thiệp'));
   const publicGuide = renderToStaticMarkup(createElement(WeddingGiftGuideContent));
@@ -536,7 +542,7 @@ try {
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));
   const configJSON = JSON.parse(readFileSync('vercel.json', 'utf8'));
   assert(configJSON.headers.some(rule => rule.source.includes('tracking|gifts') && rule.headers.some(header => header.key === 'Referrer-Policy' && header.value === 'no-referrer')));
-  console.log('PASS: Wedding Gifts permissions, auto-approval/consent, 513-wish rotation, token/expiry checks, three Photo Booth designs per template and layout, guest/admin guides, capture controls and Wall QR.');
+  console.log('PASS: Wedding Gifts permissions, auto-approval/consent, 513-wish rotation, token/expiry checks, layout-specific Photo Booth artwork at intrinsic dimensions, guest/admin guides, capture controls and Wall QR.');
 } finally {
   globalThis.fetch = originalFetch;
   for (const [key, value] of Object.entries(originalEnv)) {

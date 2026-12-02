@@ -112,7 +112,7 @@ try {
   assert(giftGuide.includes('href="/yeu-cau-thiep"') && giftGuide.includes('Lời nhắn hoặc yêu cầu'));
   const illustratedAssets = [...giftGuide.matchAll(/src="(\/images\/[^"]+)"/g)].map(([, path]) => path);
   assert(illustratedAssets.length >= 3 && illustratedAssets.every(path => existsSync('public' + path)));
-  assert(giftGuide.includes('<canvas class="wm-frame__art"') && (giftGuide.match(/class="wm-frame__window"/g) ?? []).length === 3);
+  assert(giftGuide.includes('/images/photo-booth/layouts/editorial-strip.webp') && (giftGuide.match(/class="wm-frame__window"/g) ?? []).length === 3);
   assert.equal(covers.size, internal.length, 'Every template must have a distinct cover layout');
   assert.equal(styles.size, 18, 'Expected 18 individual entrance directions');
   const newConcepts={

@@ -1,42 +1,28 @@
 import { getTemplateDesign, type DesignFamily } from '../../data/templateDesigns';
 import { weddingDateText } from './giftClient';
-import { drawBoothArtwork } from './boothArtwork';
+import artwork from './boothFrameArtwork.json';
 
-const frameLook = {
-  editorial: ['Viền letterpress', 'Góc dập nổi', 'Bìa tạp chí'],
-  heritage: ['Viền chỉ đôi', 'Hoa văn gấm', 'Thiếp sơn mài'],
-  botanical: ['Nhánh lá thanh', 'Vườn hoa', 'Dạ tiệc trong vườn'],
-  cinema: ['Khung suất chiếu', 'Thước phim', 'Poster đêm chiếu'],
-  modern: ['Viền hình học', 'Ánh pha lê', 'Mảng màu studio'],
-  romantic: ['Viền đường lụa', 'Cánh hoa', 'Dải lụa dạ tiệc'],
-  playful: ['Nét vẽ tay', 'Trang sticker', 'Bìa scrapbook'],
-  destination: ['Viền bưu thiếp', 'Dấu hành trình', 'Tem bưu điện'],
-  sealed: ['Giấy viết thư', 'Phong thư sáp', 'Dấu niêm phong'],
-  receipt: ['Vé kỷ niệm', 'Dải răng cưa', 'Phiếu ảnh'],
-  orbit: ['Viền ánh sao', 'Quỹ đạo đôi', 'Bầu trời đêm'],
-} as const;
+const familyTheme: Readonly<Record<DesignFamily, keyof typeof artwork>> = {
+  editorial: 'editorial',
+  heritage: 'heritage',
+  botanical: 'garden',
+  cinema: 'cinematic',
+  modern: 'modern',
+  romantic: 'garden',
+  playful: 'playful',
+  destination: 'postcard',
+};
 
-type FrameMotif = DesignFamily | 'sealed' | 'receipt' | 'orbit';
-const variants = [0, 1, 2] as const;
-const specialMotifs: Readonly<Partial<Record<ReturnType<typeof getTemplateDesign>['layout'], FrameMotif>>> = {
+const specialTheme: Readonly<Partial<Record<ReturnType<typeof getTemplateDesign>['layout'], keyof typeof artwork>>> = {
   'wax-letter': 'sealed',
   'receipt-roll': 'receipt',
-  celestial: 'orbit',
-};
-export type BoothFrame = {
-  label: string;
-  variant: typeof variants[number];
-  motif: FrameMotif;
-  paper: string;
-  ink: string;
-  accent: string;
-  support: string;
+  'moonlit-chrome': 'orbital',
 };
 
 export const boothLayouts = {
   single: { label: '1 ảnh', count: 1, width: 1200, height: 1500 },
   strip: { label: '3 ảnh dọc', count: 3, width: 570, height: 1500 },
-  grid: { label: '2×2', count: 4, width: 1200, height: 1500 },
+  grid: { label: '4 ảnh 2×2', count: 4, width: 1200, height: 1500 },
 } as const;
 export type BoothLayout = keyof typeof boothLayouts;
 export function boothDimensions(layout: BoothLayout) {
@@ -44,58 +30,46 @@ export function boothDimensions(layout: BoothLayout) {
   return { width, height };
 }
 
-export function boothFramesFor(templateId: string) {
-  const { family, layout, motion, palette } = getTemplateDesign(templateId);
-  const motif = specialMotifs[layout] ?? (motion === 'orbit' ? 'orbit' : family);
-  const [paper, ink, accent, , support] = palette;
-  return variants.map(variant => ({ label: frameLook[motif][variant], variant, motif, paper, ink, accent, support }));
+export type BoothFrame = {
+  theme: keyof typeof artwork;
+  layout: BoothLayout;
+  src: string;
+  slots: { x: number; y: number; width: number; height: number }[];
+  ink: string;
+  footer: number[];
+};
+
+export function boothFrameFor(templateId: string, layout: BoothLayout): BoothFrame {
+  const design = getTemplateDesign(templateId);
+  const theme = specialTheme[design.layout] ?? (design.motion === 'orbit' ? 'orbital' : familyTheme[design.family]);
+  const { slots, ink, footer } = artwork[theme][layout];
+  const src = layout === 'single'
+    ? `/images/photo-booth/${theme}.webp`
+    : `/images/photo-booth/layouts/${theme}-${layout}.webp`;
+  return { theme, layout, src, ink, footer, slots: slots.map(([x, y, width, height]) => ({ x, y, width, height })) };
 }
 
 const nameTypeface = '"Booth Serif", Georgia, serif';
 const dateTypeface = '"Booth Date", sans-serif';
 const nameFont = (size: number) => `italic 400 ${size}px ${nameTypeface}`;
 
-export function boothCaption(frame: BoothFrame, layout: BoothLayout, names: string[], date: string) {
+export function boothCaption(frame: BoothFrame, names: string[], date: string) {
   const formatted = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   const compactDate = formatted ? [formatted[3], formatted[2], formatted[1]].join(' · ') : weddingDateText(date);
-  const strip = layout === 'strip';
+  const strip = frame.layout === 'strip';
   const name = names.map(value => value.trim()).filter(Boolean).join(' & ');
-  const maxWidth = strip ? 454 - frame.variant * 12 : 958 - frame.variant * 30;
+  const [centerX, nameY, dateY, maxWidth] = frame.footer;
   const estimatedWidth = Math.max(1, Array.from(name).length) * .54;
   return {
     name,
     date: compactDate,
-    centerX: boothDimensions(layout).width / 2,
-    nameY: compactDate ? 1296 : 1334,
-    dateY: 1390,
+    centerX,
+    nameY: compactDate ? nameY : (nameY + dateY) / 2,
+    dateY,
     nameSize: Math.min(strip ? 56 : 88, maxWidth / estimatedWidth),
     dateSize: strip ? 27 : 33,
     maxWidth,
   };
-}
-
-export function boothWindow(frame: BoothFrame, layout: BoothLayout) {
-  const { width } = boothDimensions(layout);
-  const side = width * (layout === 'strip' ? .091 : .08) + frame.variant * (layout === 'strip' ? 6 : 12);
-  const top = [121, 144, 162][frame.variant];
-  const bottom = [1210, 1200, 1190][frame.variant];
-  return { x: side, y: top, width: width - 2 * side, height: bottom - top };
-}
-
-export function boothSlots(frame: BoothFrame, layout: BoothLayout) {
-  const { x, y, width, height } = boothWindow(frame, layout);
-  if (layout === 'single') return [{ x, y, width, height }];
-  const gutter = layout === 'strip' ? 20 : 22;
-  const columns = layout === 'grid' ? 2 : 1;
-  const rows = layout === 'grid' ? 2 : 3;
-  const inset = layout === 'strip' ? 8 : gutter;
-  const w = (width - 2 * inset - (columns - 1) * gutter) / columns;
-  const h = (height - (rows + 1) * gutter) / rows;
-  return Array.from({ length: rows * columns }, (_, i) => ({
-    x: x + inset + (i % columns) * (w + gutter),
-    y: y + gutter + Math.floor(i / columns) * (h + gutter),
-    width: w, height: h,
-  }));
 }
 
 function loadImage(src: string) {
@@ -158,18 +132,17 @@ export function boothThumbnail(source: HTMLCanvasElement) {
   return canvas.toDataURL('image/jpeg', .78);
 }
 
-export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: BoothFrame, layout: BoothLayout, names: string[], date: string) {
-  const slots = boothSlots(frame, layout);
+export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: BoothFrame, names: string[], date: string) {
+  const { slots } = frame;
   if (sources.length !== slots.length) throw new Error('Chưa đủ ảnh để ghép khung.');
+  const art = await loadImage(frame.src);
   const canvas = document.createElement('canvas');
-  const size = boothDimensions(layout);
+  const size = boothDimensions(frame.layout);
   Object.assign(canvas, size);
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) throw new Error('Không thể ghép ảnh trên thiết bị này.');
-  const { x, y, width, height } = boothWindow(frame, layout);
-  const palette = drawBoothArtwork(context, size, { x, y, width, height }, frame);
-  context.fillStyle = palette.mat;
-  context.fillRect(x, y, width, height);
+  if (art.naturalWidth !== size.width || art.naturalHeight !== size.height) throw new Error('Kích thước khung ảnh không hợp lệ.');
+  context.drawImage(art, 0, 0);
   slots.forEach(({ x, y, width, height }, i) => {
     const source = sources[i];
     const scale = Math.max(width / source.width, height / source.height);
@@ -179,8 +152,8 @@ export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: Boot
   });
   context.textAlign = 'center';
   context.textBaseline = 'middle';
-  context.fillStyle = palette.type;
-  const caption = boothCaption(frame, layout, names, date);
+  context.fillStyle = frame.ink;
+  const caption = boothCaption(frame, names, date);
   const center = caption.centerX;
   const dateFont = `500 ${caption.dateSize}px ${dateTypeface}`;
   if (document.fonts) {
@@ -199,7 +172,7 @@ export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: Boot
     const outer = inner + size.width * .063;
     if (outer < caption.maxWidth / 2) {
       context.save();
-      context.strokeStyle = palette.type;
+      context.strokeStyle = frame.ink;
       context.globalAlpha = .45;
       context.lineWidth = 2;
       context.beginPath();
