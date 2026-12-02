@@ -1,0 +1,83 @@
+.wm-page{
+  min-height:100svh;padding:clamp(18px,4vw,54px);background:#faf3e9;color:#38262b;
+  font-family:"Wedding Sans",system-ui,sans-serif
+}
+.wm-page__head,.wm-booth,.wm-wall{max-width:1020px;margin-inline:auto}
+.wm-page__head{display:grid;gap:8px;margin-bottom:clamp(24px,5vw,52px)}
+.wm-page__head>a{justify-self:start;margin-bottom:8px}
+.wm-page__head>p{color:#763b51;font-size:.8rem;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.wm-page h1,.wm-page h2,.wm-intro h2{font-family:"Wedding Serif",Georgia,serif;line-height:1.06}
+.wm-page h1{font-size:clamp(2.15rem,6vw,4.25rem);overflow-wrap:anywhere}
+.wm-page h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:0}
+.wm-tabs{margin-top:12px}
+.wm-tabs button[aria-pressed=true]{background:#713e50;border-color:#713e50;color:#fff}
+.wm-booth{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,54px)}
+.wm-photo-note{color:#674e55;font-size:.9rem}
+.wm-booth__view{width:min(100%,440px);justify-self:center}
+.wm-booth__result{width:100%;height:auto;border-radius:12px}
+.wm-booth__tools,.wm-wall{display:grid;gap:14px}
+.wm-booth__tools p,.wm-wall p{line-height:1.55;margin:0}
+.wm-frame{
+  width:100%;aspect-ratio:4/5;isolation:isolate;position:relative;overflow:hidden;
+  container-type:inline-size;border-radius:10px;background:#f8f0e0;box-shadow:0 12px 38px #5a272628
+}
+.wm-frame__art,.wm-frame__window,.wm-frame__mat,.wm-frame__names{position:absolute}
+.wm-frame__mat{background:#fffaf4}
+.wm-layouts button[aria-pressed=true]{background:#713e50;border-color:#713e50;color:#fff}
+.wm-frame__art{inset:0;width:100%;height:100%;object-fit:fill}
+.wm-frame__window{display:grid;place-items:center;overflow:hidden;background:#ede0d7;color:#613748}
+.wm-frame__window>img,.wm-frame__window>video{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.wm-camera--mirror{transform:scaleX(-1)}
+.wm-camera-placeholder{display:grid;gap:5px;justify-items:center;text-align:center;font-size:clamp(12px,3.4cqi,17px)}
+.wm-camera-placeholder svg{width:clamp(16px,7cqi,38px);height:auto}
+.wm-frame__names{left:8%;right:8%;top:81%;height:14%;display:grid;align-content:center;text-align:center;overflow-wrap:anywhere}
+.wm-frame__names strong{font-size:clamp(1rem,6cqi,2.2rem);line-height:1.05}
+.wm-frame__names time{font-family:"Wedding Sans",sans-serif;font-size:clamp(.7rem,2.9cqi,1rem);margin-top:3px}
+.wm-file{position:relative;overflow:hidden}
+.wm-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.wm-file:focus-within{outline:2px solid #ac6a46;outline-offset:3px}
+.wm-file:has(:disabled){opacity:.55;cursor:default}
+.wm-countdown{
+  position:absolute;inset:0;display:grid;place-items:center;background:#27162061;color:#fff;
+  font:700 clamp(42px,20cqi,100px)/1 "Wedding Sans",sans-serif
+}
+.wm-download{
+  display:flex;flex-wrap:wrap;align-items:center;gap:15px;padding:12px;background:#fff9f2;border:1px solid #ead7cd;border-radius:14px
+}
+.wm-download>svg{width:114px;height:auto}
+.wm-download strong{display:flex;align-items:center;gap:5px}
+.wm-download a{margin-top:8px}
+.wm-wall__intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.wm-wall__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:12px}
+.wm-polaroid{
+  display:grid;align-content:start;gap:6px;min-width:0;margin:0;padding:8px 8px 12px;text-align:left;
+  color:#38262b;background:#fffaf4;border:1px solid #ead9cf;border-radius:10px;box-shadow:0 3px 12px #6d3b3610;overflow-wrap:anywhere
+}
+.wm-polaroid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:5px}
+.wm-polaroid span,.wm-polaroid figcaption{font-size:.83rem}
+.wm-polaroid button{min-height:36px;font-size:.82rem;padding:4px 10px}
+button.wm-polaroid{cursor:pointer}
+button.wm-polaroid:hover{border-color:#a05771}
+.wm-share{width:min(100%,555px);margin-top:20px}
+.wm-empty{padding:18px;background:#fff7ec;border-radius:10px}
+.wm-lightbox{
+  position:fixed;inset:0;width:min(92vw,640px);max-height:90svh;margin:auto;padding:14px;
+  background:#fffaf3;color:#38262b;border-radius:12px
+}
+.wm-lightbox::backdrop{background:#271620cb}
+.wm-lightbox form{display:flex;justify-content:flex-end;margin-bottom:8px}
+.wm-lightbox img{width:auto;max-width:100%;max-height:66svh;margin:auto;object-fit:contain}
+.wm-intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr);gap:clamp(20px,5vw,54px);padding-block:clamp(35px,6vw,80px)}
+.wm-intro h2{font-size:clamp(1.95rem,4.5vw,3.8rem);margin:.3em 0 .55em}
+.wm-intro__demo{width:min(100%,360px);margin:0;justify-self:center}
+.wm-intro__demo figcaption{margin:8px 0;font-size:.86rem;color:#644956}
+.wm-intro__demo label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.88rem;margin-top:6px}
+.wm-intro__demo select{padding:6px 8px;color:#4e2638;background:white;border:1px solid #dfccd1;border-radius:8px}
+.wm-intro__wall{grid-column:1/-1;display:flex;justify-content:center;gap:20px}
+.wm-intro__wall figure{width:min(39%,162px);transform:rotate(-4deg)}
+.wm-intro__wall figure:nth-child(2){transform:rotate(4deg);margin-top:12px}
+@media(max-width:690px){
+  .wm-booth,.wm-intro{grid-template-columns:minmax(0,1fr)}
+  .wm-booth__view{max-width:min(330px,42svh)}
+  .wm-wall__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -29,7 +29,7 @@ try{
  assert.equal(createHash('sha256').update(v8css).digest('hex'),old.cssSha256,'Pinned V8 style changed');
  assert(!v8css.includes('mp-v9-entrance'));
  assert(v9css.includes('mp-v9-entrance')&&v9css.includes('mp-v8-touch-particle'));
- assert.equal(LATEST_PRESENTATION,'signature-v9.2');
+ assert.equal(LATEST_PRESENTATION,'signature-v9.3');
  assert.equal(publishedPresentation(LATEST_PRESENTATION),LATEST_PRESENTATION);
  assert.equal(createHash('sha256').update(v9css).digest('hex'),v9Golden.cssSha256,'Pinned V9 stylesheet changed');
  const patchCss=['invitation-doodle-v91','invitation-receipt-v91'].map(name=>readFileSync('src/styles/'+name+'.css','utf8')).join('\n');
@@ -38,6 +38,10 @@ try{
  assert.equal(createHash('sha256').update(v91css).digest('hex'),v91Golden.cssSha256,'Pinned V9.1 stylesheet changed');
  const printCss=readFileSync('src/styles/invitation-receipt-v92.css','utf8');
  assert.equal(readFileSync('public/invitation-styles/signature-v9.2.css','utf8'),v91css.replaceAll('signature-v9.1','signature-v9.2')+'\n'+printCss);
+ const v93Css=readFileSync('src/styles/invitation-entrance-v93.css','utf8');
+ const v92Css=readFileSync('public/invitation-styles/signature-v9.2.css','utf8');
+ assert.equal(readFileSync('public/invitation-styles/signature-v9.3.css','utf8'),v92Css.replaceAll('signature-v9.2','signature-v9.3')+'\n'+v93Css);
+ postcss.parse(v93Css);
  postcss.parse(printCss);
  postcss.parse(patchCss);
  for(let v=1;v<=9;v++)assert.equal(publishedPresentation('signature-v'+v),'signature-v'+v);
@@ -71,8 +75,11 @@ try{
   const pinnedV91=render({id,official:true,customization:{...officialFixture,tier},showPhotoDisclaimer:false,presentationVersion:'signature-v9.1'});
   assert.equal(createHash('sha256').update(pinnedV91).digest('hex'),v91Golden.hashes[id],id+' published V9.1 markup changed');
   const html=render({id});
-  assert(html.includes('data-presentation-version="signature-v9.2"'));
+  assert(html.includes('data-presentation-version="signature-v9.3"'));
   const gate=extractGate(html);
+  assert(gate.includes('data-v93-unified="true"')&&!gate.includes('mp-v9-card-date'),id+' has one integrated invitation');
+  const pinnedV92=extractGate(render({id,official:true,customization:{...officialFixture,tier},presentationVersion:'signature-v9.2'}));
+  assert(!pinnedV92.includes('data-v93-unified')&&!pinnedV92.includes('mp-v93-receipt-stub'),id+' published V9.2 preserves its own gate');
   const latestProfile=getSignatureEntrance(design.layout,LATEST_PRESENTATION);
   if (p.mode === 'receipt') assert(gate.includes('mp-receipt-print__feed') && gate.includes('--mp-receipt-duration:'+latestProfile.duration+'ms'));
   else assert(gate.includes('data-v9-mode="'+p.mode+'"')&&gate.includes('data-v9-material="'+p.material+'"')&&gate.includes('--mp-v9-duration:'+latestProfile.duration+'ms'),id);
@@ -124,6 +131,8 @@ try{
  const doodleZip=renderSignatureInvitation('little-big-day',{...officialFixture,tier:'199k'},[],LATEST_PRESENTATION);
  assert(cover(doodleZip).includes(art)&&cover(doodleZip).includes('/test/cover.webp')&&!doodleZip.includes('mp-v9-entrance'));
  const receiptMigration=readFileSync('supabase/migrations/202612020002_signature_v92_default.sql','utf8');
+ const unifiedMigration=readFileSync('supabase/migrations/202612020006_signature_v93_default.sql','utf8');
+ assert(unifiedMigration.includes("set default 'signature-v9.3'")&&!/update\s+public\.published_invitations/i.test(unifiedMigration));
  assert(receiptMigration.includes("set default 'signature-v9.2'")&&!/update\s+public\.published_invitations/i.test(receiptMigration));
  const patchMigration=readFileSync('supabase/migrations/202612010010_signature_v9_1_default.sql','utf8');
  assert(patchMigration.includes("set default 'signature-v9.1'")&&!/update\s+public\.published_invitations/i.test(patchMigration));

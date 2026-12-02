@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Gift, HeartHandshake, MonitorPlay } from 'lucide-react';
 import { weddingGiftGroups, type LiveGiftSettings, type ReviewableGiftWish } from '../../data/weddingGifts';
+import { MemoriesOwner } from './MemoriesOwner';
+import type { MemoryFeatures } from './memoriesClient';
 import { GiftQr, printableGiftQr } from './GiftQr';
 import { giftError, guestGiftPath, requestGift } from './giftClient';
 import './weddingGifts.css';
 
 type Filter = 'all' | ReviewableGiftWish['state'];
 const states: Record<ReviewableGiftWish['state'], string> = { pending: 'Chờ duyệt', approved: 'Đã duyệt', hidden: 'Đã ẩn' };
-type OwnerGiftSettings = LiveGiftSettings & { guestSlug?: string; linkKey?: string };
+type OwnerGiftSettings = LiveGiftSettings & { guestSlug?: string; linkKey?: string; memories?: MemoryFeatures; memoriesSlug?: string };
 type DisplayLink = { path: string; linkKey: string };
 
 function preferredDisplayLink(key: string, linkKey: string | undefined) {
@@ -133,7 +135,8 @@ export function GiftCenter({ token, ownerProof }: { token: string; ownerProof: s
     {error && <p className="wg-error" role="alert">{error}</p>}
     {notice && <p className="wg-notice" role="status">{notice}</p>}
     {!settings && !error && <p role="status">Đang tải quà cưới…</p>}
-    {settings && !settings.enabled && <p>Live Board chưa được cấp cho thiệp này hoặc đã hết hạn.</p>}
+    {settings && !settings.enabled && !settings.memoriesSlug && <p>Quà cưới chưa được cấp cho thiệp này hoặc đã hết hạn.</p>}
+    {settings?.memories && settings.memoriesSlug && <MemoriesOwner slug={settings.memoriesSlug} features={settings.memories} token={token} ownerProof={ownerProof}/>}
     {settings?.enabled && <div className="wg-center__box">
       <header><MonitorPlay aria-hidden="true"/><div><h3>{group.name}</h3><p>{group.description}</p></div></header>
       <div className="wg-actions">

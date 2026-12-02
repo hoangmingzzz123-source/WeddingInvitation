@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { weddingMemoriesAction, weddingMemoryAccess } from '../server/weddingMemories.js';
 import { MediaError, db, requireAdmin, supabase } from '../server/customerMedia.js';
 import { defaultGiftLetter, type GiftInvitation, type GiftWish, type LiveGiftSettings, type ReviewableGiftWish } from '../src/data/weddingGifts.js';
 
@@ -143,6 +144,7 @@ async function adminAction(request: Request, action: string, body: Record<string
     invitation: await invitationInfo(row),
     ...settings(row, grant),
     configured: Boolean(grant?.enabled),
+    memories: await weddingMemoryAccess(demoId),
     letterOverride: grant?.team_letter ?? '',
   });
 
@@ -173,8 +175,11 @@ async function ownerAction(action: string, body: Record<string, unknown>) {
   const [row, grant] = await Promise.all([publication('demo_id=eq.' + demoId), readGrant(demoId)]);
   if (action === 'owner-state') {
     const view = settings(row, grant);
-    if (view.enabled) await activePublication(row);
+    const memories = await weddingMemoryAccess(demoId);
+    if (view.enabled || memories.memoryWall || memories.photoBooth) await activePublication(row);
     return reply({
+      memories,
+      memoriesSlug: memories.memoryWall || memories.photoBooth ? row.slug : undefined,
       ...view,
       guestSlug: view.enabled ? row.slug : undefined,
       linkKey: view.linkActive ? grant?.display_token_hash?.slice(0, 16) : undefined,
@@ -259,7 +264,8 @@ async function guest(action: string, body: Record<string, unknown>, request: Req
   const row = await publication('slug=eq.' + slug(body.slug));
   if (action === 'guest-info') {
     await activeGift(row, await readGrant(row.demo_id));
-    return reply(await invitationInfo(row));
+    const [invitation, memories] = await Promise.all([invitationInfo(row), weddingMemoryAccess(row.demo_id)]);
+    return reply({ ...invitation, memories });
   }
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -279,6 +285,10 @@ async function guest(action: string, body: Record<string, unknown>, request: Req
 export default {
   async fetch(request: Request) {
     try {
+      const action = new URL(request.url).searchParams.get('action') ?? '';
+      if (action.startsWith('memories-')) {
+        return await weddingMemoriesAction(request, action, { publication, activePublication, ownerDemo, id, slug, digest });
+      }
       if (request.method !== 'POST') throw new MediaError(405, 'Phương thức không hợp lệ.');
       if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json'))
         throw new MediaError(415, 'Yêu cầu phải dùng JSON.');
@@ -288,7 +298,6 @@ export default {
       try { body = JSON.parse(text); } catch { throw new MediaError(400, 'Yêu cầu không hợp lệ.'); }
       if (!body || typeof body !== 'object' || Array.isArray(body)) throw new MediaError(400, 'Yêu cầu không hợp lệ.');
 
-      const action = new URL(request.url).searchParams.get('action') ?? '';
       if (['admin-list', 'admin-config', 'admin-save'].includes(action)) return await adminAction(request, action, body);
       if (['owner-state', 'owner-link', 'owner-revoke', 'owner-wishes', 'owner-moderate', 'owner-auto-approve'].includes(action)) return await ownerAction(action, body);
       if (action === 'board') return await board(body);

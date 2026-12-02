@@ -13,11 +13,12 @@ interface ReceiptPrintEntranceProps {
   portraitPosition?: string;
   withMusic: boolean;
   duration: number;
+  unified?: boolean;
   onReveal: () => void;
 }
 
 export function ReceiptPrintEntrance({
-  names, date, dateLabel, guestName, guestGreeting, portrait, portraitPosition, withMusic, duration, onReveal,
+  names, date, dateLabel, guestName, guestGreeting, portrait, portraitPosition, withMusic, duration, unified, onReveal,
 }: ReceiptPrintEntranceProps) {
   const [printing, setPrinting] = useState(false);
   const started = useRef(false);
@@ -55,7 +56,7 @@ export function ReceiptPrintEntrance({
 
   return (
     <div className="invitation-gate mp-receipt-print" data-opening-style="receipt" data-opening-layout="receipt-roll"
-      data-opening={printing ? 'opening' : 'closed'} style={{ '--mp-receipt-duration': `${duration}ms` } as CSSProperties}
+      data-opening={printing ? 'opening' : 'closed'} data-v93-unified={unified||undefined} style={{ '--mp-receipt-duration': `${duration}ms` } as CSSProperties}
       role="region" aria-label="Mở thiệp mời cưới">
       <div className="mp-receipt-print__scene">
         <div className="mp-receipt-print__press" aria-hidden="true">
@@ -81,7 +82,12 @@ export function ReceiptPrintEntrance({
         </div>
 
         <div className="mp-receipt-print__controls">
-          <p className="mp-receipt-print__intro">{names[0]} <i>&amp;</i> {names[1]}</p>
+          {unified ? !printing && <div className="mp-v93-receipt-stub">
+            <span aria-hidden="true">LOVE RECEIPT</span>
+            <p className="mp-receipt-print__intro">{names[0]} <i>&amp;</i> {names[1]}</p>
+            <time dateTime={date}>{dateLabel}</time>
+            <p>{invitation} <strong>{guestName || 'bạn và người thương'}</strong></p>
+          </div> : <p className="mp-receipt-print__intro">{names[0]} <i>&amp;</i> {names[1]}</p>}
           <button type="button" className="invitation-gate__open mp-receipt-print__button" aria-label="In thiệp"
             disabled={printing} aria-busy={printing || undefined} data-v6-start-music={withMusic || undefined} onClick={print}>
             <Printer size={19} aria-hidden="true"/>{printing ? 'Đang in thiệp…' : 'In thiệp'}

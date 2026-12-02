@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import { createServer } from 'vite';
+import sharp from 'sharp';
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
@@ -31,6 +32,10 @@ try {
   const publication = { demo_id: demoId, customer_id: customerId, slug: 'fixture-wedding', expires_at: null };
   const hash = token => createHash('sha256').update(token).digest('hex');
   let grant;
+  let memoryGrants = [];
+  const takes = new Map();
+  const wall = new Map();
+  const storage = new Map();
   let customerStatus = 'confirmed';
   let reads = 0;
   const wishes = Array.from({ length: 112 }, (_, i) => ({
@@ -49,7 +54,7 @@ try {
     assert.equal(url.origin, env.SUPABASE_URL);
     const path = url.pathname.split('/').at(-1);
     const q = url.searchParams;
-    const body = init.body ? JSON.parse(init.body) : {};
+    const body = typeof init.body === 'string' ? JSON.parse(init.body) : {};
     if (path === 'is_admin') return ok(init.headers.Authorization === 'Bearer fixture-admin');
     if (path === 'customers') return ok([{ status: customerStatus }]);
     if (path === 'invitation_demos') return ok([{ payload: {
@@ -62,6 +67,11 @@ try {
       (q.has('demo_id') && q.get('demo_id') !== 'eq.' + demoId) ? [] : [publication],
     );
     if (path === 'invitation_gift_grants') {
+      if (q.get('feature') === 'in.(memory_wall,photo_booth)') return ok(memoryGrants);
+      if (Array.isArray(body)) {
+        memoryGrants = body.map(row => ({ ...row, expires_at: null }));
+        return new Response(null, { status: 201 });
+      }
       if (init.method === 'POST') {
         grant = { display_token_hash: null, feed_revision: 0, ...grant, ...body };
         return new Response(null, { status: 201 });
@@ -76,6 +86,45 @@ try {
         return ok([{ ...grant, published_invitations: { ...publication, customers: { status: customerStatus } } }]);
       }
       return ok(grant ? [grant] : []);
+    }
+    if (path === 'save_wedding_booth_take') {
+      assert.match(body.p_image, /^\\xffd8/);
+      takes.set(body.p_device, { demo_id: demoId, image: body.p_image, hash: body.p_download });
+      return ok('2027-01-01T00:00:00Z');
+    }
+    if (path === 'wedding_booth_takes') {
+      if (init.method === 'DELETE') {
+        takes.delete(q.get('device_hash').slice(3));
+        return new Response(null, { status: 204 });
+      }
+      return ok([...takes.values()].filter(row => q.get('download_hash') === 'eq.' + row.hash));
+    }
+    if (path === 'reserve_wedding_memory_photo') {
+      assert.equal(body.p_demo, demoId);
+      wall.set(body.p_id, { id: body.p_id, demo_id: demoId, guest_name: body.p_name, caption: body.p_caption, state: 'uploading', created_at: '2026-12-02T00:00:00Z' });
+      return new Response(null, { status: 200 });
+    }
+    if (path === 'wedding_memory_photos') {
+      const rows = [...wall.values()].filter(row => (!q.has('id') || q.get('id') === 'eq.' + row.id)
+        && (!q.has('demo_id') || q.get('demo_id') === 'eq.' + row.demo_id)
+        && (!q.has('state') || q.get('state') === 'eq.' + row.state || q.get('state').split(/[(),]/).includes(row.state)));
+      if (init.method === 'PATCH') rows.forEach(row => { row.state = body.state; });
+      if (init.method === 'DELETE') rows.forEach(row => wall.delete(row.id));
+      return ok(rows);
+    }
+    if (url.pathname.includes('/storage/v1/object/sign/wedding-memory-wall/')) {
+      return ok({ signedURL: '/object/sign/wedding-memory-wall/' + path + '?test-token' });
+    }
+    if (url.pathname.includes('/storage/v1/object/') && url.pathname.includes('/wedding-memory-wall')) {
+      if (init.method === 'DELETE') {
+        body.prefixes.forEach(key => storage.delete(key.split('/').at(-1)));
+        return ok([]);
+      }
+      if (init.method === 'POST') {
+        storage.set(path, init.body);
+        return ok({ id: path });
+      }
+      return storage.has(path) ? new Response(storage.get(path)) : new Response(null, { status: 404 });
     }
     if (path === 'invitation_wishes') {
       assert.equal(q.get('demo_id'), 'eq.' + demoId);
@@ -219,6 +268,58 @@ try {
   customerStatus = 'new';
   await call('guest-info', { slug: publication.slug }, 404);
 
+  customerStatus = 'confirmed';
+  const memoryScope = { slug: publication.slug };
+  await call('memories-info', memoryScope, 410);
+  await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: true }, 401);
+  assert.deepEqual(await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: true }, 200, true),
+    { photoBooth: true, memoryWall: true });
+  assert.equal((await call('owner-state', auth)).memoriesSlug, publication.slug);
+  assert((await call('memories-info', memoryScope)).photoBooth);
+  const png = await sharp({ create: { width: 12, height: 16, channels: 3, background: '#b8466d' } }).png().toBuffer();
+  const upload = async (action, metadata, status = 200, bytes = png) => {
+    const form = new FormData();
+    form.set('photo', new Blob([bytes], { type: 'image/png' }), 'fixture.png');
+    for (const [key, value] of Object.entries({ ...memoryScope, ...metadata })) form.set(key, value);
+    const response = await endpoint.fetch(new Request('https://gift-test.invalid/api/wedding-gifts?action=memories-' + action, { method: 'POST', body: form }));
+    const result = await response.json();
+    assert.equal(response.status, status, action + ' ' + JSON.stringify(result));
+    return result;
+  };
+  const get = path => endpoint.fetch(new Request('https://gift-test.invalid' + path));
+  const device = 'd'.repeat(64);
+  await upload('take', { device }, 422, Buffer.from('invalid'));
+  const take1 = await upload('take', { device });
+  const anotherDevice = await upload('take', { device: 'e'.repeat(64) });
+  const take2 = await upload('take', { device });
+  assert.equal((await get(take1.download)).status, 404);
+  const downloadable = await get(take2.download);
+  assert.equal(downloadable.status, 200);
+  assert.match(downloadable.headers.get('Content-Disposition'), /^attachment/);
+  assert.equal(downloadable.headers.get('Cache-Control'), 'private, no-store');
+  assert.equal((await sharp(Buffer.from(await downloadable.arrayBuffer())).metadata()).format, 'jpeg');
+  await call('memories-clear', { ...memoryScope, device });
+  assert.equal((await get(take2.download)).status, 404);
+  assert.equal((await get(anotherDevice.download)).status, 200);
+
+  await upload('share', { name: 'Một người bạn' }, 400);
+  await upload('share', { name: 'Một người bạn', caption: 'Ngày vui!', consent: 'true' });
+  assert.equal((await call('memories-list', memoryScope)).photos.length, 0);
+  await call('memories-owner-list', { token: trackingToken }, 403);
+  const pendingPhoto = (await call('memories-owner-list', auth)).photos[0];
+  assert.equal(pendingPhoto.state, 'pending');
+  const photo = '/api/wedding-gifts?action=memories-photo&slug=' + publication.slug + '&id=' + pendingPhoto.id;
+  assert.equal((await get(photo)).status, 404);
+  await call('memories-owner-moderate', { ...auth, id: pendingPhoto.id, state: 'approved' });
+  assert.equal((await get(photo)).status, 200);
+  assert.equal((await call('memories-list', memoryScope)).photos[0].caption, 'Ngày vui!');
+  await call('memories-owner-moderate', { ...auth, id: pendingPhoto.id, state: 'hidden' });
+  assert.equal((await get(photo)).status, 404);
+  await call('memories-owner-moderate', { ...auth, id: pendingPhoto.id, state: 'deleting' });
+  assert.equal(storage.size, 0);
+  assert.equal(wall.size, 0);
+  assert.equal((await get('/api/wedding-gifts?action=memories-cleanup')).status, 401);
+
   const data = Array.from({ length: 513 }, (_, index) => ({ id: String(index), name: 'Khách', message: 'Chúc mừng!', submittedAt: '2027-01-01T00:00:00Z' }));
   let queue = reconcileWishQueue(null, data);
   const seen = new Set();
@@ -303,7 +404,7 @@ try {
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));
   const configJSON = JSON.parse(readFileSync('vercel.json', 'utf8'));
   assert(configJSON.headers.some(rule => rule.source.includes('tracking|gifts') && rule.headers.some(header => header.key === 'Referrer-Policy' && header.value === 'no-referrer')));
-  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, blocked-wish bypass and path reservation, token/expiry checks.');
+  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, blocked-wish bypass and path reservation, token/expiry checks, Photo Booth rotation and Wall consent/moderation.');
 } finally {
   globalThis.fetch = originalFetch;
   for (const [key, value] of Object.entries(originalEnv)) {

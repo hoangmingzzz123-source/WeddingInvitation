@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Gift, MonitorPlay } from 'lucide-react';
 import { defaultGiftLetter, weddingGiftGroups, type GiftInvitation, type LiveGiftSettings } from '../../data/weddingGifts';
 import { readAdminSession, refreshAdminSession } from '../../lib/supabaseRest';
+import type { MemoryFeatures } from './memoriesClient';
 import { giftError, requestGift } from './giftClient';
 import './weddingGifts.css';
 
@@ -10,6 +11,7 @@ interface AdminGiftConfig extends LiveGiftSettings {
   invitation: GiftInvitation;
   configured: boolean;
   letterOverride: string;
+  memories: MemoryFeatures;
 }
 
 async function adminGift<T>(action: string, body: object, signal?: AbortSignal) {
@@ -42,6 +44,7 @@ export function AdminGiftsPage() {
   const [interval, setInterval] = useState(10);
   const [count, setCount] = useState(8);
   const [letter, setLetter] = useState('');
+  const [memories, setMemories] = useState<MemoryFeatures>({ memoryWall: false, photoBooth: false });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -61,6 +64,7 @@ export function AdminGiftsPage() {
       setInterval(result.intervalSeconds);
       setCount(Math.min(8, result.maxVisible));
       setLetter(result.letterOverride);
+      setMemories(result.memories ?? { memoryWall: false, photoBooth: false });
     }).catch(error => { if (!controller.signal.aborted) setError(giftError(error)); });
     return () => controller.abort();
   }, [selected]);
@@ -83,6 +87,21 @@ export function AdminGiftsPage() {
     }
   }
 
+  async function saveMemories(event: FormEvent) {
+    event.preventDefault();
+    if (!selected || !config || busy) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const updated = await adminGift<MemoryFeatures>('memories-admin-save', { demoId: selected, ...memories });
+      setMemories(updated);
+      setNotice('Đã lưu Wedding Memories cho thiệp ' + config.invitation.slug + '.');
+    } catch (error) {
+      setError(giftError(error));
+    } finally { setBusy(false); }
+  }
+
   function changePage(nextOffset: number) {
     setError(''); setList(null); setConfig(null); setSelected(''); setOffset(nextOffset);
   }
@@ -91,7 +110,7 @@ export function AdminGiftsPage() {
     <a href="/admin" className="wg-secondary"><ArrowLeft size={16}/> Quay lại quản trị</a>
     <header className="wg-center__title"><Gift aria-hidden="true"/><div><h1>Quản lý quà cưới</h1><p>Cấp quyền và cấu hình quà cho từng thiệp đã xuất bản.</p></div></header>
     <div className="wg-admin__catalogue" aria-label="Danh mục quà cưới">
-      {weddingGiftGroups.map((group, index) => <article key={group.code}><h2>{group.name}</h2><p>{group.description}</p><small>{index === 0 ? 'Có thể cấp' : 'Giai đoạn tiếp theo'}</small></article>)}
+      {weddingGiftGroups.map((group, index) => <article key={group.code}><h2>{group.name}</h2><p>{group.description}</p><small>{index < 2 ? 'Có thể cấp' : 'Giai đoạn tiếp theo'}</small></article>)}
     </div>
     {error && <p className="wg-error" role="alert">{error}</p>}
     {notice && <p className="wg-notice" role="status">{notice}</p>}
@@ -133,6 +152,15 @@ export function AdminGiftsPage() {
       </fieldset>
       <p>Khi cấp quà, chủ thiệp có thể tạo link chiếu từ tab Quà cưới trong link theo dõi riêng.</p>
       <button className="wg-primary" disabled={busy} type="submit">{busy ? 'Đang lưu…' : 'Lưu cấu hình'}</button>
+    </form>}
+    {config && <form className="wg-center__box wg-fields" onSubmit={saveMemories}>
+      <header><Gift aria-hidden="true"/><div><h2>Wedding Memories</h2><p>{config.invitation.couple}</p></div></header>
+      <fieldset disabled={busy}>
+        <label className="wg-checkbox"><input type="checkbox" checked={memories.photoBooth} onChange={event => setMemories(value => ({ ...value, photoBooth: event.target.checked }))}/> Photo Booth</label>
+        <label className="wg-checkbox"><input type="checkbox" checked={memories.memoryWall} onChange={event => setMemories(value => ({ ...value, memoryWall: event.target.checked }))}/> Tường ảnh khách mời</label>
+      </fieldset>
+      <p>Chủ thiệp lấy QR và duyệt ảnh trong tab Quà cưới của link theo dõi riêng.</p>
+      <button className="wg-primary" disabled={busy} type="submit">Lưu Wedding Memories</button>
     </form>}
   </main>;
 }

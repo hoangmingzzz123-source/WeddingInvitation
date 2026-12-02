@@ -1,7 +1,7 @@
 import { ArrowDownToLine, BookOpen, Camera, Disc3, Flower2, Heart, MailOpen, MapPin, Play, Printer, ScrollText, Sparkles, Ticket, type LucideIcon } from 'lucide-react';
 import type {DesignLayout,TemplateDesign} from '../../data/templateDesigns';
 import {getSignatureEntrance,type EntranceMode} from '../../data/signatureEntrance';
-import { ENTRANCE_REFINEMENT_PRESENTATION } from '../../data/presentationVersions';
+import { ENTRANCE_REFINEMENT_PRESENTATION, UNIFIED_ENTRANCE_PRESENTATION } from '../../data/presentationVersions';
 import { useInvitationPresentation } from './InvitationPresentation';
 import {RasterArtwork} from './InvitationIllustrations';
 import {ReceiptPrinter} from './InvitationMotifs';
@@ -41,6 +41,8 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
   const slowReceipt = release === ENTRANCE_REFINEMENT_PRESENTATION && profile.mode === 'receipt';
   const {mode,material,edition,format,duration}=profile;
   const Icon=icons[mode]??Sparkles;
+  const unified = release === UNIFIED_ENTRANCE_PRESENTATION;
+  const sealed = unified && (mode === 'wax' || mode === 'envelope');
   const [playing, setPlaying] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -64,7 +66,7 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
   const focus = portraitPosition ?? (onReveal && optimizedImageSrcSet(portrait) ? 'center 25%' : undefined);
   const initials=names.map(n=>n.trim().split(/\s+/).at(-1)?.charAt(0)??'').join(' & ');
   return <div className="invitation-gate mp-v9-entrance" data-opening-style={style} data-opening-layout={design.layout}
-    data-opening={openingActive?'opening':'closed'} data-v9-mode={mode} data-v9-material={material} data-v9-format={format} data-v91-doodle={restoreDoodle||undefined} data-v91-receipt={slowReceipt||undefined}
+    data-opening={openingActive?'opening':'closed'} data-v9-mode={mode} data-v9-material={material} data-v9-format={format} data-v91-doodle={restoreDoodle||undefined} data-v91-receipt={slowReceipt||undefined} data-v93-unified={unified||undefined} data-v93-sealed={sealed||undefined}
     style={{'--mp-v9-duration':duration+'ms'} as CSSProperties} role="region" aria-label="Mở thiệp mời cưới">
     <div className="mp-v9-ambient" aria-hidden="true"><i/><i/><i/></div>
     <div className="mp-v9-scene">
@@ -75,15 +77,15 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
         <div className="mp-v9-object">
           {!restoreDoodle&&showSecond.has(mode)&&secondPhoto&&secondPhoto!==portrait&&<Photo src={secondPhoto} layout={design.layout} position={secondPosition} extra/>}
           <div className="mp-v9-card">
-            <div className="mp-v9-card-label">{edition}<small>THE WEDDING DAY · {initials}</small></div>
+            {!unified&&<div className="mp-v9-card-label">{edition}<small>THE WEDDING DAY · {initials}</small></div>}
             {restoreDoodle?<div className="mp-v91-doodle-portrait"><RasterArtwork layout={design.layout} motif="couple" className="mp-v91-doodle-couple" eager/></div>:<Photo src={portrait} layout={design.layout} position={focus}/>}
-            <span className="mp-v9-card-date">{dateLabel}</span>
+            {!unified&&<span className="mp-v9-card-date">{dateLabel}</span>}
             {mode==='receipt'&&<div className="mp-v9-barcode"/>}
           </div>
           {restoreDoodle&&(portrait||secondPhoto)&&<Photo src={portrait||secondPhoto} layout={design.layout} position={portrait?focus:secondPosition} extra polaroid/>}
-          <div className="mp-v9-panel mp-v9-panel--a"><span className="mp-v9-panel-border"/>{paperModes.has(mode)&&<RasterArtwork layout={design.layout} className="mp-v9-paper-art" eager/>}</div>
+          <div className="mp-v9-panel mp-v9-panel--a"><span className="mp-v9-panel-border"/>{!sealed&&paperModes.has(mode)&&<RasterArtwork layout={design.layout} className="mp-v9-paper-art" eager/>}</div>
           <div className="mp-v9-panel mp-v9-panel--b"><span className="mp-v9-panel-border"/></div>
-          {(mode==='wax'||mode==='envelope'||mode==='doors'||mode==='ribbon'||mode==='locket'||mode==='press')&&<div className="mp-v9-seal"><span>{mode==='doors'?'囍':initials}</span></div>}
+          {!sealed&&(mode==='wax'||mode==='envelope'||mode==='doors'||mode==='ribbon'||mode==='locket'||mode==='press')&&<div className="mp-v9-seal"><span>{mode==='doors'?'囍':initials}</span></div>}
           {(mode==='popup'||mode==='arch'||mode==='petals'||mode==='leaf'||mode==='doodle'||mode==='wash')&&<div className="mp-v9-botanic"><RasterArtwork layout={design.layout} motif="bouquet" className="mp-v9-botanic-art" eager/></div>}
           {mode==='doodle'&&<div className="mp-v9-doodle-note"><RasterArtwork layout={design.layout} motif="rings" className="mp-v9-doodle-art" eager/><span>♡</span></div>}
           {mode==='vinyl'&&<div className="mp-v9-record"><span>{initials}</span><i/></div>}

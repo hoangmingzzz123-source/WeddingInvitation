@@ -12,7 +12,7 @@ export function printableGiftQr(url: string) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(encodeQr(url).createSvgTag(8, 32));
 }
 
-export function GiftQr({ url }: { url: string }) {
+export function GiftQr({ url, label = 'Mã QR gửi lời chúc' }: { url: string; label?: string }) {
   const matrix = useMemo(() => {
     const code = encodeQr(url);
     const count = code.getModuleCount();
@@ -25,7 +25,7 @@ export function GiftQr({ url }: { url: string }) {
     return { path, size: count + 8 };
   }, [url]);
 
-  return <svg role="img" aria-label="Mã QR gửi lời chúc" viewBox={`0 0 ${matrix.size} ${matrix.size}`} shapeRendering="crispEdges">
+  return <svg role="img" aria-label={label} viewBox={`0 0 ${matrix.size} ${matrix.size}`} shapeRendering="crispEdges">
     <rect width={matrix.size} height={matrix.size} fill="#fff"/>
     <path fill="#20231e" d={matrix.path}/>
   </svg>;

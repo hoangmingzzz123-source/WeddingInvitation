@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, BookHeart, Camera, Check, MonitorPlay, Pause, Play, QrCode } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookHeart, Check, MonitorPlay, Pause, Play, QrCode } from 'lucide-react';
 import { weddingGiftGroups } from '../../data/weddingGifts';
+import { MemoriesIntro } from './MemoriesIntro';
 import { FloatingWishes } from './FloatingWishes';
 import './weddingGifts.css';
 import { Navigation } from '../Navigation';
@@ -32,7 +33,7 @@ export function WeddingGiftsIntroPage() {
           <p className="mp-feature-kicker">Quà cưới từ Wedding Invitation MP</p>
           <h1 id="mp-gifts-title">Những lời chúc<br/><em>lên màn chiếu.</em></h1>
           <p className="mp-feature-lede">Live Board chiếu lời chúc của khách trên nền ảnh cưới của hai bạn. Một mã QR đặt tại bàn tiệc là đủ để khách tham gia.</p>
-          <div className="mp-feature-actions"><a className="mp-feature-button" href="#cach-su-dung">Cách dùng Live Board <ArrowRight aria-hidden="true"/></a></div>
+          <div className="mp-feature-actions"><a className="mp-feature-button" href="#cach-su-dung">Cách dùng Live Board <ArrowRight aria-hidden="true"/></a><a className="mp-feature-button mp-feature-button--outline" href="#wedding-memories">Thử khung Photo Booth</a></div>
         </div>
         <figure className="mp-gifts-preview">
           <img src="/images/vietnam-modern/ao-dai-02.webp" alt="" fetchPriority="high" decoding="async"/>
@@ -60,17 +61,18 @@ export function WeddingGiftsIntroPage() {
         </div>
       </section>
 
+      <MemoriesIntro/>
+
       <section className="mp-feature-wrap mp-feature-section" aria-labelledby="mp-gifts-next">
         <h2 id="mp-gifts-next">Những món quà đang phát triển</h2>
         <div className="mp-feature-detail-grid mp-feature-detail-grid--two">
-          <article><span className="mp-feature-icon"><Camera aria-hidden="true"/></span><h3>{weddingGiftGroups[1].name}</h3><p>Tường ảnh khách mời và khung Photo Booth để cùng lưu lại ngày cưới.</p></article>
           <article><span className="mp-feature-icon"><BookHeart aria-hidden="true"/></span><h3>{weddingGiftGroups[2].name}</h3><p>Sổ lưu bút nâng cao và Wish Book để lưu lại lời chúc dưới dạng album PDF.</p></article>
         </div>
       </section>
 
       <section className="mp-feature-wrap mp-feature-end" aria-label="Tư vấn quà cưới">
-        <h2>Muốn có Live Board trong tiệc cưới?</h2>
-        <p>Ghi nhu cầu Live Board khi gửi yêu cầu làm thiệp để đội ngũ tư vấn và cấp tính năng.</p>
+        <h2>Muốn dùng quà cưới tại tiệc?</h2>
+        <p>Ghi nhu cầu Live Board, Photo Booth hoặc tường ảnh khi gửi yêu cầu làm thiệp.</p>
         <div className="mp-feature-actions">
           <a className="mp-feature-button" href="/yeu-cau-thiep">Gửi yêu cầu tư vấn <ArrowRight aria-hidden="true"/></a>
           <a className="mp-feature-button mp-feature-button--outline" href="/templates">Xem mẫu thiệp</a>

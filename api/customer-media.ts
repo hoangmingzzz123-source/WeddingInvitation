@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, ORIGINALS, MediaError, db, photosFor, requireAdmin, selectedPhotos, signAsset, supabase, supabaseUrl, type PhotoRef } from '../server/customerMedia.js';
+import { cleanWeddingMemoryUploads } from '../server/weddingMemories.js';
 import { cleanupStudioDraftImages } from '../server/studioDraftCleanup.js';
 import { checkDrive, syncDrive, cleanupUploads, deleteDriveCustomer } from '../server/driveSync.js';
 import { isSupportedWeddingMusicUrl, allWeddingMusicTracks } from '../src/data/weddingMusic.js';
@@ -1309,6 +1310,7 @@ export default {
         }
         if (flag('GOOGLE_DRIVE_ENABLED')) await syncDrive();
         await cleanupUploads();
+        if (flag('WEDDING_MEMORIES_CLEANUP_ENABLED')) await cleanWeddingMemoryUploads();
         const studioDraftCleanup = flag('STUDIO_DRAFT_CLEANUP_ENABLED') ? await cleanupStudioDraftImages(false) : undefined;
         return json({ ok: true, ...(studioDraftCleanup ? { studioDraftCleanup } : {}) });
       }

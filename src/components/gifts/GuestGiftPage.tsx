@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Check, Heart, Send } from 'lucide-react';
+import { Camera, Check, Heart, Send } from 'lucide-react';
 import type { GiftInvitation } from '../../data/weddingGifts';
 import { giftError, requestGift, weddingDateText } from './giftClient';
+import { memoriesPath, type MemoryFeatures } from './memoriesClient';
 import './weddingGifts.css';
 
+type GuestGift = GiftInvitation & { memories?: MemoryFeatures };
+
 export function GuestGiftPage({ slug }: { slug: string }) {
-  const [invitation, setInvitation] = useState<GiftInvitation | null>(null);
+  const [invitation, setInvitation] = useState<GuestGift | null>(null);
   const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
@@ -16,7 +19,7 @@ export function GuestGiftPage({ slug }: { slug: string }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    requestGift<GiftInvitation>('guest-info', { slug }, { signal: controller.signal }).then(setInvitation)
+    requestGift<GuestGift>('guest-info', { slug }, { signal: controller.signal }).then(setInvitation)
       .catch(error => { if (!controller.signal.aborted) setError(giftError(error)); });
     return () => controller.abort();
   }, [slug]);
@@ -58,6 +61,8 @@ export function GuestGiftPage({ slug }: { slug: string }) {
         {error && <p className="wg-error" role="alert">{error}</p>}
         <button className="wg-primary" type="submit" disabled={sending}><Send size={17} aria-hidden="true"/> {sending ? 'Đang gửi…' : 'Gửi lời chúc'}</button>
       </form>}
+      {(invitation.memories?.photoBooth || invitation.memories?.memoryWall) &&
+        <div className="wg-actions"><a className="wg-secondary" href={memoriesPath(invitation.slug)}><Camera size={17} aria-hidden="true"/> Cùng lưu giữ khoảnh khắc</a></div>}
     </article>
   </main>;
 }

@@ -54,6 +54,7 @@ const AdminDashboardPage = lazyPage(() => import('./components/admin/AdminPages'
 const AdminGiftsPage = lazyPage(() => import('./components/gifts/AdminGiftsPage').then(m => ({ default: m.AdminGiftsPage })));
 const AdminGiftsLink = lazyPage(() => import('./components/gifts/AdminGiftsPage').then(m => ({ default: m.AdminGiftsLink })));
 const LiveGiftPage = lazyPage(() => import('./components/gifts/LiveGiftPage').then(m => ({ default: m.LiveGiftPage })));
+const WeddingMemoriesPage = lazyPage(() => import('./components/gifts/WeddingMemoriesPage').then(m => ({ default: m.WeddingMemoriesPage })));
 const GuestGiftPage = lazyPage(() => import('./components/gifts/GuestGiftPage').then(m => ({ default: m.GuestGiftPage })));
 const AdminGuidePage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminGuidePage })));
 const PublicRsvpSharePage = lazyPage(() => import('./components/PublicRsvpSharePage').then((module) => ({ default: module.PublicRsvpSharePage })));
@@ -172,7 +173,8 @@ export function Router() {
       title = 'Thiệp cưới | Wedding Invitation MP';
       description = 'Thiệp cưới cá nhân hóa dành cho khách mời.';
     } else if (currentRoute.startsWith('/gifts/')) {
-      title = currentRoute.startsWith('/gifts/live/') ? 'Live Board | Wedding Invitation MP' : 'Gửi lời chúc | Wedding Invitation MP';
+      title = currentRoute.startsWith('/gifts/live/') ? 'Live Board | Wedding Invitation MP'
+        : currentRoute.startsWith('/gifts/memories/') ? 'Wedding Memories | Wedding Invitation MP' : 'Gửi lời chúc | Wedding Invitation MP';
       description = 'Lời chúc ngày cưới.';
     } else if (/^\/(rsvp|wishes|tracking)\//.test(currentRoute)) {
       title = 'Theo dõi phản hồi | Wedding Invitation MP';
@@ -260,7 +262,9 @@ export function Router() {
   const trackingShareToken = /^\/tracking\/([a-f0-9-]{36})$/i.exec(currentRoute)?.[1];
   const liveGiftToken = /^\/gifts\/live\/([0-9a-f]{64})$/.exec(currentRoute)?.[1];
   const guestGiftSlug = /^\/gifts\/guest\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(currentRoute)?.[1];
+  const memoriesSlug = /^\/gifts\/memories\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(currentRoute)?.[1];
   const page = liveGiftToken ? <LiveGiftPage key={liveGiftToken} token={liveGiftToken} />
+    : memoriesSlug ? <WeddingMemoriesPage key={memoriesSlug} slug={memoriesSlug} />
     : guestGiftSlug ? <GuestGiftPage key={guestGiftSlug} slug={guestGiftSlug} />
     : previewToken
     ? <PublicDemoPage key={previewToken} token={previewToken} />
