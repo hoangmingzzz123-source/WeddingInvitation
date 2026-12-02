@@ -1,6 +1,6 @@
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasReceiptPrintPresentation, UNIFIED_ENTRANCE_PRESENTATION, hasRefinedEntrancePresentation, hasEntrancePresentation, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
+import { hasReceiptPrintPresentation, hasUnifiedEntrancePresentation, hasRefinedEntrancePresentation, hasEntrancePresentation, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
 import { ConceptIllustration, hasIllustratedTheme, RasterArtwork } from './InvitationIllustrations';
 import { SignatureArtmark } from './SignatureArtwork';
 import { getInvitationArt } from '../../data/invitationArtDirection';
@@ -62,7 +62,7 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   const release=useInvitationPresentation();
   if (hasReceiptPrintPresentation(release) && design.layout === 'receipt-roll') {
     return <ReceiptPrintEntrance names={names} date={date} dateLabel={dateLabel} guestName={guestName}
-      guestGreeting={guestGreeting} unified={release === UNIFIED_ENTRANCE_PRESENTATION} portrait={portrait} portraitPosition={portraitPosition} withMusic={withMusic}
+      guestGreeting={guestGreeting} unified={hasUnifiedEntrancePresentation(release)} portrait={portrait} portraitPosition={portraitPosition} withMusic={withMusic}
       duration={getSignatureEntrance(design.layout, release).duration} onReveal={() => onOpen(true)}/>;
   }
   if (hasEntrancePresentation(release)) {

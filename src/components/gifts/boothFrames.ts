@@ -1,22 +1,31 @@
 import { getTemplateDesign, type DesignFamily } from '../../data/templateDesigns';
 import { weddingDateText } from './giftClient';
 
-export const boothSize = { width: 1200, height: 1500 };
+const frameArtSize = { width: 1200, height: 1500 };
+const stripSize = { width: 570, height: 1500 };
+const serifFont = '"Wedding Serif", Georgia, serif';
 export const boothFrames = {
-  editorial: { name: 'Wedding Editorial', window: [107, 133, 985, 1055], color: '#382920', font: 'Georgia, serif' },
+  editorial: { name: 'Wedding Editorial', window: [107, 133, 985, 1055], color: '#382920', font: serifFont },
   playful: { name: 'Little Big Day', window: [96, 130, 1007, 1075], color: '#661f37', font: '"Wedding Sans", sans-serif' },
-  cinematic: { name: 'Wedding Premiere', window: [97, 121, 1006, 1084], color: '#fff1c9', font: 'Georgia, serif' },
-  heritage: { name: 'Hỷ Sự Đỏ Son', window: [117, 153, 966, 1025], color: '#ffebac', font: 'Georgia, serif' },
-  garden: { name: 'Botanical Garden', window: [103, 128, 992, 1067], color: '#344a3f', font: 'Georgia, serif' },
-  postcard: { name: 'Destination Postcard', window: [104, 117, 961, 1073], color: '#264759', font: 'Georgia, serif' },
+  cinematic: { name: 'Wedding Premiere', window: [97, 121, 1006, 1084], color: '#fff1c9', font: serifFont },
+  heritage: { name: 'Hỷ Sự Đỏ Son', window: [117, 153, 966, 1025], color: '#ffebac', font: serifFont },
+  garden: { name: 'Botanical Garden', window: [103, 128, 992, 1067], color: '#344a3f', font: serifFont },
+  postcard: { name: 'Destination Postcard', window: [104, 117, 961, 1073], color: '#264759', font: serifFont },
   modern: { name: 'Cobalt Studio', window: [105, 150, 985, 1048], color: '#233783', font: '"Wedding Sans", sans-serif' },
   receipt: { name: 'Love on a Roll', window: [106, 133, 977, 1045], color: '#342347', font: 'monospace' },
-  sealed: { name: 'Sealed with Love', window: [114, 138, 972, 1050], color: '#563426', font: 'Georgia, serif' },
+  sealed: { name: 'Sealed with Love', window: [114, 138, 972, 1050], color: '#563426', font: serifFont },
 } as const;
 
 export type BoothFrame = keyof typeof boothFrames;
 export const boothLayouts = { single: { label: '1 ảnh', count: 1 }, strip: { label: '3 ảnh dọc', count: 3 }, grid: { label: '2×2', count: 4 } } as const;
 export type BoothLayout = keyof typeof boothLayouts;
+export const boothDimensions = (layout: BoothLayout) => layout === 'strip' ? stripSize : frameArtSize;
+
+export function boothWindow(frame: BoothFrame, layout: BoothLayout) {
+  const [x, y, width, height] = boothFrames[frame].window;
+  const scale = boothDimensions(layout).width / frameArtSize.width;
+  return { x: x * scale, y, width: width * scale, height };
+}
 
 const familyFrame: Record<DesignFamily, BoothFrame> = {
   editorial: 'editorial', heritage: 'heritage', botanical: 'garden', cinema: 'cinematic',
@@ -32,12 +41,12 @@ export function frameFor(templateId: string): BoothFrame {
 export const frameImage = (frame: BoothFrame) => `/images/photo-booth/${frame}.webp`;
 
 export function boothSlots(frame: BoothFrame, layout: BoothLayout) {
-  const [x, y, width, height] = boothFrames[frame].window;
+  const { x, y, width, height } = boothWindow(frame, layout);
   if (layout === 'single') return [{ x, y, width, height }];
   const gutter = 18;
   const columns = layout === 'grid' ? 2 : 1;
   const rows = layout === 'grid' ? 2 : 3;
-  const inset = layout === 'strip' ? Math.round(width * .17) : gutter;
+  const inset = layout === 'strip' ? 8 : gutter;
   const w = (width - 2 * inset - (columns - 1) * gutter) / columns;
   const h = (height - (rows + 1) * gutter) / rows;
   return Array.from({ length: rows * columns }, (_, i) => ({
@@ -113,12 +122,13 @@ export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: Boot
   if (sources.length !== slots.length) throw new Error('Chưa đủ ảnh để ghép khung.');
   const art = await loadImage(frameImage(frame));
   const canvas = document.createElement('canvas');
-  Object.assign(canvas, boothSize);
+  const size = boothDimensions(layout);
+  Object.assign(canvas, size);
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) throw new Error('Không thể ghép ảnh trên thiết bị này.');
-  context.drawImage(art, 0, 0, boothSize.width, boothSize.height);
+  context.drawImage(art, 0, 0, size.width, size.height);
   context.fillStyle = '#fffaf4';
-  const [x, y, width, height] = config.window;
+  const { x, y, width, height } = boothWindow(frame, layout);
   context.fillRect(x, y, width, height);
   slots.forEach(({ x, y, width, height }, i) => {
     const source = sources[i];
@@ -130,11 +140,19 @@ export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: Boot
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = config.color;
-  context.font = `600 74px ${config.font}`;
-  context.fillText(names.join(' & '), 600, date ? 1300 : 1334, 980);
-  if (date) {
-    context.font = '34px "Wedding Sans", sans-serif';
-    context.fillText(weddingDateText(date), 600, 1390, 950);
+  const strip = layout === 'strip';
+  const nameLabel = names.join(' & ');
+  const dateLabel = date ? weddingDateText(date) : '';
+  const nameFont = `600 ${strip ? 45 : 74}px ${config.font}`;
+  const dateFont = `${strip ? 27 : 34}px "Wedding Sans", sans-serif`;
+  if (document.fonts) {
+    await Promise.allSettled([document.fonts.load(nameFont, nameLabel), document.fonts.load(dateFont, dateLabel)]);
+  }
+  context.font = nameFont;
+  context.fillText(nameLabel, size.width / 2, date ? 1300 : 1334, strip ? 450 : 980);
+  if (dateLabel) {
+    context.font = dateFont;
+    context.fillText(dateLabel, size.width / 2, 1390, strip ? 448 : 950);
   }
   return jpeg(canvas, .91);
 }

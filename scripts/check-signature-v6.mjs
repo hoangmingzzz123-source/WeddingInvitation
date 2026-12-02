@@ -22,7 +22,7 @@ try{
   const templates=weddingTemplates.filter(item=>item.route&&!item.externalUrl);
   assert.equal(templates.length,56);
   assert.equal(signatureV6Layouts.length,8);
-  assert.equal(LATEST_PRESENTATION,'signature-v9.3');
+  assert.equal(LATEST_PRESENTATION,'signature-v9.4');
   assert.equal(publishedPresentation('signature-v5'),'signature-v5');
   assert.equal(publishedPresentation('signature-v6'),'signature-v6');
   assert.equal(publishedPresentation(null),'signature-v1');

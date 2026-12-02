@@ -19,6 +19,15 @@ try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
+  const { boothDimensions, boothFrames, boothSlots } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
+  assert.deepEqual(boothDimensions('strip'), { width: 570, height: 1500 });
+  for (const layout of ['single', 'grid']) assert.deepEqual(boothDimensions(layout), { width: 1200, height: 1500 });
+  for (const frame of Object.keys(boothFrames)) {
+    const slots = boothSlots(frame, 'strip');
+    assert.equal(slots.length, 3);
+    assert.equal(new Set(slots.map(slot => slot.x)).size, 1);
+    assert(slots.slice(1).every((slot, i) => slot.y > slots[i].y + slots[i].height));
+  }
   Object.assign(process.env, env);
 
   const uuid = n => `aaaaaaaa-1111-4111-8111-${String(n).padStart(12, '0')}`;

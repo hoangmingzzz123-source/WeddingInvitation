@@ -1,7 +1,7 @@
 import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, Share2, SwitchCamera } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BoothFramePreview } from './BoothFramePreview';
-import { boothFrames, boothLayouts, boothThumbnail, createBoothPhoto, frameFor, takeSnapshot, withPhotoFile, type BoothLayout } from './boothFrames';
+import { boothDimensions, boothFrames, boothLayouts, boothThumbnail, createBoothPhoto, frameFor, takeSnapshot, withPhotoFile, type BoothLayout } from './boothFrames';
 import { GiftQr } from './GiftQr';
 import { GiftRequestError, giftError, requestGift } from './giftClient';
 import { uploadMemory, type BoothTake, type MemoriesInfo } from './memoriesClient';
@@ -227,7 +227,7 @@ export function PhotoBooth({ slug, info, sharePhoto }: { slug: string; info: Mem
   const busy = working || waitingCamera || countdown !== undefined;
   return <section className="wm-booth" aria-labelledby="wm-booth-title">
     <div className="wm-booth__view">
-      {result ? <img className="wm-booth__result" src={result.url} alt="Ảnh đã ghép khung cưới" width={1200} height={1500}/> :
+      {result ? <img className="wm-booth__result" data-layout={layout} src={result.url} alt="Ảnh đã ghép khung cưới" {...boothDimensions(layout)}/> :
         <BoothFramePreview frame={frame} layout={layout} names={info.names} date={info.date} renderSlot={index =>
           previews[index] ? <img src={previews[index]} alt={`Ảnh ${index + 1} đã chụp`}/> : <>
             {camera && index === previews.length

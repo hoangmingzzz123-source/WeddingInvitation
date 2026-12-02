@@ -17,16 +17,19 @@ export const ENTRANCE_PRESENTATION = 'signature-v9' as const;
 export const ENTRANCE_REFINEMENT_PRESENTATION = 'signature-v9.1' as const;
 export const RECEIPT_PRINT_PRESENTATION = 'signature-v9.2' as const;
 export const UNIFIED_ENTRANCE_PRESENTATION = 'signature-v9.3' as const;
-export const LATEST_PRESENTATION = UNIFIED_ENTRANCE_PRESENTATION;
+export const PORTRAIT_ENTRANCE_PRESENTATION = 'signature-v9.4' as const;
+export const LATEST_PRESENTATION = PORTRAIT_ENTRANCE_PRESENTATION;
+export const hasUnifiedEntrancePresentation = (value: PresentationVersion) =>
+  value === UNIFIED_ENTRANCE_PRESENTATION || value === PORTRAIT_ENTRANCE_PRESENTATION;
 export const hasReceiptPrintPresentation = (value: PresentationVersion) =>
-  value === RECEIPT_PRINT_PRESENTATION || value === UNIFIED_ENTRANCE_PRESENTATION;
+  value === RECEIPT_PRINT_PRESENTATION || hasUnifiedEntrancePresentation(value);
 export const hasRefinedEntrancePresentation = (value: PresentationVersion) =>
   value === ENTRANCE_REFINEMENT_PRESENTATION || hasReceiptPrintPresentation(value);
 export const hasEntrancePresentation = (value: PresentationVersion) => value === ENTRANCE_PRESENTATION || hasRefinedEntrancePresentation(value);
 export const hasTouchPresentation = (value: PresentationVersion) => value === TOUCH_PRESENTATION || hasEntrancePresentation(value);
 export const hasPhotoPresentation = (value: PresentationVersion) => value === PHOTO_PRESENTATION || hasTouchPresentation(value);
 export const hasExperiencePresentation = (value: PresentationVersion) => value === EXPERIENCE_PRESENTATION || hasPhotoPresentation(value);
-export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION | typeof PHOTO_PRESENTATION | typeof TOUCH_PRESENTATION | typeof ENTRANCE_PRESENTATION | typeof ENTRANCE_REFINEMENT_PRESENTATION | typeof RECEIPT_PRINT_PRESENTATION | typeof UNIFIED_ENTRANCE_PRESENTATION;
+export type PresentationVersion = typeof LEGACY_PRESENTATION | typeof ILLUSTRATED_PRESENTATION | typeof ART_DIRECTED_PRESENTATION | typeof RASTER_PRESENTATION | typeof REFINED_PRESENTATION | typeof EXPERIENCE_PRESENTATION | typeof PHOTO_PRESENTATION | typeof TOUCH_PRESENTATION | typeof ENTRANCE_PRESENTATION | typeof ENTRANCE_REFINEMENT_PRESENTATION | typeof RECEIPT_PRINT_PRESENTATION | typeof UNIFIED_ENTRANCE_PRESENTATION | typeof PORTRAIT_ENTRANCE_PRESENTATION;
 export const hasIllustratedPresentation = (value: PresentationVersion) => value === ILLUSTRATED_PRESENTATION || hasArtDirection(value);
 export const hasArtDirection = (value: PresentationVersion) => value === ART_DIRECTED_PRESENTATION || hasRasterPresentation(value);
 export const hasRasterPresentation = (value: PresentationVersion) => value === RASTER_PRESENTATION || hasRefinedPresentation(value);
@@ -37,7 +40,7 @@ const profiles = manifest.profiles as unknown as Record<string, ReleasedProfile>
 
 /** Missing metadata (previous DB schema) must never silently opt into a redesign. */
 export function publishedPresentation(value: unknown): PresentationVersion {
-  return value === UNIFIED_ENTRANCE_PRESENTATION || value === RECEIPT_PRINT_PRESENTATION || value === ENTRANCE_REFINEMENT_PRESENTATION || value === ENTRANCE_PRESENTATION || value === TOUCH_PRESENTATION || value === PHOTO_PRESENTATION || value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
+  return value === PORTRAIT_ENTRANCE_PRESENTATION || value === UNIFIED_ENTRANCE_PRESENTATION || value === RECEIPT_PRINT_PRESENTATION || value === ENTRANCE_REFINEMENT_PRESENTATION || value === ENTRANCE_PRESENTATION || value === TOUCH_PRESENTATION || value === PHOTO_PRESENTATION || value === EXPERIENCE_PRESENTATION || value === REFINED_PRESENTATION || value === RASTER_PRESENTATION || value === ART_DIRECTED_PRESENTATION || value === ILLUSTRATED_PRESENTATION ? value : LEGACY_PRESENTATION;
 }
 
 /** v2 changes illustration/choreography only; it intentionally keeps the same

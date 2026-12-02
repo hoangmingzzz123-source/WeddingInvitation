@@ -124,11 +124,11 @@ New Studio uploads preserve originals (15 MiB/file) and use 2048px maximum WebP 
 
 1. Áp dụng `supabase/migrations/202612020005_wedding_memories.sql` sau migration Live Board và khóa phiên bản thiệp. Migration thêm bảng riêng có RLS, RPC quyền server và bucket riêng `wedding-memory-wall`. Các thiệp hiện tại giữ quyền quà cũ.
 2. Trong **Admin → Quản lý quà cưới**, chọn một thiệp đã xuất bản. Bật **Photo Booth**, **Tường ảnh khách mời** hoặc cả hai, rồi lưu. Trong link theo dõi riêng của chủ thiệp, mở **Quà cưới → Wedding Memories** để tải QR cho khách và duyệt ảnh.
-3. Photo Booth ghép ảnh 1200 × 1500 px trên thiết bị. Chọn **1 ảnh**, **3 ảnh dọc** hoặc **2×2** rồi chụp lần lượt hoặc lấy ảnh có sẵn. Khung dùng theo nhóm phong cách của thiệp đã chốt. Tên và ngày cưới được ghép lúc lưu. Hệ thống thử tải JPG khi đủ số ảnh. Trên trình duyệt chặn tự tải, dùng **Lưu ảnh** hoặc quét QR bằng thiết bị khác.
+3. Photo Booth ghép ảnh trên thiết bị. Chọn **1 ảnh** hoặc **2×2** để xuất khung 1200 × 1500 px, hoặc **3 ảnh dọc** để xuất dải 570 × 1500 px. Chụp lần lượt hoặc lấy ảnh có sẵn. Khung dùng theo nhóm phong cách của thiệp đã chốt. Tên và ngày cưới được ghép lúc lưu. Hệ thống thử tải JPG khi đủ số ảnh. Trên trình duyệt chặn tự tải, dùng **Lưu ảnh** hoặc quét QR bằng thiết bị khác.
 4. Bản QR giữ tạm trong cơ sở dữ liệu, tối đa 30 phút. **Chụp lại** xóa bản tạm của phiên hiện tại, QR cũ ngừng hoạt động. Ảnh đã tải và ảnh khách chủ động gửi lên tường có vòng đời riêng. Wall nhận tối đa 200 ảnh và 100 MiB mỗi thiệp, mỗi ảnh Web JPG tối đa 1,5 MiB. Công khai chỉ gồm ảnh đã duyệt; chủ thiệp có thể ẩn hoặc xóa.
 5. Bật `WEDDING_MEMORIES_CLEANUP_ENABLED=true` khi worker `/api/customer-media?action=worker` đã được cấu hình. Worker dọn bản QR hết hạn, phiên tải dở và tệp Storage sau khi xóa thiệp. Có thể chạy lịch riêng cho `GET /api/wedding-gifts?action=memories-cleanup` với `Authorization: Bearer <CRON_SECRET>`. QR hết hạn bị từ chối truy cập ngay cả khi worker chưa chạy.
 6. Trên staging, cấp quyền cho thiệp thử rồi chụp và quét QR bằng thiết bị thứ hai, thử đổi camera, từ chối quyền camera, chọn ảnh từ thư viện, chụp lại và quét QR cũ, duyệt/ẩn/xóa ảnh. Kiểm tra Safari iPhone, Chrome Android và Zalo trước khi dùng tại tiệc.
 
-## Màn mở thiệp V9.3
+## Màn mở thiệp V9.4
 
-Thư viện và Studio đã dùng V9.3. Áp dụng `supabase/migrations/202612020006_signature_v93_default.sql` để các lượt bàn giao mới dùng V9.3. Migration chỉ thay mặc định khi tạo thiệp mới. Các link cũ tiếp tục đọc đúng phiên bản thiết kế đã lưu.
+Thư viện và Studio đã dùng V9.4. Áp dụng `supabase/migrations/202612020007_signature_v94_default.sql` để các lượt bàn giao mới dùng V9.4. Migration chỉ thay mặc định khi tạo thiệp mới. Các link cũ tiếp tục đọc đúng phiên bản thiết kế đã lưu.

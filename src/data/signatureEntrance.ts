@@ -1,5 +1,5 @@
 import type {DesignLayout} from './templateDesigns';
-import { ENTRANCE_REFINEMENT_PRESENTATION, hasReceiptPrintPresentation, type PresentationVersion } from './presentationVersions';
+import { ENTRANCE_REFINEMENT_PRESENTATION, PORTRAIT_ENTRANCE_PRESENTATION, hasReceiptPrintPresentation, type PresentationVersion } from './presentationVersions';
 export type EntranceMode='envelope'|'wax'|'doors'|'scroll'|'ribbon'|'book'|'fold'|'postcard'|'passport'|'ticket'|'trail'|'sunset'|'curtain'|'shutter'|'filmstrip'|'projector'|'stack'|'doodle'|'arch'|'petals'|'leaf'|'wash'|'split'|'crystal'|'orbit'|'stars'|'chrome'|'type'|'grid'|'press'|'slide'|'vinyl'|'locket'|'receipt'|'popup'|'vellum'|'newspaper';
 type Material='ivory'|'gold'|'velvet'|'lacquer'|'linen'|'ink'|'silver'|'pastel'|'polaroid'|'kraft'|'garden'|'film'|'blue'|'brocade';
 export type EntranceProfile={mode:EntranceMode;material:Material;edition:string;duration:number;format:'spread'|'portrait'|'panorama'};
@@ -70,6 +70,8 @@ export function getSignatureEntrance(layout: DesignLayout, release?: Presentatio
     if (release && hasReceiptPrintPresentation(release)) return { ...profile, duration: 5600 };
     if (release === ENTRANCE_REFINEMENT_PRESENTATION) return { ...profile, duration: 2880 };
   }
+  if (release === PORTRAIT_ENTRANCE_PRESENTATION && (profile.mode === 'wax' || profile.mode === 'envelope'))
+    return { ...profile, duration: 2250 };
   return profile;
 }
 export const entranceModeLabels:Record<EntranceMode,string>={
