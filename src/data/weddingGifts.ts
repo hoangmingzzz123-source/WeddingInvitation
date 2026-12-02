@@ -1,3 +1,5 @@
+export const giftGuidePath = '/huong-dan/qua-cuoi';
+
 export const weddingGiftGroups = [
   { code: 'LIVE_BOARD', name: 'Live Board', description: 'Những lời yêu thương hiện diện trong ngày trọng đại.', features: ['live_board'] },
   { code: 'WEDDING_MEMORIES', name: 'Wedding Memories', description: 'Ngắm ngày cưới qua góc nhìn của khách mời.', features: ['memory_wall', 'photo_booth'] },

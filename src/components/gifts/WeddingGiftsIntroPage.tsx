@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, BookHeart, Check, MonitorPlay, Pause, Play, QrCode } from 'lucide-react';
-import { weddingGiftGroups } from '../../data/weddingGifts';
+import { ArrowLeft, ArrowRight, BookHeart, BookOpen, Check, MonitorPlay, Pause, Play, QrCode } from 'lucide-react';
+import { giftGuidePath, weddingGiftGroups } from '../../data/weddingGifts';
 import { MemoriesIntro } from './MemoriesIntro';
 import { FloatingWishes } from './FloatingWishes';
 import './weddingGifts.css';
@@ -33,7 +33,7 @@ export function WeddingGiftsIntroPage() {
           <p className="mp-feature-kicker">Quà cưới từ Wedding Invitation MP</p>
           <h1 id="mp-gifts-title">Những lời chúc<br/><em>lên màn chiếu.</em></h1>
           <p className="mp-feature-lede">Live Board chiếu lời chúc của khách trên nền ảnh cưới của hai bạn. Một mã QR đặt tại bàn tiệc là đủ để khách tham gia.</p>
-          <div className="mp-feature-actions"><a className="mp-feature-button" href="#cach-su-dung">Cách dùng Live Board <ArrowRight aria-hidden="true"/></a><a className="mp-feature-button mp-feature-button--outline" href="#wedding-memories">Thử khung Photo Booth</a></div>
+          <div className="mp-feature-actions"><a className="mp-feature-button" href={giftGuidePath}><BookOpen aria-hidden="true"/> Hướng dẫn sử dụng quà cưới</a><a className="mp-feature-button mp-feature-button--outline" href="#wedding-memories">Thử khung Photo Booth</a></div>
         </div>
         <figure className="mp-gifts-preview">
           <img src="/images/vietnam-modern/ao-dai-02.webp" alt="" fetchPriority="high" decoding="async"/>

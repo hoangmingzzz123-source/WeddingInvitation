@@ -1,6 +1,7 @@
 import { lazy, isValidElement, Suspense, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { RouteStyleGate } from './components/RouteStyleGate';
 import { routeStyleGroup } from './utils/routeStyles';
+import { giftGuidePath } from './data/weddingGifts';
 import { rememberMarketingSource } from './utils/marketingSource';
 import { guideArticles } from './data/weddingGuide';
 import { REAL_WEDDING_TEMPLATE_ID, REAL_WEDDING_URL, weddingTemplates } from './data/templates';
@@ -42,6 +43,7 @@ const HomePage = lazyPage(() => import('./components/HomePage').then((module) =>
 const TemplatesPage = lazyPage(() => import('./components/TemplatesPage').then((module) => ({ default: module.TemplatesPage })));
 const FeaturesPage = lazyPage(() => import('./components/FeaturesPage').then((module) => ({ default: module.FeaturesPage })));
 const WeddingGiftsIntroPage = lazyPage(() => import('./components/gifts/WeddingGiftsIntroPage').then(m => ({ default: m.WeddingGiftsIntroPage })));
+const WeddingGiftGuidePage = lazyPage(() => import('./components/gifts/WeddingGiftGuidePage').then(m => ({ default: m.WeddingGiftGuidePage })));
 const InvitationCreatorPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.InvitationCreatorPage })));
 const LiveInvitationPreviewPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.LiveInvitationPreviewPage })));
 const GeneratedInvitationPage = lazyPage(() => import('./components/InvitationCreator').then((module) => ({ default: module.GeneratedInvitationPage })));
@@ -138,6 +140,9 @@ export function Router() {
     const guide = guideArticles.find(a => currentRoute === '/huong-dan/' + a.slug);
     if (guide) { title = guide.title + ' | Wedding Invitation MP'; description = guide.description;
     } else if (currentRoute === '/huong-dan') {title='Cẩm nang & hướng dẫn thiệp cưới | Wedding MP';description='Cách tạo thiệp online, chuẩn bị ảnh, gửi thiệp và quản lý khách mời.';
+    } else if (currentRoute === giftGuidePath) {
+      title = 'Hướng dẫn sử dụng quà cưới | Wedding Invitation MP';
+      description = 'Cách chọn quà và dùng Live Board, Photo Booth, Tường ảnh trong tiệc cưới. Hướng dẫn có minh họa cho chủ thiệp và khách mời.';
     } else if (currentRoute === '/bang-gia') {title='Bảng giá & ưu đãi thiệp cưới online | Wedding MP';description='So sánh gói Basic, Premium và Diamond; lựa chọn phù hợp với ngày vui.';
     } else if (currentRoute === '/tra-cuu') {title='Tra cứu yêu cầu | Wedding MP';description='Theo dõi yêu cầu thiết kế bằng link riêng.';
     } else if (currentRoute === '/') {
@@ -202,7 +207,7 @@ export function Router() {
     updateMeta('meta[property="og:url"]', 'content', publicUrl);
     updateMeta('meta[name="twitter:title"]', 'content', title);
     updateMeta('meta[name="twitter:description"]', 'content', description);
-    const isIndexableRoute = Boolean(guide) || ['/huong-dan','/bang-gia'].includes(currentRoute) || currentRoute === '/'
+    const isIndexableRoute = Boolean(guide) || ['/huong-dan','/bang-gia',giftGuidePath].includes(currentRoute) || currentRoute === '/'
       || ['/dieu-khoan', '/chinh-sach-bao-mat', '/chinh-sach-dich-vu'].includes(currentRoute)
       || currentRoute === '/danh-gia'
       || currentRoute === '/templates'
@@ -229,6 +234,7 @@ export function Router() {
   const routes: Record<string, ReactNode> = {
     '/bang-gia': <PricingPage />,
     '/huong-dan': <GuidePage />,
+    [giftGuidePath]: <WeddingGiftGuidePage />,
     '/tra-cuu': <RequestTrackingPage />,
     ...Object.fromEntries(guideArticles.map(a=>['/huong-dan/'+a.slug,<GuidePage key={a.slug} article={a}/>])),
     '/danh-gia': <ReviewsPage />,

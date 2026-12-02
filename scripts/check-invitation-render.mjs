@@ -92,7 +92,7 @@ try {
   console.log('PASS: 63 gallery layout/count combinations, unique photos, single media chapters, deduplicated wishes and clearly labelled example reviews.');
   const { guideArticles,weddingFaq }=await vite.ssrLoadModule('/src/data/weddingGuide.ts');
   const {PricingComparison,ServiceFaq,GuidePreview}=await vite.ssrLoadModule('/src/components/ServiceContent.tsx');
-  const {readFileSync}=await import('node:fs');
+  const {existsSync,readFileSync}=await import('node:fs');
   const sitemap=readFileSync('public/sitemap.xml','utf8');
   assert.equal(guideArticles.length,8);assert.equal(weddingFaq.length,10);
   for(const article of guideArticles){
@@ -102,6 +102,16 @@ try {
   assert(renderToStaticMarkup(createElement(PricingComparison)).includes('199.000đ'));
   assert(renderToStaticMarkup(createElement(ServiceFaq)).includes('Link thiệp hoạt động trong bao lâu?'));
   assert(renderToStaticMarkup(createElement(GuidePreview)).includes('/huong-dan/cach-tao-thiep-cuoi-online'));
+  const { giftGuidePath } = await vite.ssrLoadModule('/src/data/weddingGifts.ts');
+  const { WeddingGiftGuideContent } = await vite.ssrLoadModule('/src/components/gifts/WeddingGiftGuidePage.tsx');
+  const giftGuide = renderToStaticMarkup(createElement(WeddingGiftGuideContent));
+  assert(sitemap.includes(giftGuidePath + '</loc>'), 'Missing public gift guide in sitemap');
+  for (const id of ['chon-qua', 'live-board', 'photo-booth', 'tuong-anh']) {
+    assert(giftGuide.includes('href="#' + id + '"') && giftGuide.includes('id="' + id + '"'), 'Missing gift guide section ' + id);
+  }
+  assert(giftGuide.includes('href="/yeu-cau-thiep"') && giftGuide.includes('Lời nhắn hoặc yêu cầu'));
+  const illustratedAssets = [...giftGuide.matchAll(/src="(\/images\/[^"]+)"/g)].map(([, path]) => path);
+  assert(illustratedAssets.some(path => path.includes('/photo-booth/')) && illustratedAssets.every(path => existsSync('public' + path)));
   assert.equal(covers.size, internal.length, 'Every template must have a distinct cover layout');
   assert.equal(styles.size, 18, 'Expected 18 individual entrance directions');
   const newConcepts={

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Camera, Check, Heart, Send } from 'lucide-react';
-import type { GiftInvitation } from '../../data/weddingGifts';
+import { BookOpen, Camera, Check, Heart, Send } from 'lucide-react';
+import { giftGuidePath, type GiftInvitation } from '../../data/weddingGifts';
 import { giftError, requestGift, weddingDateText } from './giftClient';
 import { memoriesPath, type MemoryFeatures } from './memoriesClient';
 import './weddingGifts.css';
@@ -40,7 +40,9 @@ export function GuestGiftPage({ slug }: { slug: string }) {
     }
   }
 
-  if (!invitation) return <main className="wg-state" role="status"><Heart/><h1>{error || 'Đang mở sổ lời chúc…'}</h1></main>;
+  if (!invitation) return <main className="wg-state" role="status"><Heart aria-hidden="true"/><h1>{error || 'Đang mở sổ lời chúc…'}</h1>
+    {error && <a className="wg-secondary" href={giftGuidePath + '#live-board'}>Hướng dẫn gửi lời chúc</a>}
+  </main>;
 
   return <main className="wg-guest">
     <article className="wg-guest__card">
@@ -61,8 +63,11 @@ export function GuestGiftPage({ slug }: { slug: string }) {
         {error && <p className="wg-error" role="alert">{error}</p>}
         <button className="wg-primary" type="submit" disabled={sending}><Send size={17} aria-hidden="true"/> {sending ? 'Đang gửi…' : 'Gửi lời chúc'}</button>
       </form>}
-      {(invitation.memories?.photoBooth || invitation.memories?.memoryWall) &&
-        <div className="wg-actions"><a className="wg-secondary" href={memoriesPath(invitation.slug)}><Camera size={17} aria-hidden="true"/> Cùng lưu giữ khoảnh khắc</a></div>}
+      <div className="wg-actions">
+        {(invitation.memories?.photoBooth || invitation.memories?.memoryWall) &&
+          <a className="wg-secondary" href={memoriesPath(invitation.slug)}><Camera size={17} aria-hidden="true"/> Cùng lưu giữ khoảnh khắc</a>}
+        <a className="wg-secondary" href={giftGuidePath + '#live-board'} target="_blank" rel="noreferrer" aria-label="Hướng dẫn gửi lời chúc (mở tab mới)"><BookOpen size={17} aria-hidden="true"/> Hướng dẫn gửi lời chúc</a>
+      </div>
     </article>
   </main>;
 }

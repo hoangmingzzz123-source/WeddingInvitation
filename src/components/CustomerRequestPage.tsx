@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, LoaderCircle, Send, ShieldCheck } from 'lucide-react';
 import { navigateTo } from '../Router';
 import { weddingTemplates } from '../data/templates';
+import { giftGuidePath } from '../data/weddingGifts';
 import { isSupabaseConfigured, SupabaseRequestError } from '../lib/supabaseRest';
 import { CustomerPhotoUploader } from './CustomerPhotoUploader';
 import { clearUploadDraft, mediaRequest, newUploadIdentity, readUploadDraft, saveUploadDraft, uploadPhoto, type SavedPhotoUpload, type SelectedPhoto, type UploadIdentity, type UploadReceipt, type UploadResult } from '../lib/customerPhotoUpload';
@@ -201,6 +202,7 @@ export function CustomerRequestPage() {
               </select>
             </label>
             <label className="is-wide">Lời nhắn hoặc yêu cầu<textarea rows={5} value={form.message} onChange={(e) => update('message', e.target.value)} /></label>
+            <small style={{ gridColumn: '1 / -1' }}>Muốn dùng Live Board, Photo Booth hoặc Tường ảnh? Ghi tên quà trong ô trên. <a href={giftGuidePath + '#chon-qua'} target="_blank" rel="noreferrer" aria-label="Xem cách chọn quà (mở tab mới)">Xem cách chọn quà</a>.</small>
           </div>
         </fieldset>
 

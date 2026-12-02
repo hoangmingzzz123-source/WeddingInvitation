@@ -1,5 +1,6 @@
-import { ArrowLeft, Camera, ImagePlus, Images } from 'lucide-react';
+import { ArrowLeft, BookOpen, Camera, ImagePlus, Images } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { giftGuidePath } from '../../data/weddingGifts';
 import { giftError, requestGift } from './giftClient';
 import { wallUploadImage } from './boothFrames';
 import { PhotoBooth } from './PhotoBooth';
@@ -21,10 +22,16 @@ export function WeddingMemoriesPage({ slug }: { slug: string }) {
     return () => controller.abort();
   }, [slug]);
 
-  if (!info) return <main className="wg-state"><Images aria-hidden="true"/><h1 role={error ? 'alert' : 'status'}>{error || 'Đang mở Wedding Memories…'}</h1></main>;
+  if (!info) return <main className="wg-state"><Images aria-hidden="true"/><h1 role={error ? 'alert' : 'status'}>{error || 'Đang mở Wedding Memories…'}</h1>
+    {error && <a className="wg-secondary" href={giftGuidePath + '#photo-booth'}>Hướng dẫn Wedding Memories</a>}
+  </main>;
   return <main className="wm-page">
     <header className="wm-page__head">
-      <a href={`/invite/${slug}`} className="wg-secondary"><ArrowLeft size={17} aria-hidden="true"/> Về thiệp cưới</a>
+      <div className="wg-actions wm-page__links">
+        <a href={`/invite/${slug}`} className="wg-secondary"><ArrowLeft size={17} aria-hidden="true"/> Về thiệp cưới</a>
+        <a href={giftGuidePath + (tab === 'wall' ? '#tuong-anh' : '#photo-booth')} className="wg-secondary" target="_blank" rel="noreferrer"
+          aria-label={tab === 'wall' ? 'Hướng dẫn Tường ảnh (mở tab mới)' : 'Hướng dẫn Photo Booth (mở tab mới)'}><BookOpen size={17} aria-hidden="true"/> Hướng dẫn</a>
+      </div>
       <p>Wedding Memories</p>
       <h1>{info.names.join(' & ') || 'Kỷ niệm ngày cưới'}</h1>
       {info.photoBooth && info.memoryWall && <div className="wg-actions wm-tabs" aria-label="Chọn hoạt động">

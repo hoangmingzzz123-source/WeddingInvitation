@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Gift, HeartHandshake, MonitorPlay } from 'lucide-react';
-import { weddingGiftGroups, type LiveGiftSettings, type ReviewableGiftWish } from '../../data/weddingGifts';
+import { BookOpen, Check, Copy, Gift, HeartHandshake, MonitorPlay } from 'lucide-react';
+import { giftGuidePath, weddingGiftGroups, type LiveGiftSettings, type ReviewableGiftWish } from '../../data/weddingGifts';
 import { MemoriesOwner } from './MemoriesOwner';
 import type { MemoryFeatures } from './memoriesClient';
 import { GiftQr, printableGiftQr } from './GiftQr';
@@ -128,6 +128,7 @@ export function GiftCenter({ token, ownerProof }: { token: string; ownerProof: s
   const printable = useMemo(() => guestUrl ? printableGiftQr(guestUrl) : '', [guestUrl]);
   return <section className="wg-center" id="gift-center" aria-labelledby="wg-center-title">
     <header className="wg-center__title"><Gift aria-hidden="true"/><div><h2 id="wg-center-title">Quà cưới</h2><p>Những món quà dành cho ngày vui của hai bạn.</p></div></header>
+    <div className="wg-actions"><a className="wg-secondary" href={giftGuidePath} target="_blank" rel="noreferrer" aria-label="Hướng dẫn sử dụng quà cưới (mở tab mới)"><BookOpen size={16} aria-hidden="true"/> Hướng dẫn sử dụng quà cưới</a></div>
     {settings?.enabled && <details className="wg-letter">
       <summary><HeartHandshake size={18} aria-hidden="true"/> Quà từ chúng mình</summary>
       <p>{settings.letter}</p>

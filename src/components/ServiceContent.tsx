@@ -1,6 +1,7 @@
 import {PackagePrice} from './PackagePrice';
 import { ArrowRight, BookOpen, CalendarCheck, Check, Heart, Image, Link2, MessageCircle, ShieldCheck, Sparkles, Users, WalletCards } from 'lucide-react';
 import { weddingFaq, guideArticles, type GuideArticle } from '../data/weddingGuide';
+import { giftGuidePath } from '../data/weddingGifts';
 import { weddingPackages } from '../data/packages';
 import { weddingTemplates, REAL_WEDDING_TEMPLATE_ID } from '../data/templates';
 import { Navigation } from './Navigation';
@@ -52,7 +53,7 @@ export function GuidePage({article}:{article?:GuideArticle}) {
       {article.sections.map(section=><section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map(p=><p key={p}>{p}</p>)}{section.tips&&<ul>{section.tips.map(t=><li key={t}>{t}</li>)}</ul>}</section>)}
       <aside><Sparkles/><h3>Biến ý tưởng thành thiệp của hai bạn</h3><p>Khám phá thiết kế, mở bản demo và lựa chọn cách tạo phù hợp.</p><a href={article.templateId?`/demo/${article.templateId}`:'/templates'}>Xem mẫu gợi ý <ArrowRight size={16}/></a><a href="/tao-thiep">Tự tạo bản demo</a></aside>
     </article><section className="mp-content-section"><div className="mp-content-inner"><h2>Bài viết liên quan</h2><div className="mp-guide-grid">{guideArticles.filter(a=>a.slug!==article.slug).slice(0,3).map((a,i)=><GuideCard key={a.slug} article={a} index={i}/>)}</div></div></section></>:<>
-      <section className="mp-article-hero"><span><BookOpen size={18}/> THE WEDDING GUIDE</span><h1>Chuẩn bị lời mời thật đẹp.</h1><p>Hướng dẫn sử dụng Wedding Invitation MP, cảm hứng mẫu thiệp và checklist thiết thực.</p><div className="mp-page-shortcuts"><a href="/tao-thiep">Tạo demo ngay <ArrowRight size={16}/></a><a href="/bang-gia">So sánh gói</a><a href="/tra-cuu">Tra cứu yêu cầu</a></div></section>
+      <section className="mp-article-hero"><span><BookOpen size={18}/> THE WEDDING GUIDE</span><h1>Chuẩn bị lời mời thật đẹp.</h1><p>Hướng dẫn sử dụng Wedding Invitation MP, cảm hứng mẫu thiệp và checklist thiết thực.</p><div className="mp-page-shortcuts"><a href="/tao-thiep">Tạo demo ngay <ArrowRight size={16}/></a><a href="/bang-gia">So sánh gói</a><a href="/tra-cuu">Tra cứu yêu cầu</a><a href={giftGuidePath}>Hướng dẫn sử dụng quà cưới</a></div></section>
       <section className="mp-content-section"><div className="mp-content-inner"><div className="mp-guide-grid">{guideArticles.map((a,i)=><GuideCard key={a.slug} article={a} index={i}/>)}</div></div></section><ServiceFaq/>
     </>}
   </main><EnhancedFooter/></div>;
