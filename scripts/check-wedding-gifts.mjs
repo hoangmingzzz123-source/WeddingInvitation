@@ -37,15 +37,22 @@ try {
   assert.equal(boothFrameFor('lunar-promise', 'single').theme, 'orbital');
   assert.deepEqual(boothFrameFor('older-template', 'single'), boothFrameFor('classic-minimalist', 'single'));
   const assetsChecked = new Set();
-  for (const template of weddingTemplates.filter(template => template.route)) {
+  const signatureAssets = new Set();
+  const localTemplates = weddingTemplates.filter(template => template.route);
+  for (const template of localTemplates) {
     const frames = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout));
     assert.equal(new Set(frames.map(frame => frame.theme)).size, 1, template.id);
     assert.equal(new Set(frames.map(frame => frame.src)).size, 3, template.id);
-    for (const frame of frames) {
-      const { layout, src, slots } = frame;
+    const signatures = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout, 'signature'));
+    assert.equal(new Set(signatures.map(frame => frame.src)).size, 1, template.id);
+    assert(signatures[0].signature.title, template.id);
+    assert((await sharp('public' + signatures[0].src).metadata()).hasAlpha, template.id + ' missing original illustration');
+    signatureAssets.add(signatures[0].src);
+    for (const frame of [...frames, ...signatures]) {
+      const { layout, src, slots, signature } = frame;
       const { width, height } = boothDimensions(layout);
       assert.equal(slots.length, boothLayouts[layout].count);
-      if (!assetsChecked.has(src)) {
+      if (!signature && !assetsChecked.has(src)) {
         const metadata = await sharp('public' + src).metadata();
         assert.deepEqual([metadata.format, metadata.width, metadata.height], ['webp', width, height], src);
         assetsChecked.add(src);
@@ -65,6 +72,15 @@ try {
         assert(slots[0].y + slots[0].height < slots[2].y && slots[1].y + slots[1].height < slots[3].y, src);
       }
     }
+  }
+  assert.equal(signatureAssets.size, localTemplates.length);
+  for (const layout of Object.keys(boothLayouts)) {
+    const frame = boothFrameFor('vintage-film', layout);
+    const { width } = boothDimensions(layout);
+    const pixels = await sharp('public' + frame.src).extract({ left: 0, top: 0, width, height: 90 }).toBuffer();
+    const { channels } = await sharp(pixels).stats();
+    assert(channels.slice(0, 3).every(channel => channel.mean > 175), 'Cinematic artwork must stay light ' + layout);
+    assert.equal(boothFrameFor('vintage-film', layout, 'signature').signature.paper, '#fff4df');
   }
   Object.assign(process.env, env);
 
@@ -432,7 +448,7 @@ try {
   const consentControl = boothMarkup.indexOf('Đồng ý chia sẻ ảnh và tên');
   assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
   assert(boothMarkup.includes(boothFrameFor('sealed-with-love', 'single').src));
-  assert(boothMarkup.includes('4 ảnh 2×2') && !boothMarkup.includes('Chọn mẫu khung Photo Booth'));
+  assert(boothMarkup.includes('4 ảnh 2×2') && boothMarkup.includes('Riêng mẫu thiệp') && boothMarkup.includes('Theo chủ đề'));
   const introMarkup = renderToStaticMarkup(createElement(MemoriesIntro));
   assert(introMarkup.includes('3 ảnh dọc') && introMarkup.includes('2×2') && introMarkup.includes('Chủ đề thiệp'));
   const publicGuide = renderToStaticMarkup(createElement(WeddingGiftGuideContent));

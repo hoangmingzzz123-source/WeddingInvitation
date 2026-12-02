@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Camera, Download, Images } from 'lucide-react';
 import { weddingTemplates } from '../../data/templates';
-import { BoothFramePreview } from './BoothFramePreview';
-import { boothFrameFor, boothLayouts, type BoothLayout } from './boothFrames';
+import { BoothFramePreview, BoothFrameSetPicker } from './BoothFramePreview';
+import { boothFrameFor, boothFrameSets, boothLayouts, type BoothFrameSet, type BoothLayout } from './boothFrames';
 import './weddingMemories.css';
 
 const examples = [
@@ -14,13 +14,14 @@ const themes = weddingTemplates.filter(template => template.route);
 export function MemoriesIntro() {
   const [theme, setTheme] = useState('little-big-day');
   const [layout, setLayout] = useState<BoothLayout>('strip');
-  const frame = boothFrameFor(theme, layout);
+  const [frameSet, setFrameSet] = useState<BoothFrameSet>('themed');
+  const frame = useMemo(() => boothFrameFor(theme, layout, frameSet), [theme, layout, frameSet]);
   return <section id="wedding-memories" className="mp-feature-wrap wm-intro" aria-labelledby="wm-intro-title">
     <div className="wm-intro__copy">
       <p className="mp-feature-kicker">Wedding Memories</p>
       <h2 id="wm-intro-title">Giữ ngày vui qua ống kính của mọi người.</h2>
       <ol className="mp-feature-guest-stack">
-        <li><Camera aria-hidden="true"/><h3>Chụp bằng điện thoại</h3><p>Mỗi bố cục có một khung minh họa theo chủ đề thiệp, kèm tên cặp đôi và ngày cưới.</p></li>
+        <li><Camera aria-hidden="true"/><h3>Chụp bằng điện thoại</h3><p>Chọn khung theo chủ đề hoặc khung lấy cảm hứng từ câu chuyện của mẫu thiệp.</p></li>
         <li><Download aria-hidden="true"/><h3>Lấy ảnh ngay</h3><p>Tải ảnh về máy hoặc quét QR. QR đổi khi khách chụp lượt mới.</p></li>
         <li><Images aria-hidden="true"/><h3>Chiếu Tường ảnh tại tiệc</h3><p>Ảnh đã duyệt hiện cùng tên và ghi chú. Khách quét QR trên màn chiếu để chụp và gửi ảnh.</p></li>
       </ol>
@@ -29,7 +30,7 @@ export function MemoriesIntro() {
       <figure className="wm-showcase__preview">
         <BoothFramePreview frame={frame} lazy names={['Hải Yến', 'Gia Huy']} date="2027-11-20"
           renderSlot={index => <img src={examples[index % examples.length].src} alt={examples[index % examples.length].alt} loading="lazy" decoding="async"/>}/>
-        <figcaption>{boothLayouts[layout].label}</figcaption>
+        <figcaption>{boothFrameSets[frameSet]} · {boothLayouts[layout].label}</figcaption>
       </figure>
       <div className="wm-showcase__controls">
         <label className="wm-showcase__theme">Chủ đề thiệp
@@ -37,6 +38,7 @@ export function MemoriesIntro() {
             {themes.map(template => <option key={template.id} value={template.id}>{template.name}</option>)}
           </select>
         </label>
+        <BoothFrameSetPicker selected={frameSet} onChange={setFrameSet}/>
         <div className="wm-showcase__layouts" role="group" aria-label="Chọn bố cục xem thử">
           {(Object.keys(boothLayouts) as BoothLayout[]).map(key =>
             <button type="button" key={key} aria-pressed={layout === key} onClick={() => setLayout(key)}>{boothLayouts[key].label}</button>)}

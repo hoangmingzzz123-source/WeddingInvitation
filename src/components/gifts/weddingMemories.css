@@ -51,6 +51,14 @@
 :is(.wm-frame,.wm-booth__result)[data-layout="strip"]{width:min(100%,13rem,25svh);margin-inline:auto;border-radius:4px}
 .wm-frame__art,.wm-frame__window,.wm-frame__caption{position:absolute}
 .wm-layouts button[aria-pressed=true]{background:#713e50;border-color:#713e50;color:#fff}
+.wm-frame-sets button{
+  min-height:35px;padding:.25rem .72rem;border:1px solid #c9a9ad;border-radius:999px;
+  background:#fffaf4;color:#633d4b;font-weight:650;cursor:pointer
+}
+.wm-frame-sets button[aria-pressed=true]{background:#713e50;border-color:#713e50;color:#fff}
+.wm-frame-sets button:disabled{opacity:.68;cursor:default}
+.wm-frame-sets button:focus-visible{outline:2px solid #784053;outline-offset:3px}
+.wm-booth__stage .wm-frame-sets button{min-height:34px;padding:.25rem .72rem;font-size:.84rem}
 .wm-frame__art{inset:0;width:100%;height:100%;object-fit:contain}
 .wm-frame__window{display:grid;place-items:center;overflow:hidden;background:#ede0d7;color:#613748}
 .wm-frame__window>img,.wm-frame__window>video{display:block;width:100%;height:100%;min-height:0;object-fit:cover}

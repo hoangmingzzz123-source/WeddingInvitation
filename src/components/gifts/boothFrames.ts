@@ -1,6 +1,7 @@
 import { getTemplateDesign, type DesignFamily } from '../../data/templateDesigns';
 import { weddingDateText } from './giftClient';
 import artwork from './boothFrameArtwork.json';
+import { drawSignaturePaper, signatureDetails, signatureSlots, type BoothSignature } from './boothSignature';
 
 const familyTheme: Readonly<Record<DesignFamily, keyof typeof artwork>> = {
   editorial: 'editorial',
@@ -25,6 +26,8 @@ export const boothLayouts = {
   grid: { label: '4 ảnh 2×2', count: 4, width: 1200, height: 1500 },
 } as const;
 export type BoothLayout = keyof typeof boothLayouts;
+export const boothFrameSets = { themed: 'Theo chủ đề', signature: 'Riêng mẫu thiệp' } as const;
+export type BoothFrameSet = keyof typeof boothFrameSets;
 export function boothDimensions(layout: BoothLayout) {
   const { width, height } = boothLayouts[layout];
   return { width, height };
@@ -37,15 +40,25 @@ export type BoothFrame = {
   slots: { x: number; y: number; width: number; height: number }[];
   ink: string;
   footer: number[];
+  signature?: BoothSignature;
 };
 
-export function boothFrameFor(templateId: string, layout: BoothLayout): BoothFrame {
+export function boothFrameFor(templateId: string, layout: BoothLayout, set: BoothFrameSet = 'themed'): BoothFrame {
   const design = getTemplateDesign(templateId);
   const theme = specialTheme[design.layout] ?? (design.motion === 'orbit' ? 'orbital' : familyTheme[design.family]);
   const { slots, ink, footer } = artwork[theme][layout];
   const src = layout === 'single'
     ? `/images/photo-booth/${theme}.webp`
     : `/images/photo-booth/layouts/${theme}-${layout}.webp`;
+  if (set === 'signature') {
+    const { ink: signatureInk, ...signature } = signatureDetails(design);
+    const strip = layout === 'strip';
+    return {
+      theme, layout, src: signature.illustration,
+      ink: signatureInk, signature, slots: signatureSlots(layout),
+      footer: [boothDimensions(layout).width / 2, 1283, 1372, strip ? 438 : 700],
+    };
+  }
   return { theme, layout, src, ink, footer, slots: slots.map(([x, y, width, height]) => ({ x, y, width, height })) };
 }
 
@@ -79,6 +92,19 @@ function loadImage(src: string) {
     img.onerror = () => reject(new Error('Không mở được ảnh. Hãy thử lại bằng ảnh JPG, PNG hoặc WebP.'));
     img.src = src;
   });
+}
+
+export async function drawBoothBackdrop(context: CanvasRenderingContext2D, frame: BoothFrame) {
+  const { width, height } = boothDimensions(frame.layout);
+  if (frame.signature) {
+    const art = await loadImage(frame.src).catch(() => null);
+    if (document.fonts) await document.fonts.load('500 40px "Booth Date"', frame.signature.title).catch(() => []);
+    drawSignaturePaper(context, frame, width, height, art);
+    return;
+  }
+  const art = await loadImage(frame.src);
+  if (art.naturalWidth !== width || art.naturalHeight !== height) throw new Error('Kích thước khung ảnh không hợp lệ.');
+  context.drawImage(art, 0, 0);
 }
 
 export async function withPhotoFile<T>(file: File, useImage: (img: HTMLImageElement) => Promise<T>) {
@@ -135,14 +161,12 @@ export function boothThumbnail(source: HTMLCanvasElement) {
 export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: BoothFrame, names: string[], date: string) {
   const { slots } = frame;
   if (sources.length !== slots.length) throw new Error('Chưa đủ ảnh để ghép khung.');
-  const art = await loadImage(frame.src);
   const canvas = document.createElement('canvas');
   const size = boothDimensions(frame.layout);
   Object.assign(canvas, size);
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) throw new Error('Không thể ghép ảnh trên thiết bị này.');
-  if (art.naturalWidth !== size.width || art.naturalHeight !== size.height) throw new Error('Kích thước khung ảnh không hợp lệ.');
-  context.drawImage(art, 0, 0);
+  await drawBoothBackdrop(context, frame);
   slots.forEach(({ x, y, width, height }, i) => {
     const source = sources[i];
     const scale = Math.max(width / source.width, height / source.height);
