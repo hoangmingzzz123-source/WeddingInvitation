@@ -82,11 +82,11 @@
 .wg-board__title h1{font:600 clamp(1.9rem,5.1vw,4.8rem)/1.02 "Wedding Serif",Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
 .wg-board__title time{font-size:clamp(.8rem,1.8vw,1.08rem)}
 .wg-flight-stage{
-  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  position:relative;display:grid;grid-template-columns:repeat(var(--wg-columns,1),minmax(0,1fr));
+  grid-template-rows:repeat(var(--wg-rows,1),minmax(0,1fr));
   min-width:0;min-height:0;isolation:isolate;overflow:hidden;pointer-events:none;
 }
-.wg-flight-stage--wings{grid-template-columns:minmax(0,1fr) 44% minmax(0,1fr)}
-.wg-flight-lane{position:relative;grid-row:1;min-width:0}
+.wg-flight-lane{position:relative;min-width:0;min-height:0}
 .wg-flight{
   --wg-bubble-width:310px;
   width:min(calc(100% - 28px),var(--wg-bubble-width));position:absolute;bottom:16px;left:50%;
@@ -101,11 +101,12 @@
   --wg-rim:#b9d8f69e;--wg-glow:#f4b2cb8c;
   position:relative;min-width:0;margin:0;padding:clamp(16px,1.55vw,29px) clamp(22px,1.8vw,34px);
   border:1px solid #fffefaeb;border-radius:46px 50px 48px 50px;
-  background:radial-gradient(ellipse at 15% 0%,#fff 2%,#fff5 32%,transparent 51%),
-    linear-gradient(145deg,#fffcf6ec,#fff2eded 70%,#fffbf5f4);
-  color:#3a2634;box-shadow:inset 0 0 13px var(--wg-rim),inset -3px -4px 12px #fff9,
-    inset 2px 2px 6px #fff,0 0 13px var(--wg-glow),0 8px 20px #22132055;
-  backdrop-filter:blur(6px);
+  background:radial-gradient(ellipse at 15% 0%,#fffffff2 1%,#fff4 23%,transparent 47%),
+    linear-gradient(145deg,#fffcf5b3,#fff7f49e 62%,#f6edffab);
+  color:#241722;text-shadow:0 0 3px #fff9;
+  box-shadow:inset 0 0 11px var(--wg-rim),inset -3px -4px 12px #fff6,
+    inset 2px 2px 6px #fffc,0 0 13px var(--wg-glow),0 6px 16px #22132043;
+  backdrop-filter:blur(3px);
 }
 .wg-flight--round .wg-flight__card{
   border-radius:48% 52% 47% 49% / 51% 49% 52% 49%;
@@ -127,7 +128,7 @@
   animation:wg-flight-pop .9s ease-out both;
 }
 .wg-flight__card strong,.wg-flight__card p{overflow-wrap:anywhere;margin:0}
-.wg-flight__card strong{display:block;color:#713852;font-size:clamp(.9rem,1.12vw,1.25rem);line-height:1.2}
+.wg-flight__card strong{display:block;color:#4c2538;font-size:clamp(.9rem,1.12vw,1.25rem);line-height:1.2}
 .wg-flight__card strong span{margin-inline-end:.33em}
 .wg-flight__card p{font-size:clamp(.9rem,1vw,1.125rem);line-height:1.36;margin-top:5px}
 .wg-flight-stage--compact{min-height:200px}
@@ -165,7 +166,7 @@
   12%,84%{opacity:1}
   100%{transform:translate3d(0,calc(-1 * var(--wg-rise)),0);opacity:0}
 }
-@keyframes wg-flight-sway{from{transform:translate3d(-7px,0,0)}to{transform:translate3d(7px,0,0)}}
+@keyframes wg-flight-sway{from{transform:translate3d(calc(-1 * var(--wg-sway-shift)),0,0)}to{transform:translate3d(var(--wg-sway-shift),0,0)}}
 @keyframes wg-flight-pop{0%{transform:scale(.91)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 @keyframes wg-droplet{
   0%{opacity:0;transform:translate3d(0,12px,0) scale(.65)}
@@ -182,7 +183,13 @@
 .wg-board__qr{display:grid;justify-items:center;gap:4px;background:#fffaf4;border-radius:12px;padding:6px 9px 9px;color:#432e35;font-size:.76rem;font-weight:800;text-align:center;text-decoration:none}
 .wg-board__qr svg{width:clamp(82px,10vw,136px);height:auto;display:block}
 .wg-board__controls{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px}
-.wg-board__controls span{flex-basis:100%;text-align:right;font-size:.82rem;text-shadow:0 2px 6px #121212}
+.wg-board__control-panel{flex:none;max-width:calc(100% - 105px);padding-block-start:10px}
+.wg-board__control-panel>span{display:block;text-align:right;font-size:.82rem;text-shadow:0 2px 6px #121212;margin-bottom:5px}
+.wg-board__controls{transition:opacity .28s ease}
+.wg-board__control-panel[data-controls-visible="false"]:not(:has(:focus-visible)) .wg-board__controls{opacity:0;pointer-events:none}
+@media(hover:hover){
+  .wg-board__control-panel[data-controls-visible="false"]:hover .wg-board__controls{opacity:1;pointer-events:auto}
+}
 .wg-board__controls button{background:#fff8f0f1;font-size:.85rem}
 @media(max-width:699px){
   .wg-board{padding:14px;gap:14px}
@@ -198,4 +205,5 @@
   .wg-flight{bottom:auto;top:50%;transform:translateY(-50%)}
   .wg-flight,.wg-flight__sway,.wg-flight__card--new{animation:none}
   .wg-flight-shimmer{display:none}
+  .wg-board__controls{transition:none}
 }

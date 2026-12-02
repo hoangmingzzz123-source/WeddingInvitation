@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Heart, Maximize, Minimize, Pause, Play } from 'lucide-react';
 import type { GiftInvitation, GiftWish, LiveGiftSnapshot } from '../../data/weddingGifts';
 import { GiftQr } from './GiftQr';
@@ -15,7 +15,22 @@ export function LiveGiftPage({ token }: { token: string }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [notice, setNotice] = useState('');
   const [fatal, setFatal] = useState('');
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const controlsTimeout = useRef<number | undefined>(undefined);
   const root = useRef<HTMLElement>(null);
+  const boardReady = Boolean(invitation);
+
+  const showControls = useCallback(() => {
+    window.clearTimeout(controlsTimeout.current);
+    setControlsVisible(true);
+    controlsTimeout.current = window.setTimeout(() => setControlsVisible(false), 5000);
+  }, []);
+
+  useEffect(() => {
+    if (!boardReady) return;
+    showControls();
+    return () => window.clearTimeout(controlsTimeout.current);
+  }, [boardReady, showControls]);
 
   useEffect(() => {
     let timeout: number | undefined;
@@ -122,10 +137,14 @@ export function LiveGiftPage({ token }: { token: string }) {
       <a className="wg-board__qr" href={qrUrl} target="_blank" rel="noreferrer">
         <GiftQr url={qrUrl}/><span>Quét để gửi lời chúc</span>
       </a>
-      <div className="wg-board__controls">
+      <div className="wg-board__control-panel" data-controls-visible={controlsVisible}
+        onPointerMove={event => { if (event.pointerType !== 'touch') showControls(); }}
+        onClick={showControls} onFocus={showControls}>
         {notice && <span role="status">{notice}</span>}
-        <button type="button" onClick={() => setPaused(value => !value)}>{paused ? <Play size={16}/> : <Pause size={16}/>} {paused ? 'Tiếp tục' : 'Tạm dừng'}</button>
-        <button type="button" onClick={() => void toggleFullscreen()}>{fullscreen ? <Minimize size={16}/> : <Maximize size={16}/>} {fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}</button>
+        <div className="wg-board__controls">
+          <button type="button" onClick={() => setPaused(value => !value)}>{paused ? <Play size={16}/> : <Pause size={16}/>} {paused ? 'Tiếp tục' : 'Tạm dừng'}</button>
+          <button type="button" onClick={() => void toggleFullscreen()}>{fullscreen ? <Minimize size={16}/> : <Maximize size={16}/>} {fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}</button>
+        </div>
       </div>
     </footer>
   </main>;

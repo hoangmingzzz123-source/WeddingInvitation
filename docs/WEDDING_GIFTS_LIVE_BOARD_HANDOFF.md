@@ -12,7 +12,7 @@
 
 - Danh mục ba nhóm quà, cấp thủ công **Live Board**, thư đội ngũ tùy từng thiệp và QR gửi lời chúc.
 - Link trình chiếu chỉ đọc lời chúc đã duyệt. Tạo link mới vô hiệu hóa link cũ. Link hiện tại được nhớ trong phiên trình duyệt chủ thiệp đã tạo link. Việc thu hồi và kiểm tra hạn có hiệu lực ở lần cập nhật kế tiếp của màn chiếu.
-- Màn chiếu dùng bố cục Romantic Glass, nền ảnh bìa nếu có, tự cập nhật khi trang đang mở, tạm dừng luân phiên, toàn màn hình hoặc vừa cửa sổ. Các bong bóng chuyển động trong làn riêng, nhường vùng giữa ảnh trên màn rộng. Màn rộng dùng tối đa 2 bong bóng ở hai bên, màn nhỏ chiếu lần lượt từng lời chúc. Lời chúc dài có khung rộng hơn và thêm thời gian đọc. Phần minh họa tại `/tinh-nang/qua-cuoi` dùng cùng hiệu ứng với lời chúc mẫu.
+- Màn chiếu dùng bố cục Romantic Glass, nền ảnh bìa nếu có, tự cập nhật khi trang đang mở, tạm dừng luân phiên, toàn màn hình hoặc vừa cửa sổ. Các bong bóng chuyển động trong vùng riêng trên cả hai bên và giữa màn hình. Màn rộng chiếu tối đa 8 lời chúc ngắn cùng lúc. Lời chúc dài dùng nhiều không gian hơn và có thêm thời gian đọc. Hai nút điều khiển tự ẩn sau 5 giây. Đưa chuột hoặc chạm vào vùng nút ở góc dưới bên phải để hiện lại. Phần minh họa tại `/tinh-nang/qua-cuoi` dùng cùng hiệu ứng với lời chúc mẫu.
 - API dùng chung `invitation_wishes` với thiệp hiện tại. Xác nhận của khách áp dụng riêng cho màn trình chiếu. Lời chúc gửi qua QR vẫn xuất hiện theo quy tắc sổ lời chúc của thiệp. Khi lời chúc cũ chưa ghi nhận đồng ý, nút Duyệt dùng với lời nhắc xác nhận có sẵn ngay trên danh sách. Hệ thống chặn duyệt lời chúc nếu khách đã từ chối trình chiếu.
 - Quyền tự động theo gói, Wedding Memories, Photo Booth, Guestbook nâng cao và Wish Book thuộc [các đợt sau](WEDDING_GIFTS_IMPLEMENTATION_PLAN.md).
 

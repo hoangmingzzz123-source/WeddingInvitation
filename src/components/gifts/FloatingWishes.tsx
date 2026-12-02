@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GiftWish } from '../../data/weddingGifts';
-import { reconcileWishQueue, takeNextWish, wishLaneCount, type WishQueue } from './liveWishQueue';
+import { openWishSlot, reconcileWishQueue, takeNextWish, wishGrid, type WishQueue, type WishSlot } from './liveWishQueue';
 
 const stickers = ['♥', '✦', '❀', '✧'];
 const droplets = ['pearl', 'dew', 'glint', 'rose', 'shine', 'mist'];
 
-interface Flight {
+interface Flight extends WishSlot {
   key: number;
   wish: GiftWish;
-  lane: number;
   endsAt: number;
   duration: number;
   sway: number;
@@ -40,6 +39,7 @@ function WishBubble({ flight, height }: { flight: Flight; height: number }) {
     '--wg-flight-time': `${flight.duration}ms`,
     '--wg-sway-time': `${flight.sway}ms`,
     '--wg-rise': `${rise}px`,
+    '--wg-sway-shift': `${flight.column % 2 === 0 ? 7 : -7}px`,
     '--wg-fit': Math.max(0, scale),
     height: fittedHeight,
     visibility: contentHeight ? undefined : 'hidden',
@@ -68,8 +68,8 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [inView, setInView] = useState(!compact);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
-  const laneCount = wishLaneCount(width, compact);
-  const limit = Math.min(laneCount, maxVisible);
+  const { columns, rows } = wishGrid(width, height, compact);
+  const limit = Math.min(8, columns * rows, maxVisible);
   const active = inView && pageVisible && !paused && height > 42;
 
   useEffect(() => {
@@ -98,12 +98,13 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
     const state = clock.current;
     state.queue = reconcileWishQueue(state.queue, wishes);
     if (state.queue.priority.length) state.next = Math.min(state.next, state.time + 250);
-    const next = state.flights.filter(flight => state.queue?.wishes.has(flight.wish.id) && flight.lane < laneCount);
+    const next = state.flights.filter(flight => state.queue?.wishes.has(flight.wish.id)
+      && flight.column < columns && flight.row + flight.span <= rows).slice(0, limit);
     if (next.length !== state.flights.length) {
       state.flights = next;
       setFlights(next);
     }
-  }, [wishes, laneCount]);
+  }, [wishes, columns, rows, limit]);
 
   useEffect(() => {
     if (!active || !wishes.length) return;
@@ -115,22 +116,26 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
       last = now;
       const next = state.flights.filter(flight => flight.endsAt > state.time);
       if (state.queue && next.length < limit && state.next <= state.time) {
-        const result = takeNextWish(state.queue, new Set(next.map(flight => flight.wish.id)), state.serial % 3 !== 2);
-        if (result) {
-          const free = Array.from({ length: laneCount }, (_, lane) => lane).filter(lane => !next.some(flight => flight.lane === lane));
+        let slot: WishSlot | undefined;
+        const result = takeNextWish(state.queue, new Set(next.map(flight => flight.wish.id)), state.serial % 3 !== 2, wish => {
+          const needsBothRows = wish.message.length > 125 || wish.name.length > 34;
+          slot = openWishSlot(columns, rows, next, needsBothRows ? rows : 1);
+          return Boolean(slot);
+        });
+        if (result && slot) {
           const readingTime = result.wish.message.trim().length * 25;
           const duration = Math.min(28_000, 13_500 + readingTime + Math.random() * 2500);
           next.push({
             ...result,
             key: ++state.serial,
-            lane: free[Math.floor(Math.random() * free.length)],
+            ...slot,
             endsAt: state.time + duration,
             duration,
             sway: 2300 + Math.random() * 2100,
             tint: Math.floor(Math.random() * 3),
             sticker: stickers[Math.floor(Math.random() * stickers.length)],
           });
-          state.next = state.time + Math.max(2600, intervalSeconds * 1000 / limit) * (0.9 + Math.random() * 0.2);
+          state.next = state.time + Math.max(900, intervalSeconds * 1000 / limit) * (0.9 + Math.random() * 0.2);
         }
       }
       if (next.length !== state.flights.length || next.some((flight, index) => flight !== state.flights[index])) {
@@ -141,22 +146,22 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
     tick();
     const timer = window.setInterval(tick, 140);
     return () => window.clearInterval(timer);
-  }, [active, wishes.length, intervalSeconds, laneCount, limit]);
+  }, [active, wishes.length, intervalSeconds, columns, rows, limit]);
 
   const stageClass = [
     'wg-flight-stage',
     active ? '' : 'wg-flight-stage--still',
     compact ? 'wg-flight-stage--compact' : '',
-    laneCount === 2 ? 'wg-flight-stage--wings' : '',
   ].filter(Boolean).join(' ');
   return <div ref={stage} className={stageClass}
+    style={{ '--wg-columns': columns, '--wg-rows': rows } as CSSProperties}
     aria-label={compact ? 'Lời chúc minh họa' : 'Lời chúc đã duyệt'}>
     {wishes.length > 0 && <div className="wg-flight-shimmer" aria-hidden="true">
       {droplets.map(droplet => <span key={droplet} className={`wg-flight-droplet wg-flight-droplet--${droplet}`}/>)}
     </div>}
-    {flights.filter(flight => flight.lane < laneCount).map(flight =>
-      <div className="wg-flight-lane" key={flight.key} style={{ gridColumn: flight.lane === 0 ? 1 : 3 }}>
-        <WishBubble flight={flight} height={height}/>
+    {flights.filter(flight => flight.column < columns && flight.row + flight.span <= rows).map(flight =>
+      <div className="wg-flight-lane" key={flight.key} style={{ gridColumn: flight.column + 1, gridRow: `${flight.row + 1} / span ${flight.span}` }}>
+        <WishBubble flight={flight} height={height * flight.span / rows}/>
       </div>
     )}
     {!wishes.length && !compact && <p className="wg-board__empty">Quét QR để gửi lời chúc đầu tiên.</p>}

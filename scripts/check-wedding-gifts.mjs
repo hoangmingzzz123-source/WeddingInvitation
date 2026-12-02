@@ -16,7 +16,7 @@ const env = {
 const originalEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
 try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
-  const { wishLaneCount, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
+  const { wishGrid, openWishSlot, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   Object.assign(process.env, env);
 
@@ -230,9 +230,19 @@ try {
   assert.equal(next.isNew, true);
   assert.notEqual(takeNextWish(queue, new Set(['new']), true).wish.id, 'new');
   assert(!queue.wishes.has('0'));
-  assert.equal(wishLaneCount(1920, false), 2);
-  assert.equal(wishLaneCount(390, false), 1);
-  assert.equal(wishLaneCount(480, true), 1);
+  assert.deepEqual(wishGrid(1836, 470, false), { columns: 4, rows: 2 });
+  assert.deepEqual(wishGrid(390, 470, false), { columns: 1, rows: 1 });
+  assert.deepEqual(wishGrid(480, 240, true), { columns: 1, rows: 1 });
+
+  const fullColumn = openWishSlot(4, 2, [], 2);
+  assert.deepEqual(fullColumn, { column: 1, row: 0, span: 2 });
+  const occupied = [fullColumn];
+  for (let i = 0; i < 6; i++) occupied.push(openWishSlot(4, 2, occupied, 1));
+  assert.equal(openWishSlot(4, 2, occupied, 1), undefined);
+  assert(occupied.slice(1).every(slot => slot.column !== fullColumn.column));
+  const beforeWait = queue.order.slice();
+  assert.equal(takeNextWish(queue, new Set(), true, () => false), null);
+  assert.deepEqual(queue.order, beforeWait);
   const qr = renderToStaticMarkup(createElement(GiftQr, { url: 'https://gift-test.invalid/gifts/guest/fixture-wedding' }));
   assert(qr.includes('Mã QR gửi lời chúc') && qr.includes('<path'));
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));

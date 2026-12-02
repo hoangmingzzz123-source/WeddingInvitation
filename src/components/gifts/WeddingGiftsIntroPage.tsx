@@ -37,7 +37,7 @@ export function WeddingGiftsIntroPage() {
         <figure className="mp-gifts-preview">
           <img src="/images/vietnam-modern/ao-dai-02.webp" alt="" fetchPriority="high" decoding="async"/>
           <figcaption><MonitorPlay size={16} aria-hidden="true"/> Minh họa Live Board</figcaption>
-          <FloatingWishes wishes={exampleWishes} maxVisible={1} intervalSeconds={6} paused={paused} compact/>
+          <FloatingWishes wishes={exampleWishes} maxVisible={2} intervalSeconds={6} paused={paused} compact/>
           <div className="mp-gifts-preview__buttons">
             <button type="button" onClick={() => setPaused(value => !value)}>
               {paused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}
