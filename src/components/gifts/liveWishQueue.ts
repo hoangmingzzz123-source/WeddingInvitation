@@ -34,64 +34,67 @@ export function takeNextWish(queue: WishQueue, active: ReadonlySet<string>, prio
 }
 
 export function wishLayout(width: number, height: number, compact: boolean) {
-  if (compact) return { across: width >= 540 ? 2 : 1, bands: 1 };
-  if (width >= 1450) return { across: 4, bands: height >= 398 ? 2 : 1 };
-  if (width >= 980) return { across: 3, bands: height >= 445 ? 2 : 1 };
-  return { across: width >= 650 ? 2 : 1, bands: 1 };
+  if (compact) return { across: width >= 540 ? 2 : 1, stagger: false };
+  if (width >= 1450) return { across: 4, stagger: height >= 398 };
+  if (width >= 980) return { across: 3, stagger: height >= 445 };
+  return { across: width >= 650 ? 2 : 1, stagger: false };
 }
 
-export interface WishSpace {
+export interface WishPath {
   left: number;
-  top: number;
   width: number;
-  height: number;
 }
 
-function horizontalGaps(occupied: WishSpace[], top: number, height: number) {
-  const crossing = occupied.filter(box => box.top < top + height && top < box.top + box.height)
-    .sort((a, b) => a.left - b.left);
-  const gaps: Array<[number, number]> = [];
-  let edge = 0;
-  for (const box of crossing) {
-    if (box.left > edge) gaps.push([edge, box.left]);
-    edge = Math.max(edge, box.left + box.width);
-  }
-  if (edge < 1) gaps.push([edge, 1]);
-  return gaps;
+export interface ScheduledWishPath extends WishPath {
+  long: boolean;
+  startedAt: number;
+  duration: number;
 }
 
-export function openWishSpace(across: number, bands: number, occupied: WishSpace[], tall: boolean, random = Math.random) {
+function openWishPath(across: number, occupied: WishPath[], long: boolean, random: () => number) {
   const shortWidth = across === 1 ? 1 : .81 / across;
-  const width = tall ? .97 / across : shortWidth;
-  const height = tall ? 1 : 1 / bands;
-  const bandCount = tall ? 1 : bands;
-  let best: WishSpace | undefined;
+  const width = long ? .97 / across : shortWidth;
+  const paths = [...occupied].sort((a, b) => a.left - b.left);
+  let best: WishPath | undefined;
   let bestScore = -Infinity;
-
-  for (let band = 0; band < bandCount; band++) {
-    const top = band * height;
-    for (const [start, end] of horizontalGaps(occupied, top, height)) {
-      if (end - start < width - 1e-8) continue;
-      const extraSlots = Math.floor((end - start - width + 1e-8) / shortWidth);
-      // Sample positions that leave room for more wishes on either side of this path.
-      for (let slot = 0; slot <= extraSlots; slot++) {
-        const min = start + slot * shortWidth;
-        const max = Math.max(min, end - width - (extraSlots - slot) * shortWidth);
-        const candidate = { left: min + random() * (max - min), top, width, height };
-        const reserved = [...occupied, candidate];
-        let capacity = 0;
-        for (let row = 0; row < bands; row++) {
-          capacity += horizontalGaps(reserved, row / bands, 1 / bands)
-            .reduce((sum, [a, b]) => sum + Math.floor((b - a + 1e-8) / shortWidth), 0);
-        }
-        const centerBias = occupied.length ? 0 : 2 * Math.abs(candidate.left + width / 2 - .5);
-        const score = Math.min(across * bands - occupied.length - 1, capacity) - centerBias + random() * .22;
-        if (score > bestScore) {
-          best = candidate;
-          bestScore = score;
-        }
+  let start = 0;
+  for (const path of [...paths, { left: 1, width: 0 }]) {
+    const end = path.left;
+    const extraSlots = Math.floor((end - start - width + 1e-8) / shortWidth);
+    for (let slot = 0; slot <= extraSlots; slot++) {
+      const min = start + slot * shortWidth;
+      const max = Math.max(min, end - width - (extraSlots - slot) * shortWidth);
+      const left = min + random() * (max - min);
+      const centerBias = occupied.length ? 0 : 2 * Math.abs(left + width / 2 - .5);
+      const score = extraSlots - centerBias + random() * .22;
+      if (score > bestScore) {
+        best = { left, width };
+        bestScore = score;
       }
     }
+    start = path.left + path.width;
   }
   return best;
+}
+
+export function chooseWishPath(
+  across: number, stagger: boolean, active: ScheduledWishPath[], now: number, long: boolean, random = Math.random,
+): WishPath | undefined {
+  const paths = new Map<number, ScheduledWishPath>();
+  const crowded = new Set<number>();
+  for (const wish of active) {
+    if (paths.has(wish.left)) crowded.add(wish.left);
+    else paths.set(wish.left, wish);
+  }
+  if (paths.size < across) {
+    const empty = openWishPath(across, [...paths.values()], long, random);
+    if (empty) return empty;
+  }
+  if (!stagger || long) return;
+
+  // Short wishes share the same vertical speed. Leave room for one whole bubble plus a gap.
+  const reusable = [...paths.values()].filter(path => !path.long && !crowded.has(path.left)
+    && now - path.startedAt >= path.duration * .38);
+  const next = reusable[Math.floor(random() * reusable.length)];
+  if (next) return { left: next.left, width: next.width };
 }

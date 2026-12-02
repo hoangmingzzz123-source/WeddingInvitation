@@ -16,7 +16,7 @@ const env = {
 const originalEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
 try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
-  const { wishLayout, openWishSpace, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
+  const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   Object.assign(process.env, env);
 
@@ -230,29 +230,37 @@ try {
   assert.equal(next.isNew, true);
   assert.notEqual(takeNextWish(queue, new Set(['new']), true).wish.id, 'new');
   assert(!queue.wishes.has('0'));
-  assert.deepEqual(wishLayout(1836, 470, false), { across: 4, bands: 2 });
-  assert.deepEqual(wishLayout(390, 470, false), { across: 1, bands: 1 });
-  assert.deepEqual(wishLayout(480, 240, true), { across: 1, bands: 1 });
+  assert.deepEqual(wishLayout(1836, 470, false), { across: 4, stagger: true });
+  assert.deepEqual(wishLayout(390, 470, false), { across: 1, stagger: false });
+  assert.deepEqual(wishLayout(480, 240, true), { across: 1, stagger: false });
 
-  // Different layouts keep a center start, fill to eight and reserve entire paths without overlap.
   const firstLefts = new Set();
+  const duration = 18_500;
   for (let seed = 1; seed <= 80; seed++) {
     let state = seed * 7253;
     const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
     const occupied = [];
-    const tall = seed % 2 === 0;
-    for (let index = 0; index < (tall ? 7 : 8); index++) {
-      const space = openWishSpace(4, 2, occupied, tall && index === 0, random);
-      assert(space, 'Not enough room for seed ' + seed);
-      assert(space.left >= 0 && space.left + space.width <= 1.000001);
-      assert(!occupied.some(other => space.top < other.top + other.height && other.top < space.top + space.height
-        && space.left < other.left + other.width - 1e-8 && other.left < space.left + space.width - 1e-8));
-      occupied.push(space);
+    for (let index = 0; index < 4; index++) {
+      const long = index === 0 && seed % 2 === 0;
+      const path = chooseWishPath(4, true, occupied, 0, long, random);
+      assert(path, 'Not enough horizontal space for seed ' + seed);
+      assert(path.left >= 0 && path.left + path.width <= 1.000001);
+      assert(!occupied.some(other => path.left < other.left + other.width - 1e-8 && other.left < path.left + path.width - 1e-8));
+      occupied.push({ ...path, long, startedAt: 0, duration });
     }
     const [first] = occupied;
     assert(first.left + first.width / 2 >= .32 && first.left + first.width / 2 <= .68);
-    assert.equal(first.height, tall ? 1 : .5);
     firstLefts.add(first.left.toFixed(2));
+    assert.equal(chooseWishPath(4, true, occupied, 7000, false, random), undefined);
+    assert.equal(chooseWishPath(4, false, occupied, 7800, false, random), undefined);
+    assert.equal(chooseWishPath(4, true, occupied, 7800, true, random), undefined);
+    for (let index = 0; index < (first.long ? 3 : 4); index++) {
+      const path = chooseWishPath(4, true, occupied, 7800, false, random);
+      assert(path, 'Eligible path should be reusable');
+      assert(!first.long || path.left !== first.left);
+      occupied.push({ ...path, long: false, startedAt: 7800, duration });
+    }
+    assert.equal(chooseWishPath(4, true, occupied, 7800, false, random), undefined);
   }
   assert(firstLefts.size >= 10);
   const beforeWait = queue.order.slice();

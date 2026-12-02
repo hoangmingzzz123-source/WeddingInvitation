@@ -85,13 +85,18 @@
   position:relative;
   min-width:0;min-height:0;isolation:isolate;overflow:hidden;pointer-events:none;
 }
-.wg-flight-space{position:absolute}
+.wg-flight-space{position:absolute;inset-block:0}
 .wg-flight{
   --wg-bubble-width:310px;
   --wg-edge:calc(var(--wg-drift) + 5px);
-  width:min(calc(100% - 2 * var(--wg-edge)),var(--wg-bubble-width));position:absolute;bottom:16px;left:50%;
+  width:min(calc(100% - 2 * var(--wg-edge)),var(--wg-bubble-width));position:absolute;top:100%;left:50%;
   margin-left:max(calc(var(--wg-edge) - 50%),calc(var(--wg-bubble-width) / -2));
-  animation:wg-flight-up var(--wg-flight-time) linear both;
+  animation:wg-flight-up var(--wg-flight-time) linear both, wg-flight-fade var(--wg-flight-time) linear both;
+}
+.wg-flight--slow{animation-name:wg-flight-up-slow,wg-flight-fade-slow}
+.wg-flight__drift{
+  position:absolute;inset:0;
+  animation:wg-flight-sideways var(--wg-flight-time) ease-in-out both;
 }
 .wg-flight--round{--wg-bubble-width:258px}
 .wg-flight--full{--wg-bubble-width:414px}
@@ -159,14 +164,33 @@
 }
 .wg-flight-droplet--glint{left:11%;--wg-drop-delay:-7s;--wg-drop-duration:12s}
 .wg-flight-droplet--shine{right:12%;--wg-drop-delay:-3s;--wg-drop-duration:14s}
-.wg-flight-stage--still :is(.wg-flight,.wg-flight__card,.wg-flight-droplet){animation-play-state:paused}
+.wg-flight-stage--still :is(.wg-flight,.wg-flight__drift,.wg-flight__card,.wg-flight-droplet){animation-play-state:paused}
 @keyframes wg-flight-up{
-  0%{transform:translate3d(calc(var(--wg-x-start) * var(--wg-drift)),calc(-1 * var(--wg-lift)),0);opacity:0}
-  12%,84%{opacity:1}
-  25%{transform:translate3d(calc(var(--wg-x-first) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise) * .25),0);animation-timing-function:ease-in-out}
-  52%{transform:translate3d(calc(var(--wg-x-mid) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise) * .52),0);animation-timing-function:ease-in-out}
-  77%{transform:translate3d(calc(var(--wg-x-last) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise) * .77),0);animation-timing-function:ease-in-out}
-  100%{transform:translate3d(calc(var(--wg-x-end) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise)),0);opacity:0}
+  from{transform:translateY(0)}
+  to{transform:translateY(calc(-1 * var(--wg-travel)))}
+}
+@keyframes wg-flight-up-slow{
+  0%{transform:translateY(0);animation-timing-function:ease-out}
+  22%{transform:translateY(calc(-1 * var(--wg-enter)))}
+  78%{transform:translateY(calc(-1 * var(--wg-exit)));animation-timing-function:ease-in}
+  100%{transform:translateY(calc(-1 * var(--wg-travel)))}
+}
+@keyframes wg-flight-fade{
+  0%{opacity:0}
+  13%,73%{opacity:1}
+  93%,100%{opacity:0}
+}
+@keyframes wg-flight-fade-slow{
+  0%{opacity:0}
+  22%,79%{opacity:1}
+  98%,100%{opacity:0}
+}
+@keyframes wg-flight-sideways{
+  0%{transform:translateX(calc(var(--wg-x-start) * var(--wg-drift)))}
+  25%{transform:translateX(calc(var(--wg-x-first) * var(--wg-drift)))}
+  52%{transform:translateX(calc(var(--wg-x-mid) * var(--wg-drift)))}
+  77%{transform:translateX(calc(var(--wg-x-last) * var(--wg-drift)))}
+  100%{transform:translateX(calc(var(--wg-x-end) * var(--wg-drift)))}
 }
 @keyframes wg-flight-pop{0%{transform:scale(.91)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 @keyframes wg-droplet{
@@ -204,7 +228,7 @@
 }
 @media(prefers-reduced-motion:reduce){
   .wg-flight{bottom:auto;top:50%;transform:translate(calc(var(--wg-x-mid) * var(--wg-drift)),-50%)}
-  .wg-flight,.wg-flight__card--new{animation:none}
+  .wg-flight,.wg-flight__drift,.wg-flight__card--new{animation:none}
   .wg-flight-shimmer{display:none}
   .wg-board__controls{transition:none}
 }
