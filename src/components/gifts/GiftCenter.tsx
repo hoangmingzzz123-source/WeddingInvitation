@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Gift, HeartHandshake, MonitorPlay } from 'lucide-react';
 import { weddingGiftGroups, type LiveGiftSettings, type ReviewableGiftWish } from '../../data/weddingGifts';
 import { GiftQr, printableGiftQr } from './GiftQr';
@@ -28,6 +28,15 @@ export function GiftCenter({ token, ownerProof }: { token: string; ownerProof: s
   const [filter, setFilter] = useState<Filter>('all');
   const [offset, setOffset] = useState(0);
   const [revision, setRevision] = useState(0);
+  const [selected, setSelected] = useState<string[]>([]);
+  const selectAll = useRef<HTMLInputElement>(null);
+  const visibleWishes = review?.wishes ?? [];
+  const selectedWishes = visibleWishes.filter(wish => selected.includes(wish.id));
+  const allSelected = visibleWishes.length > 0 && selectedWishes.length === visibleWishes.length;
+
+  useEffect(() => {
+    if (selectAll.current) selectAll.current.indeterminate = selectedWishes.length > 0 && !allSelected;
+  }, [selectedWishes.length, allSelected]);
   const enabled = settings?.enabled;
   const storageKey = 'mp-gift-display:' + token;
 
@@ -82,13 +91,32 @@ export function GiftCenter({ token, ownerProof }: { token: string; ownerProof: s
     });
   }
 
-  function moderate(wish: ReviewableGiftWish, approved: boolean) {
-    const legacy = approved && wish.consent === null;
-    if (legacy && !window.confirm('Xác nhận khách đã đồng ý cho trình chiếu tên và lời chúc này?')) return;
-    void run('owner-moderate', { wishId: wish.id, state: approved ? 'approved' : 'hidden', confirmedConsent: legacy }, () => {
-      setRevision(value => value + 1);
-      setNotice(approved ? 'Đã duyệt lời chúc để trình chiếu.' : 'Đã ẩn lời chúc khỏi màn chiếu.');
+  function setAutoApprove(value: boolean) {
+    void run<{ autoApprove: boolean }>('owner-auto-approve', { enabled: value }, result => {
+      setSettings(current => current && { ...current, autoApprove: result.autoApprove });
+      setNotice(result.autoApprove ? 'Đã bật tự động duyệt lời chúc mới gửi qua QR.' : 'Đã tắt tự động duyệt.');
     });
+  }
+
+  function moderate(wishes: ReviewableGiftWish[], approve: boolean) {
+    const eligible = wishes.filter(wish => approve
+      ? wish.state !== 'approved' && wish.consent !== false : wish.state !== 'hidden');
+    if (!eligible.length) return;
+    void run<{ updated: number; skipped: number }>('owner-moderate', {
+      wishIds: eligible.map(wish => wish.id), state: approve ? 'approved' : 'hidden',
+      confirmedConsent: approve && eligible.some(wish => wish.consent === null),
+    }, result => {
+      setSelected([]);
+      setRevision(value => value + 1);
+      const skipped = wishes.length - eligible.length + result.skipped;
+      setNotice(`${approve ? 'Đã duyệt' : 'Đã ẩn'} ${result.updated} lời chúc.${skipped ? ` Bỏ qua ${skipped} mục không cần hoặc không đủ điều kiện cập nhật.` : ''}`);
+    });
+  }
+
+  function changePage(page: number) {
+    setSelected([]);
+    setReview(null);
+    setOffset(page);
   }
 
   const url = path ? new URL(path, window.location.origin).href : '';
@@ -128,27 +156,54 @@ export function GiftCenter({ token, ownerProof }: { token: string; ownerProof: s
         <div className="wg-review__top">
           <div><h3>Duyệt lời chúc</h3><p>Chỉ lời chúc đã duyệt được đưa lên màn chiếu.</p></div>
           <div className="wg-actions"><button type="button" disabled={busy} onClick={() => { setError(''); setRevision(value => value + 1); }}>Làm mới</button>
-          <select aria-label="Trạng thái lời chúc" value={filter} onChange={event => { setError(''); setReview(null); setFilter(event.target.value as Filter); setOffset(0); }}>
+          <select aria-label="Trạng thái lời chúc" value={filter} onChange={event => { setError(''); setFilter(event.target.value as Filter); changePage(0); }}>
             <option value="all">Tất cả</option>
             {Object.entries(states).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
           </select></div>
         </div>
+        <div className="wg-review__auto">
+          <label className="wg-review__check">
+            <input type="checkbox" checked={settings.autoApprove} disabled={busy || !settings.autoApproveAvailable}
+              aria-describedby="wg-auto-help" onChange={event => setAutoApprove(event.target.checked)}/>
+            <strong>Tự động duyệt</strong>
+          </label>
+          <p id="wg-auto-help">{settings.autoApproveAvailable
+            ? 'Áp dụng cho lời chúc mới qua QR Live Board khi khách chọn đồng ý trình chiếu. Lời chúc cũ giữ trạng thái hiện tại.'
+            : 'Cần chạy migration Live Board mới để sử dụng mục này.'}</p>
+        </div>
+        <p className="wg-review__hint">Với lời chúc cũ chưa ghi nhận đồng ý, chỉ bấm Duyệt khi khách đã đồng ý cho trình chiếu.</p>
+        {visibleWishes.length > 0 && <div className="wg-review__bulk">
+          <label className="wg-review__check"><input ref={selectAll} type="checkbox" checked={allSelected} disabled={busy}
+            onChange={event => setSelected(event.target.checked ? visibleWishes.map(wish => wish.id) : [])}/> Chọn cả trang</label>
+          <div className="wg-actions">
+            <span>{selectedWishes.length} đã chọn</span>
+            <button type="button" disabled={busy || !selectedWishes.some(wish => wish.state !== 'approved' && wish.consent !== false)}
+              onClick={() => moderate(selectedWishes, true)}><Check size={15} aria-hidden="true"/> Duyệt đã chọn</button>
+            <button type="button" disabled={busy || !selectedWishes.some(wish => wish.state !== 'hidden')}
+              onClick={() => moderate(selectedWishes, false)}>Ẩn đã chọn</button>
+          </div>
+        </div>}
         {!review && !error && <p role="status">Đang tải lời chúc…</p>}
         {review?.wishes.length === 0 && <p>Chưa có lời chúc ở trạng thái này.</p>}
         <ul className="wg-review__list">
           {review?.wishes.map(wish => <li key={wish.id}>
+            <input type="checkbox" className="wg-review__wish-checkbox" aria-label={`Chọn lời chúc của ${wish.name}`}
+              checked={selected.includes(wish.id)} disabled={busy} onChange={event => {
+                const checked = event.target.checked;
+                setSelected(previous => checked ? [...previous, wish.id] : previous.filter(id => id !== wish.id));
+              }}/>
             <div><strong>{wish.name}</strong><p>{wish.message}</p>
               <small>{states[wish.state]} · {wish.consent === null ? 'Chưa ghi nhận đồng ý' : wish.consent ? 'Đã đồng ý trình chiếu' : 'Khách không chọn trình chiếu'}</small>
             </div>
             <div className="wg-actions">
-              {wish.state !== 'approved' && wish.consent !== false && <button type="button" disabled={busy} onClick={() => moderate(wish, true)}><Check size={15}/> Duyệt</button>}
-              {wish.state !== 'hidden' && <button type="button" disabled={busy} onClick={() => moderate(wish, false)}>Ẩn</button>}
+              {wish.state !== 'approved' && wish.consent !== false && <button type="button" disabled={busy} onClick={() => moderate([wish], true)}><Check size={15}/> Duyệt</button>}
+              {wish.state !== 'hidden' && <button type="button" disabled={busy} onClick={() => moderate([wish], false)}>Ẩn</button>}
             </div>
           </li>)}
         </ul>
         {(offset > 0 || review?.hasMore) && <div className="wg-actions">
-          <button type="button" disabled={!offset || busy} onClick={() => { setReview(null); setOffset(value => value - 25); }}>Trang trước</button>
-          <button type="button" disabled={!review?.hasMore || busy} onClick={() => { setReview(null); setOffset(value => value + 25); }}>Trang sau</button>
+          <button type="button" disabled={!offset || busy} onClick={() => changePage(offset - 25)}>Trang trước</button>
+          <button type="button" disabled={!review?.hasMore || busy} onClick={() => changePage(offset + 25)}>Trang sau</button>
         </div>}
       </div>
     </div>}

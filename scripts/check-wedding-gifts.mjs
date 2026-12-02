@@ -16,7 +16,7 @@ const env = {
 const originalEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
 try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
-  const { liveSlotCount, reconcileWishQueue, takeWishBatch } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
+  const { wishLaneCount, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   Object.assign(process.env, env);
 
@@ -32,16 +32,19 @@ try {
   const hash = token => createHash('sha256').update(token).digest('hex');
   let grant;
   let customerStatus = 'confirmed';
+  let reads = 0;
   const wishes = Array.from({ length: 112 }, (_, i) => ({
     id: uuid(i + 100), demo_id: demoId, guest_name: 'Khách thử ' + i, message: 'Chúc hai bạn hạnh phúc',
     created_at: new Date(2027, 0, i + 1).toISOString(), live_consent: true, live_state: 'approved',
   }));
   const oldWish = { ...wishes[0], id: uuid(300), live_consent: null, live_state: 'pending' };
   const optedOut = { ...oldWish, id: uuid(301), live_consent: false };
-  wishes.push(oldWish, optedOut);
+  const other = { ...oldWish, id: uuid(302), demo_id: uuid(99), live_consent: true };
+  wishes.push(oldWish, optedOut, other);
   const ok = data => Response.json(data);
 
   globalThis.fetch = async (input, init = {}) => {
+    reads++;
     const url = new URL(String(input));
     assert.equal(url.origin, env.SUPABASE_URL);
     const path = url.pathname.split('/').at(-1);
@@ -68,29 +71,43 @@ try {
         if (!grant?.enabled) return ok([]);
         Object.assign(grant, body);
       }
+      if (q.has('display_token_hash') && grant) {
+        assert(q.get('select').includes('published_invitations!inner(') && q.get('select').includes('customers!inner(status)'));
+        return ok([{ ...grant, published_invitations: { ...publication, customers: { status: customerStatus } } }]);
+      }
       return ok(grant ? [grant] : []);
     }
     if (path === 'invitation_wishes') {
       assert.equal(q.get('demo_id'), 'eq.' + demoId);
       if (init.method === 'PATCH') {
-        const wish = wishes.find(row => q.get('id') === 'eq.' + row.id);
-        if (!wish || (body.live_state === 'approved' && (wish.live_consent === false
-          || (wish.live_consent == null && !q.has('or'))))) return ok([]);
-        wish.live_state = body.live_state;
-        grant.feed_revision++;
-        return ok([wish]);
+        assert.match(q.get('id'), /^in\.\([a-f0-9,-]+\)$/);
+        const ids = q.get('id').slice(4, -1).split(',');
+        const matched = wishes.filter(wish => wish.demo_id === demoId && ids.includes(wish.id)
+          && q.get('live_state') === 'neq.' + body.live_state
+          && wish.live_state !== body.live_state
+          && (body.live_state !== 'approved' || wish.live_consent === true || (wish.live_consent === null && q.has('or'))));
+        for (const wish of matched) {
+          if (wish.live_state === 'approved' || body.live_state === 'approved') grant.feed_revision++;
+          wish.live_state = body.live_state;
+        }
+        return ok(matched.map(wish => ({ id: wish.id })));
       }
-      const rows = wishes.filter(row => (!q.has('live_state') || q.get('live_state') === 'eq.' + row.live_state)
+      const rows = wishes.filter(row => row.demo_id === demoId && (!q.has('live_state') || q.get('live_state') === 'eq.' + row.live_state)
         && (!q.has('id') || row.id > q.get('id').slice(3)));
       return ok(rows.slice(Number(q.get('offset')), Number(q.get('offset')) + Number(q.get('limit'))));
     }
     if (path === 'submit_gift_guest_wish') {
       assert.equal(body.p_demo, demoId);
       assert.match(body.p_visitor, /^[a-f0-9]{64}$/);
-      if (!wishes.some(wish => wish.id === body.p_id)) wishes.push({
-        id: body.p_id, demo_id: demoId, guest_name: body.p_name, message: body.p_message,
-        created_at: '2027-02-14T10:00:00Z', live_consent: body.p_consent, live_state: 'pending',
-      });
+      if (!grant?.enabled || publication.expires_at || !['confirmed', 'completed'].includes(customerStatus)) return ok(410);
+      if (!wishes.some(wish => wish.id === body.p_id)) {
+        const approved = body.p_consent && grant.auto_approve_wishes;
+        wishes.push({
+          id: body.p_id, demo_id: demoId, guest_name: body.p_name, message: body.p_message,
+          created_at: '2027-02-14T10:00:00Z', live_consent: body.p_consent, live_state: approved ? 'approved' : 'pending',
+        });
+        if (approved) grant.feed_revision++;
+      }
       return ok(200);
     }
     throw new Error('Unexpected database request ' + path);
@@ -137,7 +154,11 @@ try {
   const tail = await call('board', { token: first, revision: head.revision, after: head.next });
   assert.equal(tail.wishes.length, 12);
   assert.equal(tail.next, null);
-  assert.equal((await call('board', { token: first, revision: head.revision })).unchanged, true);
+  const beforePoll = reads;
+  const unchanged = await Promise.all(Array.from({ length: 100 }, () =>
+    call('board', { token: first, revision: head.revision })));
+  assert(unchanged.every(result => result.unchanged));
+  assert.equal(reads - beforePoll, 100, 'Each unchanged board poll uses one Supabase request');
   await call('owner-moderate', { ...auth, wishId: oldWish.id, state: 'approved' }, 409);
   await call('owner-moderate', { ...auth, wishId: optedOut.id, state: 'approved', confirmedConsent: true }, 409);
   await call('owner-moderate', { ...auth, wishId: oldWish.id, state: 'approved', confirmedConsent: true });
@@ -150,9 +171,35 @@ try {
   assert.equal(wishes.filter(wish => wish.id === guest.requestId).length, 1);
   const pending = await call('owner-wishes', { ...auth, filter: 'pending' });
   assert(pending.wishes.some(wish => wish.id === guest.requestId && wish.consent));
-  await call('owner-moderate', { ...auth, wishId: guest.requestId, state: 'approved' });
-  await call('owner-moderate', { ...auth, wishId: guest.requestId, state: 'hidden' });
+  assert.equal((await call('owner-state', auth)).autoApproveAvailable, false);
+  await call('owner-auto-approve', { ...auth, enabled: true }, 409);
+  grant.auto_approve_wishes = false;
+  await call('owner-auto-approve', { token: trackingToken, enabled: true }, 403);
+  assert.equal((await call('owner-auto-approve', { ...auth, enabled: true })).autoApprove, true);
+  assert.equal((await call('owner-state', auth)).autoApprove, true);
+  const automatic = { ...guest, requestId: uuid(401) };
+  const declined = { ...guest, requestId: uuid(402), consent: false };
+  const beforeSubmit = grant.feed_revision;
+  await call('guest-submit', automatic);
+  await call('guest-submit', automatic);
+  await call('guest-submit', declined);
+  assert.equal(grant.feed_revision, beforeSubmit + 1);
+  assert.equal(wishes.find(wish => wish.id === automatic.requestId).live_state, 'approved');
+  assert.equal(wishes.find(wish => wish.id === declined.requestId).live_state, 'pending');
+  assert.equal(wishes.find(wish => wish.id === guest.requestId).live_state, 'pending');
+  const batch = await call('owner-moderate', {
+    ...auth, wishIds: [guest.requestId, optedOut.id, other.id, guest.requestId], state: 'approved',
+  });
+  assert.deepEqual(batch, { ok: true, updated: 1, skipped: 2 });
+  await call('owner-moderate', { ...auth, wishIds: Array.from({ length: 26 }, (_, index) => uuid(index)), state: 'hidden' }, 400);
+  assert.equal((await call('owner-moderate', {
+    ...auth, wishIds: [automatic.requestId, guest.requestId], state: 'hidden',
+  })).updated, 2);
   assert.equal(wishes.find(wish => wish.id === guest.requestId).live_state, 'hidden');
+  assert.equal(wishes.find(wish => wish.id === automatic.requestId).live_state, 'hidden');
+  await call('owner-auto-approve', { ...auth, enabled: false });
+  await call('guest-submit', { ...guest, requestId: uuid(403) });
+  assert.equal(wishes.find(wish => wish.id === uuid(403)).live_state, 'pending');
 
   const second = (await call('owner-link', auth)).path.split('/').at(-1);
   await call('board', { token: first }, 404);
@@ -175,20 +222,23 @@ try {
   const data = Array.from({ length: 513 }, (_, index) => ({ id: String(index), name: 'Khách', message: 'Chúc mừng!', submittedAt: '2027-01-01T00:00:00Z' }));
   let queue = reconcileWishQueue(null, data);
   const seen = new Set();
-  for (let i = 0; i < 26; i++) takeWishBatch(queue, 20).forEach(wish => seen.add(wish.id));
+  for (let i = 0; i < 513; i++) seen.add(takeNextWish(queue, new Set(), true).wish.id);
   assert.equal(seen.size, 513);
   queue = reconcileWishQueue(queue, [...data.slice(1), { ...data[0], id: 'new' }]);
-  const next = takeWishBatch(queue, 6);
-  assert.equal(next[0].id, 'new');
+  const next = takeNextWish(queue, new Set(), true);
+  assert.equal(next.wish.id, 'new');
+  assert.equal(next.isNew, true);
+  assert.notEqual(takeNextWish(queue, new Set(['new']), true).wish.id, 'new');
   assert(!queue.wishes.has('0'));
-  assert.equal(liveSlotCount(1920, 1080, 20), 20);
-  assert(liveSlotCount(390, 844, 20) <= 6);
+  assert.equal(wishLaneCount(1920, false), 6);
+  assert.equal(wishLaneCount(390, false), 1);
+  assert.equal(wishLaneCount(480, true), 2);
   const qr = renderToStaticMarkup(createElement(GiftQr, { url: 'https://gift-test.invalid/gifts/guest/fixture-wedding' }));
   assert(qr.includes('Mã QR gửi lời chúc') && qr.includes('<path'));
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));
   const configJSON = JSON.parse(readFileSync('vercel.json', 'utf8'));
   assert(configJSON.headers.some(rule => rule.source.includes('tracking|gifts') && rule.headers.some(header => header.key === 'Referrer-Policy' && header.value === 'no-referrer')));
-  console.log('PASS: Wedding Gifts admin and owner grants, consent and moderation, QR submission, token rotation/revocation, display DTO, 513-wish fair rotation, and scope/expiry checks.');
+  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, token/expiry checks.');
 } finally {
   globalThis.fetch = originalFetch;
   for (const [key, value] of Object.entries(originalEnv)) {

@@ -67,19 +67,14 @@
 .mp-feature-end p { margin-top:12px; }
 .mp-gifts-intro__breadcrumb { margin-top:8px; }
 .mp-gifts-intro__hero { padding-top:20px; }
-.mp-gifts-preview { min-height:clamp(310px,39vw,500px); display:grid; grid-template-rows:auto 1fr auto; align-items:end; padding:clamp(12px,2vw,24px); border-radius:20px; color:#fff; background:#4e2937; overflow:hidden; }
+.mp-gifts-preview { min-height:clamp(310px,39vw,500px); display:grid; grid-template-rows:auto minmax(200px,1fr) auto; padding:clamp(12px,2vw,24px); border-radius:20px; color:#fff; background:#4e2937; overflow:hidden; }
 .mp-gifts-preview::before,.mp-gifts-preview img { position:absolute; inset:0; width:100%; height:100%; }
 .mp-gifts-preview img { z-index:-2; object-fit:cover; object-position:center 44%; }
 .mp-gifts-preview::before { content:""; z-index:-1; background:linear-gradient(#1b0a228a,transparent 35%,#2d132451 57%,#2d1324ca); }
 .mp-gifts-preview figcaption { align-self:start; justify-self:start; display:inline-flex; align-items:center; gap:6px; padding:.38rem .62rem; border:1px solid #fff6; background:#351c2de8; border-radius:999px; font-size:.76rem; font-weight:700; }
-.mp-gifts-preview__wish { justify-self:end; width:min(100%,290px); padding:13px 15px; color:#38262b; background:#fff9f1f5; border:1px solid #fff; border-radius:15px; animation:mp-wish-in .26s ease-out; }
-.mp-gifts-preview__wish svg { color:var(--mp-wine); }
-.mp-gifts-preview__wish blockquote { margin:.35rem 0; font:650 1rem/1.4 "Wedding Serif",Georgia,serif; }
-.mp-gifts-preview__wish span { font-size:.77rem; color:#6c4c56; }
 .mp-gifts-preview__buttons { justify-self:end; display:flex; gap:.5rem; margin-top:.65rem; }
-.mp-gifts-preview__buttons button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #fff8; border-radius:50%; background:#361d2be8; color:#fff; cursor:pointer; }
+.mp-gifts-preview__buttons button { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:1px solid #fff8; border-radius:50%; background:#361d2be8; color:#fff; cursor:pointer; font:inherit; font-size:.78rem; font-weight:750; }
 .mp-gifts-preview__buttons button:hover { background:#632946; }
-@keyframes mp-wish-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
 #cach-su-dung { scroll-margin-top:84px; }
 @media(max-width:780px) {
   .mp-feature-hero,.mp-gifts-intro__hero,.mp-feature-band__layout { grid-template-columns:minmax(0,1fr); }
@@ -93,4 +88,3 @@
   .mp-feature-cover img { aspect-ratio:5/3.55; }
   .mp-feature-button { font-size:.9rem; }
 }
-@media(prefers-reduced-motion:reduce) { .mp-gifts-preview__wish { animation:none; } }

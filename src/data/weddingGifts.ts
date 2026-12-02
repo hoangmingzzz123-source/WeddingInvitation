@@ -20,6 +20,8 @@ export interface LiveGiftSettings {
   intervalSeconds: number;
   letter: string;
   linkActive: boolean;
+  autoApprove: boolean;
+  autoApproveAvailable: boolean;
 }
 
 export interface GiftWish {

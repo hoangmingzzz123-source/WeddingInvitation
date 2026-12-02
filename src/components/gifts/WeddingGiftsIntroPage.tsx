@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, BookHeart, Camera, Check, ChevronLeft, ChevronRight, Heart, MonitorPlay, QrCode } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookHeart, Camera, Check, MonitorPlay, Pause, Play, QrCode } from 'lucide-react';
 import { weddingGiftGroups } from '../../data/weddingGifts';
+import { FloatingWishes } from './FloatingWishes';
+import './weddingGifts.css';
 import { Navigation } from '../Navigation';
 import '../FeaturesPage.css';
 
 const exampleWishes = [
-  { name: 'Một người bạn', text: 'Chúc hai bạn luôn tìm thấy niềm vui trong những điều nhỏ nhất!' },
-  { name: 'Một người thân', text: 'Mong hai bạn có thật nhiều chuyến đi và câu chuyện để kể cùng nhau.' },
-  { name: 'Một người đồng nghiệp', text: 'Chúc mừng ngày vui! Chúc tổ ấm của hai bạn luôn đầy ắp tiếng cười.' },
-];
+  { name: 'Một người bạn', message: 'Chúc hai bạn luôn tìm thấy niềm vui trong những điều nhỏ nhất!' },
+  { name: 'Một người thân', message: 'Mong hai bạn có thật nhiều chuyến đi và câu chuyện để kể cùng nhau.' },
+  { name: 'Một người đồng nghiệp', message: 'Chúc mừng ngày vui! Chúc tổ ấm của hai bạn luôn đầy ắp tiếng cười.' },
+].map((wish, index) => ({ ...wish, id: 'example-' + index, submittedAt: '2027-02-14T10:00:00Z' }));
 
 const steps = [
   { icon: QrCode, label: 'Khách quét mã QR', text: 'Khách mở trang gửi lời chúc ngay trên điện thoại.' },
@@ -17,9 +19,7 @@ const steps = [
 ];
 
 export function WeddingGiftsIntroPage() {
-  const [wishIndex, setWishIndex] = useState(0);
-  const wish = exampleWishes[wishIndex];
-  const nextWish = (direction: number) => setWishIndex(index => (index + direction + exampleWishes.length) % exampleWishes.length);
+  const [paused, setPaused] = useState(false);
 
   return (
     <main className="mp-feature-page mp-gifts-intro">
@@ -37,12 +37,12 @@ export function WeddingGiftsIntroPage() {
         <figure className="mp-gifts-preview">
           <img src="/images/vietnam-modern/ao-dai-02.webp" alt="" fetchPriority="high" decoding="async"/>
           <figcaption><MonitorPlay size={16} aria-hidden="true"/> Minh họa Live Board</figcaption>
-          <div className="mp-gifts-preview__wish" aria-live="polite" aria-atomic="true" key={wishIndex}>
-            <Heart size={19} aria-hidden="true"/><blockquote>{wish.text}</blockquote><span>{wish.name}</span>
-          </div>
-          <div className="mp-gifts-preview__buttons" role="group" aria-label="Đổi lời chúc ví dụ">
-            <button type="button" aria-label="Lời chúc trước" onClick={() => nextWish(-1)}><ChevronLeft aria-hidden="true"/></button>
-            <button type="button" aria-label="Lời chúc tiếp theo" onClick={() => nextWish(1)}><ChevronRight aria-hidden="true"/></button>
+          <FloatingWishes wishes={exampleWishes} maxVisible={2} intervalSeconds={6} paused={paused} compact/>
+          <div className="mp-gifts-preview__buttons">
+            <button type="button" onClick={() => setPaused(value => !value)}>
+              {paused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}
+              {paused ? 'Tiếp tục minh họa' : 'Tạm dừng minh họa'}
+            </button>
           </div>
         </figure>
       </section>

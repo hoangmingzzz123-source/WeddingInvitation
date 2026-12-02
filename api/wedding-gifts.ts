@@ -24,6 +24,11 @@ interface Grant {
   team_letter: string;
   display_token_hash: string | null;
   feed_revision: number;
+  auto_approve_wishes?: boolean;
+}
+
+interface BoardGrant extends Pick<Grant, 'enabled' | 'expires_at' | 'max_visible' | 'interval_seconds' | 'feed_revision'> {
+  published_invitations: Publication & { customers: { status: string } };
 }
 
 interface WishRow {
@@ -113,6 +118,8 @@ function settings(row: Publication | undefined, grant: Grant | undefined): LiveG
     intervalSeconds: grant?.interval_seconds ?? 10,
     letter: grant?.team_letter || defaultGiftLetter,
     linkActive: enabled && Boolean(grant?.display_token_hash),
+    autoApprove: grant?.auto_approve_wishes === true,
+    autoApproveAvailable: typeof grant?.auto_approve_wishes === 'boolean',
   };
 }
 const publicWish = (row: WishRow): GiftWish => ({ id: row.id, name: row.guest_name, message: row.message, submittedAt: row.created_at });
@@ -175,6 +182,18 @@ async function ownerAction(action: string, body: Record<string, unknown>) {
   }
 
   await activeGift(row, grant);
+  if (action === 'owner-auto-approve') {
+    if (typeof body.enabled !== 'boolean') throw new MediaError(400, 'Cấu hình tự động duyệt không hợp lệ.');
+    if (typeof grant?.auto_approve_wishes !== 'boolean')
+      throw new MediaError(409, 'Cần cập nhật cơ sở dữ liệu để bật tự động duyệt.');
+    const response = await supabase('/rest/v1/' + grantPath(demoId) + '&enabled=eq.true&select=auto_approve_wishes', {
+      method: 'PATCH', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ auto_approve_wishes: body.enabled }),
+    });
+    const [updated] = await response.json();
+    if (!updated) throw new MediaError(410, 'Live Board đã được đóng.');
+    return reply({ autoApprove: updated.auto_approve_wishes === true });
+  }
   if (action === 'owner-link' || action === 'owner-revoke') {
     const token = action === 'owner-link' ? randomBytes(32).toString('hex') : null;
     const response = await supabase('/rest/v1/' + grantPath(demoId) + '&enabled=eq.true', {
@@ -193,23 +212,34 @@ async function ownerAction(action: string, body: Record<string, unknown>) {
     );
     return reply({ wishes: rows.slice(0, reviewPage).map(row => ({ ...publicWish(row), consent: row.live_consent, state: row.live_state })), hasMore: rows.length > reviewPage });
   }
-  const wishId = id(body.wishId);
+  const input = body.wishIds ?? [body.wishId];
+  if (!Array.isArray(input) || input.length === 0 || input.length > reviewPage)
+    throw new MediaError(400, 'Chọn từ 1 đến 25 lời chúc.');
+  const ids = [...new Set(input.map(id))];
   const approve = body.state === 'approved';
   if (!approve && body.state !== 'hidden') throw new MediaError(400, 'Trạng thái kiểm duyệt không hợp lệ.');
-  const consentFilter = approve ? body.confirmedConsent === true
-    ? '&or=(live_consent.eq.true,live_consent.is.null)' : '&live_consent=eq.true' : '';
-  const response = await supabase(`/rest/v1/invitation_wishes?id=eq.${wishId}&demo_id=eq.${demoId}${consentFilter}`, {
+  const consentFilter = !approve ? '' : body.confirmedConsent === true
+    ? '&or=(live_consent.eq.true,live_consent.is.null)' : '&live_consent=eq.true';
+  const response = await supabase(`/rest/v1/invitation_wishes?demo_id=eq.${demoId}&id=in.(${ids.join(',')})&select=id&live_state=neq.${body.state}${consentFilter}`, {
     method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ live_state: body.state }),
   });
-  if (!(await response.json()).length) throw new MediaError(409, 'Không thể duyệt lời chúc này. Hãy kiểm tra quyền trình chiếu và thử lại.');
-  return reply({ ok: true });
+  const changed = await response.json() as Array<{ id: string }>;
+  if (!changed.length) throw new MediaError(409, 'Không thể cập nhật lời chúc đã chọn. Hãy làm mới danh sách và kiểm tra quyền trình chiếu.');
+  return reply({ ok: true, updated: changed.length, skipped: ids.length - changed.length });
 }
 
 async function board(body: Record<string, unknown>) {
   if (typeof body.token !== 'string' || !hexToken.test(body.token)) throw new MediaError(404, 'Link trình chiếu không hợp lệ.');
-  const [grant] = await db<Grant[]>(`invitation_gift_grants?display_token_hash=eq.${hashLink(body.token)}&feature=eq.${feature}&select=*&limit=1`);
+  const fields = 'enabled,expires_at,max_visible,interval_seconds,feed_revision,published_invitations!inner(demo_id,customer_id,slug,expires_at,customers!inner(status))';
+  const [grant] = await db<BoardGrant[]>(
+    `invitation_gift_grants?display_token_hash=eq.${hashLink(body.token)}&feature=eq.${feature}&select=${fields}&limit=1`,
+  );
   if (!grant) throw new MediaError(404, 'Link trình chiếu đã được thay mới hoặc thu hồi.');
-  const row = await activeGift(await publication('demo_id=eq.' + grant.demo_id), grant);
+  if (!grant.enabled || !notExpired(grant.expires_at)) throw new MediaError(410, 'Live Board chưa được mở hoặc đã hết hạn.');
+  const row = grant.published_invitations;
+  if (!notExpired(row.expires_at)) throw new MediaError(410, 'Link thiệp đã hết hạn.');
+  if (!['confirmed', 'completed'].includes(row.customers.status))
+    throw new MediaError(404, 'Thiệp không còn được xuất bản.');
   const revision = [grant.feed_revision, grant.max_visible, grant.interval_seconds].join(':');
   const after = body.after ? id(body.after) : null;
   if (after && body.revision !== revision) return reply({ revision, reset: true });
@@ -227,8 +257,10 @@ async function board(body: Record<string, unknown>) {
 
 async function guest(action: string, body: Record<string, unknown>, request: Request) {
   const row = await publication('slug=eq.' + slug(body.slug));
-  await activeGift(row, await readGrant(row.demo_id));
-  if (action === 'guest-info') return reply(await invitationInfo(row));
+  if (action === 'guest-info') {
+    await activeGift(row, await readGrant(row.demo_id));
+    return reply(await invitationInfo(row));
+  }
 
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
@@ -258,7 +290,7 @@ export default {
 
       const action = new URL(request.url).searchParams.get('action') ?? '';
       if (['admin-list', 'admin-config', 'admin-save'].includes(action)) return await adminAction(request, action, body);
-      if (['owner-state', 'owner-link', 'owner-revoke', 'owner-wishes', 'owner-moderate'].includes(action)) return await ownerAction(action, body);
+      if (['owner-state', 'owner-link', 'owner-revoke', 'owner-wishes', 'owner-moderate', 'owner-auto-approve'].includes(action)) return await ownerAction(action, body);
       if (action === 'board') return await board(body);
       if (action === 'guest-info' || action === 'guest-submit') return await guest(action, body, request);
       throw new MediaError(404, 'Chức năng không tồn tại.');

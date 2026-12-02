@@ -125,7 +125,7 @@ export function AdminGiftsPage() {
         <label className="wg-checkbox"><input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)}/> Cấp Live Board cho thiệp này</label>
         <div className="wg-admin__inputs">
           <label>Hạn dùng theo giờ Việt Nam<input type="date" value={expires} onChange={event => setExpires(event.target.value)}/><small>Để trống để dùng theo hạn của thiệp.</small></label>
-          <label>Số lời chúc trên màn chiếu<input type="number" min={2} max={20} required value={count} onChange={event => setCount(Number(event.target.value))}/></label>
+          <label>Giới hạn lời chúc cùng lúc<input type="number" min={2} max={20} required value={count} onChange={event => setCount(Number(event.target.value))}/><small>Màn rộng sử dụng tối đa 6 làn. Màn nhỏ dùng ít làn hơn để giữ lời chúc dễ đọc.</small></label>
           <label>Đổi lượt sau (giây)<input type="number" min={6} max={24} required value={interval} onChange={event => setInterval(Number(event.target.value))}/></label>
         </div>
         <label>Thư chúc mừng của đội ngũ<textarea maxLength={1200} rows={4} value={letter} onChange={event => setLetter(event.target.value)} placeholder={defaultGiftLetter}/></label>

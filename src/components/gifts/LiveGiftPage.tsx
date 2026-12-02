@@ -1,45 +1,51 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Heart, Maximize, Minimize, Pause, Play } from 'lucide-react';
 import type { GiftInvitation, GiftWish, LiveGiftSnapshot } from '../../data/weddingGifts';
 import { GiftQr } from './GiftQr';
 import { GiftRequestError, giftError, guestGiftPath, requestGift, weddingDateText } from './giftClient';
-import { liveSlotCount, reconcileWishQueue, takeWishBatch, type WishQueue } from './liveWishQueue';
+import { FloatingWishes } from './FloatingWishes';
 import './weddingGifts.css';
 
 export function LiveGiftPage({ token }: { token: string }) {
   const [invitation, setInvitation] = useState<GiftInvitation | null>(null);
   const [wishes, setWishes] = useState<GiftWish[]>([]);
-  const [visible, setVisible] = useState<GiftWish[]>([]);
   const [intervalSeconds, setIntervalSeconds] = useState(10);
   const [maximum, setMaximum] = useState(8);
-  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const [paused, setPaused] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [notice, setNotice] = useState('');
   const [fatal, setFatal] = useState('');
   const root = useRef<HTMLElement>(null);
-  const queue = useRef<WishQueue | null>(null);
-  const slots = liveSlotCount(viewport.width, viewport.height, maximum);
 
   useEffect(() => {
     let timeout: number | undefined;
     let stopped = false;
     let revision: string | undefined;
     let attempts = 0;
-    const controller = new AbortController();
+    let request: AbortController | undefined;
+
+    async function read(revision?: string, after?: string | null) {
+      const current = new AbortController();
+      request = current;
+      const deadline = window.setTimeout(() => current.abort(), 10_000);
+      try {
+        return await requestGift<LiveGiftSnapshot>('board', { token, revision, after }, { signal: current.signal });
+      } finally {
+        window.clearTimeout(deadline);
+        request = undefined;
+      }
+    }
 
     async function refresh() {
       try {
-        const head = await requestGift<LiveGiftSnapshot>('board', { token, revision }, { signal: controller.signal });
+        const head = await read(revision);
         if (stopped) return;
-        attempts = 0;
-        setNotice('');
         if (!head.unchanged) {
           const nextWishes = [...(head.wishes ?? [])];
           let after = head.next;
           let reset = false;
           while (after) {
-            const page = await requestGift<LiveGiftSnapshot>('board', { token, revision: head.revision, after }, { signal: controller.signal });
+            const page = await read(head.revision, after);
             if (stopped) return;
             if (page.reset) { reset = true; break; }
             nextWishes.push(...(page.wishes ?? []));
@@ -47,7 +53,7 @@ export function LiveGiftPage({ token }: { token: string }) {
             after = page.next;
           }
           if (reset) {
-            timeout = window.setTimeout(refresh, 700);
+            timeout = window.setTimeout(refresh, document.hidden ? 30_000 : 3000 + Math.random() * 2000);
             return;
           }
           if (!head.invitation) throw new Error('Thiếu thông tin trình chiếu.');
@@ -57,6 +63,8 @@ export function LiveGiftPage({ token }: { token: string }) {
           setIntervalSeconds(head.intervalSeconds ?? 10);
           setWishes(nextWishes);
         }
+        attempts = 0;
+        setNotice('');
       } catch (error) {
         if (stopped) return;
         if (error instanceof GiftRequestError && [400, 403, 404, 410].includes(error.status)) {
@@ -68,44 +76,21 @@ export function LiveGiftPage({ token }: { token: string }) {
         attempts++;
         setNotice('Chưa thể cập nhật lời chúc. Đang thử kết nối lại…');
       }
-      const delay = document.hidden ? 20_000 : Math.min(30_000, 7000 * Math.max(1, attempts));
+      const delay = document.hidden ? 30_000 : Math.min(60_000, (6400 + Math.random() * 1200) * 2 ** Math.min(attempts, 4));
       if (!stopped) timeout = window.setTimeout(refresh, delay);
     }
     void refresh();
     return () => {
       stopped = true;
-      controller.abort();
+      request?.abort();
       window.clearTimeout(timeout);
     };
   }, [token]);
 
   useEffect(() => {
-    const current = reconcileWishQueue(queue.current, wishes);
-    queue.current = current;
-    if (!paused) {
-      setVisible(takeWishBatch(current, slots));
-    } else {
-      setVisible(previous => previous.flatMap(wish => current.wishes.get(wish.id) ?? []));
-    }
-  }, [wishes, slots, paused]);
-
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      if (queue.current && !document.hidden) setVisible(takeWishBatch(queue.current, slots));
-    }, intervalSeconds * 1000);
-    return () => window.clearInterval(timer);
-  }, [paused, slots, intervalSeconds]);
-
-  useEffect(() => {
-    const onResize = () => setViewport({ width: window.innerWidth, height: window.innerHeight });
     const onFullscreen = () => setFullscreen(document.fullscreenElement === root.current);
-    window.addEventListener('resize', onResize);
     document.addEventListener('fullscreenchange', onFullscreen);
-    return () => {
-      window.removeEventListener('resize', onResize);
-      document.removeEventListener('fullscreenchange', onFullscreen);
-    };
+    return () => document.removeEventListener('fullscreenchange', onFullscreen);
   }, []);
 
   async function toggleFullscreen() {
@@ -122,7 +107,6 @@ export function LiveGiftPage({ token }: { token: string }) {
   if (!invitation) return <main className="wg-state" role="status"><Heart aria-hidden="true"/><h1>{notice || 'Đang mở Live Board…'}</h1></main>;
 
   const qrUrl = new URL(guestGiftPath(invitation.slug), window.location.origin).href;
-  const shown = visible.slice(0, slots);
   return <main ref={root} className="wg-board" aria-label="Live Board lời chúc">
     {invitation.cover && <img className="wg-board__background" src={invitation.cover} alt="" fetchPriority="high"/>}
     <div className="wg-board__wash" aria-hidden="true"/>
@@ -132,17 +116,7 @@ export function LiveGiftPage({ token }: { token: string }) {
       {invitation.date && <time>{weddingDateText(invitation.date)}</time>}
     </header>
 
-    <section className="wg-board__wishes" aria-label="Lời chúc đã duyệt">
-      {[0, 1].map(rail => <div className="wg-board__rail" key={rail}>
-        {shown.filter((_, index) => index % 2 === rail).map((wish, index) =>
-          <article key={wish.id} className="wg-bubble" style={{ '--wg-delay': `${index * 48}ms` } as CSSProperties}>
-            <strong>{wish.name}</strong>
-            <p>{wish.message}</p>
-          </article>
-        )}
-      </div>)}
-      {!shown.length && <p className="wg-board__empty">Quét QR để gửi lời chúc đầu tiên.</p>}
-    </section>
+    <FloatingWishes wishes={wishes} maxVisible={maximum} intervalSeconds={intervalSeconds} paused={paused}/>
 
     <footer className="wg-board__foot">
       <a className="wg-board__qr" href={qrUrl} target="_blank" rel="noreferrer">

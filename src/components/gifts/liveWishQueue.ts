@@ -18,21 +18,20 @@ export function reconcileWishQueue(previous: WishQueue | null, wishes: GiftWish[
   };
 }
 
-export function takeWishBatch(queue: WishQueue, limit: number): GiftWish[] {
-  const priorityCount = Math.min(2, Math.floor(limit / 2));
-  const ids = new Set(queue.priority.slice(0, priorityCount));
-  for (const id of queue.order) {
-    if (ids.size >= limit) break;
-    ids.add(id);
-  }
-  queue.order = [...queue.order.filter(id => !ids.has(id)), ...ids];
-  queue.priority = queue.priority.filter(id => !ids.has(id));
-  return [...ids].map(id => queue.wishes.get(id)!);
+export function takeNextWish(queue: WishQueue, active: ReadonlySet<string>, prioritize: boolean) {
+  const fresh = prioritize ? queue.priority.find(id => !active.has(id)) : undefined;
+  const id = fresh ?? queue.order.find(id => !active.has(id));
+  if (id === undefined) return null;
+  const isNew = queue.priority.includes(id);
+  queue.order.splice(queue.order.indexOf(id), 1);
+  queue.order.push(id);
+  if (isNew) queue.priority.splice(queue.priority.indexOf(id), 1);
+  return { wish: queue.wishes.get(id)!, isNew };
 }
 
-export function liveSlotCount(width: number, height: number, requested: number) {
-  const mobile = width < 700;
-  const reserve = mobile ? 295 : 250;
-  const perRail = Math.max(1, Math.floor((height - reserve) / (mobile ? 81 : 68)));
-  return Math.max(2, Math.min(requested, perRail * 2, mobile ? 6 : 20));
+export function wishLaneCount(width: number, compact: boolean) {
+  if (compact) return width >= 420 ? 2 : 1;
+  if (width >= 1580) return 6;
+  if (width >= 1080) return 4;
+  return width >= 620 ? 2 : 1;
 }
