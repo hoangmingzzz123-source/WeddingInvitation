@@ -102,39 +102,85 @@
 .wg-flight--full{--wg-bubble-width:414px}
 .wg-flight__fit{width:100%;position:absolute;bottom:0;transform:scale(var(--wg-fit,1));transform-origin:center bottom}
 .wg-flight__card{
-  --wg-rim:#b9d8f69e;--wg-glow:#f4b2cb8c;
-  position:relative;min-width:0;margin:0;padding:clamp(16px,1.55vw,29px) clamp(22px,1.8vw,34px);
-  border:1px solid #fffefaeb;border-radius:46px 50px 48px 50px;
-  background:radial-gradient(ellipse at 15% 0%,#fffffff2 1%,#fff4 23%,transparent 47%),
-    linear-gradient(145deg,#fffcf5b3,#fff7f49e 62%,#f6edffab);
-  color:#241722;text-shadow:0 0 3px #fff9;
-  box-shadow:inset 0 0 11px var(--wg-rim),inset -3px -4px 12px #fff6,
-    inset 2px 2px 6px #fffc,0 0 13px var(--wg-glow),0 6px 16px #22132043;
-  backdrop-filter:blur(3px);
+  --wg-rim-pink:#ffd9f1;--wg-rim-violet:#d8c5ff;--wg-reflection:#ffe6ff99;
+  position:relative;isolation:isolate;min-width:0;margin:0;
+  padding:clamp(16px,1.55vw,29px) clamp(22px,1.8vw,34px);
+  border-radius:37% 52% 38% 45% / 48% 37% 53% 40%;
+  color:#fff;text-align:center;text-shadow:0 1px 3px #211327ee,0 0 9px #2113278c;
+}
+.wg-flight__skin{
+  position:absolute;inset:0;z-index:-2;pointer-events:none;border-radius:inherit;
+  border:1px solid var(--wg-rim-violet);border-top-color:var(--wg-rim-pink);
+  background:
+    radial-gradient(ellipse at 23% 3%,var(--wg-reflection),transparent 24%),
+    radial-gradient(ellipse at 94% 87%,#d9baff70,transparent 23%),
+    linear-gradient(155deg,#4b345da8,#251a36b8 48%,#412d52ae);
+  backdrop-filter:blur(7px);
+  box-shadow:inset 0 0 9px #e6c9ff65,0 0 10px #dfbafc66;
 }
 .wg-flight--round .wg-flight__card{
-  border-radius:48% 52% 47% 49% / 51% 49% 52% 49%;
-  padding:clamp(23px,2.05vw,34px) clamp(25px,2vw,38px);text-align:center;
+  padding:clamp(23px,2.05vw,34px) clamp(25px,2vw,38px);
 }
-.wg-flight--oval .wg-flight__card{border-radius:56px 50px 53px 48px}
-.wg-flight--full .wg-flight__card{padding:clamp(15px,1.23vw,24px) clamp(17px,1.42vw,27px)}
-.wg-flight--full .wg-flight__card p{line-height:1.32}
-.wg-flight__card[data-tint="1"]{--wg-rim:#b4e2e8d1;--wg-glow:#bddee974}
-.wg-flight__card[data-tint="2"]{--wg-rim:#efc1d8c4;--wg-glow:#fbd09f85}
-.wg-flight__card::before{
-  content:"";position:absolute;left:16%;top:7px;width:24%;height:6px;pointer-events:none;
-  border-radius:50%;background:linear-gradient(90deg,transparent,#fff 45%,#fff9 69%,transparent);
-  transform:rotate(-10deg);
+.wg-flight--full .wg-flight__card{
+  padding:clamp(19px,1.44vw,28px) clamp(17px,1.42vw,27px);
+  border-radius:27% 33% 26% 29% / 12% 10% 13% 12%;
 }
-.wg-flight__card--new{
-  border-color:#fff7e4;
-  box-shadow:inset 0 0 15px var(--wg-rim),inset 3px 3px 7px #fff,0 0 25px #ffc1d7bd,0 8px 24px #22132055;
-  animation:wg-flight-pop .9s ease-out both;
+.wg-flight__card[data-tint="1"]{--wg-rim-pink:#f3ddff;--wg-rim-violet:#bfb5ff;--wg-reflection:#dcd0ff97}
+.wg-flight__card[data-tint="2"]{--wg-rim-pink:#ffcde6;--wg-rim-violet:#e5c7ff;--wg-reflection:#ffcbe88c}
+/* Two softly scalloped contours keep the glass center translucent and the rim thin. */
+@supports(clip-path:shape(from 0% 0%,line to 100% 100%,close)){
+  .wg-flight__card{
+    --wg-cloud-outline: from 2% 66%,
+      curve to 13% 26% with 0% 50% / 5% 32%,
+      curve to 37% 9% with 18% 9% / 27% 4%,
+      curve to 62% 8% with 45% 0% / 55% 0%,
+      curve to 86% 18% with 71% 1% / 82% 5%,
+      curve to 99% 51% with 95% 24% / 100% 33%,
+      curve to 88% 83% with 100% 68% / 95% 78%,
+      curve to 62% 94% with 80% 96% / 71% 100%,
+      curve to 30% 94% with 52% 100% / 39% 100%,
+      curve to 2% 66% with 17% 99% / 3% 87%,close;
+  }
+  .wg-flight__skin{border:0;clip-path:shape(var(--wg-cloud-outline))}
+  .wg-flight__card:not(.wg-flight--full .wg-flight__card)::before{
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(145deg,var(--wg-rim-pink) 14%,#ffecf9a8 27%,#d6baffdf 54%,#fbeafff2 71%,var(--wg-rim-violet));
+    clip-path:shape(evenodd var(--wg-cloud-outline),
+      move to 2.7% 65.5%,
+      curve to 13.7% 26.9% with .7% 51% / 5.7% 33%,
+      curve to 37.3% 10% with 18.7% 10% / 27% 5%,
+      curve to 62% 9% with 45% 1% / 55% 1%,
+      curve to 85.4% 19% with 71% 2% / 81.4% 6%,
+      curve to 98.3% 51% with 94.3% 25% / 99.3% 34%,
+      curve to 87.3% 82% with 99.3% 68% / 94.3% 77%,
+      curve to 62% 93% with 79.4% 95% / 71% 99%,
+      curve to 30% 93% with 52% 99% / 39% 99%,
+      curve to 2.7% 65.5% with 17% 98% / 3.7% 86%,close);
+  }
+  .wg-flight--full .wg-flight__skin{
+    clip-path:none;border:1px solid var(--wg-rim-violet);border-top-color:var(--wg-rim-pink);
+  }
 }
+.wg-flight__sparkles{
+  position:absolute;inset:0;pointer-events:none;
+}
+.wg-flight__sparkles::before,.wg-flight__sparkles::after{
+  content:"";position:absolute;left:14%;top:16%;width:13px;height:13px;
+  background:#fff0ff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+  animation:wg-bubble-sparkle 5.8s ease-in-out infinite;
+}
+.wg-flight__sparkles::after{
+  left:auto;right:8%;top:73%;width:9px;height:9px;background:#edddff;
+  animation-delay:-2.2s;animation-duration:6.7s;
+}
+.wg-flight__card--new{animation:wg-flight-pop .9s ease-out both}
+.wg-flight__card--new .wg-flight__skin{--wg-reflection:#ffe0ffd6}
 .wg-flight__card strong,.wg-flight__card p{overflow-wrap:anywhere;margin:0}
-.wg-flight__card strong{display:block;color:#4c2538;font-size:clamp(.9rem,1.12vw,1.25rem);line-height:1.2}
-.wg-flight__card strong span{margin-inline-end:.33em}
+.wg-flight__card strong{display:block;font-size:clamp(.9rem,1.12vw,1.25rem);line-height:1.2}
+.wg-flight__card strong span{margin-inline-end:.33em;color:#ffe6fa}
 .wg-flight__card p{font-size:clamp(.9rem,1vw,1.125rem);line-height:1.36;margin-top:5px}
+.mp-gifts-preview .wg-flight__card p{color:inherit}
+.wg-flight--full .wg-flight__card p{line-height:1.32}
 .wg-flight-stage--compact{min-height:200px}
 .wg-flight-stage--compact .wg-flight{--wg-bubble-width:310px}
 .wg-flight-stage--compact .wg-flight--round{--wg-bubble-width:232px}
@@ -165,6 +211,8 @@
 .wg-flight-droplet--glint{left:11%;--wg-drop-delay:-7s;--wg-drop-duration:12s}
 .wg-flight-droplet--shine{right:12%;--wg-drop-delay:-3s;--wg-drop-duration:14s}
 .wg-flight-stage--still :is(.wg-flight,.wg-flight__drift,.wg-flight__card,.wg-flight-droplet){animation-play-state:paused}
+.wg-flight-stage--still .wg-flight__sparkles::before,
+.wg-flight-stage--still .wg-flight__sparkles::after{animation-play-state:paused}
 @keyframes wg-flight-up{
   from{transform:translateY(0)}
   to{transform:translateY(calc(-1 * var(--wg-travel)))}
@@ -191,6 +239,11 @@
   52%{transform:translateX(calc(var(--wg-x-mid) * var(--wg-drift)))}
   77%{transform:translateX(calc(var(--wg-x-last) * var(--wg-drift)))}
   100%{transform:translateX(calc(var(--wg-x-end) * var(--wg-drift)))}
+}
+@keyframes wg-bubble-sparkle{
+  0%,100%{opacity:.15;transform:translateY(3px) scale(.65)}
+  45%{opacity:.95;transform:translateY(-6px) scale(1.1)}
+  75%{opacity:.25;transform:translateY(-12px) scale(.75)}
 }
 @keyframes wg-flight-pop{0%{transform:scale(.91)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 @keyframes wg-droplet{
@@ -229,6 +282,6 @@
 @media(prefers-reduced-motion:reduce){
   .wg-flight{bottom:auto;top:50%;transform:translate(calc(var(--wg-x-mid) * var(--wg-drift)),-50%)}
   .wg-flight,.wg-flight__drift,.wg-flight__card--new{animation:none}
-  .wg-flight-shimmer{display:none}
+  .wg-flight-shimmer,.wg-flight__sparkles{display:none}
   .wg-board__controls{transition:none}
 }

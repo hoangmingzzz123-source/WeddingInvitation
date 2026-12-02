@@ -56,6 +56,8 @@ function WishBubble({ flight, height }: { flight: Flight; height: number }) {
     <div className="wg-flight__drift">
       <div className="wg-flight__fit" ref={content}>
         <article className={`wg-flight__card${flight.isNew ? ' wg-flight__card--new' : ''}`} data-tint={flight.tint}>
+          <span className="wg-flight__skin" aria-hidden="true"/>
+          <span className="wg-flight__sparkles" aria-hidden="true"/>
           <strong><span aria-hidden="true">{flight.sticker}</span>{flight.wish.name}</strong>
           <p>{message}</p>
         </article>
