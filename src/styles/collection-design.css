@@ -55,6 +55,8 @@
   line-height: 1.02 !important; letter-spacing: -.05em; font-family: var(--sig-heading-font) !important;
   max-width: 100%; overflow-wrap: anywhere; margin: 0;
 }
+/* The title receives programmatic focus after opening to announce the couple's names. */
+.collection-cover__copy h1[tabindex="-1"]:focus { outline: none; }
 .collection-cover h1 span { display: block; }
 .collection-cover h1 i { display: block; color: var(--cover-accent); font-family: var(--sig-heading-font); font-weight: 400; font-size: .46em; line-height: 1.1; font-style: italic; margin: .12em 0; }
 .collection-design[data-typeface="italic"]:not([class*="signature-demo--font-"]) .collection-cover h1 { font-style: italic; }
