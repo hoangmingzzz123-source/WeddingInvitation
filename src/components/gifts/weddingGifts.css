@@ -82,20 +82,19 @@
 .wg-board__title h1{font:600 clamp(1.9rem,5.1vw,4.8rem)/1.02 "Wedding Serif",Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
 .wg-board__title time{font-size:clamp(.8rem,1.8vw,1.08rem)}
 .wg-flight-stage{
-  position:relative;display:grid;grid-template-columns:repeat(var(--wg-columns,1),minmax(0,1fr));
-  grid-template-rows:repeat(var(--wg-rows,1),minmax(0,1fr));
+  position:relative;
   min-width:0;min-height:0;isolation:isolate;overflow:hidden;pointer-events:none;
 }
-.wg-flight-lane{position:relative;min-width:0;min-height:0}
+.wg-flight-space{position:absolute}
 .wg-flight{
   --wg-bubble-width:310px;
-  width:min(calc(100% - 28px),var(--wg-bubble-width));position:absolute;bottom:16px;left:50%;
-  margin-left:max(calc(-50% + 14px),calc(var(--wg-bubble-width) / -2));
-  animation:wg-flight-up var(--wg-flight-time) cubic-bezier(.29,.42,.48,.8) both;
+  --wg-edge:calc(var(--wg-drift) + 5px);
+  width:min(calc(100% - 2 * var(--wg-edge)),var(--wg-bubble-width));position:absolute;bottom:16px;left:50%;
+  margin-left:max(calc(var(--wg-edge) - 50%),calc(var(--wg-bubble-width) / -2));
+  animation:wg-flight-up var(--wg-flight-time) linear both;
 }
 .wg-flight--round{--wg-bubble-width:258px}
 .wg-flight--full{--wg-bubble-width:414px}
-.wg-flight__sway{height:100%;position:relative;animation:wg-flight-sway var(--wg-sway-time) ease-in-out infinite alternate}
 .wg-flight__fit{width:100%;position:absolute;bottom:0;transform:scale(var(--wg-fit,1));transform-origin:center bottom}
 .wg-flight__card{
   --wg-rim:#b9d8f69e;--wg-glow:#f4b2cb8c;
@@ -160,13 +159,15 @@
 }
 .wg-flight-droplet--glint{left:11%;--wg-drop-delay:-7s;--wg-drop-duration:12s}
 .wg-flight-droplet--shine{right:12%;--wg-drop-delay:-3s;--wg-drop-duration:14s}
-.wg-flight-stage--still :is(.wg-flight,.wg-flight__sway,.wg-flight__card,.wg-flight-droplet){animation-play-state:paused}
+.wg-flight-stage--still :is(.wg-flight,.wg-flight__card,.wg-flight-droplet){animation-play-state:paused}
 @keyframes wg-flight-up{
-  0%{transform:translate3d(0,8px,0);opacity:0}
+  0%{transform:translate3d(calc(var(--wg-x-start) * var(--wg-drift)),calc(-1 * var(--wg-lift)),0);opacity:0}
   12%,84%{opacity:1}
-  100%{transform:translate3d(0,calc(-1 * var(--wg-rise)),0);opacity:0}
+  25%{transform:translate3d(calc(var(--wg-x-first) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise) * .25),0);animation-timing-function:ease-in-out}
+  52%{transform:translate3d(calc(var(--wg-x-mid) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise) * .52),0);animation-timing-function:ease-in-out}
+  77%{transform:translate3d(calc(var(--wg-x-last) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise) * .77),0);animation-timing-function:ease-in-out}
+  100%{transform:translate3d(calc(var(--wg-x-end) * var(--wg-drift)),calc(-1 * var(--wg-lift) - var(--wg-rise)),0);opacity:0}
 }
-@keyframes wg-flight-sway{from{transform:translate3d(calc(-1 * var(--wg-sway-shift)),0,0)}to{transform:translate3d(var(--wg-sway-shift),0,0)}}
 @keyframes wg-flight-pop{0%{transform:scale(.91)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
 @keyframes wg-droplet{
   0%{opacity:0;transform:translate3d(0,12px,0) scale(.65)}
@@ -199,11 +200,11 @@
 }
 @media(max-width:379px){
   .wg-board{grid-template-rows:auto minmax(390px,1fr) auto}
-  .wg-board .wg-flight--full{width:calc(100% - 18px);margin-left:calc(-50% + 9px)}
+  .wg-board .wg-flight--full{--wg-edge:calc(var(--wg-drift) + 2px)}
 }
 @media(prefers-reduced-motion:reduce){
-  .wg-flight{bottom:auto;top:50%;transform:translateY(-50%)}
-  .wg-flight,.wg-flight__sway,.wg-flight__card--new{animation:none}
+  .wg-flight{bottom:auto;top:50%;transform:translate(calc(var(--wg-x-mid) * var(--wg-drift)),-50%)}
+  .wg-flight,.wg-flight__card--new{animation:none}
   .wg-flight-shimmer{display:none}
   .wg-board__controls{transition:none}
 }

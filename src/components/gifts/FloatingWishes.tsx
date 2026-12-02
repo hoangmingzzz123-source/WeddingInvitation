@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GiftWish } from '../../data/weddingGifts';
-import { openWishSlot, reconcileWishQueue, takeNextWish, wishGrid, type WishQueue, type WishSlot } from './liveWishQueue';
+import { openWishSpace, reconcileWishQueue, takeNextWish, wishLayout, type WishQueue, type WishSpace } from './liveWishQueue';
 
 const stickers = ['♥', '✦', '❀', '✧'];
 const droplets = ['pearl', 'dew', 'glint', 'rose', 'shine', 'mist'];
 
-interface Flight extends WishSlot {
+function needsReadingRoom(wish: GiftWish) {
+  return wish.message.length > 125 || wish.name.length > 34;
+}
+
+interface Flight extends WishSpace {
   key: number;
   wish: GiftWish;
   endsAt: number;
   duration: number;
-  sway: number;
+  sideways: [number, number, number, number, number];
+  startAt: number;
+  riseBy: number;
   tint: number;
   sticker: string;
   isNew: boolean;
@@ -34,23 +40,27 @@ function WishBubble({ flight, height }: { flight: Flight; height: number }) {
 
   const scale = Math.min(1, (height - 42) / Math.max(1, contentHeight));
   const fittedHeight = contentHeight * Math.max(0, scale);
-  const rise = Math.max(0, height - fittedHeight - 38);
+  const clearance = Math.max(0, height - fittedHeight - 38);
+  const rise = clearance * flight.riseBy;
+  const lift = clearance * flight.startAt;
   return <div className={`wg-flight wg-flight--${shape}`} style={{
     '--wg-flight-time': `${flight.duration}ms`,
-    '--wg-sway-time': `${flight.sway}ms`,
     '--wg-rise': `${rise}px`,
-    '--wg-sway-shift': `${flight.column % 2 === 0 ? 7 : -7}px`,
+    '--wg-lift': `${lift}px`,
+    '--wg-x-start': flight.sideways[0],
+    '--wg-x-first': flight.sideways[1],
+    '--wg-x-mid': flight.sideways[2],
+    '--wg-x-last': flight.sideways[3],
+    '--wg-x-end': flight.sideways[4],
     '--wg-fit': Math.max(0, scale),
     height: fittedHeight,
     visibility: contentHeight ? undefined : 'hidden',
   } as CSSProperties}>
-    <div className="wg-flight__sway">
-      <div className="wg-flight__fit" ref={content}>
-        <article className={`wg-flight__card${flight.isNew ? ' wg-flight__card--new' : ''}`} data-tint={flight.tint}>
-          <strong><span aria-hidden="true">{flight.sticker}</span>{flight.wish.name}</strong>
-          <p>{message}</p>
-        </article>
-      </div>
+    <div className="wg-flight__fit" ref={content}>
+      <article className={`wg-flight__card${flight.isNew ? ' wg-flight__card--new' : ''}`} data-tint={flight.tint}>
+        <strong><span aria-hidden="true">{flight.sticker}</span>{flight.wish.name}</strong>
+        <p>{message}</p>
+      </article>
     </div>
   </div>;
 }
@@ -68,8 +78,8 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
   const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [inView, setInView] = useState(!compact);
   const [pageVisible, setPageVisible] = useState(() => !document.hidden);
-  const { columns, rows } = wishGrid(width, height, compact);
-  const limit = Math.min(8, columns * rows, maxVisible);
+  const { across, bands } = wishLayout(width, height, compact);
+  const limit = Math.min(8, across * bands, maxVisible);
   const active = inView && pageVisible && !paused && height > 42;
 
   useEffect(() => {
@@ -98,13 +108,12 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
     const state = clock.current;
     state.queue = reconcileWishQueue(state.queue, wishes);
     if (state.queue.priority.length) state.next = Math.min(state.next, state.time + 250);
-    const next = state.flights.filter(flight => state.queue?.wishes.has(flight.wish.id)
-      && flight.column < columns && flight.row + flight.span <= rows).slice(0, limit);
+    const next = state.flights.filter(flight => state.queue?.wishes.has(flight.wish.id)).slice(0, limit);
     if (next.length !== state.flights.length) {
       state.flights = next;
       setFlights(next);
     }
-  }, [wishes, columns, rows, limit]);
+  }, [wishes, limit]);
 
   useEffect(() => {
     if (!active || !wishes.length) return;
@@ -116,22 +125,26 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
       last = now;
       const next = state.flights.filter(flight => flight.endsAt > state.time);
       if (state.queue && next.length < limit && state.next <= state.time) {
-        let slot: WishSlot | undefined;
+        let space: WishSpace | undefined;
         const result = takeNextWish(state.queue, new Set(next.map(flight => flight.wish.id)), state.serial % 3 !== 2, wish => {
-          const needsBothRows = wish.message.length > 125 || wish.name.length > 34;
-          slot = openWishSlot(columns, rows, next, needsBothRows ? rows : 1);
-          return Boolean(slot);
+          space = openWishSpace(across, bands, next, needsReadingRoom(wish));
+          return Boolean(space);
         });
-        if (result && slot) {
+        if (result && space) {
           const readingTime = result.wish.message.trim().length * 25;
           const duration = Math.min(28_000, 13_500 + readingTime + Math.random() * 2500);
+          const direction = Math.random() < .5 ? -1 : 1;
+          const drift = () => .35 + Math.random() * .65;
+          const startAt = Math.random() * .22;
           next.push({
             ...result,
+            ...space,
             key: ++state.serial,
-            ...slot,
             endsAt: state.time + duration,
             duration,
-            sway: 2300 + Math.random() * 2100,
+            sideways: [-direction * drift(), direction * drift(), direction * Math.random() * .3, -direction * drift(), direction * drift()],
+            startAt,
+            riseBy: .72 - startAt + Math.random() * .28,
             tint: Math.floor(Math.random() * 3),
             sticker: stickers[Math.floor(Math.random() * stickers.length)],
           });
@@ -146,7 +159,7 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
     tick();
     const timer = window.setInterval(tick, 140);
     return () => window.clearInterval(timer);
-  }, [active, wishes.length, intervalSeconds, columns, rows, limit]);
+  }, [active, wishes.length, intervalSeconds, across, bands, limit]);
 
   const stageClass = [
     'wg-flight-stage',
@@ -154,16 +167,21 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
     compact ? 'wg-flight-stage--compact' : '',
   ].filter(Boolean).join(' ');
   return <div ref={stage} className={stageClass}
-    style={{ '--wg-columns': columns, '--wg-rows': rows } as CSSProperties}
     aria-label={compact ? 'Lời chúc minh họa' : 'Lời chúc đã duyệt'}>
     {wishes.length > 0 && <div className="wg-flight-shimmer" aria-hidden="true">
       {droplets.map(droplet => <span key={droplet} className={`wg-flight-droplet wg-flight-droplet--${droplet}`}/>)}
     </div>}
-    {flights.filter(flight => flight.column < columns && flight.row + flight.span <= rows).map(flight =>
-      <div className="wg-flight-lane" key={flight.key} style={{ gridColumn: flight.column + 1, gridRow: `${flight.row + 1} / span ${flight.span}` }}>
-        <WishBubble flight={flight} height={height * flight.span / rows}/>
-      </div>
-    )}
+    {flights.map(flight => {
+      const maximumDrift = needsReadingRoom(flight.wish) ? (across === 1 ? 9 : 21) : 55;
+      const drift = Math.min(maximumDrift, Math.max(8, (width * flight.width - 195) / 3));
+      return <div className="wg-flight-space" key={flight.key} style={{
+        left: `${flight.left * 100}%`, top: `${flight.top * 100}%`,
+        width: `${flight.width * 100}%`, height: `${flight.height * 100}%`,
+        '--wg-drift': `${drift}px`,
+      } as CSSProperties}>
+        <WishBubble flight={flight} height={height * flight.height}/>
+      </div>;
+    })}
     {!wishes.length && !compact && <p className="wg-board__empty">Quét QR để gửi lời chúc đầu tiên.</p>}
   </div>;
 }

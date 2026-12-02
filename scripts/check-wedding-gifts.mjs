@@ -16,7 +16,7 @@ const env = {
 const originalEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
 try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
-  const { wishGrid, openWishSlot, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
+  const { wishLayout, openWishSpace, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   Object.assign(process.env, env);
 
@@ -230,16 +230,31 @@ try {
   assert.equal(next.isNew, true);
   assert.notEqual(takeNextWish(queue, new Set(['new']), true).wish.id, 'new');
   assert(!queue.wishes.has('0'));
-  assert.deepEqual(wishGrid(1836, 470, false), { columns: 4, rows: 2 });
-  assert.deepEqual(wishGrid(390, 470, false), { columns: 1, rows: 1 });
-  assert.deepEqual(wishGrid(480, 240, true), { columns: 1, rows: 1 });
+  assert.deepEqual(wishLayout(1836, 470, false), { across: 4, bands: 2 });
+  assert.deepEqual(wishLayout(390, 470, false), { across: 1, bands: 1 });
+  assert.deepEqual(wishLayout(480, 240, true), { across: 1, bands: 1 });
 
-  const fullColumn = openWishSlot(4, 2, [], 2);
-  assert.deepEqual(fullColumn, { column: 1, row: 0, span: 2 });
-  const occupied = [fullColumn];
-  for (let i = 0; i < 6; i++) occupied.push(openWishSlot(4, 2, occupied, 1));
-  assert.equal(openWishSlot(4, 2, occupied, 1), undefined);
-  assert(occupied.slice(1).every(slot => slot.column !== fullColumn.column));
+  // Different layouts keep a center start, fill to eight and reserve entire paths without overlap.
+  const firstLefts = new Set();
+  for (let seed = 1; seed <= 80; seed++) {
+    let state = seed * 7253;
+    const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+    const occupied = [];
+    const tall = seed % 2 === 0;
+    for (let index = 0; index < (tall ? 7 : 8); index++) {
+      const space = openWishSpace(4, 2, occupied, tall && index === 0, random);
+      assert(space, 'Not enough room for seed ' + seed);
+      assert(space.left >= 0 && space.left + space.width <= 1.000001);
+      assert(!occupied.some(other => space.top < other.top + other.height && other.top < space.top + space.height
+        && space.left < other.left + other.width - 1e-8 && other.left < space.left + space.width - 1e-8));
+      occupied.push(space);
+    }
+    const [first] = occupied;
+    assert(first.left + first.width / 2 >= .32 && first.left + first.width / 2 <= .68);
+    assert.equal(first.height, tall ? 1 : .5);
+    firstLefts.add(first.left.toFixed(2));
+  }
+  assert(firstLefts.size >= 10);
   const beforeWait = queue.order.slice();
   assert.equal(takeNextWish(queue, new Set(), true, () => false), null);
   assert.deepEqual(queue.order, beforeWait);

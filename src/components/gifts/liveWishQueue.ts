@@ -33,29 +33,65 @@ export function takeNextWish(queue: WishQueue, active: ReadonlySet<string>, prio
   return { wish, isNew };
 }
 
-export function wishGrid(width: number, height: number, compact: boolean) {
-  if (compact) return { columns: width >= 540 ? 2 : 1, rows: 1 };
-  if (width >= 1450) return { columns: 4, rows: height >= 398 ? 2 : 1 };
-  if (width >= 980) return { columns: 3, rows: height >= 445 ? 2 : 1 };
-  return { columns: width >= 650 ? 2 : 1, rows: 1 };
+export function wishLayout(width: number, height: number, compact: boolean) {
+  if (compact) return { across: width >= 540 ? 2 : 1, bands: 1 };
+  if (width >= 1450) return { across: 4, bands: height >= 398 ? 2 : 1 };
+  if (width >= 980) return { across: 3, bands: height >= 445 ? 2 : 1 };
+  return { across: width >= 650 ? 2 : 1, bands: 1 };
 }
 
-export interface WishSlot {
-  column: number;
-  row: number;
-  span: number;
+export interface WishSpace {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
 
-export function openWishSlot(columns: number, rows: number, occupied: WishSlot[], span: number): WishSlot | undefined {
-  const open = Array.from({ length: columns * rows }, (_, index) => ({
-    column: index % columns, row: rows - Math.floor(index / columns) - 1, span,
-  })).filter(candidate => candidate.row + span <= rows && !occupied.some(slot => slot.column === candidate.column
-    && slot.row < candidate.row + span && candidate.row < slot.row + slot.span));
-  // Start in the middle, then spread to unused columns before stacking a second row.
-  const center = (columns - 1) / 2;
-  open.sort((a, b) => {
-    const used = (column: number) => Number(occupied.some(slot => slot.column === column));
-    return used(a.column) - used(b.column) || Math.abs(a.column - center) - Math.abs(b.column - center);
-  });
-  return open[0];
+function horizontalGaps(occupied: WishSpace[], top: number, height: number) {
+  const crossing = occupied.filter(box => box.top < top + height && top < box.top + box.height)
+    .sort((a, b) => a.left - b.left);
+  const gaps: Array<[number, number]> = [];
+  let edge = 0;
+  for (const box of crossing) {
+    if (box.left > edge) gaps.push([edge, box.left]);
+    edge = Math.max(edge, box.left + box.width);
+  }
+  if (edge < 1) gaps.push([edge, 1]);
+  return gaps;
+}
+
+export function openWishSpace(across: number, bands: number, occupied: WishSpace[], tall: boolean, random = Math.random) {
+  const shortWidth = across === 1 ? 1 : .81 / across;
+  const width = tall ? .97 / across : shortWidth;
+  const height = tall ? 1 : 1 / bands;
+  const bandCount = tall ? 1 : bands;
+  let best: WishSpace | undefined;
+  let bestScore = -Infinity;
+
+  for (let band = 0; band < bandCount; band++) {
+    const top = band * height;
+    for (const [start, end] of horizontalGaps(occupied, top, height)) {
+      if (end - start < width - 1e-8) continue;
+      const extraSlots = Math.floor((end - start - width + 1e-8) / shortWidth);
+      // Sample positions that leave room for more wishes on either side of this path.
+      for (let slot = 0; slot <= extraSlots; slot++) {
+        const min = start + slot * shortWidth;
+        const max = Math.max(min, end - width - (extraSlots - slot) * shortWidth);
+        const candidate = { left: min + random() * (max - min), top, width, height };
+        const reserved = [...occupied, candidate];
+        let capacity = 0;
+        for (let row = 0; row < bands; row++) {
+          capacity += horizontalGaps(reserved, row / bands, 1 / bands)
+            .reduce((sum, [a, b]) => sum + Math.floor((b - a + 1e-8) / shortWidth), 0);
+        }
+        const centerBias = occupied.length ? 0 : 2 * Math.abs(candidate.left + width / 2 - .5);
+        const score = Math.min(across * bands - occupied.length - 1, capacity) - centerBias + random() * .22;
+        if (score > bestScore) {
+          best = candidate;
+          bestScore = score;
+        }
+      }
+    }
+  }
+  return best;
 }
