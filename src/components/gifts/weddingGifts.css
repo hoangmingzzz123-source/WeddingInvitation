@@ -1,0 +1,105 @@
+.wg-center,.wg-admin,.wg-guest{--wg-paper:#fffaf2;--wg-ink:#38262b;--wg-muted:#6e5057;--wg-accent:#7e4152;--wg-border:#e6d5cc;color:var(--wg-ink);font-family:"Wedding Sans",ui-sans-serif,system-ui,sans-serif}
+.wg-center{display:grid;gap:16px;text-align:left}
+.wg-center p,.wg-admin p,.wg-guest p{margin:0;line-height:1.55}
+.wg-center h2,.wg-center h3,.wg-admin h2,.wg-admin h1,.wg-guest h1,.wg-guest h2{margin:0;line-height:1.2}
+.wg-center__title{display:flex;align-items:center;gap:14px;padding:20px 0}
+.wg-center__title>svg,.wg-center__box>header>svg{flex:none;color:var(--wg-accent)}
+.wg-center__title h1,.wg-center__title h2{font:600 clamp(1.65rem,4vw,2.7rem)/1.1 "Wedding Serif",Georgia,serif}
+.wg-center__title p,.wg-center__box header p{color:var(--wg-muted);margin-top:5px}
+.wg-center__box,.wg-letter{border:1px solid var(--wg-border);border-radius:20px;background:var(--wg-paper);padding:clamp(14px,3vw,24px);display:grid;gap:14px}
+.wg-letter summary{display:flex;align-items:center;gap:8px;font-weight:750;cursor:pointer}
+.wg-letter[open] p{margin-top:12px;white-space:pre-wrap}
+.wg-guest-qr>div{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px}
+.wg-guest-qr svg[role=img]{width:112px;height:auto}
+.wg-center__box>header{display:flex;gap:12px;align-items:center}
+.wg-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wg-actions button,.wg-primary,.wg-secondary,.wg-board__controls button{
+  font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:42px;border-radius:999px;border:1px solid #d8bbc0;padding:8px 14px;cursor:pointer;
+  color:#613444;background:#fff8f2;text-decoration:none;
+}
+.wg-primary,.wg-actions .wg-primary{color:#fff;background:#7e4152;border-color:#7e4152}
+.wg-primary:hover,.wg-actions .wg-primary:hover{background:#663140}
+.wg-center :focus-visible,.wg-admin :focus-visible,.wg-guest :focus-visible,.wg-board :focus-visible{outline:3px solid #b17135;outline-offset:3px}
+.wg-actions button:disabled,.wg-primary:disabled{cursor:default;opacity:.52}
+.wg-link,.wg-actions input,.wg-fields input:not([type=checkbox]),.wg-fields select,.wg-fields textarea,.wg-review select{
+  color:#38262b;background:#fff;border:1px solid #d8bbc0;border-radius:10px;padding:10px 12px;font:inherit;
+  max-width:100%;min-width:0;
+}
+.wg-link,.wg-fields input:not([type=checkbox]),.wg-fields select,.wg-fields textarea{width:100%}
+.wg-review{border-top:1px solid var(--wg-border);padding-top:16px;display:grid;gap:12px}
+.wg-review__top,.wg-review__list li{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.wg-review__list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.wg-review__list li{background:#fff;border:1px solid var(--wg-border);border-radius:12px;padding:12px}
+.wg-review__list li>div:first-child{flex:1 1 215px;min-width:0;overflow-wrap:anywhere}
+.wg-review__list small,.wg-admin small{color:var(--wg-muted)}
+.wg-error{color:#842737;background:#ffedf0;border-radius:10px;padding:10px 12px}
+.wg-notice{color:#235944;background:#e3f3ec;border-radius:10px;padding:10px 12px}
+.wg-admin-shortcut{display:flex;justify-content:flex-end;padding:8px 20px;background:#f8eee8}
+.wg-admin{max-width:1000px;margin:auto;padding:clamp(16px,4vw,48px);display:grid;gap:18px}
+.wg-admin>a{justify-self:start}
+.wg-admin__catalogue,.wg-admin__inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.wg-admin__catalogue article{padding:17px;border-radius:16px;background:#fbf2ee;border:1px solid var(--wg-border)}
+.wg-admin__catalogue h2{font-size:1.03rem;margin-bottom:6px}
+.wg-admin__catalogue small{display:inline-block;margin-top:8px;font-weight:700}
+.wg-fields,.wg-fields label,.wg-fields fieldset{display:grid;gap:8px}
+.wg-fields label{font-weight:650;min-width:0}
+.wg-fields fieldset{border:0;padding:0;margin:0;min-width:0;gap:14px}
+.wg-fields .wg-checkbox{display:flex;align-items:start;gap:8px;line-height:1.45}
+.wg-fields .wg-checkbox input{flex:none;margin:.26rem 0 0;accent-color:#7e4152}
+.wg-fields .wg-primary{justify-self:start}
+.wg-fields textarea{resize:vertical}
+.wg-state,.wg-guest{min-height:100dvh;display:grid;place-items:center;background:#fcf4ed;padding:20px}
+.wg-state{align-content:center;gap:16px;color:#613444;text-align:center}
+.wg-state h1{font-size:1.35rem;line-height:1.4}
+.wg-guest__card{width:min(100%,520px);display:grid;gap:20px;background:#fffaf2;border:1px solid #e6d5cc;border-radius:20px;box-shadow:0 14px 44px #6f3e391c;overflow:hidden;padding:22px}
+.wg-guest__card header{text-align:center;display:grid;gap:8px;justify-items:center}
+.wg-guest__card h1{font:600 clamp(1.9rem,5vw,3rem)/1.08 "Wedding Serif",Georgia,serif}
+.wg-guest__card header svg,.wg-guest__sent>svg{color:#7e4152}
+.wg-guest__cover{width:100%;max-height:230px;object-fit:cover;border-radius:12px}
+.wg-guest__sent{display:grid;gap:10px;justify-items:center;text-align:center}
+.wg-guest__sent a{color:#71394a;text-underline-offset:4px}
+
+.wg-board{
+  position:relative;isolation:isolate;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;
+  gap:clamp(10px,2vh,20px);overflow:hidden;padding:clamp(14px,3vw,42px);
+  color:#fffaf4;background:radial-gradient(ellipse at 50% 45%,#7d5847,#30262d 74%);
+  font-family:"Wedding Sans",ui-sans-serif,system-ui,sans-serif;
+}
+.wg-board:fullscreen{overflow:auto}
+.wg-board__background,.wg-board__wash{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.wg-board__background{object-fit:cover;object-position:center 44%;z-index:-2}
+.wg-board__wash{background:linear-gradient(180deg,#21161c9e,transparent 28%,transparent 61%,#21161ccb),linear-gradient(90deg,#2517236b,transparent 25%,transparent 75%,#2517236b)}
+.wg-board__title{text-align:center;text-shadow:0 2px 12px #181115dd}
+.wg-board__title>p{margin:0;display:flex;gap:7px;justify-content:center;align-items:center;font-size:.86rem;font-weight:750}
+.wg-board__title h1{font:600 clamp(1.9rem,5.1vw,4.8rem)/1.02 "Wedding Serif",Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
+.wg-board__title time{font-size:clamp(.8rem,1.8vw,1.08rem)}
+.wg-board__wishes{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(18%,43%) minmax(0,1fr);gap:clamp(8px,2vw,28px);align-items:center;min-height:0}
+.wg-board__rail{display:grid;align-content:center;gap:6px}
+.wg-board__rail:nth-child(2){grid-column:3}
+.wg-bubble{
+  min-width:0;min-height:60px;margin:0;padding:7px 13px;border:1px solid #fff8;border-radius:16px;
+  background:#fff8eee9;color:#38272c;box-shadow:0 4px 18px #22151943;
+  animation:wg-arrive .6s ease both;animation-delay:var(--wg-delay,0ms);
+}
+.wg-bubble strong,.wg-bubble p{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.wg-bubble strong{-webkit-line-clamp:1;font-size:.89rem;line-height:1.1}
+.wg-bubble p{-webkit-line-clamp:2;font-size:.81rem;line-height:1.25;margin-top:4px}
+@keyframes wg-arrive{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.wg-board__empty{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;text-align:center;background:#312129cb;padding:9px 14px;border-radius:12px;font-weight:700;margin:0}
+.wg-board__foot{display:flex;align-items:end;justify-content:space-between;gap:12px}
+.wg-board__qr{display:grid;justify-items:center;gap:4px;background:#fffaf4;border-radius:12px;padding:6px 9px 9px;color:#432e35;font-size:.76rem;font-weight:800;text-align:center;text-decoration:none}
+.wg-board__qr svg{width:clamp(82px,10vw,136px);height:auto;display:block}
+.wg-board__controls{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px}
+.wg-board__controls span{flex-basis:100%;text-align:right;font-size:.82rem;text-shadow:0 2px 6px #121212}
+.wg-board__controls button{background:#fff8f0f1;font-size:.85rem}
+@media(max-width:699px){
+  .wg-board{padding:14px;gap:14px}
+  .wg-board__wishes{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:end}
+  .wg-board__rail:nth-child(2){grid-column:2}
+  .wg-board__background{object-position:center 40%}
+  .wg-bubble{padding:8px;border-radius:12px;min-height:65px}
+  .wg-board__controls{justify-content:end}
+  .wg-board__controls button{padding:7px 9px;font-size:.74rem}
+}
+@media(prefers-reduced-motion:reduce){.wg-bubble{animation:none}}

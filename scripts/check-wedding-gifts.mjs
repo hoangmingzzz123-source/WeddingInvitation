@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { createHash, createHmac } from 'node:crypto';
+import { createServer } from 'vite';
+import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement } from 'react';
+
+const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } });
+const originalFetch = globalThis.fetch;
+const env = {
+  SUPABASE_URL: 'https://supabase-gifts.invalid',
+  SUPABASE_SECRET_KEY: 'fixture-service-only',
+  SUPABASE_PUBLISHABLE_KEY: 'fixture-public',
+  UPLOAD_ABUSE_SECRET: 'fixture-owner',
+};
+const originalEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+try {
+  const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
+  const { liveSlotCount, reconcileWishQueue, takeWishBatch } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
+  const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
+  Object.assign(process.env, env);
+
+  const uuid = n => `aaaaaaaa-1111-4111-8111-${String(n).padStart(12, '0')}`;
+  const demoId = uuid(1);
+  const customerId = uuid(2);
+  const trackingToken = uuid(3);
+  const auth = {
+    token: trackingToken,
+    ownerProof: createHmac('sha256', env.UPLOAD_ABUSE_SECRET).update('tracking-owner-v1:' + trackingToken).digest('hex'),
+  };
+  const publication = { demo_id: demoId, customer_id: customerId, slug: 'fixture-wedding', expires_at: null };
+  const hash = token => createHash('sha256').update(token).digest('hex');
+  let grant;
+  let customerStatus = 'confirmed';
+  const wishes = Array.from({ length: 112 }, (_, i) => ({
+    id: uuid(i + 100), demo_id: demoId, guest_name: 'Khách thử ' + i, message: 'Chúc hai bạn hạnh phúc',
+    created_at: new Date(2027, 0, i + 1).toISOString(), live_consent: true, live_state: 'approved',
+  }));
+  const oldWish = { ...wishes[0], id: uuid(300), live_consent: null, live_state: 'pending' };
+  const optedOut = { ...oldWish, id: uuid(301), live_consent: false };
+  wishes.push(oldWish, optedOut);
+  const ok = data => Response.json(data);
+
+  globalThis.fetch = async (input, init = {}) => {
+    const url = new URL(String(input));
+    assert.equal(url.origin, env.SUPABASE_URL);
+    const path = url.pathname.split('/').at(-1);
+    const q = url.searchParams;
+    const body = init.body ? JSON.parse(init.body) : {};
+    if (path === 'is_admin') return ok(init.headers.Authorization === 'Bearer fixture-admin');
+    if (path === 'customers') return ok([{ status: customerStatus }]);
+    if (path === 'invitation_demos') return ok([{ payload: {
+      brideName: 'Cô dâu mẫu', groomName: 'Chú rể mẫu', weddingDate: '2027-02-14',
+      address: 'Private test field', photos: [{ role: 'cover', photoId: uuid(4) }],
+    } }]);
+    if (path === 'invitation_rsvp_shares') return ok(q.get('token') === 'eq.' + trackingToken ? [{ demo_id: demoId }] : []);
+    if (path === 'published_invitations') return ok(
+      (q.has('slug') && q.get('slug') !== 'eq.' + publication.slug) ||
+      (q.has('demo_id') && q.get('demo_id') !== 'eq.' + demoId) ? [] : [publication],
+    );
+    if (path === 'invitation_gift_grants') {
+      if (init.method === 'POST') {
+        grant = { display_token_hash: null, feed_revision: 0, ...grant, ...body };
+        return new Response(null, { status: 201 });
+      }
+      if (q.has('display_token_hash') && q.get('display_token_hash') !== 'eq.' + grant?.display_token_hash) return ok([]);
+      if (init.method === 'PATCH') {
+        if (!grant?.enabled) return ok([]);
+        Object.assign(grant, body);
+      }
+      return ok(grant ? [grant] : []);
+    }
+    if (path === 'invitation_wishes') {
+      assert.equal(q.get('demo_id'), 'eq.' + demoId);
+      if (init.method === 'PATCH') {
+        const wish = wishes.find(row => q.get('id') === 'eq.' + row.id);
+        if (!wish || (body.live_state === 'approved' && (wish.live_consent === false
+          || (wish.live_consent == null && !q.has('or'))))) return ok([]);
+        wish.live_state = body.live_state;
+        grant.feed_revision++;
+        return ok([wish]);
+      }
+      const rows = wishes.filter(row => (!q.has('live_state') || q.get('live_state') === 'eq.' + row.live_state)
+        && (!q.has('id') || row.id > q.get('id').slice(3)));
+      return ok(rows.slice(Number(q.get('offset')), Number(q.get('offset')) + Number(q.get('limit'))));
+    }
+    if (path === 'submit_gift_guest_wish') {
+      assert.equal(body.p_demo, demoId);
+      assert.match(body.p_visitor, /^[a-f0-9]{64}$/);
+      if (!wishes.some(wish => wish.id === body.p_id)) wishes.push({
+        id: body.p_id, demo_id: demoId, guest_name: body.p_name, message: body.p_message,
+        created_at: '2027-02-14T10:00:00Z', live_consent: body.p_consent, live_state: 'pending',
+      });
+      return ok(200);
+    }
+    throw new Error('Unexpected database request ' + path);
+  };
+
+  async function call(action, body, status = 200, admin = false) {
+    const response = await endpoint.fetch(new Request('https://gift-test.invalid/api/wedding-gifts?action=' + action, {
+      method: 'POST', headers: {
+        'Content-Type': 'application/json',
+        ...(admin ? { Authorization: 'Bearer fixture-admin' } : {}),
+      },
+      body: JSON.stringify(body),
+    }));
+    const result = await response.json();
+    assert.equal(response.status, status, action + ' ' + JSON.stringify(result));
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+    return result;
+  }
+
+  const config = { demoId, enabled: true, expiresAt: null, maxVisible: 20, intervalSeconds: 10, letter: 'Mừng ngày vui' };
+  await call('admin-save', config, 401);
+  await call('owner-state', { token: trackingToken }, 403);
+  assert.equal((await call('owner-state', auth)).enabled, false);
+  await call('guest-info', { slug: publication.slug }, 410);
+  await call('owner-link', auth, 410);
+  await call('admin-save', { ...config, maxVisible: 21 }, 400, true);
+  await call('admin-save', { ...config, expiresAt: '2020-01-01T00:00:00.000Z' }, 400, true);
+  await call('admin-save', config, 200, true);
+  const owner = await call('owner-state', auth);
+  assert.equal(owner.letter, config.letter);
+  assert.equal(owner.guestSlug, publication.slug);
+  const link = await call('owner-link', auth);
+  const first = link.path.split('/').at(-1);
+  assert.equal(link.linkKey, (await call('owner-state', auth)).linkKey);
+  assert.equal(grant.display_token_hash, hash(first));
+  assert.notEqual(grant.display_token_hash, first);
+  await call('board', { token: trackingToken }, 404);
+  await call('board', { token: grant.display_token_hash }, 404);
+  const head = await call('board', { token: first });
+  assert.deepEqual(Object.keys(head.invitation).sort(), ['couple', 'cover', 'date', 'slug']);
+  assert(head.invitation.cover.includes('action=invitation-photo'));
+  assert.equal(head.wishes.length, 100);
+  assert.deepEqual(Object.keys(head.wishes[0]).sort(), ['id', 'message', 'name', 'submittedAt']);
+  const tail = await call('board', { token: first, revision: head.revision, after: head.next });
+  assert.equal(tail.wishes.length, 12);
+  assert.equal(tail.next, null);
+  assert.equal((await call('board', { token: first, revision: head.revision })).unchanged, true);
+  await call('owner-moderate', { ...auth, wishId: oldWish.id, state: 'approved' }, 409);
+  await call('owner-moderate', { ...auth, wishId: optedOut.id, state: 'approved', confirmedConsent: true }, 409);
+  await call('owner-moderate', { ...auth, wishId: oldWish.id, state: 'approved', confirmedConsent: true });
+  assert.equal((await call('board', { token: first, revision: head.revision, after: head.next })).reset, true);
+
+  const guest = { slug: publication.slug, name: 'Khách gửi từ QR', message: 'Chúc mừng!', consent: true, requestId: uuid(400) };
+  await call('guest-submit', { ...guest, message: ' ' }, 400);
+  await call('guest-submit', guest);
+  await call('guest-submit', guest);
+  assert.equal(wishes.filter(wish => wish.id === guest.requestId).length, 1);
+  const pending = await call('owner-wishes', { ...auth, filter: 'pending' });
+  assert(pending.wishes.some(wish => wish.id === guest.requestId && wish.consent));
+  await call('owner-moderate', { ...auth, wishId: guest.requestId, state: 'approved' });
+  await call('owner-moderate', { ...auth, wishId: guest.requestId, state: 'hidden' });
+  assert.equal(wishes.find(wish => wish.id === guest.requestId).live_state, 'hidden');
+
+  const second = (await call('owner-link', auth)).path.split('/').at(-1);
+  await call('board', { token: first }, 404);
+  await call('board', { token: second });
+  await call('owner-revoke', auth);
+  await call('board', { token: second }, 404);
+  const third = (await call('owner-link', auth)).path.split('/').at(-1);
+  await call('admin-save', { ...config, enabled: false }, 200, true);
+  await call('board', { token: third }, 404);
+  await call('guest-submit', guest, 410);
+  await call('admin-save', config, 200, true);
+  await call('board', { token: third }, 404);
+  const fourth = (await call('owner-link', auth)).path.split('/').at(-1);
+  publication.expires_at = '2020-01-01T00:00:00Z';
+  await call('board', { token: fourth }, 410);
+  publication.expires_at = null;
+  customerStatus = 'new';
+  await call('guest-info', { slug: publication.slug }, 404);
+
+  const data = Array.from({ length: 513 }, (_, index) => ({ id: String(index), name: 'Khách', message: 'Chúc mừng!', submittedAt: '2027-01-01T00:00:00Z' }));
+  let queue = reconcileWishQueue(null, data);
+  const seen = new Set();
+  for (let i = 0; i < 26; i++) takeWishBatch(queue, 20).forEach(wish => seen.add(wish.id));
+  assert.equal(seen.size, 513);
+  queue = reconcileWishQueue(queue, [...data.slice(1), { ...data[0], id: 'new' }]);
+  const next = takeWishBatch(queue, 6);
+  assert.equal(next[0].id, 'new');
+  assert(!queue.wishes.has('0'));
+  assert.equal(liveSlotCount(1920, 1080, 20), 20);
+  assert(liveSlotCount(390, 844, 20) <= 6);
+  const qr = renderToStaticMarkup(createElement(GiftQr, { url: 'https://gift-test.invalid/gifts/guest/fixture-wedding' }));
+  assert(qr.includes('Mã QR gửi lời chúc') && qr.includes('<path'));
+  assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));
+  const configJSON = JSON.parse(readFileSync('vercel.json', 'utf8'));
+  assert(configJSON.headers.some(rule => rule.source.includes('tracking|gifts') && rule.headers.some(header => header.key === 'Referrer-Policy' && header.value === 'no-referrer')));
+  console.log('PASS: Wedding Gifts admin and owner grants, consent and moderation, QR submission, token rotation/revocation, display DTO, 513-wish fair rotation, and scope/expiry checks.');
+} finally {
+  globalThis.fetch = originalFetch;
+  for (const [key, value] of Object.entries(originalEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  await vite.close();
+}

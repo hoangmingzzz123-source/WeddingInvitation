@@ -1,8 +1,10 @@
 import { PublishedGuestLinks } from './admin/PublishedGuestLinks';
 import type { InvitationStudioConfig } from '../types/admin';
 import { downloadReport } from '../utils/financeExport';
-import { useEffect, useState } from 'react';
-import { AlertCircle, CalendarDays, CheckCircle2, Heart, MessageCircleHeart, Users } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { AlertCircle, CalendarDays, CheckCircle2, Gift, Heart, MessageCircleHeart, Users } from 'lucide-react';
+
+const GiftCenter = lazy(() => import('./gifts/GiftCenter').then(module => ({ default: module.GiftCenter })));
 
 interface TrackingResponse {
   id: string;
@@ -36,7 +38,7 @@ const sideLabel = (side?: 'groom' | 'bride' | null) => side === 'groom' ? 'Thi�
 export function PublicInvitationTrackingPage({ token }: { token: string }) {
   const ownerProof=new URLSearchParams(window.location.hash.slice(1)).get('owner');
   const [result, setResult] = useState<InvitationTrackingResult | null>(null);
-  const [activeTab, setActiveTab] = useState<'wishes' | 'rsvp'>('wishes');
+  const [activeTab, setActiveTab] = useState<'wishes' | 'rsvp' | 'gifts'>('wishes');
   const [sideFilter, setSideFilter] = useState<'all' | 'groom' | 'bride'>('all');
   const [error, setError] = useState('');
   const [search, setSearch]=useState('');
@@ -115,8 +117,16 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
           aria-controls="tracking-panel-rsvp" onClick={() => setActiveTab('rsvp')}>
           RSVP <span>{responses.length}</span>
         </button>
+        {ownerProof && <button id="tracking-tab-gifts" type="button" role="tab" aria-selected={activeTab === 'gifts'}
+          aria-controls="tracking-panel-gifts" onClick={() => setActiveTab('gifts')}>
+          <Gift size={15} aria-hidden="true"/> Quà cưới
+        </button>}
       </div>
-      {activeTab === 'wishes' ? (
+      {ownerProof && activeTab === 'gifts' ? (
+        <section id="tracking-panel-gifts" role="tabpanel" aria-labelledby="tracking-tab-gifts" className="public-tracking-share__panel">
+          <Suspense fallback={<p role="status">Đang mở quà cưới…</p>}><GiftCenter token={token} ownerProof={ownerProof}/></Suspense>
+        </section>
+      ) : activeTab === 'wishes' ? (
         <section id="tracking-panel-wishes" role="tabpanel" aria-labelledby="tracking-tab-wishes" className="public-tracking-share__panel">
           {wishes.length ? <ol className="public-tracking-share__wishes">
             {wishes.map((wish) => (
@@ -162,7 +172,7 @@ export function PublicInvitationTrackingPage({ token }: { token: string }) {
           </ol> : <p className="public-rsvp-share__empty">Không có hồi đáp phù hợp bộ lọc.</p>}
         </section>
       )}
-      <footer>{result.guestManager?'Link quản lý riêng · Không chia sẻ công khai':'Chế độ chỉ xem'}</footer>
+      <footer>{ownerProof?'Link quản lý riêng · Không chia sẻ công khai':'Chế độ chỉ xem'}</footer>
     </main>
   );
 }

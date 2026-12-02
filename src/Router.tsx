@@ -50,6 +50,10 @@ const PublishedInvitationPage = lazyPage(() => import('./components/PublishedInv
 const AdminLoginPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminLoginPage })));
 const AdminSetPasswordPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminSetPasswordPage })));
 const AdminDashboardPage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminDashboardPage })));
+const AdminGiftsPage = lazyPage(() => import('./components/gifts/AdminGiftsPage').then(m => ({ default: m.AdminGiftsPage })));
+const AdminGiftsLink = lazyPage(() => import('./components/gifts/AdminGiftsPage').then(m => ({ default: m.AdminGiftsLink })));
+const LiveGiftPage = lazyPage(() => import('./components/gifts/LiveGiftPage').then(m => ({ default: m.LiveGiftPage })));
+const GuestGiftPage = lazyPage(() => import('./components/gifts/GuestGiftPage').then(m => ({ default: m.GuestGiftPage })));
 const AdminGuidePage = lazyPage(() => import('./components/admin/AdminPages').then((module) => ({ default: module.AdminGuidePage })));
 const PublicRsvpSharePage = lazyPage(() => import('./components/PublicRsvpSharePage').then((module) => ({ default: module.PublicRsvpSharePage })));
 const PublicWishesSharePage = lazyPage(() => import('./components/PublicWishesSharePage').then((module) => ({ default: module.PublicWishesSharePage })));
@@ -123,7 +127,7 @@ export function Router() {
   }, []);
 
   useEffect(() => {
-    if (!/^\/(admin|invite|preview|tracking|rsvp|wishes|tra-cuu)(\/|$)/.test(currentRoute)) rememberMarketingSource();
+    if (!/^\/(admin|invite|preview|tracking|rsvp|wishes|tra-cuu|gifts)(\/|$)/.test(currentRoute)) rememberMarketingSource();
     const demoTemplate = weddingTemplates.find((template) => template.route === currentRoute);
     const invitationSlug = /^\/invite\/([a-z0-9-]+)$/i.exec(currentRoute)?.[1];
     let title = 'Wedding Invitation MP | Thiệp cưới online';
@@ -163,6 +167,9 @@ export function Router() {
     } else if (invitationSlug) {
       title = 'Thiệp cưới | Wedding Invitation MP';
       description = 'Thiệp cưới cá nhân hóa dành cho khách mời.';
+    } else if (currentRoute.startsWith('/gifts/')) {
+      title = currentRoute.startsWith('/gifts/live/') ? 'Live Board | Wedding Invitation MP' : 'Gửi lời chúc | Wedding Invitation MP';
+      description = 'Lời chúc ngày cưới.';
     } else if (/^\/(rsvp|wishes|tracking)\//.test(currentRoute)) {
       title = 'Theo dõi phản hồi | Wedding Invitation MP';
       description = 'Khu vực theo dõi phản hồi và lời chúc dành riêng cho cô dâu và chú rể.';
@@ -235,7 +242,8 @@ export function Router() {
     '/yeu-cau-thiep': <CustomerRequestPage key={locationKey} />,
     '/admin/login': <AdminLoginPage />,
     '/admin/setup-password': <AdminSetPasswordPage />,
-    '/admin': <AdminDashboardPage />,
+    '/admin': <><Suspense fallback={null}><AdminGiftsLink /></Suspense><AdminDashboardPage /></>,
+    '/admin/gifts': <AdminGiftsPage />,
     '/admin/guide': <AdminGuidePage />,
     ...demoRoutes,
   };
@@ -245,7 +253,11 @@ export function Router() {
   const rsvpShareToken = /^\/rsvp\/([a-f0-9-]{36})$/i.exec(currentRoute)?.[1];
   const wishesShareToken = /^\/wishes\/([a-f0-9-]{36})$/i.exec(currentRoute)?.[1];
   const trackingShareToken = /^\/tracking\/([a-f0-9-]{36})$/i.exec(currentRoute)?.[1];
-  const page = previewToken
+  const liveGiftToken = /^\/gifts\/live\/([0-9a-f]{64})$/.exec(currentRoute)?.[1];
+  const guestGiftSlug = /^\/gifts\/guest\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(currentRoute)?.[1];
+  const page = liveGiftToken ? <LiveGiftPage key={liveGiftToken} token={liveGiftToken} />
+    : guestGiftSlug ? <GuestGiftPage key={guestGiftSlug} slug={guestGiftSlug} />
+    : previewToken
     ? <PublicDemoPage key={previewToken} token={previewToken} />
     : trackingShareToken ? <PublicInvitationTrackingPage key={trackingShareToken} token={trackingShareToken} />
       : rsvpShareToken ? <PublicRsvpSharePage key={rsvpShareToken} token={rsvpShareToken} />

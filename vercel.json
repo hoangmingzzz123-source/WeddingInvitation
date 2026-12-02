@@ -4,6 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/customer-media.ts": { "maxDuration": 300 },
+    "api/wedding-gifts.ts": { "maxDuration": 30 },
     "api/export-invitation.ts": { "maxDuration": 120 },
     "api/share-preview.ts": { "maxDuration": 15 },
     "api/studio-images.ts": { "maxDuration": 120 }
@@ -60,7 +61,7 @@
       ]
     },
     {
-      "source": "/(rsvp|wishes|tracking)/(.*)",
+      "source": "/(rsvp|wishes|tracking|gifts)/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "private, no-store" },
         { "key": "Referrer-Policy", "value": "no-referrer" },
