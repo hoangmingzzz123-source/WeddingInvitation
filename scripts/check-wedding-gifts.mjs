@@ -16,7 +16,7 @@ const env = {
 const originalEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
 try {
   const { default: endpoint } = await vite.ssrLoadModule('/api/wedding-gifts.ts');
-  const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
+  const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   Object.assign(process.env, env);
 
@@ -266,12 +266,44 @@ try {
   const beforeWait = queue.order.slice();
   assert.equal(takeNextWish(queue, new Set(), true, () => false), null);
   assert.deepEqual(queue.order, beforeWait);
+  const longWish = { ...data[0], id: 'long', message: 'Lời chúc dài '.repeat(30) };
+  const filler = Array.from({ length: 10 }, (_, index) => ({ ...data[index], id: 'short-' + index }));
+  const mixed = reconcileWishQueue(reconcileWishQueue(null, []), [...filler, longWish]);
+  mixed.priority = [longWish.id, ...filler.map(wish => wish.id)];
+  const flightsAt = (now, clearFirstAt) => [.015, .262, .512, .760].map((left, index) => ({
+    left, width: .2025, long: false, wish: { ...data[index], id: 'flying-' + index },
+    startedAt: (index === 0 ? clearFirstAt : now + 10_000) - shortWishDuration,
+    duration: shortWishDuration,
+  }));
+  const early = flightsAt(0, 9500);
+  const scheduled = scheduleWish(mixed, early, { across: 4, stagger: true, now: 0, prioritize: true });
+  assert.equal(scheduled?.wish.id, filler[0].id, 'Blocked long wish must not stall an available short path');
+  assert.equal(mixed.priority[0], longWish.id);
+  assert.equal(mixed.waiting.get(longWish.id), 0);
+
+  const agedTime = shortWishDuration;
+  const occupiedLater = flightsAt(agedTime, agedTime + 4000);
+  const otherPaths = scheduleWish(mixed, occupiedLater, { across: 4, stagger: true, now: agedTime, prioritize: false });
+  assert.equal(mixed.reservation?.id, longWish.id);
+  assert(otherPaths && otherPaths.wish.id !== longWish.id, 'Keep scheduling on unreserved paths');
+  assert(otherPaths.path.left >= mixed.reservation.path.left + mixed.reservation.path.width - 1e-8);
+  const afterExpiry = occupiedLater.slice(1);
+  const launchedLong = scheduleWish(mixed, afterExpiry, { across: 4, stagger: true, now: agedTime + 4000, prioritize: true });
+  assert.equal(launchedLong?.wish.id, longWish.id, 'Long wish must take its path before priority traffic refills it');
+  assert(launchedLong.long && launchedLong.isNew);
+  assert.equal(mixed.reservation, undefined);
+  assert(!mixed.waiting.has(longWish.id));
+  mixed.waiting.set(longWish.id, agedTime);
+  mixed.reservation = { id: longWish.id, path: launchedLong.path };
+  const revoked = reconcileWishQueue(mixed, filler);
+  assert(!revoked.waiting.has(longWish.id));
+  assert.equal(revoked.reservation, undefined);
   const qr = renderToStaticMarkup(createElement(GiftQr, { url: 'https://gift-test.invalid/gifts/guest/fixture-wedding' }));
   assert(qr.includes('Mã QR gửi lời chúc') && qr.includes('<path'));
   assert(printableGiftQr('https://gift-test.invalid/gifts/guest/fixture-wedding').startsWith('data:image/svg+xml'));
   const configJSON = JSON.parse(readFileSync('vercel.json', 'utf8'));
   assert(configJSON.headers.some(rule => rule.source.includes('tracking|gifts') && rule.headers.some(header => header.key === 'Referrer-Policy' && header.value === 'no-referrer')));
-  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, token/expiry checks.');
+  console.log('PASS: Wedding Gifts permissions, QR auto-approval/consent, bounded bulk moderation, 100 unchanged polls (100 Supabase calls), 513-wish rotation, blocked-wish bypass and path reservation, token/expiry checks.');
 } finally {
   globalThis.fetch = originalFetch;
   for (const [key, value] of Object.entries(originalEnv)) {

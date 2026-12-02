@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GiftWish } from '../../data/weddingGifts';
-import { chooseWishPath, reconcileWishQueue, takeNextWish, wishLayout, type WishQueue, type ScheduledWishPath, type WishPath } from './liveWishQueue';
+import { reconcileWishQueue, scheduleWish, shortWishDuration, wishLayout, type WishQueue, type ScheduledWishPath } from './liveWishQueue';
 
 const stickers = ['♥', '✦', '❀', '✧'];
-const shortWishDuration = 18_500;
 const droplets = ['pearl', 'dew', 'glint', 'rose', 'shine', 'mist'];
-
-function needsReadingRoom(wish: GiftWish) {
-  return wish.message.length > 125 || wish.name.length > 34;
-}
 
 interface Flight extends ScheduledWishPath {
   key: number;
@@ -140,18 +135,17 @@ export function FloatingWishes({ wishes, maxVisible, intervalSeconds, paused, co
       last = now;
       const next = state.flights.filter(flight => flight.endsAt > state.time);
       if (state.queue && next.length < limit && state.next <= state.time) {
-        let path: WishPath | undefined;
-        const result = takeNextWish(state.queue, new Set(next.map(flight => flight.wish.id)), state.serial % 3 !== 2, wish => {
-          path = chooseWishPath(across, canStagger, next, state.time, needsReadingRoom(wish) || !canStagger);
-          return Boolean(path);
+        const result = scheduleWish(state.queue, next, {
+          across, stagger: canStagger, now: state.time, prioritize: state.serial % 3 !== 2,
         });
-        if (result && path) {
-          const long = needsReadingRoom(result.wish) || !canStagger;
-          const duration = long ? Math.min(28_000, 19_000 + result.wish.message.trim().length * 19) : shortWishDuration;
+        if (result) {
+          const { wish, path, long, isNew } = result;
+          const duration = long ? Math.min(28_000, 19_000 + wish.message.trim().length * 19) : shortWishDuration;
           const direction = Math.random() < .5 ? -1 : 1;
           const drift = () => .35 + Math.random() * .65;
           next.push({
-            ...result,
+            wish,
+            isNew,
             ...path,
             long,
             startedAt: state.time,

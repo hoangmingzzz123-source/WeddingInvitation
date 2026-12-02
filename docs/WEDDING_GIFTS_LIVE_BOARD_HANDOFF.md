@@ -29,3 +29,19 @@
 - Với 100 màn hình mở, tải nền vào khoảng 14 lượt hỏi/giây. Khi danh sách thay đổi, màn hình tải lại từng trang 100 lời chúc. Đây là ước tính từ chu kỳ cập nhật. Tải thực tế cần đo trên staging.
 - Khi thử ở quy mô nhiều tiệc cùng lúc, theo dõi thời gian phản hồi p95, HTTP 429/5xx và tải Supabase. Nếu polling hoặc tải lại nhiều trang chiếm đáng kể, ưu tiên đồng bộ phần thay đổi hoặc phát phiên bản qua Supabase Realtime với kênh riêng.
 - Mỗi IP dùng chung tại một thiệp được gửi tối đa 30 lời chúc qua QR mỗi phút. Thử trên Wi-Fi sảnh tiệc để xác định mức giới hạn phù hợp trước giờ trình chiếu.
+
+## Hàng đợi trình chiếu
+
+- Màn chiếu tìm lời chúc tiếp theo phù hợp với đường bay trống trong danh sách ưu tiên, rồi trong hàng đợi luân phiên. Lời chúc chưa vừa chỗ giữ nguyên vị trí chờ.
+- Khi lời chúc dài đã chờ ít nhất một vòng bay ngắn (18,5 giây), giữ đường bay phù hợp sẽ trống sớm nhất cho lời chúc đó. Các đường bay còn lại tiếp tục nhận lời chúc. Nếu lời chúc bị ẩn hoặc thu hồi trong lúc chờ, giải phóng chỗ đã giữ.
+- Nhịp thả và giới hạn cấu hình hiện hành giữ nguyên. Thay đổi chỉ ở màn chiếu và bản minh họa dùng chung, không yêu cầu migration.
+
+## Ưu tiên sau rà soát handoff V9
+
+| Mức | Hạng mục | Việc tiếp theo |
+| --- | --- | --- |
+| P0 | Release và dữ liệu | Smoke test có đăng nhập trên Preview bằng đơn thử, qua ảnh gốc, duyệt demo, bàn giao, RSVP, đánh giá một lần và quyền truy cập link. Kiểm tra migration giá và Live Board Auto Approval đã áp dụng đúng môi trường. So sánh một thiệp đã bàn giao với một thiệp mới. Code và migration mới nhất cho bàn giao là `signature-v9.2`; handoff cũ còn trỏ đến mặc định V9. |
+| P0 | Mobile và màn chiếu | Đo LCP/INP/CLS trên mạng chậm và kiểm tra 10 mẫu nổi bật trước trên Safari/iPhone, Zalo và Chrome/Android. Sau đó rà phần còn lại. Thử Live Board 2 giờ và gửi đồng thời qua Wi-Fi dùng chung. |
+| P0 | Studio Pro và bàn giao | Thiết kế lưu nội dung bản nháp, snapshot lúc khách duyệt và lịch sử phiên bản riêng. Khóa phiên bản thiết kế hiện có tiếp tục bảo vệ mẫu thiệp; snapshot cần bảo vệ nội dung/ảnh. Làm tiếp preview editor của Admin, crop ảnh và sắp xếp section/album. |
+| P1 | Guest Hub và vận hành | Link khách riêng, lưu link tracking, duyệt đánh giá, lịch bàn giao, nhắc hạn trên dashboard và xuất Excel/CSV đã có trong mã nguồn. Phần tiếp theo là chỉnh danh sách khách theo quyền chủ thiệp, RSVP nâng cao, checklist theo đơn, lịch sử thao tác và báo cáo thu theo gói/mẫu/nguồn. |
+| P1/P2 | Marketing và quà cưới | Chốt nơi thu thập và báo cáo sự kiện chuyển đổi; mã hiện phát sự kiện ở trình duyệt. Sau khi kiểm tra Live Board trên staging, ưu tiên Memory Wall có giới hạn dung lượng và kiểm duyệt. Các mẫu mới và sơ đồ bàn để sau các hạng mục ổn định. |
