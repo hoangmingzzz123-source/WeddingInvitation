@@ -2,6 +2,8 @@ import { getSignatureEntrance, stationeryScene, type EntranceMode } from '../../
 import type { TemplateDesign } from '../../data/templateDesigns';
 import { doodlePaper, wavyPaperPath } from '../../data/weddingPaper';
 import type { BoothFrame, BoothLayout } from './boothFrames';
+import { boothStationery, type BoothLettering, type BoothSurface } from './boothStationery';
+import { drawPaperSurface } from './boothPaperSurface';
 import illustrations from './boothSignatureArtwork.json';
 
 const trimByEntrance = {
@@ -24,8 +26,9 @@ export interface BoothSignature {
   accent: string;
   trim: Trim;
   headline: string;
-  subtitle?: string;
-  typeface: TemplateDesign['typeface'];
+  subtitle: string;
+  lettering: BoothLettering;
+  surface: BoothSurface;
   art:
     | { sheet: string; row: number }
     | { stickers: readonly [string, string] };
@@ -42,21 +45,21 @@ export function signatureDetails(templateId: string, design: TemplateDesign): Bo
   const profile = getSignatureEntrance(design.layout);
   const garden = stationeryScene(design, profile.mode) === 'garden';
   const trim = garden ? 'botanical' : trimByEntrance[profile.mode];
-  const film = trim === 'film' || trim === 'curtain';
   const art = {
     sheet: `/images/photo-booth/signature/illustrations-${Math.floor(index / rowsPerSheet) + 1}.webp`,
     row: (index % rowsPerSheet) * tileHeight,
   };
   if (trim === 'doodle') return {
     paper: doodlePaper.paper, ink: doodlePaper.ink, accent: doodlePaper.ink, support: doodlePaper.edge,
-    art: { stickers: [doodlePaper.rings, doodlePaper.toast] }, trim, typeface: 'sans',
+    art: { stickers: [doodlePaper.rings, doodlePaper.toast] }, trim, lettering: 'doodle', surface: 'scrapbook',
     headline: doodlePaper.headline, subtitle: doodlePaper.subtitle,
   };
+  const stationery = boothStationery[templateId] ?? boothStationery['classic-minimalist'];
+  const [background, text, shade] = stationery.colors ?? [paper, ink, support];
   return {
-    paper: film ? '#fff4df' : templateId === 'verdant-veil' ? '#f6f3e6' : paper,
-    ink: film || templateId === 'verdant-veil' ? paper : ink,
-    accent, support, art, trim, typeface: design.typeface,
-    headline: profile.edition.split(' · ')[0].toLocaleUpperCase('vi-VN'),
+    paper: background, ink: text, support: shade, accent, art, trim,
+    headline: stationery.headline, subtitle: stationery.subtitle,
+    lettering: stationery.lettering, surface: stationery.surface,
   };
 }
 
@@ -111,9 +114,10 @@ function drawTrim(context: CanvasRenderingContext2D, frame: BoothFrame, signatur
   if (trim === 'film' || trim === 'curtain') {
     const rail = strip ? 29 : 49;
     for (const edge of [0, width - rail]) {
-      context.fillStyle = frame.ink;
+      const darkPaper = signature.surface !== 'film' || signature.paper !== '#fff4df';
+      context.fillStyle = darkPaper ? support : frame.ink;
       context.fillRect(edge, 0, rail, height);
-      context.fillStyle = trim === 'film' ? paper : accent;
+      context.fillStyle = trim === 'film' && !darkPaper ? paper : accent;
       for (let y = 37; y < height - 35; y += trim === 'film' ? 58 : 11) {
         if (trim === 'film') context.fillRect(edge + rail * .32, y, rail * .36, 17);
         else context.fillRect(edge + rail * .23, y, rail * .54, 2);
@@ -221,21 +225,10 @@ function drawTrim(context: CanvasRenderingContext2D, frame: BoothFrame, signatur
 export function drawSignaturePaper(context: CanvasRenderingContext2D, frame: BoothFrame, width: number, height: number) {
   const signature = frame.signature;
   if (!signature) return;
-  const { paper, accent, support, trim } = signature;
+  const { paper, accent, trim } = signature;
   const radius = signatureRadius(frame);
   context.save();
-  context.fillStyle = paper;
-  context.fillRect(0, 0, width, height);
-  if (trim !== 'doodle') {
-    const light = context.createLinearGradient(0, 0, width, height);
-    light.addColorStop(0, support);
-    light.addColorStop(.47, paper);
-    light.addColorStop(1, accent);
-    context.globalAlpha = .19;
-    context.fillStyle = light;
-    context.fillRect(0, 0, width, height);
-    context.globalAlpha = 1;
-  }
+  if (trim !== 'doodle') drawPaperSurface(context, signature, width, height);
   drawTrim(context, frame, signature, width, height);
   for (const { x, y, width: slotWidth, height: slotHeight } of frame.slots) {
     context.globalAlpha = .75;

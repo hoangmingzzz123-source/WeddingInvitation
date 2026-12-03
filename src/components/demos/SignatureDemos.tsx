@@ -22,6 +22,7 @@ import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
 import { signaturePhotoStory } from '../../data/signaturePhotoStories';
 import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, ENTRANCE_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasTouchPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { DoodlePaperBorder } from './InvitationMotifs';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
 import { startInvitationClickFeedback } from './invitationClickFeedback';
@@ -502,13 +503,16 @@ export function SignatureDemo({
     return true;
   };
   const illustratedJourney = revised && ['doodle-card','garden-ballroom'].includes(design.layout);
-  const guestDetails: GuestDetails | undefined = customization ??
+  const doodleNotes = release === STATIONERY_ENTRANCE_PRESENTATION && design.layout === 'doodle-card';
+  const configuredDetails: GuestDetails | undefined = customization ??
     (!official && isSectionVisible('timeline') && ['doodle-card','garden-ballroom'].includes(design.layout) ?
       {
         scheduleNote: `${demo.time} | Đón khách & chụp ảnh\n${timeAfter(demo.time, 30)} | Trao lời hẹn ước\n${timeAfter(demo.time, 60)} | Khai tiệc\n${timeAfter(demo.time, 120)} | Nâng ly cùng nhau`,
         dressCode: design.layout==='garden-ballroom'?'Kem, xanh olive, hồng phấn hoặc nâu nhạt.':'Kem, đỏ berry hoặc sắc màu bạn yêu thích.',
         thankYouNote:'Có bạn trong ngày vui là món quà ý nghĩa nhất.',
       } : undefined);
+  const closingNote = doodleNotes ? configuredDetails?.thankYouNote?.trim() || 'Cảm ơn bạn đã đến chung vui cùng tụi mình.' : '';
+  const guestDetails = doodleNotes && configuredDetails ? { ...configuredDetails, thankYouNote: undefined } : configuredDetails;
   const guestDetailsSection = guestDetails ? <WeddingGuestDetails details={guestDetails} design={design}/> : null;
   const qrSide = currentInvitationSide(sideOverride);
   const giftCards: Array<{ key: 'shared' | 'groom' | 'bride'; title: string; account?: WeddingQrAccount }> =
@@ -707,6 +711,7 @@ export function SignatureDemo({
           <div className="mp-date-column"><WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel}/><WeddingCalendarActions date={demo.date} couple={couple} location={[demo.venue,mapAddress].filter(Boolean).join(", ")}/></div>
           <div className="signature-event-grid">
             <article className="signature-event-card signature-event-card--primary">
+              {doodleNotes && <DoodlePaperBorder variant="note"/>}
               {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="ceremony"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&(!refined||design.layout!=='velvet-locket')&&<ConceptIllustration layout={design.layout} motif="ceremony" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">01 / CEREMONY</span>
               <CalendarDays aria-hidden="true" />
@@ -716,6 +721,7 @@ export function SignatureDemo({
               <span><MapPin aria-hidden="true" /> {customization?.ceremonyAddress || demo.venue || "Địa điểm sẽ cập nhật"}</span>
             </article>
             <article className="signature-event-card">
+              {doodleNotes && <DoodlePaperBorder variant="note"/>}
               {artDirected&&!rasterDirected&&!hasIllustratedTheme(design.layout)?<SignatureChapterMark layout={design.layout} chapter="reception"/>:revised&&(!rasterDirected||hasIllustratedTheme(design.layout))&&(!refined||design.layout!=='velvet-locket')&&<ConceptIllustration layout={design.layout} motif="reception" className="mp-v2-event-art"/>}
               <span className="signature-event-card__number">02 / RECEPTION</span>
               <Heart aria-hidden="true" />
@@ -796,6 +802,14 @@ export function SignatureDemo({
       {isSectionVisible('rsvp') && <InvitationRsvp key={id+'-rsvp'} couple={couple} design={design} deadline={demo.date ? replyDeadline(demo.date) : ''}
         guestName={guestName} premium={premium} diamond={diamond} questions={rsvpQuestions} existingSubmitted={existingSubmitted} editable={editableRsvp} hasGuestbook={diamond && isSectionVisible('guestbook')} onSubmit={onRsvpSubmit} staticExport={staticExport} />}
 
+      {doodleNotes && <section className="mp-doodle-thanks" aria-labelledby="mp-doodle-thanks-title">
+        <div className="mp-doodle-thanks__note">
+          <DoodlePaperBorder variant="note"/>
+          <ConceptIllustration layout={design.layout} motif="toast" className="mp-doodle-thanks__art"/>
+          <h2 id="mp-doodle-thanks-title">Cảm ơn bạn!</h2>
+          <p>{closingNote}</p>
+        </div>
+      </section>}
       <footer className="signature-footer">
         {refined?<div className="mp-v5-footer-identity"><RefinedFooterArt design={design}/><span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span></div>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="end"/>}<span>{coupleNames[0]} <i>&amp;</i> {coupleNames[1]}</span></>}
         <p>{customization?.signatureText || `Made with love · ${demo.dateLabel}`}</p>

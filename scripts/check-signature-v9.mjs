@@ -162,6 +162,14 @@ try{
  assert(pinnedReceipt.includes('--mp-v9-duration:1840ms')&&!pinnedReceipt.includes('data-v91-receipt'));
  assert(patchCss.includes('translateY(calc(-100% + .38rem))')&&patchCss.includes('@keyframes mp-v91-receipt-feed'));
  assert(entranceCss.includes('mp-v9-print-card')&&entranceCss.includes('top:7%'));
+ const doodleOpen = render({id:'little-big-day',embedded:true});
+ assert.equal((doodleOpen.match(/data-variant="note"/g) || []).length, 3, 'Two event cards and one closing note use the thin wave');
+ const customThanks = 'Cảm ơn đã ghé ngày vui của hai nhà.';
+ const doodleOfficial = render({id:'little-big-day',official:true,presentationVersion:LATEST_PRESENTATION,
+   customization:{...officialFixture,tier:'199k',thankYouNote:customThanks,hiddenSections:['events']}});
+ assert.equal(doodleOfficial.split(customThanks).length, 2, 'The couple’s thank-you is preserved once');
+ assert.equal((doodleOfficial.match(/data-variant="note"/g) || []).length, 1, 'Hiding the events removes their notes');
+ assert(!render({id:'garden-ballad',embedded:true}).includes('mp-doodle-thanks'));
  const doodle=extractGate(render({id:'little-big-day'}));assert(doodle.includes('doodle-rings.webp')&&doodle.includes('mp-v9-doodle-note'));
  // Doodle artwork must be visible in both the initial gate and the opened
  // invitation, even with customer photos. Do not invent sample photos.

@@ -1,6 +1,7 @@
 import { getTemplateDesign, type DesignFamily } from '../../data/templateDesigns';
 import { weddingDateText } from './giftClient';
 import artwork from './boothFrameArtwork.json';
+import type { BoothLettering } from './boothStationery';
 import { drawSignatureOrnaments, drawSignaturePaper, signatureDetails, signatureRadius, signatureSlots, type BoothSignature } from './boothSignature';
 
 const familyTheme: Readonly<Record<DesignFamily, keyof typeof artwork>> = {
@@ -56,7 +57,7 @@ export function boothFrameFor(templateId: string, layout: BoothLayout, set: Boot
     return {
       theme, layout, src: 'sheet' in signature.art ? signature.art.sheet : signature.art.stickers[0],
       ink: signatureInk, signature, slots: signatureSlots(layout),
-      footer: [boothDimensions(layout).width / 2, 1275, signature.subtitle ? 1408 : 1364, strip ? 455 : 780],
+      footer: [boothDimensions(layout).width / 2, 1275, 1408, strip ? 455 : 780],
     };
   }
   return { theme, layout, src, ink, footer, slots: slots.map(([x, y, width, height]) => ({ x, y, width, height })) };
@@ -71,7 +72,8 @@ export function boothCaption(frame: BoothFrame, names: string[], date: string) {
   const compactDate = formatted ? [formatted[3], formatted[2], formatted[1]].join(' · ') : weddingDateText(date);
   const strip = frame.layout === 'strip';
   const displayNames = names.map(value => value.trim()).filter(Boolean);
-  const parts = frame.signature?.trim === 'doodle' ? displayNames.map(value => value.toLocaleUpperCase('vi-VN')) : displayNames;
+  const style = frame.signature && signatureLettering[frame.signature.lettering];
+  const parts = style && style.uppercase ? displayNames.map(value => value.toLocaleUpperCase('vi-VN')) : displayNames;
   const name = parts.join(' & ');
   const [centerX, nameY, dateY, maxWidth] = frame.footer;
   const estimatedWidth = Math.max(1, Array.from(name).length) * .54;
@@ -108,14 +110,32 @@ export async function drawBoothBackdrop(context: CanvasRenderingContext2D, frame
   context.drawImage(art, 0, 0);
 }
 
-const signatureTypeface: Record<BoothSignature['typeface'], string> = {
-  sans: '700 {size}px "Booth Date", system-ui, sans-serif',
+const signatureFaces = {
+  sans: '400 {size}px "Booth Date", system-ui, sans-serif',
+  bold: '700 {size}px "Booth Date", system-ui, sans-serif',
   serif: '400 {size}px "Booth Upright", Georgia, serif',
+  masthead: '700 {size}px "Booth Upright", Georgia, serif',
   italic: 'italic 400 {size}px "Booth Serif", Georgia, serif',
   classic: '400 {size}px Georgia, "Times New Roman", serif',
   mono: '700 {size}px "Courier New", monospace',
+  script: '500 {size}px "Booth Script", cursive',
 };
-const subtitleTypeface = '"Booth Script", cursive';
+type Face = keyof typeof signatureFaces;
+const signatureLettering: Record<BoothLettering, {
+  headline: Face; name: Face; subtitle: Face; date: Face;
+  uppercase: boolean; tracking: number; titleSize: number;
+}> = {
+  modern: { headline: 'bold', name: 'bold', subtitle: 'sans', date: 'bold', uppercase: true, tracking: 3.4, titleSize: 1 },
+  editorial: { headline: 'masthead', name: 'serif', subtitle: 'italic', date: 'sans', uppercase: false, tracking: 2, titleSize: 1.22 },
+  romantic: { headline: 'sans', name: 'italic', subtitle: 'script', date: 'sans', uppercase: false, tracking: 3.5, titleSize: .96 },
+  formal: { headline: 'classic', name: 'classic', subtitle: 'italic', date: 'classic', uppercase: false, tracking: 3.8, titleSize: 1.10 },
+  cinema: { headline: 'bold', name: 'serif', subtitle: 'sans', date: 'mono', uppercase: false, tracking: 6, titleSize: 1.06 },
+  mono: { headline: 'mono', name: 'mono', subtitle: 'mono', date: 'mono', uppercase: false, tracking: 2.5, titleSize: .99 },
+  handwritten: { headline: 'sans', name: 'script', subtitle: 'italic', date: 'sans', uppercase: false, tracking: 2.5, titleSize: .98 },
+  doodle: { headline: 'sans', name: 'bold', subtitle: 'script', date: 'bold', uppercase: true, tracking: 4.2, titleSize: 1 },
+};
+
+const letteringFont = (face: Face, size: number) => signatureFaces[face].replace('{size}', String(size));
 const frameFonts = new Map<string, Promise<FontFace[]>>();
 
 function loadFrameFont(font: string, content: string) {
@@ -146,23 +166,24 @@ function drawSignatureCaption(context: CanvasRenderingContext2D, frame: BoothFra
   const caption = boothCaption(frame, names, date);
   const strip = frame.layout === 'strip';
   const center = caption.centerX;
-  const headlineWidth = signature.trim === 'doodle' ? center * 1.62 : center * 1.14;
+  const lettering = signatureLettering[signature.lettering];
+  const headlineWidth = center * (signature.trim === 'doodle' ? 1.62 : 1.30);
   const nominalSize = strip ? 49 : 70;
-  const nameFont = (size: number) => signatureTypeface[signature.typeface].replace('{size}', String(size));
+  const nameFont = (size: number) => letteringFont(lettering.name, size);
 
   context.save();
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = frame.ink;
-  context.font = `400 ${strip ? 25 : 32}px ${dateTypeface}`;
-  drawLetterspaced(context, signature.headline, center, 92, strip ? 2.7 : 4.2, headlineWidth);
+  context.font = letteringFont(lettering.headline, (strip ? 25 : 32) * lettering.titleSize);
+  drawLetterspaced(context, signature.headline, center, 92, lettering.tracking * (strip ? .65 : 1), headlineWidth);
 
   context.font = nameFont(nominalSize);
   const width = context.measureText(caption.name).width;
   if (caption.name) {
     const wrapped = caption.parts.length === 2 && width > caption.maxWidth * 1.26;
     const lines = wrapped ? [caption.parts[0], '& ' + caption.parts[1]] : [caption.name];
-    const maxSize = wrapped ? nominalSize * .76 : nominalSize;
+    const maxSize = wrapped ? nominalSize * .69 : nominalSize;
     context.font = nameFont(maxSize);
     const lineWidth = Math.max(...lines.map(line => context.measureText(line).width));
     const lineSize = Math.min(maxSize, maxSize * caption.maxWidth / lineWidth);
@@ -171,12 +192,13 @@ function drawSignatureCaption(context: CanvasRenderingContext2D, frame: BoothFra
     lines.forEach((line, index) => context.fillText(line, center, firstNameY + index * lineSize * 1.09, caption.maxWidth));
   }
 
-  if (signature.subtitle) {
-    context.font = `500 ${strip ? 43 : 57}px ${subtitleTypeface}`;
-    context.fillText(signature.subtitle, center, caption.date ? 1351 : 1370, caption.maxWidth);
-  }
+  const subtitleSize = lettering.subtitle === 'script' ? (strip ? 43 : 57) : (strip ? 27 : 38);
+  context.font = letteringFont(lettering.subtitle, subtitleSize);
+  const subtitleWidth = context.measureText(signature.subtitle).width;
+  context.font = letteringFont(lettering.subtitle, subtitleSize * Math.min(1, caption.maxWidth / subtitleWidth));
+  context.fillText(signature.subtitle, center, caption.date ? 1351 : 1370, caption.maxWidth);
   if (caption.date) {
-    context.font = `500 ${caption.dateSize}px ${dateTypeface}`;
+    context.font = letteringFont(lettering.date, caption.dateSize);
     drawLetterspaced(context, caption.date, center, caption.dateY, strip ? 1.55 : 2.35, caption.maxWidth);
   }
   context.restore();
@@ -186,12 +208,11 @@ export async function drawBoothSignatureFront(context: CanvasRenderingContext2D,
   const signature = frame.signature;
   if (!signature) return;
   const paths = 'sheet' in signature.art ? [signature.art.sheet] : signature.art.stickers;
+  const lettering = signatureLettering[signature.lettering];
+  const fonts = new Set([lettering.headline, lettering.name, lettering.subtitle, lettering.date]);
   const [images] = await Promise.all([
     Promise.all(paths.map(src => loadImage(src).catch(() => null))),
-    loadFrameFont(signatureTypeface[signature.typeface].replace('{size}', '32'), 'Ảnh cưới Ắ'),
-    loadFrameFont(`400 32px ${dateTypeface}`, signature.headline),
-    loadFrameFont(`500 32px ${dateTypeface}`, '20 · 11 · 2027'),
-    loadFrameFont(`500 44px ${subtitleTypeface}`, signature.subtitle ?? ''),
+    ...Array.from(fonts, face => loadFrameFont(letteringFont(face, 32), 'Ảnh cưới Ắ & 20 · 11 · 2027')),
   ]);
   if (!isCurrent()) return;
   drawSignatureOrnaments(context, frame, boothDimensions(frame.layout).width, images);

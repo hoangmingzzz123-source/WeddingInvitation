@@ -3,11 +3,15 @@ import { wavyPaperPath } from '../../data/weddingPaper';
 import { hasRasterPresentation, STATIONERY_ENTRANCE_PRESENTATION } from '../../data/presentationVersions';
 import type { DesignLayout } from '../../data/templateDesigns';
 
-const doodleBorderPath = wavyPaperPath(400, 520, 15, 22, 4);
+const doodleBorderPaths = {
+  cover: { viewBox: '0 0 400 520', path: wavyPaperPath(400, 520, 15, 22, 4), strokeWidth: 1.35 },
+  note: { viewBox: '0 0 400 235', path: wavyPaperPath(400, 235, 13, 26, 3.5), strokeWidth: 1.15 },
+};
 
-export function DoodlePaperBorder() {
-  return <svg className="mp-doodle-paper-border" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d={doodleBorderPath} fill="none" stroke="currentColor" strokeWidth="1.35" vectorEffect="non-scaling-stroke"/>
+export function DoodlePaperBorder({ variant = 'cover' }: { variant?: keyof typeof doodleBorderPaths }) {
+  const { viewBox, path, strokeWidth } = doodleBorderPaths[variant];
+  return <svg className="mp-doodle-paper-border" data-variant={variant === 'note' ? variant : undefined} viewBox={viewBox} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d={path} fill="none" stroke="currentColor" strokeWidth={strokeWidth} vectorEffect="non-scaling-stroke"/>
   </svg>;
 }
 

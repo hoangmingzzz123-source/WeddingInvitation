@@ -408,3 +408,40 @@
   opacity: .76;
   pointer-events: none;
 }
+
+.collection-design[data-presentation-version="signature-v9.5"][data-design="doodle-card"] .signature-event-card {
+  border-color: transparent;
+  border-radius: .85rem;
+  box-shadow: 0 .5rem 1.3rem #4a1c2a0d;
+  padding-inline: clamp(1.5rem, 3.5cqi, 2.25rem);
+  padding-block: clamp(1.6rem, 4cqi, 2.45rem);
+}
+.collection-design[data-presentation-version="signature-v9.5"][data-design="doodle-card"] .signature-event-card > svg.mp-doodle-paper-border[data-variant="note"] {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  color: var(--sig-accent) !important;
+  opacity: .72;
+}
+.mp-doodle-thanks {
+  padding: clamp(1.35rem, 4.5cqi, 3rem) var(--sig-page-gutter);
+  background: var(--sig-paper);
+  color: var(--sig-ink);
+}
+.mp-doodle-thanks__note {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  width: min(100%, 31rem);
+  margin-inline: auto;
+  padding: clamp(1.6rem, 5cqi, 2.35rem) clamp(1.5rem, 5cqi, 2.5rem);
+  border-radius: .9rem;
+  text-align: center;
+  background: color-mix(in srgb, var(--sig-paper) 89%, var(--sig-accent));
+}
+.mp-doodle-thanks__note h2 { margin: 0; color: var(--sig-ink); font-size: clamp(1.45rem, 4.6cqi, 2.2rem); }
+.mp-doodle-thanks__note p { max-width: 35ch; margin: 0; color: var(--sig-ink); line-height: 1.6; overflow-wrap: anywhere; }
+.mp-doodle-thanks__note > .mp-doodle-paper-border { color: var(--sig-accent); opacity: .52; }
+.mp-doodle-thanks__art { display: block; width: 4rem; height: 3.75rem; object-fit: contain; }

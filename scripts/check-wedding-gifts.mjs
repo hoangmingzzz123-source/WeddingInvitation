@@ -20,6 +20,7 @@ try {
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   const { boothCaption, boothDimensions, boothFrameFor, boothLayouts } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
+  const { boothStationery } = await vite.ssrLoadModule('/src/components/gifts/boothStationery.ts');
   const { weddingTemplates } = await vite.ssrLoadModule('/src/data/templates.ts');
   const { PhotoBooth } = await vite.ssrLoadModule('/src/components/gifts/PhotoBooth.tsx');
   const { MemoriesIntro } = await vite.ssrLoadModule('/src/components/gifts/MemoriesIntro.tsx');
@@ -40,15 +41,27 @@ try {
   const signatureArt = new Set();
   const signatureSheets = new Map();
   const signatureTrims = new Set();
+  const signatureSurfaces = new Set();
+  const signatureLettering = new Set();
+  const signatureHeadlines = new Set();
+  const signatureSubtitles = new Set();
   const localTemplates = weddingTemplates.filter(template => template.route);
+  assert.deepEqual(Object.keys(boothStationery).sort(), localTemplates.map(({ id }) => id)
+    .filter(id => id !== 'little-big-day').sort(), 'Every other invitation needs its own Photo Booth art direction');
   for (const template of localTemplates) {
     const frames = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout));
     assert.equal(new Set(frames.map(frame => frame.theme)).size, 1, template.id);
     assert.equal(new Set(frames.map(frame => frame.src)).size, 3, template.id);
     const signatures = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout, 'signature'));
-    const { art, trim, headline } = signatures[0].signature;
+    const { art, trim, headline, subtitle, surface, lettering } = signatures[0].signature;
     signatureTrims.add(trim);
-    assert(headline && signatures.every(frame => frame.signature.trim === trim && frame.signature.headline === headline), template.id);
+    signatureSurfaces.add(surface);
+    signatureLettering.add(lettering);
+    signatureHeadlines.add(headline);
+    signatureSubtitles.add(subtitle);
+    assert(headline && subtitle && signatures.every(({ signature }) =>
+      signature.trim === trim && signature.headline === headline && signature.subtitle === subtitle
+      && signature.surface === surface && signature.lettering === lettering), template.id);
     if ('stickers' in art) {
       assert.equal(template.id, 'little-big-day');
       assert.equal(headline, 'LITTLE NOTES, BIG LOVE');
@@ -106,6 +119,13 @@ try {
     }
   }
   assert.equal(signatureArt.size, localTemplates.length);
+  assert.equal(signatureHeadlines.size, localTemplates.length);
+  assert.equal(signatureSubtitles.size, localTemplates.length);
+  assert.equal(signatureLettering.size, 8);
+  assert(signatureSurfaces.size >= 24);
+  assert.equal(boothFrameFor('hy-su-do-son', 'strip', 'signature').signature.surface, 'brocade');
+  assert.equal(boothFrameFor('lunar-promise', 'grid', 'signature').signature.surface, 'cosmic');
+  assert.equal(boothFrameFor('burgundy-cinema-219k', 'single', 'signature').signature.paper, '#4c1729');
   assert(signatureTrims.size >= 15, 'Signature frames should follow the entrance details');
   for (const layout of Object.keys(boothLayouts)) {
     const frame = boothFrameFor('vintage-film', layout);
