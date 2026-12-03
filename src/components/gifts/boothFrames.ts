@@ -51,10 +51,10 @@ export function boothFrameFor(templateId: string, layout: BoothLayout, set: Boot
     ? `/images/photo-booth/${theme}.webp`
     : `/images/photo-booth/layouts/${theme}-${layout}.webp`;
   if (set === 'signature') {
-    const { ink: signatureInk, ...signature } = signatureDetails(design);
+    const { ink: signatureInk, ...signature } = signatureDetails(templateId, design);
     const strip = layout === 'strip';
     return {
-      theme, layout, src: signature.illustration,
+      theme, layout, src: signature.artwork.src,
       ink: signatureInk, signature, slots: signatureSlots(layout),
       footer: [boothDimensions(layout).width / 2, 1283, 1372, strip ? 438 : 700],
     };
@@ -98,7 +98,6 @@ export async function drawBoothBackdrop(context: CanvasRenderingContext2D, frame
   const { width, height } = boothDimensions(frame.layout);
   if (frame.signature) {
     const art = await loadImage(frame.src).catch(() => null);
-    if (document.fonts) await document.fonts.load('500 40px "Booth Date"', frame.signature.title).catch(() => []);
     drawSignaturePaper(context, frame, width, height, art);
     return;
   }

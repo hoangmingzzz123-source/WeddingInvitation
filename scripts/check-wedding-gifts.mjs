@@ -37,17 +37,35 @@ try {
   assert.equal(boothFrameFor('lunar-promise', 'single').theme, 'orbital');
   assert.deepEqual(boothFrameFor('older-template', 'single'), boothFrameFor('classic-minimalist', 'single'));
   const assetsChecked = new Set();
-  const signatureAssets = new Set();
+  const signatureArt = new Set();
+  const signatureSheets = new Map();
   const localTemplates = weddingTemplates.filter(template => template.route);
   for (const template of localTemplates) {
     const frames = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout));
     assert.equal(new Set(frames.map(frame => frame.theme)).size, 1, template.id);
     assert.equal(new Set(frames.map(frame => frame.src)).size, 3, template.id);
     const signatures = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout, 'signature'));
-    assert.equal(new Set(signatures.map(frame => frame.src)).size, 1, template.id);
-    assert(signatures[0].signature.title, template.id);
-    assert((await sharp('public' + signatures[0].src).metadata()).hasAlpha, template.id + ' missing original illustration');
-    signatureAssets.add(signatures[0].src);
+    const art = signatures[0].signature.artwork;
+    assert(signatures.every(frame => frame.src === art.src && frame.signature.artwork.y === art.y), template.id);
+    assert(!('title' in signatures[0].signature), 'Story copy must stay off the printed frame');
+    if (!signatureSheets.has(art.src)) {
+      const sheet = await sharp('public' + art.src).metadata();
+      assert(sheet.hasAlpha && sheet.format === 'webp' && sheet.width === 640, art.src);
+      signatureSheets.set(art.src, sheet);
+    }
+    assert(art.y >= 0 && art.y + 230 <= signatureSheets.get(art.src).height, template.id);
+    const location = art.src + ':' + art.y;
+    if (!signatureArt.has(location)) {
+      const { data, info } = await sharp('public' + art.src)
+        .extract({ left: 0, top: art.y, width: 640, height: 230 })
+        .extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
+      const visible = [0, 0];
+      for (const [i, value] of data.entries()) {
+        if (value > 32) visible[Number(i % info.width >= 320)]++;
+      }
+      assert(visible.every(pixels => pixels > 1000), template.id + ' requires two visible ornaments');
+      signatureArt.add(location);
+    }
     for (const frame of [...frames, ...signatures]) {
       const { layout, src, slots, signature } = frame;
       const { width, height } = boothDimensions(layout);
@@ -73,7 +91,7 @@ try {
       }
     }
   }
-  assert.equal(signatureAssets.size, localTemplates.length);
+  assert.equal(signatureArt.size, localTemplates.length);
   for (const layout of Object.keys(boothLayouts)) {
     const frame = boothFrameFor('vintage-film', layout);
     const { width } = boothDimensions(layout);

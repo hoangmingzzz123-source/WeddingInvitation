@@ -1,30 +1,34 @@
 import type { TemplateDesign } from '../../data/templateDesigns';
-import { getSignatureV6Concept } from '../../data/signatureExperience';
 import type { BoothFrame, BoothLayout } from './boothFrames';
+import illustrations from './boothSignatureArtwork.json';
 
 export interface BoothSignature {
   paper: string;
   accent: string;
-  title: string;
-  illustration: string;
+  artwork: { src: string; x: number; y: number };
   trim: 'letterpress' | 'film' | 'ticket' | 'postcard' | 'foliage';
 }
 
-export function signatureDetails(design: TemplateDesign): BoothSignature & { ink: string } {
+const tileWidth = 640;
+const tileHeight = 230;
+const rowsPerSheet = 7;
+
+export function signatureDetails(templateId: string, design: TemplateDesign): BoothSignature & { ink: string } {
   const [paper, ink, accent] = design.palette;
-  const illustration = getSignatureV6Concept(design.layout)?.art.thumbnail ?? (
-    design.layout === 'doodle-card' ? '/images/releases/signature-v2/doodle-bouquet.webp'
-    : design.layout === 'garden-ballroom' ? '/images/releases/signature-v2/garden-flowers.webp'
-    : `/images/releases/signature-v4/${design.layout}.webp`
-  );
+  const order = illustrations as Record<string, number>;
+  const index = Object.hasOwn(order, templateId) ? order[templateId] : order['classic-minimalist'];
+  const sheet = Math.floor(index / rowsPerSheet);
   const cinema = design.family === 'cinema';
   return {
     // Cinematic signatures keep their own accent and illustration on light stationery.
     paper: cinema ? '#fff4df' : paper,
     ink: cinema ? '#4c3323' : ink,
     accent,
-    title: design.storyTitle,
-    illustration,
+    artwork: {
+      src: `/images/photo-booth/signature/illustrations-${sheet + 1}.webp`,
+      x: 0,
+      y: (index % rowsPerSheet) * tileHeight,
+    },
     trim: design.layout === 'receipt-roll' ? 'ticket' : cinema ? 'film'
       : design.family === 'destination' ? 'postcard'
       : ['botanical', 'romantic'].includes(design.family) ? 'foliage' : 'letterpress',
@@ -40,7 +44,7 @@ export function signatureSlots(layout: BoothLayout): BoothFrame['slots'] {
 export function drawSignaturePaper(context: CanvasRenderingContext2D, frame: BoothFrame, width: number, height: number, art: HTMLImageElement | null) {
   const signature = frame.signature;
   if (!signature) return;
-  const { paper, accent, title } = signature;
+  const { paper, accent, artwork } = signature;
   const strip = frame.layout === 'strip';
   const trim = strip ? 15 : 22;
   const gradient = context.createLinearGradient(0, 0, width, height);
@@ -84,20 +88,29 @@ export function drawSignaturePaper(context: CanvasRenderingContext2D, frame: Boo
     context.strokeRect(slot.x - 4, slot.y - 4, slot.width + 8, slot.height + 8);
   }
 
-  const ornamentWidth = strip ? 118 : frame.layout === 'grid' ? 142 : 170;
   if (art) {
-    const scale = Math.min(ornamentWidth / art.naturalWidth, (strip ? 100 : 120) / art.naturalHeight);
-    const w = art.naturalWidth * scale;
-    const h = art.naturalHeight * scale;
-    const artX = strip ? (width - w) / 2 : trim + 42;
-    const artY = strip ? 34 + (85 - h) / 2 : 1210 + (118 - h) / 2;
-    context.drawImage(art, artX, artY, w, h);
+    const tileHalf = tileWidth / 2;
+    const drawOrnament = (crop: number, x: number, y: number, targetHeight: number, direction = 'top-left') => {
+      const targetWidth = targetHeight * tileHalf / tileHeight;
+      const flipX = direction.endsWith('right');
+      const flipY = direction.startsWith('bottom');
+      context.save();
+      context.translate(x + (flipX ? targetWidth : 0), y + (flipY ? targetHeight : 0));
+      context.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+      context.drawImage(art, artwork.x + crop * tileHalf, artwork.y, tileHalf, tileHeight,
+        0, 0, targetWidth, targetHeight);
+      context.restore();
+    };
+    if (strip) {
+      drawOrnament(1, 187, 20, 137);
+      drawOrnament(0, 20, 1387, 80, 'bottom-left');
+    } else if (frame.layout === 'grid') {
+      drawOrnament(1, width - 248, 22, 137, 'top-right');
+      drawOrnament(0, 34, 1193, 142, 'bottom-left');
+    } else {
+      drawOrnament(0, 34, 18, 140);
+      drawOrnament(1, width - 243, 1318, 145, 'bottom-right');
+    }
   }
-
-  context.fillStyle = frame.ink;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  context.font = `500 ${strip ? 27 : 47}px "Booth Date", sans-serif`;
-  context.fillText(title, width / 2, strip ? 128 : 96, width - (strip ? 106 : 220));
   context.restore();
 }

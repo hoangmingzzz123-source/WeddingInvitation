@@ -30,7 +30,7 @@ export function BoothFramePreview({ frame, names, date, renderSlot, lazy = false
   return <div className="wm-frame" data-layout={frame.layout}
     style={{ color: frame.ink, backgroundColor: frame.signature?.paper, aspectRatio: `${size.width} / ${size.height}` }}>
     {frame.signature
-      ? <canvas key={frame.src + frame.layout + frame.signature.title} className="wm-frame__art" ref={backdrop} role="img" aria-label={frame.signature.title} {...size}/>
+      ? <canvas key={`${frame.src}:${frame.signature.artwork.y}:${frame.layout}`} className="wm-frame__art" ref={backdrop} aria-hidden="true" {...size}/>
       : <img key={frame.src} className="wm-frame__art" src={frame.src} alt="" loading={lazy ? 'lazy' : 'eager'} decoding="async" {...size}/>}
     {frame.slots.map((slot, index) => <div key={index} className="wm-frame__window" style={{
       left: pct(slot.x, size.width), top: pct(slot.y, size.height),
