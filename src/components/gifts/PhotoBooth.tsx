@@ -1,5 +1,6 @@
-import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, SwitchCamera } from 'lucide-react';
+import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, Sparkles, SwitchCamera } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { naturalBoothPreview } from './boothNaturalFilter';
 import { BoothFramePreview, BoothFrameSetPicker } from './BoothFramePreview';
 import { boothDimensions, boothFrameFor, boothLayouts, boothThumbnail, createBoothPhoto, takeSnapshot, withPhotoFile, type BoothFrameSet, type BoothLayout } from './boothFrames';
 import { GiftQr } from './GiftQr';
@@ -33,6 +34,7 @@ function saveToDevice(url: string) {
 }
 
 export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo }) {
+  const [naturalFilter, setNaturalFilter] = useState(true);
   const [layout, setLayout] = useState<BoothLayout>('single');
   const [frameSet, setFrameSet] = useState<BoothFrameSet>('signature');
   const frame = useMemo(() => boothFrameFor(info.templateId, layout, frameSet, info.boothCopy), [info.templateId, info.boothCopy, layout, frameSet]);
@@ -172,7 +174,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
       }
       setCountdown(undefined);
       const current = video.current;
-      if (current) void collectPhotos(async () => [takeSnapshot(current, mirrored)]);
+      if (current) void collectPhotos(async () => [takeSnapshot(current, mirrored, naturalFilter)]);
     };
     step(3);
   }
@@ -182,7 +184,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
     event.currentTarget.value = '';
     if (files.length) void collectPhotos(async () => {
       const snapshots = [];
-      for (const file of files) snapshots.push(await withPhotoFile(file, async image => takeSnapshot(image)));
+      for (const file of files) snapshots.push(await withPhotoFile(file, async image => takeSnapshot(image, false, naturalFilter)));
       return snapshots;
     });
   }
@@ -244,12 +246,19 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
           <BoothFramePreview frame={frame} names={info.names} date={info.date} renderSlot={index =>
             previews[index] ? <img src={previews[index]} alt={`Ảnh ${index + 1} đã chụp`}/> : <>
               {camera && index === previews.length
-                ? <video ref={video} className={mirrored ? 'wm-camera--mirror' : ''} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
+                ? <video ref={video} className={mirrored ? 'wm-camera--mirror' : ''}
+                    style={naturalFilter ? { filter: naturalBoothPreview } : undefined} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
                 : <div className="wm-camera-placeholder"><Camera aria-hidden="true"/><span>{required === 1 ? 'Camera sẽ hiển thị tại đây' : `Ảnh ${index + 1}`}</span></div>}
               {index === previews.length && countdown !== undefined && <span className="wm-countdown" role="status" aria-label={`Chụp sau ${countdown} giây`}>{countdown}</span>}
             </>
           }/>}
       </div>
+      {!result && <button className="wm-booth__filter" type="button" role="switch" aria-checked={naturalFilter}
+        aria-label="Bộ lọc Tự nhiên" disabled={busy || previews.length > 0}
+        onClick={() => setNaturalFilter(value => !value)}>
+        <Sparkles size={16} aria-hidden="true"/><span>Tự nhiên</span>
+        <span aria-hidden="true" className="wm-booth__filter-status">{naturalFilter ? 'Bật' : 'Tắt'}</span>
+      </button>}
       {!result ? <div className="wg-actions wm-booth__capture">
         {camera ? <>
           <button type="button" className="wg-primary" disabled={busy || !ready} onClick={shutter}><Camera size={18} aria-hidden="true"/> Chụp ảnh{required > 1 && ` ${previews.length + 1}`}</button>

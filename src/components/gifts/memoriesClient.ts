@@ -24,13 +24,16 @@ export interface MemoryPhoto {
 }
 
 export type PhotoPage = { photos: MemoryPhoto[]; next: number | null };
-export type MemoryWallSnapshot = { revision?: string; photos?: MemoryPhoto[]; unchanged?: boolean };
+export type WallPhoto = Pick<MemoryPhoto, 'id' | 'url'>;
+export type MemoryWallSnapshot = { revision?: string; photos?: WallPhoto[]; unchanged?: boolean };
 export type BoothTake = { download: string; expiresAt: string };
 export type PhotoApprovalSettings = { autoApprove: boolean; autoApproveAvailable: boolean };
 export type MemoryShare = { ok: true; state?: 'pending' | 'approved' };
 
 export const memoriesPath = (slug: string) => '/gifts/memories/' + encodeURIComponent(slug);
 export const memoriesCapturePath = (slug: string) => memoriesPath(slug) + '/chup-anh';
+export const memoriesPhotoDownloadPath = (slug: string, id: string) =>
+  '/api/wedding-gifts?' + new URLSearchParams({ action: 'memories-photo', slug, id, download: '1' });
 export const memoriesBoardPath = (slug: string) => memoriesPath(slug) + '/trinh-chieu';
 
 export async function uploadMemory<T>(action: 'take' | 'share', photo: Blob, values: Record<string, string>, signal?: AbortSignal): Promise<T> {

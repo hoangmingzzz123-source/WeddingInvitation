@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import type { MemoryPhoto } from './memoriesClient';
+import type { WallPhoto } from './memoriesClient';
 
 export type PhotoRatios = Readonly<Record<string, number>>;
 export type PhotoSize = { width: number; height: number };
@@ -9,13 +9,8 @@ export function photoSize(ratio: number, height: number, maxWidth: number): Phot
   return { width, height: width / ratio };
 }
 
-export function photoLabel(photo: MemoryPhoto) {
-  const author = photo.name === 'Khách mời' ? '' : photo.name;
-  return { author, caption: photo.caption };
-}
-
 type CardProps = {
-  photo: MemoryPhoto;
+  photo: WallPhoto;
   size: PhotoSize;
   order: number;
   onOpen: (id: string) => void;
@@ -25,26 +20,22 @@ type CardProps = {
 };
 
 export function MemoryWallCard({ photo, size, order, onOpen, onRatio, eager, spotlight }: CardProps) {
-  const { author, caption } = photoLabel(photo);
   const angle = [-2, 1.1, -.7, 1.9, -.9][order % 5];
   return <figure className="wm-wallboard__photo" data-spotlight={spotlight || undefined}
     style={{ width: size.width, height: size.height, '--wall-tilt': angle + 'deg', '--wall-rise': Math.abs(angle) * (order % 2 ? 4 : -3) + 'px' } as CSSProperties}>
-    <button type="button" onClick={() => onOpen(photo.id)} aria-label={author ? `Mở ảnh của ${author}` : 'Mở ảnh kỷ niệm'}>
-      <img src={photo.url} alt={caption || (author ? `Ảnh của ${author}` : 'Ảnh kỷ niệm ngày cưới')}
+    <button type="button" onClick={() => onOpen(photo.id)} aria-label="Mở ảnh kỷ niệm">
+      <img src={photo.url} alt="Ảnh kỷ niệm ngày cưới"
         loading={eager ? 'eager' : 'lazy'} decoding="async" onLoad={event => {
           const { naturalWidth, naturalHeight } = event.currentTarget;
           if (naturalWidth && naturalHeight) onRatio(photo.id, naturalWidth / naturalHeight);
         }}/>
     </button>
-    {(author || caption) && <figcaption title={[author, caption].filter(Boolean).join(' · ')}>
-      {author && <strong>{author}</strong>}{caption && <span>{caption}</span>}
-    </figcaption>}
   </figure>;
 }
 
-type LaneItem = { photo: MemoryPhoto; key: number };
+type LaneItem = { photo: WallPhoto; key: number };
 type LaneProps = {
-  photos: MemoryPhoto[];
+  photos: WallPhoto[];
   available: Set<string>;
   ratios: PhotoRatios;
   width: number;
@@ -69,7 +60,7 @@ export function MemoryWallLane({ photos, available, ratios, width, height, cap, 
   const cursor = useRef(items.at(-1)?.photo.id);
   const waiting = useRef(false);
   const promoted = useRef<string | undefined>(undefined);
-  const cardSize = (photo: MemoryPhoto) => photoSize(ratios[photo.id] ?? .72, height, width * .66);
+  const cardSize = (photo: WallPhoto) => photoSize(ratios[photo.id] ?? .72, height, width * .66);
   const distance = items.length ? cardSize(items[0].photo).width + gap : 0;
   const direction = reverse ? 1 : -1;
 

@@ -20,6 +20,8 @@ try {
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   const { boothCaption, boothDimensions, boothFrameFor, boothLayouts } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
+  const { applyBoothNaturalFilter } = await vite.ssrLoadModule('/src/components/gifts/boothNaturalFilter.ts');
+  const { memoriesPhotoDownloadPath } = await vite.ssrLoadModule('/src/components/gifts/memoriesClient.ts');
   const { boothStationery } = await vite.ssrLoadModule('/src/components/gifts/boothStationery.ts');
   const { weddingTemplates } = await vite.ssrLoadModule('/src/data/templates.ts');
   const { PhotoBooth } = await vite.ssrLoadModule('/src/components/gifts/PhotoBooth.tsx');
@@ -28,6 +30,9 @@ try {
   const { WeddingGiftGuideContent } = await vite.ssrLoadModule('/src/components/gifts/WeddingGiftGuidePage.tsx');
   const { AdminGiftGuideContent, AdminGiftGuidePage } = await vite.ssrLoadModule('/src/components/gifts/AdminGiftGuidePage.tsx');
   assert.deepEqual(boothDimensions('strip'), { width: 570, height: 1500 });
+  const pixels = new Uint8ClampedArray([0, 0, 0, 50, 128, 128, 128, 100, 255, 255, 255, 255]);
+  applyBoothNaturalFilter(pixels);
+  assert.deepEqual([...pixels], [19, 19, 19, 50, 138, 138, 138, 100, 255, 255, 255, 255]);
   const editorial = boothFrameFor('the-wedding-journal', 'strip');
   const caption = boothCaption(editorial, [' Hải Yến ', 'Gia Huy'], '2027-11-20');
   assert.equal(caption.name, 'Hải Yến & Gia Huy');
@@ -498,23 +503,35 @@ try {
   assert.deepEqual(await call('memories-board', { ...memoryScope, revision: snapshot.revision }),
     { unchanged: true, revision: snapshot.revision });
   const [approved] = projected;
-  assert.equal(approved.name, 'Khách chia sẻ');
-  assert.equal(approved.caption, 'Ngày vui!');
-  assert.equal((await get(approved.url)).status, 200);
-  assert.equal((await call('memories-owner-list', auth)).photos.find(row => row.name === 'Khách gửi trước').state, 'pending');
+  assert.deepEqual(Object.keys(approved).sort(), ['id', 'url']);
+  const inline = await get(approved.url);
+  assert.equal(inline.status, 200);
+  assert.equal(inline.headers.get('Content-Disposition'), null);
+  const downloadPath = memoriesPhotoDownloadPath(publication.slug, approved.id);
+  const attachment = await get(downloadPath);
+  assert.equal(attachment.status, 200);
+  assert.equal(attachment.headers.get('Content-Type'), 'image/jpeg');
+  assert.match(attachment.headers.get('Content-Disposition'), /^attachment/);
+  assert.deepEqual(Buffer.from(await attachment.arrayBuffer()), Buffer.from(await inline.arrayBuffer()));
+  const ownerPhotos = (await call('memories-owner-list', auth)).photos;
+  assert.equal(ownerPhotos.find(row => row.id === approved.id).name, 'Khách chia sẻ');
+  assert.equal(ownerPhotos.find(row => row.id === approved.id).caption, 'Ngày vui!');
+  assert.equal(ownerPhotos.find(row => row.name === 'Khách gửi trước').state, 'pending');
   await call('memories-owner-moderate', { ...auth, id: approved.id, state: 'hidden' });
   const hiddenSnapshot = await call('memories-board', { ...memoryScope, revision: snapshot.revision });
   assert.equal(hiddenSnapshot.photos.length, 0);
   assert.notEqual(hiddenSnapshot.revision, snapshot.revision);
   assert.equal((await get(approved.url)).status, 404);
+  assert.equal((await get(downloadPath)).status, 404);
   assert.equal((await upload('share', { consent: 'true' })).state, 'approved');
   const anonymous = (await call('memories-board', memoryScope)).photos[0];
-  assert.equal(anonymous.name, 'Khách mời');
-  assert.equal(anonymous.caption, '');
+  assert.deepEqual(Object.keys(anonymous).sort(), ['id', 'url']);
+  assert.equal((await call('memories-owner-list', auth)).photos.find(row => row.id === anonymous.id).name, 'Khách mời');
   await call('memories-owner-auto-approve', { ...auth, enabled: false });
   assert.equal((await upload('share', { name: 'Khách gửi sau', consent: 'true' })).state, 'pending');
   await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: false }, 200, true);
   await call('memories-board', memoryScope, 410);
+  assert.equal((await get(memoriesPhotoDownloadPath(publication.slug, anonymous.id))).status, 410);
   await call('memories-owner-auto-approve', { ...auth, enabled: true }, 410);
 
   const boothMarkup = renderToStaticMarkup(createElement(PhotoBooth, { slug: publication.slug, info: memoryInfo }));
@@ -522,6 +539,7 @@ try {
   const cameraControls = boothMarkup.indexOf('wm-booth__capture');
   const consentControl = boothMarkup.indexOf('Đồng ý và gửi ảnh này lên Tường ảnh');
   assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
+  assert.match(boothMarkup, /role="switch" aria-checked="true" aria-label="Bộ lọc Tự nhiên"/);
   assert(!boothMarkup.includes('Tên của bạn') && !boothMarkup.includes('Ghi chú'));
   assert(boothMarkup.includes('wm-frame__ornaments') && boothMarkup.includes(savedBooth.boothCopy.headline));
   assert(boothMarkup.includes('4 ảnh 2×2') && boothMarkup.includes('Riêng mẫu thiệp') && boothMarkup.includes('Theo chủ đề'));

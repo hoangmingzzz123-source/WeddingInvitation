@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Images, Maximize, Minimize, Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Images, Maximize, Minimize, Pause, Play } from 'lucide-react';
 import { GiftQr } from './GiftQr';
 import { GiftRequestError, requestGift, weddingDateText } from './giftClient';
-import { MemoryWallCard, MemoryWallLane, photoLabel, photoSize, type PhotoRatios } from './MemoryWallMarquee';
-import { memoriesCapturePath, type MemoriesInfo, type MemoryPhoto, type MemoryWallSnapshot } from './memoriesClient';
+import { MemoryWallCard, MemoryWallLane, photoSize, type PhotoRatios } from './MemoryWallMarquee';
+import { memoriesCapturePath, memoriesPhotoDownloadPath, type MemoriesInfo, type WallPhoto, type MemoryWallSnapshot } from './memoriesClient';
 
 const gap = 24;
 const spotlightTime = 6000;
 
-type WallFeed = { photos: MemoryPhoto[]; queue: string[] };
+type WallFeed = { photos: WallPhoto[]; queue: string[] };
 const emptyFeed: WallFeed = { photos: [], queue: [] };
 
 export function MemoryWallBoard({ slug, info }: { slug: string; info: MemoriesInfo }) {
@@ -167,8 +167,8 @@ export function MemoryWallBoard({ slug, info }: { slug: string; info: MemoriesIn
   const galleryWidth = Math.max(150, width - 20);
   const largeHeight = Math.max(125, height - 30);
   const widePhoto = galleryWidth * .78;
-  const ratioFor = (photo: MemoryPhoto) => ratios[photo.id] ?? .72;
-  const totalAt = (entries: MemoryPhoto[], targetHeight: number) =>
+  const ratioFor = (photo: WallPhoto) => ratios[photo.id] ?? .72;
+  const totalAt = (entries: WallPhoto[], targetHeight: number) =>
     entries.reduce((sum, photo) => sum + photoSize(ratioFor(photo), targetHeight, widePhoto).width, 0)
       + Math.max(0, entries.length - 1) * gap;
   const moving = !reduced && archive.length > 3 && totalAt(archive.slice(0, 10), largeHeight) > galleryWidth;
@@ -182,7 +182,7 @@ export function MemoryWallBoard({ slug, info }: { slug: string; info: MemoriesIn
     (galleryWidth - (still.length - 1) * gap) / Math.max(1, totalAt(still, largeHeight) - (still.length - 1) * gap)));
   const spotlightSize = featured ? photoSize(ratioFor(featured), Math.min(680, largeHeight * .98), galleryWidth * .82) : undefined;
   const showGallery = archive.length > 0;
-  const selectedLabel = selected ? photoLabel(selected) : undefined;
+  const downloadPath = selected && memoriesPhotoDownloadPath(slug, selected.id);
 
   return <section ref={root} className="wg-board wm-wallboard" data-wall-theme={info.templateId} data-wall-paused={paused || !visible || undefined} aria-labelledby="wm-wallboard-title">
     {info.cover && <img className="wg-board__background" src={info.cover} alt=""/>}
@@ -232,10 +232,15 @@ export function MemoryWallBoard({ slug, info }: { slug: string; info: MemoriesIn
       </div>
     </footer>
     <dialog className="wm-lightbox" ref={dialog} aria-label="Ảnh kỷ niệm" onClose={() => setSelectedId('')}>
-      {selected && selectedLabel && <>
+      {selected && downloadPath && <>
         <form method="dialog"><button type="submit" className="wg-secondary">Đóng</button></form>
-        <img src={selected.url} alt={selectedLabel.caption || 'Ảnh kỷ niệm ngày cưới'}/>
-        {(selectedLabel.author || selectedLabel.caption) && <p><strong>{selectedLabel.author}</strong> {selectedLabel.caption}</p>}
+        <img src={selected.url} alt="Ảnh kỷ niệm ngày cưới"/>
+        <div className="wm-lightbox__download">
+          <GiftQr url={new URL(downloadPath, window.location.origin).href} label="Mã QR tải ảnh này"/>
+          <div><strong>Quét QR để tải ảnh này</strong>
+            <a href={downloadPath} className="wg-secondary"><Download size={16} aria-hidden="true"/> Tải JPG</a>
+          </div>
+        </div>
       </>}
     </dialog>
   </section>;

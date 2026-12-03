@@ -226,19 +226,16 @@ async function listPhotos(row: Publication, offset: unknown, owner: boolean, lim
 const approvedOrder = (demoId: string) => `wedding_memory_photos?demo_id=eq.${demoId}&state=eq.approved&order=created_at.desc,id.desc`;
 const wallRevision = (photos: Pick<Photo, 'id'>[]) => hash(photos.map(photo => photo.id).join(','));
 
-async function boardPhotos(row: Publication, revision: unknown) {
-  const path = approvedOrder(row.demo_id);
-  if (typeof revision === 'string' && tokenPattern.test(revision)) {
-    const ids = await db<Pick<Photo, 'id'>[]>(path + '&select=id&limit=200');
-    if (wallRevision(ids) === revision) return reply({ unchanged: true, revision });
-  }
-  const photos = await db<Photo[]>(path + '&select=id,guest_name,caption,state,created_at&limit=200');
+async function boardPhotos(row: Publication, previousRevision: unknown) {
+  const approved = await db<Pick<Photo, 'id'>[]>(approvedOrder(row.demo_id) + '&select=id&limit=200');
+  const revision = wallRevision(approved);
+  if (previousRevision === revision) return reply({ unchanged: true, revision });
   const slug = encodeURIComponent(row.slug);
   return reply({
-    revision: wallRevision(photos),
-    photos: photos.map(photo => ({
-      id: photo.id, name: photo.guest_name, caption: photo.caption, createdAt: photo.created_at, state: photo.state,
-      url: `/api/wedding-gifts?action=memories-photo&slug=${slug}&id=${photo.id}`,
+    revision,
+    photos: approved.map(({ id }) => ({
+      id,
+      url: `/api/wedding-gifts?action=memories-photo&slug=${slug}&id=${id}`,
     })),
   });
 }
@@ -269,7 +266,12 @@ async function download(request: Request, action: string, access: Access) {
   );
   if (!photo) throw new MediaError(404, 'Ảnh không còn hiển thị.');
   const response = await supabase(`/storage/v1/object/authenticated/${bucket}/${photoPath(photo)}`);
-  return new Response(response.body, { headers: { ...headers, 'Content-Type': 'image/jpeg' } });
+  return new Response(response.body, {
+    headers: {
+      ...headers, 'Content-Type': 'image/jpeg',
+      ...(url.searchParams.get('download') === '1' ? { 'Content-Disposition': 'attachment; filename="wedding-memory.jpg"' } : {}),
+    },
+  });
 }
 
 async function requireAdminForCleanup(request: Request, action: string) {

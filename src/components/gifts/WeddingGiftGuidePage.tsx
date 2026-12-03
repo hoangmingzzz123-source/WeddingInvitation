@@ -91,7 +91,7 @@ export function WeddingGiftGuideContent() {
         <GuideSteps title="Khách mời chụp và tải ảnh">
           <li><strong>Mở trang chụp ảnh.</strong><p>Quét QR Wedding Memories hoặc QR trên Tường ảnh để vào thẳng trang chụp và chia sẻ. Nếu mở từ trang có hai tab, chọn <strong>Photo Booth</strong>.</p></li>
           <li><strong>Chọn khung và bố cục ảnh.</strong><p>Khung <strong>Riêng mẫu thiệp</strong> được chọn sẵn. Bạn có thể đổi sang <strong>Theo chủ đề</strong> rồi chọn <strong>1 ảnh</strong>, <strong>3 ảnh dọc</strong> hoặc <strong>4 ảnh 2×2</strong>. Tên cặp đôi và ngày cưới được ghép tự động.</p></li>
-          <li><strong>Chụp hoặc chọn ảnh có sẵn.</strong><p>Bấm <strong>Mở camera</strong> và cho phép dùng camera. Có thể bấm <strong>Đổi camera</strong>, rồi <strong>Chụp ảnh</strong> và đợi đếm ngược. Chụp đủ số ô trong khung. Nếu muốn ghép từ thư viện, bấm <strong>Chọn ảnh</strong>.</p></li>
+          <li><strong>Chụp hoặc chọn ảnh có sẵn.</strong><p>Bấm <strong>Mở camera</strong> và cho phép dùng camera. Có thể bấm <strong>Đổi camera</strong>, rồi <strong>Chụp ảnh</strong> và đợi đếm ngược. Bộ lọc <strong>Tự nhiên</strong> sáng nhẹ được bật sẵn và có thể tắt trước khi chụp. Chụp đủ số ô hoặc bấm <strong>Chọn ảnh</strong> để ghép từ thư viện.</p></li>
           <li><strong>Chia sẻ từ ngay dưới khung.</strong><p>Nếu thiệp có Tường ảnh, sau khi chụp xong hãy tích <strong>Đồng ý và gửi ảnh này lên Tường ảnh ngày cưới</strong> ngay dưới khung ảnh.</p></li>
           <li><strong>Lưu ảnh đã ghép.</strong><p>Ảnh sẽ được tải khi ghép xong nếu trình duyệt cho phép. Bạn cũng có thể bấm <strong>Lưu ảnh</strong>, <strong>Tải JPG</strong> hoặc quét mã QR bằng thiết bị khác. QR tải ảnh có hạn 30 phút và mã cũ hết hiệu lực khi chụp lại.</p></li>
         </GuideSteps>
@@ -114,7 +114,7 @@ export function WeddingGiftGuideContent() {
           <li><strong>Chia sẻ ảnh lên Tường ảnh.</strong><p>Ảnh Photo Booth gửi ngay khi khách tích đồng ý. Với ảnh chọn từ thiết bị, tên và ghi chú là tùy chọn. Ảnh được đăng ngay nếu chủ thiệp đã bật tự động duyệt, hoặc hiện sau khi chủ thiệp duyệt.</p></li>
         </GuideSteps>
         <GuideSteps title="Chủ thiệp duyệt và trình chiếu ảnh">
-          <li><strong>Mở màn chiếu Tường ảnh.</strong><p>Trong <strong>Quà cưới → Wedding Memories</strong>, bấm <strong>Mở màn chiếu Tường ảnh</strong>. Trên máy nối TV hoặc máy chiếu, bấm <strong>Toàn màn hình</strong>. Ảnh mới được đưa lên giữa màn hình khoảng 6 giây. Khi nhiều ảnh, các khung tự trôi theo đúng tỷ lệ.</p></li>
+          <li><strong>Mở màn chiếu Tường ảnh.</strong><p>Trong <strong>Quà cưới → Wedding Memories</strong>, bấm <strong>Mở màn chiếu Tường ảnh</strong>. Trên máy nối TV hoặc máy chiếu, bấm <strong>Toàn màn hình</strong>. Ảnh mới được đưa lên giữa màn hình khoảng 6 giây. Khi nhiều ảnh, các khung tự trôi theo đúng tỷ lệ. Chạm vào một ảnh để mở mã QR tải ảnh đó.</p></li>
           <li><strong>Chọn cách duyệt.</strong><p>Bật <strong>Tự động duyệt ảnh mới</strong> nếu muốn đăng ảnh mới ngay khi khách đã đồng ý chia sẻ. Ảnh gửi trước đó giữ trạng thái hiện tại.</p></li>
           <li><strong>Mở mục Ảnh khách đã chia sẻ.</strong><p>Trong link theo dõi riêng, vào <strong>Quà cưới → Wedding Memories → Ảnh khách đã chia sẻ</strong>. Bấm <strong>Làm mới</strong> để lấy ảnh mới gửi.</p></li>
           <li><strong>Chọn ảnh muốn đăng.</strong><p>Bấm <strong>Duyệt</strong> để hiện ảnh hoặc <strong>Ẩn</strong> để gỡ khỏi tường. Dùng <strong>Xóa</strong> khi muốn bỏ hẳn ảnh đã gửi.</p></li>

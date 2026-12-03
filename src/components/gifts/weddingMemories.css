@@ -135,7 +135,14 @@
 }
 .wm-lightbox::backdrop{background:#271620cb}
 .wm-lightbox form{display:flex;justify-content:flex-end;margin-bottom:8px}
-.wm-lightbox img{width:auto;max-width:100%;max-height:66svh;margin:auto;object-fit:contain}
+.wm-lightbox__download {
+  display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .75rem;
+  padding: .45rem .65rem; border: 1px solid #ead8cf; border-radius: 10px; background: #fff6e9;
+}
+.wm-lightbox__download > svg { display: block; flex: none; width: clamp(4.5rem, 14vw, 6.5rem); height: auto; }
+.wm-lightbox__download > div { display: grid; justify-items: start; gap: .35rem; }
+.wm-lightbox__download strong { font-size: .84rem; line-height: 1.3; }
+.wm-lightbox img{width:auto;max-width:100%;max-height:min(61svh, calc(90svh - 10.5rem));margin:auto;object-fit:contain}
 /* The board uses the screen, while each photograph keeps its actual shape. */
 .wm-wallboard {
   position: relative;
@@ -212,14 +219,6 @@
   display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain;
   filter: drop-shadow(0 7px 11px #64373149);
 }
-.wm-wallboard__photo figcaption {
-  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-  display: grid; width: max-content; max-width: calc(100% - 12px); color: #55343b;
-  padding: .28rem .55rem; border-radius: .52rem; background: #fff4e8eb;
-  box-shadow: 0 2px 8px #57333724; pointer-events: none;
-  font-size: clamp(.73rem, 1.1vw, 1.08rem); line-height: 1.2;
-}
-.wm-wallboard__photo figcaption :is(strong,span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wm-wallboard__photo[data-spotlight] { transform: none; box-shadow: 0 12px 45px #7a49443a, 0 0 29px #fff9d9; }
 .wm-wallboard__spotlight {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
@@ -304,3 +303,14 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.wm-booth__filter {
+  display: inline-flex; justify-self: center; justify-content: center; align-items: center; gap: .4rem;
+  padding: .3rem .54rem; min-height: 34px; border: 1px solid #d8b8bd; border-radius: 999px;
+  color: #623746; background: #fff8f0; font: 600 .79rem/1.3 "Wedding Sans", sans-serif; cursor: pointer;
+}
+.wm-booth__filter[aria-checked="true"] { border-color: #af7482; background: #f8e5e7; }
+.wm-booth__filter:disabled { cursor: default; }
+.wm-booth__filter:focus-visible { outline: 2px solid #784053; outline-offset: 3px; }
+.wm-booth__filter-status { min-width: 2.1rem; padding: .12rem .35rem; text-align: center; border-radius: 999px; color: #643746; background: #f7e5e1; }
+.wm-booth__filter[aria-checked="true"] .wm-booth__filter-status { color: #fffaf4; background: #754054; }
