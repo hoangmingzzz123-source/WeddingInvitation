@@ -1,11 +1,21 @@
 import { useInvitationPresentation } from './InvitationPresentation';
-import { hasRasterPresentation } from '../../data/presentationVersions';
+import { wavyPaperPath } from '../../data/weddingPaper';
+import { hasRasterPresentation, STATIONERY_ENTRANCE_PRESENTATION } from '../../data/presentationVersions';
 import type { DesignLayout } from '../../data/templateDesigns';
+
+const doodleBorderPath = wavyPaperPath(400, 520, 15, 22, 4);
+
+export function DoodlePaperBorder() {
+  return <svg className="mp-doodle-paper-border" viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d={doodleBorderPath} fill="none" stroke="currentColor" strokeWidth="1.35" vectorEffect="non-scaling-stroke"/>
+  </svg>;
+}
 
 /** Original, lightweight line art. No third-party illustrations or raster
  * overlays; SVG ornamentation never covers interactive controls. */
 export function ConceptFrame({ layout }: { layout: DesignLayout }) {
   const release=useInvitationPresentation();
+  if (layout === 'doodle-card' && release === STATIONERY_ENTRANCE_PRESENTATION) return <DoodlePaperBorder/>;
   if (hasRasterPresentation(release)) {
     const frame=layout==='doodle-card'?'doodle':layout==='velvet-locket'?'velvet':layout==='garden-ballroom'?'garden':null;
     return frame?<span className={`mp-concept-frame mp-${frame}-frame mp-v4-paper-frame`} aria-hidden="true"/>:null;

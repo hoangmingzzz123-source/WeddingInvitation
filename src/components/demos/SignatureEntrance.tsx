@@ -4,7 +4,7 @@ import {getSignatureEntrance,stationeryScene,type EntranceMode} from '../../data
 import { ENTRANCE_REFINEMENT_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasPortraitEntrancePresentation, hasUnifiedEntrancePresentation } from '../../data/presentationVersions';
 import { useInvitationPresentation } from './InvitationPresentation';
 import {RasterArtwork} from './InvitationIllustrations';
-import {ReceiptPrinter} from './InvitationMotifs';
+import {DoodlePaperBorder, ReceiptPrinter} from './InvitationMotifs';
 import {optimizedImageSrcSet} from '../../data/optimizedImages';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type {OpeningStyle} from './InvitationOpening';
@@ -86,6 +86,7 @@ export function SignatureEntrance({design,style,names,date,dateLabel,guestName,g
     <time dateTime={date}>{dateLabel}</time>
   </>;
   const invitation = <div className="mp-v9-scene">
+      {scene === 'doodle' && <DoodlePaperBorder/>}
       {titleAboveArt && <div className="mp-v95-card-heading">{heading}</div>}
       <div className="mp-v9-stage" aria-hidden={envelope ? undefined : 'true'}>
         {envelope ? <div className="mp-v94-envelope">

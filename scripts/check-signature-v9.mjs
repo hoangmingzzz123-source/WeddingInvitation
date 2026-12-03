@@ -90,6 +90,7 @@ try{
   const pinnedV92=extractGate(render({id,official:true,customization:{...officialFixture,tier},presentationVersion:'signature-v9.2'}));
   assert(!pinnedV92.includes('data-v93-unified')&&!pinnedV92.includes('mp-v93-receipt-stub'),id+' published V9.2 preserves its own gate');
   const latestProfile=getSignatureEntrance(design.layout,LATEST_PRESENTATION);
+  if (id === 'little-big-day') assert(gate.includes('mp-doodle-paper-border'), 'The opening card uses the catalog’s wavy border');
   if (p.mode === 'receipt') assert(gate.includes('mp-receipt-print__feed') && gate.includes('--mp-receipt-duration:'+latestProfile.duration+'ms'));
   else assert(gate.includes('data-v9-mode="'+p.mode+'"')&&gate.includes('data-v9-material="'+p.material+'"')&&gate.includes('--mp-v9-duration:'+latestProfile.duration+'ms'),id);
   assert.equal(gate.includes('mp-v93-seal-hint'),['wax','envelope'].includes(latestProfile.mode),id+' seal interaction cue');
@@ -104,6 +105,7 @@ try{
   assert(extractGate(real).includes('/test/cover.webp'),id+' should use customer cover');
   const focused=render({id,official:true,presentationVersion:'signature-v9',customization:{...officialFixture,tier,heroPosition:'25% 35%'}});assert(extractGate(focused).includes('object-position:25% 35%'),id+' preserve focal point');
   const studio=render({id,embedded:true});assert(studio.includes('data-invitation-phase="open"')&&!studio.includes('class="invitation-gate '));
+  if (id === 'little-big-day') assert(studio.includes('mp-doodle-paper-border'), 'The open card keeps the same wavy border');
   const zip=renderSignatureInvitation(id,{...officialFixture,tier},[],'signature-v9');assert(zip.includes('signature-v9')&&!zip.includes('mp-v9-entrance')&&zip.includes('/test/cover.webp'));
   const active=renderToStaticMarkup(createElement(InvitationPresentation.Provider,{value:'signature-v9'},createElement(SignatureEntrance,{
    design,style:openingStyles[design.layout],names:['Nguyễn Thị Phương Anh rất dài','Trần Hoàng Minh Khôi rất dài'],date:'2027-02-20',dateLabel:'20 · 02 · 2027',

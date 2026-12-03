@@ -13,3 +13,5 @@ Sources: https://fonts.google.com/specimen/Be+Vietnam+Pro and https://fonts.goog
 Both fonts use the SIL Open Font License 1.1. Full licenses are included alongside the fonts.
 
 WOFF2 versions use lossless webfont compression of the same licensed glyph data and are the primary browser assets. The original TTF files are retained.
+
+- `booth-script.woff`: Wedding Booth Script (500), adapted from Dancing Script and subset to Latin and Vietnamese for the Little Big Day Photo Booth caption. The SIL Open Font License is in `DancingScript-OFL.txt`.

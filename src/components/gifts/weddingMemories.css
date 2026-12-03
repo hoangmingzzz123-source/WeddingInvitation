@@ -1,4 +1,25 @@
 @font-face {
+  font-family: "Booth Script";
+  src: url("/fonts/booth-script.woff") format("woff");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Booth Upright";
+  src: url("/fonts/wedding-serif-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Booth Date";
+  src: url("/fonts/wedding-sans-regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
   font-family: "Booth Serif";
   src: url("/fonts/wedding-serif-italic.woff2") format("woff2");
   font-style: italic;
@@ -8,7 +29,8 @@
 @font-face {
   font-family: "Booth Date";
   src: url("/fonts/wedding-sans-semibold.woff2") format("woff2");
-  font-weight: 500;
+  font-style: normal;
+  font-weight: 500 700;
   font-display: swap;
 }
 
@@ -184,4 +206,15 @@
   .wm-booth__view>:is(.wm-frame,.wm-booth__result){width:min(100%,265px,29svh)}
   .wm-booth__view>:is(.wm-frame,.wm-booth__result)[data-layout="strip"]{width:min(100%,115px,13.5svh)}
   .wm-wall__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
+.wm-frame__ornaments { pointer-events: none; }
+.wm-frame__accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

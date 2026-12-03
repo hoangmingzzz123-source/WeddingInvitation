@@ -112,11 +112,11 @@ try {
   assert(giftGuide.includes('href="/yeu-cau-thiep"') && giftGuide.includes('Lời nhắn hoặc yêu cầu'));
   const illustratedAssets = [...giftGuide.matchAll(/src="(\/images\/[^"]+)"/g)].map(([, path]) => path);
   assert(illustratedAssets.length >= 3 && illustratedAssets.every(path => existsSync('public' + path)));
-  assert(giftGuide.includes('/images/photo-booth/layouts/editorial-strip.webp') && (giftGuide.match(/class="wm-frame__window"/g) ?? []).length === 3);
+  assert(giftGuide.includes('wm-frame__ornaments') && giftGuide.includes('LITTLE NOTES, BIG LOVE') && (giftGuide.match(/class="wm-frame__window"/g) ?? []).length === 3);
   assert.equal(covers.size, internal.length, 'Every template must have a distinct cover layout');
   assert.equal(styles.size, 18, 'Expected 18 individual entrance directions');
   const newConcepts={
-    'little-big-day':['doodle-card','doodle','mp-doodle-frame'],
+    'little-big-day':['doodle-card','doodle','mp-doodle-paper-border'],
     'velvet-nocturne':['velvet-locket','locket','mp-velvet-frame'],
     'love-on-a-roll':['receipt-roll','receipt','mp-receipt-printer'],
     'garden-ballad':['garden-ballroom','ballroom','mp-garden-frame'],

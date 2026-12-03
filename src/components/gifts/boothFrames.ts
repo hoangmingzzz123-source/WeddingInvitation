@@ -1,7 +1,7 @@
 import { getTemplateDesign, type DesignFamily } from '../../data/templateDesigns';
 import { weddingDateText } from './giftClient';
 import artwork from './boothFrameArtwork.json';
-import { drawSignaturePaper, signatureDetails, signatureSlots, type BoothSignature } from './boothSignature';
+import { drawSignatureOrnaments, drawSignaturePaper, signatureDetails, signatureRadius, signatureSlots, type BoothSignature } from './boothSignature';
 
 const familyTheme: Readonly<Record<DesignFamily, keyof typeof artwork>> = {
   editorial: 'editorial',
@@ -54,9 +54,9 @@ export function boothFrameFor(templateId: string, layout: BoothLayout, set: Boot
     const { ink: signatureInk, ...signature } = signatureDetails(templateId, design);
     const strip = layout === 'strip';
     return {
-      theme, layout, src: signature.artwork.src,
+      theme, layout, src: 'sheet' in signature.art ? signature.art.sheet : signature.art.stickers[0],
       ink: signatureInk, signature, slots: signatureSlots(layout),
-      footer: [boothDimensions(layout).width / 2, 1283, 1372, strip ? 438 : 700],
+      footer: [boothDimensions(layout).width / 2, 1275, signature.subtitle ? 1408 : 1364, strip ? 455 : 780],
     };
   }
   return { theme, layout, src, ink, footer, slots: slots.map(([x, y, width, height]) => ({ x, y, width, height })) };
@@ -70,14 +70,17 @@ export function boothCaption(frame: BoothFrame, names: string[], date: string) {
   const formatted = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   const compactDate = formatted ? [formatted[3], formatted[2], formatted[1]].join(' · ') : weddingDateText(date);
   const strip = frame.layout === 'strip';
-  const name = names.map(value => value.trim()).filter(Boolean).join(' & ');
+  const displayNames = names.map(value => value.trim()).filter(Boolean);
+  const parts = frame.signature?.trim === 'doodle' ? displayNames.map(value => value.toLocaleUpperCase('vi-VN')) : displayNames;
+  const name = parts.join(' & ');
   const [centerX, nameY, dateY, maxWidth] = frame.footer;
   const estimatedWidth = Math.max(1, Array.from(name).length) * .54;
   return {
     name,
+    parts,
     date: compactDate,
     centerX,
-    nameY: compactDate ? nameY : (nameY + dateY) / 2,
+    nameY: compactDate || frame.signature ? nameY : (nameY + dateY) / 2,
     dateY,
     nameSize: Math.min(strip ? 56 : 88, maxWidth / estimatedWidth),
     dateSize: strip ? 27 : 33,
@@ -97,13 +100,102 @@ function loadImage(src: string) {
 export async function drawBoothBackdrop(context: CanvasRenderingContext2D, frame: BoothFrame) {
   const { width, height } = boothDimensions(frame.layout);
   if (frame.signature) {
-    const art = await loadImage(frame.src).catch(() => null);
-    drawSignaturePaper(context, frame, width, height, art);
+    drawSignaturePaper(context, frame, width, height);
     return;
   }
   const art = await loadImage(frame.src);
   if (art.naturalWidth !== width || art.naturalHeight !== height) throw new Error('Kích thước khung ảnh không hợp lệ.');
   context.drawImage(art, 0, 0);
+}
+
+const signatureTypeface: Record<BoothSignature['typeface'], string> = {
+  sans: '700 {size}px "Booth Date", system-ui, sans-serif',
+  serif: '400 {size}px "Booth Upright", Georgia, serif',
+  italic: 'italic 400 {size}px "Booth Serif", Georgia, serif',
+  classic: '400 {size}px Georgia, "Times New Roman", serif',
+  mono: '700 {size}px "Courier New", monospace',
+};
+const subtitleTypeface = '"Booth Script", cursive';
+const frameFonts = new Map<string, Promise<FontFace[]>>();
+
+function loadFrameFont(font: string, content: string) {
+  if (!document.fonts || !content) return;
+  if (!frameFonts.has(font)) frameFonts.set(font, document.fonts.load(font, content).catch(() => []));
+  return frameFonts.get(font);
+}
+
+function drawLetterspaced(context: CanvasRenderingContext2D, content: string, x: number, y: number, gap: number, maxWidth: number) {
+  const characters = Array.from(content.normalize('NFC'));
+  const widths = characters.map(letter => context.measureText(letter).width);
+  const textWidth = widths.reduce((sum, width) => sum + width, 0) + gap * (characters.length - 1);
+  const scale = Math.min(1, maxWidth / textWidth);
+  context.save();
+  context.translate(x - textWidth * scale / 2, y);
+  context.scale(scale, 1);
+  context.textAlign = 'left';
+  let cursor = 0;
+  characters.forEach((letter, index) => {
+    context.fillText(letter, cursor, 0);
+    cursor += widths[index] + gap;
+  });
+  context.restore();
+}
+
+function drawSignatureCaption(context: CanvasRenderingContext2D, frame: BoothFrame, names: string[], date: string) {
+  const signature = frame.signature!;
+  const caption = boothCaption(frame, names, date);
+  const strip = frame.layout === 'strip';
+  const center = caption.centerX;
+  const headlineWidth = signature.trim === 'doodle' ? center * 1.62 : center * 1.14;
+  const nominalSize = strip ? 49 : 70;
+  const nameFont = (size: number) => signatureTypeface[signature.typeface].replace('{size}', String(size));
+
+  context.save();
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillStyle = frame.ink;
+  context.font = `400 ${strip ? 25 : 32}px ${dateTypeface}`;
+  drawLetterspaced(context, signature.headline, center, 92, strip ? 2.7 : 4.2, headlineWidth);
+
+  context.font = nameFont(nominalSize);
+  const width = context.measureText(caption.name).width;
+  if (caption.name) {
+    const wrapped = caption.parts.length === 2 && width > caption.maxWidth * 1.26;
+    const lines = wrapped ? [caption.parts[0], '& ' + caption.parts[1]] : [caption.name];
+    const maxSize = wrapped ? nominalSize * .76 : nominalSize;
+    context.font = nameFont(maxSize);
+    const lineWidth = Math.max(...lines.map(line => context.measureText(line).width));
+    const lineSize = Math.min(maxSize, maxSize * caption.maxWidth / lineWidth);
+    context.font = nameFont(lineSize);
+    const firstNameY = wrapped ? caption.nameY - lineSize * .5 : caption.nameY;
+    lines.forEach((line, index) => context.fillText(line, center, firstNameY + index * lineSize * 1.09, caption.maxWidth));
+  }
+
+  if (signature.subtitle) {
+    context.font = `500 ${strip ? 43 : 57}px ${subtitleTypeface}`;
+    context.fillText(signature.subtitle, center, caption.date ? 1351 : 1370, caption.maxWidth);
+  }
+  if (caption.date) {
+    context.font = `500 ${caption.dateSize}px ${dateTypeface}`;
+    drawLetterspaced(context, caption.date, center, caption.dateY, strip ? 1.55 : 2.35, caption.maxWidth);
+  }
+  context.restore();
+}
+
+export async function drawBoothSignatureFront(context: CanvasRenderingContext2D, frame: BoothFrame, names: string[], date: string, isCurrent = () => true) {
+  const signature = frame.signature;
+  if (!signature) return;
+  const paths = 'sheet' in signature.art ? [signature.art.sheet] : signature.art.stickers;
+  const [images] = await Promise.all([
+    Promise.all(paths.map(src => loadImage(src).catch(() => null))),
+    loadFrameFont(signatureTypeface[signature.typeface].replace('{size}', '32'), 'Ảnh cưới Ắ'),
+    loadFrameFont(`400 32px ${dateTypeface}`, signature.headline),
+    loadFrameFont(`500 32px ${dateTypeface}`, '20 · 11 · 2027'),
+    loadFrameFont(`500 44px ${subtitleTypeface}`, signature.subtitle ?? ''),
+  ]);
+  if (!isCurrent()) return;
+  drawSignatureOrnaments(context, frame, boothDimensions(frame.layout).width, images);
+  drawSignatureCaption(context, frame, names, date);
 }
 
 export async function withPhotoFile<T>(file: File, useImage: (img: HTMLImageElement) => Promise<T>) {
@@ -166,13 +258,25 @@ export async function createBoothPhoto(sources: HTMLCanvasElement[], frame: Boot
   const context = canvas.getContext('2d', { alpha: false });
   if (!context) throw new Error('Không thể ghép ảnh trên thiết bị này.');
   await drawBoothBackdrop(context, frame);
+  const radius = signatureRadius(frame);
   slots.forEach(({ x, y, width, height }, i) => {
     const source = sources[i];
     const scale = Math.max(width / source.width, height / source.height);
     const sw = width / scale;
     const sh = height / scale;
+    context.save();
+    if (radius) {
+      context.beginPath();
+      context.roundRect(x, y, width, height, radius);
+      context.clip();
+    }
     context.drawImage(source, (source.width - sw) / 2, (source.height - sh) / 2, sw, sh, x, y, width, height);
+    context.restore();
   });
+  if (frame.signature) {
+    await drawBoothSignatureFront(context, frame, names, date);
+    return jpeg(canvas, .91);
+  }
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   context.fillStyle = frame.ink;

@@ -39,32 +39,46 @@ try {
   const assetsChecked = new Set();
   const signatureArt = new Set();
   const signatureSheets = new Map();
+  const signatureTrims = new Set();
   const localTemplates = weddingTemplates.filter(template => template.route);
   for (const template of localTemplates) {
     const frames = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout));
     assert.equal(new Set(frames.map(frame => frame.theme)).size, 1, template.id);
     assert.equal(new Set(frames.map(frame => frame.src)).size, 3, template.id);
     const signatures = Object.keys(boothLayouts).map(layout => boothFrameFor(template.id, layout, 'signature'));
-    const art = signatures[0].signature.artwork;
-    assert(signatures.every(frame => frame.src === art.src && frame.signature.artwork.y === art.y), template.id);
-    assert(!('title' in signatures[0].signature), 'Story copy must stay off the printed frame');
-    if (!signatureSheets.has(art.src)) {
-      const sheet = await sharp('public' + art.src).metadata();
-      assert(sheet.hasAlpha && sheet.format === 'webp' && sheet.width === 640, art.src);
-      signatureSheets.set(art.src, sheet);
-    }
-    assert(art.y >= 0 && art.y + 230 <= signatureSheets.get(art.src).height, template.id);
-    const location = art.src + ':' + art.y;
-    if (!signatureArt.has(location)) {
-      const { data, info } = await sharp('public' + art.src)
-        .extract({ left: 0, top: art.y, width: 640, height: 230 })
-        .extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
-      const visible = [0, 0];
-      for (const [i, value] of data.entries()) {
-        if (value > 32) visible[Number(i % info.width >= 320)]++;
+    const { art, trim, headline } = signatures[0].signature;
+    signatureTrims.add(trim);
+    assert(headline && signatures.every(frame => frame.signature.trim === trim && frame.signature.headline === headline), template.id);
+    if ('stickers' in art) {
+      assert.equal(template.id, 'little-big-day');
+      assert.equal(headline, 'LITTLE NOTES, BIG LOVE');
+      assert.equal(signatures[0].signature.subtitle, 'Tụi mình cưới rồi!');
+      assert.equal(signatures[0].signature.paper, '#f5efe6');
+      assert.equal(signatures[0].ink, '#4a1c2a');
+      assert.equal(boothCaption(signatures[0], ['Hải Yến', 'Gia Huy'], '2027-11-20').name, 'HẢI YẾN & GIA HUY');
+      assert.deepEqual(art.stickers.map(src => src.split('/').at(-1)), ['doodle-rings.webp', 'doodle-toast.webp']);
+      for (const src of art.stickers) assert((await sharp('public' + src).metadata()).hasAlpha, src);
+      signatureArt.add(art.stickers.join(':'));
+    } else {
+      assert(signatures.every(frame => frame.src === art.sheet && frame.signature.art.row === art.row), template.id);
+      if (!signatureSheets.has(art.sheet)) {
+        const sheet = await sharp('public' + art.sheet).metadata();
+        assert(sheet.hasAlpha && sheet.format === 'webp' && sheet.width === 640, art.sheet);
+        signatureSheets.set(art.sheet, sheet);
       }
-      assert(visible.every(pixels => pixels > 1000), template.id + ' requires two visible ornaments');
-      signatureArt.add(location);
+      assert(art.row >= 0 && art.row + 230 <= signatureSheets.get(art.sheet).height, template.id);
+      const location = art.sheet + ':' + art.row;
+      if (!signatureArt.has(location)) {
+        const { data, info } = await sharp('public' + art.sheet)
+          .extract({ left: 0, top: art.row, width: 640, height: 230 })
+          .extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
+        const visible = [0, 0];
+        for (const [i, value] of data.entries()) {
+          if (value > 32) visible[Number(i % info.width >= 320)]++;
+        }
+        assert(visible.every(pixels => pixels > 1000), template.id + ' requires two visible ornaments');
+        signatureArt.add(location);
+      }
     }
     for (const frame of [...frames, ...signatures]) {
       const { layout, src, slots, signature } = frame;
@@ -92,6 +106,7 @@ try {
     }
   }
   assert.equal(signatureArt.size, localTemplates.length);
+  assert(signatureTrims.size >= 15, 'Signature frames should follow the entrance details');
   for (const layout of Object.keys(boothLayouts)) {
     const frame = boothFrameFor('vintage-film', layout);
     const { width } = boothDimensions(layout);
@@ -465,7 +480,7 @@ try {
   const cameraControls = boothMarkup.indexOf('wm-booth__capture');
   const consentControl = boothMarkup.indexOf('Đồng ý chia sẻ ảnh và tên');
   assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
-  assert(boothMarkup.includes(boothFrameFor('sealed-with-love', 'single').src));
+  assert(boothMarkup.includes('wm-frame__ornaments') && boothMarkup.includes('SEALED WITH LOVE'));
   assert(boothMarkup.includes('4 ảnh 2×2') && boothMarkup.includes('Riêng mẫu thiệp') && boothMarkup.includes('Theo chủ đề'));
   const introMarkup = renderToStaticMarkup(createElement(MemoriesIntro));
   assert(introMarkup.includes('3 ảnh dọc') && introMarkup.includes('2×2') && introMarkup.includes('Chủ đề thiệp'));
