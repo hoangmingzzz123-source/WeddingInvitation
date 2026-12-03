@@ -1,6 +1,7 @@
 import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, Sparkles, SwitchCamera } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { naturalBoothPreview } from './boothNaturalFilter';
+import { createBoothFaceSession } from './boothFace';
 import { BoothFramePreview, BoothFrameSetPicker } from './BoothFramePreview';
 import { boothDimensions, boothFrameFor, boothLayouts, boothThumbnail, createBoothPhoto, takeSnapshot, withPhotoFile, type BoothFrameSet, type BoothLayout } from './boothFrames';
 import { GiftQr } from './GiftQr';
@@ -61,6 +62,22 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
   const objectUrl = useRef<string | undefined>(undefined);
   const mounted = useRef(false);
   const locked = useRef(false);
+  const faceSession = useRef<ReturnType<typeof createBoothFaceSession> | null>(null);
+
+  function warmBeautyFilter() {
+    if (!naturalFilter || !window.Worker || !window.OffscreenCanvas) return;
+    try { faceSession.current ??= createBoothFaceSession(); }
+    catch { /* The color filter remains available without a worker. */ }
+  }
+
+  async function capturePhoto(source: HTMLVideoElement | HTMLImageElement, mirror = false) {
+    const snapshot = takeSnapshot(source, mirror, naturalFilter);
+    if (naturalFilter) {
+      warmBeautyFilter();
+      await faceSession.current?.retouch(snapshot);
+    }
+    return snapshot;
+  }
 
   function stopCamera() {
     cameraGeneration.current++;
@@ -75,6 +92,8 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
     return () => {
       mounted.current = false;
       stopCamera();
+      faceSession.current?.close();
+      faceSession.current = null;
       window.clearTimeout(clock.current);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
     };
@@ -112,6 +131,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
       stream.current = next;
       setFacing(direction);
       setCamera(next);
+      warmBeautyFilter();
     } catch {
       if (generation !== cameraGeneration.current) return;
       setError('Chưa mở được camera. Hãy cấp quyền camera hoặc chọn ảnh từ thiết bị.');
@@ -174,7 +194,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
       }
       setCountdown(undefined);
       const current = video.current;
-      if (current) void collectPhotos(async () => [takeSnapshot(current, mirrored, naturalFilter)]);
+      if (current) void collectPhotos(async () => [await capturePhoto(current, mirrored)]);
     };
     step(3);
   }
@@ -184,7 +204,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
     event.currentTarget.value = '';
     if (files.length) void collectPhotos(async () => {
       const snapshots = [];
-      for (const file of files) snapshots.push(await withPhotoFile(file, async image => takeSnapshot(image, false, naturalFilter)));
+      for (const file of files) snapshots.push(await withPhotoFile(file, image => capturePhoto(image)));
       return snapshots;
     });
   }
@@ -255,7 +275,14 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
       </div>
       {!result && <button className="wm-booth__filter" type="button" role="switch" aria-checked={naturalFilter}
         aria-label="Bộ lọc Tự nhiên" disabled={busy || previews.length > 0}
-        onClick={() => setNaturalFilter(value => !value)}>
+        title="Chỉnh tông khi xem trước. Làm mịn da và làm hồng nhẹ môi trên ảnh đã chụp."
+        onClick={() => {
+          if (naturalFilter) {
+            faceSession.current?.close();
+            faceSession.current = null;
+          }
+          setNaturalFilter(!naturalFilter);
+        }}>
         <Sparkles size={16} aria-hidden="true"/><span>Tự nhiên</span>
         <span aria-hidden="true" className="wm-booth__filter-status">{naturalFilter ? 'Bật' : 'Tắt'}</span>
       </button>}
