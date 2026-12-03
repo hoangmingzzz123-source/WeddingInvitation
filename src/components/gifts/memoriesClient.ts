@@ -24,6 +24,7 @@ export interface MemoryPhoto {
 }
 
 export type PhotoPage = { photos: MemoryPhoto[]; next: number | null };
+export type MemoryWallSnapshot = { revision?: string; photos?: MemoryPhoto[]; unchanged?: boolean };
 export type BoothTake = { download: string; expiresAt: string };
 export type PhotoApprovalSettings = { autoApprove: boolean; autoApproveAvailable: boolean };
 export type MemoryShare = { ok: true; state?: 'pending' | 'approved' };

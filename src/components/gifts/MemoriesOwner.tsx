@@ -88,7 +88,8 @@ export function MemoriesOwner({ slug, features, token, ownerProof }: {
     {features.memoryWall && <details className="wg-letter" onToggle={event => {
       if (event.currentTarget.open && !page && !busy) void load(0);
     }}>
-      <summary><Images size={17} aria-hidden="true"/> Duyệt ảnh khách mời</summary>
+      <summary><Images size={17} aria-hidden="true"/> Ảnh khách đã chia sẻ</summary>
+      <p>Ảnh đã chia sẻ được lưu riêng với ảnh tải tạm qua QR. Ẩn ảnh để gỡ khỏi màn chiếu hoặc xóa khi không cần giữ nữa.</p>
       {error && <p className="wg-error" role="alert">{error}</p>}
       <div className="wg-actions">
         <button type="button" disabled={busy} onClick={() => void load(offset)}>Làm mới</button>
@@ -99,7 +100,7 @@ export function MemoriesOwner({ slug, features, token, ownerProof }: {
       {!busy && page?.photos.length === 0 && <p>Chưa có ảnh.</p>}
       <div className="wm-wall__grid">
         {page?.photos.map(photo => <article className="wm-polaroid" key={photo.id}>
-          {photo.url && <img src={photo.url} alt={photo.caption || 'Ảnh khách mời'} loading="lazy" decoding="async"/>}
+          {photo.url && <a href={photo.url} target="_blank" rel="noreferrer" aria-label="Mở ảnh gốc đã chia sẻ"><img src={photo.url} alt={photo.caption || 'Ảnh khách mời'} loading="lazy" decoding="async"/></a>}
           <strong>{photo.name}</strong><span>{photo.caption || labels[photo.state]}</span>
           {photo.caption && <small>{labels[photo.state]}</small>}
           <div className="wg-actions">

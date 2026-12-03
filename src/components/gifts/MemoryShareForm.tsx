@@ -31,9 +31,8 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
     }
   }, [capture, photo]);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (request.current || !consent || sent || (capture ? !photo : !files.length)) return;
+  async function share(accepted: boolean) {
+    if (request.current || !accepted || sent || (capture ? !photo : !files.length)) return;
     const selected = photo ? [photo] : files;
     const controller = new AbortController();
     request.current = controller;
@@ -49,7 +48,7 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
         const image = item instanceof File ? await wallUploadImage(item) : item;
         if (controller.signal.aborted) return;
         const response = await uploadMemory<MemoryShare>('share', image, {
-          slug, name: name.trim(), caption: caption.trim(), consent: 'true',
+          slug, ...(capture ? {} : { name: name.trim(), caption: caption.trim() }), consent: 'true',
         }, controller.signal);
         finished++;
         if (response.state === 'approved') approved++;
@@ -64,6 +63,7 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
     } catch (reason) {
       if (controller.signal.aborted) return;
       if (finished) setNotice(`Đã gửi ${finished}/${selected.length} ảnh. Bạn có thể gửi lại các ảnh còn lại.`);
+      if (capture) setConsent(false);
       setError(giftError(reason));
     } finally {
       request.current = null;
@@ -76,7 +76,10 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
   }
 
   if (sent) return <p className="wg-notice wm-share__result" role="status">{notice}</p>;
-  const showFields = capture ? Boolean(photo) && consent : true;
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!capture) void share(consent);
+  }
   return <form className={`wg-fields wm-share-form${capture ? ' wm-share-form--capture' : ' wg-center__box'}`}
     aria-label="Chia sẻ ảnh lên Tường ảnh" onSubmit={submit}>
     {!capture && <>
@@ -93,12 +96,18 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
       </label>
     </>}
     <label className="wg-checkbox wm-share__consent">
-      <input type="checkbox" checked={consent} onChange={event => setConsent(event.target.checked)} disabled={busy} required/>
-      <span>Đồng ý chia sẻ ảnh và tên của mình lên Tường ảnh ngày cưới</span>
+      <input type="checkbox" checked={consent} disabled={busy || (capture && !photo)} required
+        onChange={event => {
+          const checked = event.target.checked;
+          setConsent(checked);
+          if (capture && checked) void share(true);
+        }}/>
+      <span>{capture ? 'Đồng ý và gửi ảnh này lên Tường ảnh ngày cưới' : 'Đồng ý chia sẻ ảnh lên Tường ảnh ngày cưới'}</span>
     </label>
-    {showFields && <>
+    {capture && busy && <p role="status">Đang gửi ảnh…</p>}
+    {!capture && <>
       <div className="wm-share__fields">
-        <label>Tên của bạn<input autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={60} required disabled={busy}/></label>
+        <label>Tên của bạn <span>(không bắt buộc)</span><input autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={60} disabled={busy}/></label>
         <label>Ghi chú <span>(không bắt buộc)</span><input value={caption} onChange={event => setCaption(event.target.value)} maxLength={140} disabled={busy}/></label>
       </div>
       <button className="wg-primary" type="submit" disabled={busy || !consent || (!capture && !files.length)}>

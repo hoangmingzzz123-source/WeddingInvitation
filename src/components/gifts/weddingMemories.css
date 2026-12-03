@@ -136,35 +136,121 @@
 .wm-lightbox::backdrop{background:#271620cb}
 .wm-lightbox form{display:flex;justify-content:flex-end;margin-bottom:8px}
 .wm-lightbox img{width:auto;max-width:100%;max-height:66svh;margin:auto;object-fit:contain}
-.wm-wallboard{
-  grid-template-rows:auto minmax(230px,1fr) auto;min-height:clamp(510px,78svh,820px);
-  border-radius:16px;margin-inline:auto;max-width:1200px;
-  background:radial-gradient(ellipse at 49% 22%,#825060,#322331 76%)
+/* The board uses the screen, while each photograph keeps its actual shape. */
+.wm-wallboard {
+  position: relative;
+  grid-template-rows: auto minmax(230px, 1fr) auto;
+  min-height: clamp(520px, 83svh, 940px);
+  border-radius: 16px;
+  margin-inline: auto;
+  max-width: 1440px;
+  gap: clamp(7px, 1.3vh, 16px);
+  padding: clamp(12px, 2.4vh, 26px) clamp(12px, 2.1vw, 32px);
+  color: #4b2932;
+  background: #f5e0cc;
 }
-.wm-board-page>.wm-wallboard,.wm-wallboard:fullscreen{min-height:100dvh;max-width:none;border-radius:0}
-.wm-wallboard .wg-board__wash{background:linear-gradient(180deg,#2b1725b8,#301d2b58 52%,#2b1725df)}
-.wm-wallboard .wg-board__title h2{font:600 clamp(1.6rem,4.8vw,3.8rem)/1.05 "Wedding Serif",Georgia,serif;margin:.22em 0;overflow-wrap:anywhere}
-.wm-wallboard .wg-board__title p,.wm-wallboard__actions p,.wm-wallboard__photo figcaption p{color:inherit}
-.wm-wallboard__stage{min-width:0;display:grid;align-items:center}
-.wm-wallboard__photos{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(9px,1.75vw,25px);align-items:start;width:min(100%,1100px);margin-inline:auto}
-.wm-wallboard__photos[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
-.wm-wallboard__photos[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
-.wm-wallboard__photo{
-  min-width:0;width:min(100%,410px);margin:0 auto;padding:8px 8px 10px;border:1px solid #ffe7ed88;
-  background:#321c2bdf;color:#fff6ef;border-radius:14px;box-shadow:0 11px 30px #21112061;
-  animation:wm-wallboard-in .42s ease both
+.wm-board-page > .wm-wallboard, .wm-wallboard:fullscreen { min-height: 100dvh; max-width: none; border-radius: 0; }
+.wm-wallboard .wg-board__background { opacity: .36; filter: blur(7px) saturate(.78); }
+.wm-wallboard .wg-board__wash {
+  background:
+    radial-gradient(ellipse at 51% 30%, #fff8eaa8, transparent 68%),
+    linear-gradient(139deg, #f7ded0d8, #fff2d9cf 51%, #e8bfc4d9);
 }
-.wm-wallboard__photo button{display:grid;place-items:center;width:100%;height:clamp(150px,35svh,380px);padding:0;background:#1f1320;border:0;border-radius:8px;cursor:pointer}
-.wm-wallboard__photo img{width:100%;height:100%;min-height:0;object-fit:contain}
-.wm-wallboard__photo figcaption{padding:.45rem .45rem 0;font-size:clamp(1rem,1.45vw,1.5rem);line-height:1.35;overflow-wrap:anywhere}
-.wm-wallboard__photo figcaption p{margin:.15rem 0 0;font-size:.85em}
-.wm-wallboard__empty{text-align:center;padding:1rem;background:#2d1b2bc9;border-radius:10px;margin:auto;color:#fff9f2}
-.wm-wallboard__foot{gap:12px;flex-wrap:wrap}
-.wm-wallboard__actions{display:grid;gap:5px}
-.wm-wallboard__actions .wg-board__controls{flex-wrap:wrap}
-.wm-wallboard .wg-board__qr svg{width:clamp(62px,10vw,132px)}
-@keyframes wm-wallboard-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.wm-wallboard__photo{animation:none}}
+.wm-wallboard .wg-board__title { text-shadow: none; }
+.wm-wallboard .wg-board__title h2 { font: 600 clamp(1.65rem, 4.4vw, 4.2rem)/1.06 "Wedding Serif", Georgia, serif; margin: .16em 0; overflow-wrap: anywhere; }
+.wm-wallboard .wg-board__title p { color: #80524e; letter-spacing: .035em; }
+
+.wm-wallboard__ornaments { position: absolute; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+.wm-wallboard__ornaments::before,.wm-wallboard__ornaments::after {
+  content: ""; position: absolute; width: min(32vw, 400px); aspect-ratio: 1;
+  background: url("/images/releases/signature-v2/garden-flowers.webp") center / contain no-repeat; opacity: .34;
+}
+.wm-wallboard__ornaments::before { top: -9%; left: -6%; transform: rotate(-24deg); }
+.wm-wallboard__ornaments::after { bottom: -16%; right: -4%; transform: rotate(158deg); }
+.wm-wallboard[data-wall-theme="little-big-day"] .wm-wallboard__ornaments::before,
+.wm-wallboard[data-wall-theme="little-big-day"] .wm-wallboard__ornaments::after {
+  background-image: url("/images/releases/signature-v2/doodle-bouquet.webp");
+}
+.wm-wallboard__ornaments i {
+  position: absolute; width: clamp(6px, .9vw, 14px); aspect-ratio: 1;
+  background: #fff8e3; filter: drop-shadow(0 0 5px #dca96c);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: wm-wall-twinkle 6.5s ease-in-out infinite alternate;
+}
+.wm-wallboard__ornaments i:nth-child(1){left:14%;top:23%}
+.wm-wallboard__ornaments i:nth-child(2){right:19%;top:16%;animation-delay:-2s}
+.wm-wallboard__ornaments i:nth-child(3){right:6%;top:44%;animation-delay:-4s}
+.wm-wallboard__ornaments i:nth-child(4){left:7%;bottom:24%;animation-delay:-3s}
+.wm-wallboard__ornaments i:nth-child(5){right:28%;bottom:13%;animation-delay:-5s}
+.wm-wallboard__ornaments i:nth-child(6){left:39%;bottom:15%;animation-delay:-1s}
+.wm-wallboard[data-wall-paused] .wm-wallboard__ornaments i { animation-play-state: paused; }
+@keyframes wm-wall-twinkle { 0%,35% { opacity:.24; transform:scale(.72) } 70%,100% { opacity:.95; transform:scale(1.16) } }
+
+.wm-wallboard__stage { min-width: 0; position: relative; display: grid; place-items: center; isolation: isolate; }
+.wm-wallboard__still,.wm-wallboard__lanes {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; min-width: 0;
+}
+.wm-wallboard__still { gap: 24px; }
+.wm-wallboard__lanes { flex-direction: column; }
+.wm-wall-lane { width: 100%; position: relative; overflow: clip; }
+.wm-wall-lane__track {
+  position: absolute; top: 0; bottom: 0; left: 0; display: flex; align-items: center;
+  width: max-content; will-change: transform;
+}
+.wm-wall-lane[data-direction="right"] .wm-wall-lane__track { left: auto; right: 0; flex-direction: row-reverse; }
+.wm-wall-lane__item { flex: none; display: grid; place-items: center; }
+.wm-wallboard__photo {
+  position: relative; flex: none; isolation: isolate; margin: 0; min-width: 0;
+  border-radius: 5px; color: #573339; background: transparent;
+  transform: translateY(var(--wall-rise, 0px)) rotate(var(--wall-tilt, 0deg));
+}
+.wm-wallboard__photo button {
+  display: block; width: 100%; height: 100%; padding: 0;
+  background: transparent; border: 0; border-radius: inherit; cursor: zoom-in;
+}
+.wm-wallboard__photo img {
+  display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain;
+  filter: drop-shadow(0 7px 11px #64373149);
+}
+.wm-wallboard__photo figcaption {
+  position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+  display: grid; width: max-content; max-width: calc(100% - 12px); color: #55343b;
+  padding: .28rem .55rem; border-radius: .52rem; background: #fff4e8eb;
+  box-shadow: 0 2px 8px #57333724; pointer-events: none;
+  font-size: clamp(.73rem, 1.1vw, 1.08rem); line-height: 1.2;
+}
+.wm-wallboard__photo figcaption :is(strong,span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wm-wallboard__photo[data-spotlight] { transform: none; box-shadow: 0 12px 45px #7a49443a, 0 0 29px #fff9d9; }
+.wm-wallboard__spotlight {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
+  background: radial-gradient(ellipse at center, #fff7ebf2 5%, #f8e4d4b3 54%, #f8e4d419 94%);
+  pointer-events: none; animation: wm-wall-spotlight 6s ease-in-out both;
+}
+.wm-wallboard__spotlight .wm-wallboard__photo { pointer-events: auto; }
+.wm-wallboard__spotlight-label {
+  position: absolute; z-index: 1; top: 8px; left: 50%; transform: translateX(-50%);
+  color: #603340; background: #fff0d8; border: 1px solid #ca997c; padding: .35rem .9rem;
+  width: max-content; border-radius: 999px; font-size: clamp(.73rem, 1.2vw, 1rem); font-weight: 700;
+}
+@keyframes wm-wall-spotlight {
+  0% { opacity: 0; transform: translateY(18px) scale(.94); }
+  8%,88% { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(17px) scale(.94); }
+}
+.wm-wallboard__empty { text-align: center; padding: .8rem 1rem; background: #fff6e8c9; border-radius: 10px; max-width: 85%; }
+.wm-wallboard__foot { align-items: end; gap: 12px; }
+.wm-wallboard__actions { display: grid; gap: 5px; }
+.wm-wallboard__actions p { color: inherit; margin: 0; font-size: .78rem; text-align: right; }
+.wm-wallboard .wg-board__qr { flex: none; }
+.wm-wallboard .wg-board__qr svg { width: clamp(58px, 8vh, 108px); }
+@media (hover: hover) {
+  .wm-wallboard__photo { transition: transform .2s ease; }
+  .wm-wallboard__photo:hover { transform: rotate(0) scale(1.025); z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wm-wallboard__ornaments i,.wm-wallboard__spotlight { animation: none; }
+  .wm-wallboard__photo { transition: none; }
+}
 
 .wm-intro{display:grid;gap:clamp(20px,3.5vw,44px);padding-block:clamp(35px,6vw,80px)}
 .wm-intro h2{font-size:clamp(1.95rem,4.5vw,3.8rem);margin:.3em 0 .55em;max-width:21ch}

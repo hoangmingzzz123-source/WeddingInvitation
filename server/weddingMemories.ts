@@ -173,6 +173,11 @@ async function upload(action: string, request: Request, access: Access) {
   const visitor = access.digest('wedding-memories-v1', ip);
   const taking = action === 'memories-take';
   if (!(taking ? scope.photoBooth : scope.memoryWall)) throw new MediaError(410, 'Tính năng này đang tắt.');
+  const name = String(form.get('name') ?? '').trim();
+  const caption = String(form.get('caption') ?? '').trim();
+  if (!taking && (form.get('consent') !== 'true' || name.length > 60 || caption.length > 140)) {
+    throw new MediaError(400, 'Cần đồng ý chia sẻ ảnh. Tên tối đa 60 ký tự và ghi chú tối đa 140 ký tự.');
+  }
   const asset = await normalizePhoto(form.get('photo'));
   if (asset.length > maxImage) throw new MediaError(413, 'Ảnh vượt dung lượng sau khi xử lý.');
   if (taking) {
@@ -184,15 +189,10 @@ async function upload(action: string, request: Request, access: Access) {
     return reply({ download: `/api/wedding-gifts?action=memories-download&token=${download}`, expiresAt });
   }
 
-  const name = String(form.get('name') ?? '').trim();
-  const caption = String(form.get('caption') ?? '').trim();
-  if (form.get('consent') !== 'true' || !name || name.length > 60 || caption.length > 140) {
-    throw new MediaError(400, 'Nhập tên và đồng ý chia sẻ ảnh lên tường sau khi duyệt.');
-  }
   const photo = { id: randomUUID(), demo_id: scope.row.demo_id };
   await db('rpc/reserve_wedding_memory_photo', {
     p_demo: photo.demo_id, p_id: photo.id, p_size: asset.length,
-    p_name: name, p_caption: caption, p_visitor: visitor,
+    p_name: name || 'Khách mời', p_caption: caption, p_visitor: visitor,
   });
   try {
     await supabase(`/storage/v1/object/${bucket}/${photoPath(photo)}`, {
@@ -221,6 +221,26 @@ async function listPhotos(row: Publication, offset: unknown, owner: boolean, lim
       : `/api/wedding-gifts?action=memories-photo&slug=${encodeURIComponent(row.slug)}&id=${photo.id}`,
   })));
   return reply({ photos: items, next: photos.length > limit ? page + limit : null });
+}
+
+const approvedOrder = (demoId: string) => `wedding_memory_photos?demo_id=eq.${demoId}&state=eq.approved&order=created_at.desc,id.desc`;
+const wallRevision = (photos: Pick<Photo, 'id'>[]) => hash(photos.map(photo => photo.id).join(','));
+
+async function boardPhotos(row: Publication, revision: unknown) {
+  const path = approvedOrder(row.demo_id);
+  if (typeof revision === 'string' && tokenPattern.test(revision)) {
+    const ids = await db<Pick<Photo, 'id'>[]>(path + '&select=id&limit=200');
+    if (wallRevision(ids) === revision) return reply({ unchanged: true, revision });
+  }
+  const photos = await db<Photo[]>(path + '&select=id,guest_name,caption,state,created_at&limit=200');
+  const slug = encodeURIComponent(row.slug);
+  return reply({
+    revision: wallRevision(photos),
+    photos: photos.map(photo => ({
+      id: photo.id, name: photo.guest_name, caption: photo.caption, createdAt: photo.created_at, state: photo.state,
+      url: `/api/wedding-gifts?action=memories-photo&slug=${slug}&id=${photo.id}`,
+    })),
+  });
 }
 
 async function download(request: Request, action: string, access: Access) {
@@ -340,7 +360,7 @@ export async function weddingMemoriesAction(request: Request, action: string, ac
     return reply({ ok: true });
   }
   if (action === 'memories-list' && scope.memoryWall) return listPhotos(scope.row, body.offset, false);
-  if (action === 'memories-board' && scope.memoryWall) return listPhotos(scope.row, 0, false, 200);
+  if (action === 'memories-board' && scope.memoryWall) return boardPhotos(scope.row, body.revision);
   if (action === 'memories-info' && (scope.photoBooth || scope.memoryWall)) {
     return reply({
       photoBooth: scope.photoBooth, memoryWall: scope.memoryWall,

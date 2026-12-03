@@ -24,7 +24,7 @@ export function MemoriesIntro() {
       <ol className="mp-feature-guest-stack">
         <li><Camera aria-hidden="true"/><h3>Chụp bằng điện thoại</h3><p>Chọn khung theo chủ đề hoặc khung phối cùng màu, kiểu chữ và họa tiết của mẫu thiệp.</p></li>
         <li><Download aria-hidden="true"/><h3>Lấy ảnh ngay</h3><p>Tải ảnh về máy hoặc quét QR. QR đổi khi khách chụp lượt mới.</p></li>
-        <li><Images aria-hidden="true"/><h3>Chiếu Tường ảnh tại tiệc</h3><p>Ảnh đã duyệt hiện cùng tên và ghi chú. Khách quét QR trên màn chiếu để chụp và gửi ảnh.</p></li>
+        <li><Images aria-hidden="true"/><h3>Chiếu Tường ảnh tại tiệc</h3><p>Ảnh mới được chiếu nổi bật trước khi vào băng chuyền. Khách quét QR trên màn chiếu để chụp và gửi ảnh.</p></li>
       </ol>
     </div>
     <div className="wm-showcase">
