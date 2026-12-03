@@ -1,3 +1,4 @@
+import type { BoothCopy } from '../../data/boothCopy';
 import { GiftRequestError } from './giftClient';
 
 export interface MemoryFeatures {
@@ -10,6 +11,7 @@ export interface MemoriesInfo extends MemoryFeatures {
   templateId: string;
   date: string;
   cover?: string | null;
+  boothCopy?: BoothCopy;
 }
 
 export interface MemoryPhoto {

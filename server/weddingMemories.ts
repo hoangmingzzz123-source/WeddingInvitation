@@ -1,9 +1,10 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
+import { normalizeBoothCopy } from '../src/data/boothCopy.js';
 import { db, MediaError, requireAdmin, signAsset, supabase } from './customerMedia.js';
 
 type Publication = { demo_id: string; customer_id: string; slug: string; expires_at: string | null };
 type Features = { memoryWall: boolean; photoBooth: boolean };
-type MemoryGrant = { feature: string; enabled: boolean; expires_at: string | null; auto_approve_photos?: boolean };
+type MemoryGrant = { feature: string; enabled: boolean; expires_at: string | null; auto_approve_photos?: boolean; team_letter?: string };
 type Access = {
   publication: (filter: string) => Promise<Publication>;
   activePublication: (row: Publication) => Promise<Publication>;
@@ -36,13 +37,50 @@ function token(value: unknown) {
   return value;
 }
 
-async function features(demoId: string): Promise<Features> {
-  const rows = await db<MemoryGrant[]>(
-    `invitation_gift_grants?demo_id=eq.${demoId}&feature=in.(memory_wall,photo_booth)&select=feature,enabled,expires_at`,
-  );
+const memoryGrants = (demoId: string) => db<MemoryGrant[]>(
+  `invitation_gift_grants?demo_id=eq.${demoId}&feature=in.(memory_wall,photo_booth)&select=feature,enabled,expires_at,team_letter`,
+);
+
+function activeFeatures(rows: MemoryGrant[]): Features {
   const active = (name: string) => rows.some(row => row.feature === name && row.enabled
     && (row.expires_at === null || Date.parse(row.expires_at) > Date.now()));
   return { memoryWall: active('memory_wall'), photoBooth: active('photo_booth') };
+}
+
+async function features(demoId: string) {
+  return activeFeatures(await memoryGrants(demoId));
+}
+
+// Each feature has its own grant row. Photo Booth uses the existing editorial
+// copy field on its row, separately from the team letter on the Live Board row.
+function readBoothCopy(rows: MemoryGrant[]) {
+  const saved = rows.find(row => row.feature === 'photo_booth')?.team_letter;
+  if (!saved) return undefined;
+  try { return normalizeBoothCopy(JSON.parse(saved)) ?? undefined; }
+  catch { return undefined; }
+}
+
+async function weddingBoothInvitation(row: Publication) {
+  const [[demo], [pinned]] = await Promise.all([
+    db<Array<{ template_id: string; payload: Record<string, unknown> }>>(
+      `invitation_demos?id=eq.${row.demo_id}&select=template_id,payload&limit=1`,
+    ),
+    db<Array<{ presentation_template_id: string | null }>>(
+      `published_invitations?demo_id=eq.${row.demo_id}&select=presentation_template_id&limit=1`,
+    ),
+  ]);
+  if (!demo) throw new MediaError(404, 'Không tìm thấy thiệp cưới.');
+  return {
+    templateId: pinned?.presentation_template_id || demo.template_id,
+    names: [demo.payload?.brideName, demo.payload?.groomName].map(name => typeof name === 'string' ? name.trim().slice(0, 100) : '').filter(Boolean),
+    date: typeof demo.payload?.weddingDate === 'string' ? demo.payload.weddingDate.slice(0, 45) : '',
+    cover: giftCoverLink(demo.payload?.photos, row.slug),
+  };
+}
+
+export async function weddingMemoryConfig(row: Publication) {
+  const [grants, booth] = await Promise.all([memoryGrants(row.demo_id), weddingBoothInvitation(row)]);
+  return { ...activeFeatures(grants), booth, boothCopy: readBoothCopy(grants) };
 }
 
 async function photoApprovalSettings(demoId: string) {
@@ -57,7 +95,8 @@ export async function weddingMemoryAccess(demoId: string) {
 
 async function guestScope(slug: unknown, access: Access) {
   const row = await access.activePublication(await access.publication('slug=eq.' + access.slug(slug)));
-  return { row, ...(await features(row.demo_id)) };
+  const grants = await memoryGrants(row.demo_id);
+  return { row, ...activeFeatures(grants), boothCopy: readBoothCopy(grants) };
 }
 
 async function normalizePhoto(file: FormDataEntryValue | null) {
@@ -242,15 +281,20 @@ export async function weddingMemoriesAction(request: Request, action: string, ac
     await access.activePublication(row);
     if (typeof body.photoBooth !== 'boolean' || typeof body.memoryWall !== 'boolean')
       throw new MediaError(400, 'Cấu hình Wedding Memories không hợp lệ.');
+    const copy = body.boothCopy === undefined ? undefined : normalizeBoothCopy(body.boothCopy);
+    if (copy === null) throw new MediaError(400, 'Chữ trên khung Photo Booth vượt giới hạn hoặc không hợp lệ.');
     await db('wedding_memory_photos?select=id&limit=1').catch(error => {
       if (error instanceof MediaError && error.status === 404) throw new MediaError(503, 'Cần chạy migration Wedding Memories trên Supabase.');
       throw error;
     });
+    const wallCopy = copy && (await memoryGrants(row.demo_id)).find(grant => grant.feature === 'memory_wall')?.team_letter;
     await supabase('/rest/v1/invitation_gift_grants?on_conflict=demo_id,feature', {
       method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,missing=default,return=minimal' },
       body: JSON.stringify([
-        { demo_id: row.demo_id, feature: 'photo_booth', enabled: body.photoBooth, source: 'manual' },
-        { demo_id: row.demo_id, feature: 'memory_wall', enabled: body.memoryWall, source: 'manual' },
+        { demo_id: row.demo_id, feature: 'photo_booth', enabled: body.photoBooth, source: 'manual',
+          ...(copy ? { team_letter: copy.headline || copy.subtitle ? JSON.stringify(copy) : '' } : {}) },
+        { demo_id: row.demo_id, feature: 'memory_wall', enabled: body.memoryWall, source: 'manual',
+          ...(copy ? { team_letter: wallCopy ?? '' } : {}) },
       ]),
     });
     return reply(await features(row.demo_id));
@@ -298,21 +342,10 @@ export async function weddingMemoriesAction(request: Request, action: string, ac
   if (action === 'memories-list' && scope.memoryWall) return listPhotos(scope.row, body.offset, false);
   if (action === 'memories-board' && scope.memoryWall) return listPhotos(scope.row, 0, false, 200);
   if (action === 'memories-info' && (scope.photoBooth || scope.memoryWall)) {
-    const [[demo], [pinned]] = await Promise.all([
-      db<Array<{ template_id: string; payload: Record<string, unknown> }>>(
-        `invitation_demos?id=eq.${scope.row.demo_id}&select=template_id,payload&limit=1`,
-      ),
-      db<Array<{ presentation_template_id: string | null }>>(
-        `published_invitations?demo_id=eq.${scope.row.demo_id}&select=presentation_template_id&limit=1`,
-      ),
-    ]);
-    if (!demo) throw new MediaError(404, 'Không tìm thấy thiệp cưới.');
     return reply({
       photoBooth: scope.photoBooth, memoryWall: scope.memoryWall,
-      templateId: pinned?.presentation_template_id || demo.template_id,
-      names: [demo.payload?.brideName, demo.payload?.groomName].map(name => typeof name === 'string' ? name.trim().slice(0, 100) : '').filter(Boolean),
-      date: typeof demo.payload?.weddingDate === 'string' ? demo.payload.weddingDate.slice(0, 45) : '',
-      cover: giftCoverLink(demo.payload?.photos, scope.row.slug),
+      ...(await weddingBoothInvitation(scope.row)),
+      boothCopy: scope.photoBooth ? scope.boothCopy : undefined,
     });
   }
   throw new MediaError(410, 'Wedding Memories chưa mở cho thiệp này.');

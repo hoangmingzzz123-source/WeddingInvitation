@@ -285,3 +285,17 @@
   .wg-flight-shimmer,.wg-flight__sparkles{display:none}
   .wg-board__controls{transition:none}
 }
+
+.wg-admin-booth {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  border-top: 1px solid #e4cdd2;
+  padding-top: 1.2rem;
+}
+.wg-admin-booth__inputs,.wg-admin-booth__preview { display: grid; align-content: start; gap: .85rem; min-width: 0; }
+.wg-admin-booth h3 { margin: 0; font-size: 1.05rem; }
+.wg-admin-booth__preview .wm-frame { width: min(100%, 16rem); justify-self: center; }
+.wg-admin-booth__preview .wm-frame[data-layout="strip"] { width: min(100%, 8.5rem); }
+@media (max-width: 620px) { .wg-admin-booth { grid-template-columns: minmax(0, 1fr); } }

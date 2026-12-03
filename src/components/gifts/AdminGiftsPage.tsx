@@ -1,17 +1,24 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowLeft, BookOpen, Gift, MonitorPlay } from 'lucide-react';
 import { defaultGiftLetter, weddingGiftGroups, type GiftInvitation, type LiveGiftSettings } from '../../data/weddingGifts';
 import { readAdminSession, refreshAdminSession } from '../../lib/supabaseRest';
-import type { MemoryFeatures } from './memoriesClient';
+import { boothCopyLimits, normalizeBoothCopy, type BoothCopy } from '../../data/boothCopy';
+import { BoothFramePreview } from './BoothFramePreview';
+import { boothFrameFor, boothLayouts, type BoothLayout } from './boothFrames';
+import type { MemoriesInfo, MemoryFeatures } from './memoriesClient';
 import { giftError, requestGift } from './giftClient';
 import './weddingGifts.css';
+import './weddingMemories.css';
 
 interface InvitationOption { demoId: string; slug: string; expiresAt: string | null }
 interface AdminGiftConfig extends LiveGiftSettings {
   invitation: GiftInvitation;
   configured: boolean;
   letterOverride: string;
-  memories: MemoryFeatures;
+  memories: MemoryFeatures & {
+    booth: Pick<MemoriesInfo, 'templateId' | 'names' | 'date' | 'cover'>;
+    boothCopy?: BoothCopy;
+  };
 }
 
 async function adminGift<T>(action: string, body: object, signal?: AbortSignal) {
@@ -22,6 +29,7 @@ async function adminGift<T>(action: string, body: object, signal?: AbortSignal) 
 }
 
 const endOfLocalDate = (value: string) => value ? new Date(value + 'T23:59:59.999+07:00').toISOString() : null;
+const emptyBoothCopy = { headline: '', subtitle: '' };
 const localDate = (value: string | null) => value ? new Date(Date.parse(value) + 7 * 3600_000).toISOString().slice(0, 10) : '';
 
 export function AdminGiftsLink() {
@@ -48,6 +56,13 @@ export function AdminGiftsPage() {
   const [count, setCount] = useState(8);
   const [letter, setLetter] = useState('');
   const [memories, setMemories] = useState<MemoryFeatures>({ memoryWall: false, photoBooth: false });
+  const [boothCopy, setBoothCopy] = useState<BoothCopy>(emptyBoothCopy);
+  const [boothLayout, setBoothLayout] = useState<BoothLayout>('single');
+  const booth = config?.memories?.booth;
+  const boothTemplate = booth?.templateId;
+  const boothDefaults = useMemo(() => boothTemplate ? boothFrameFor(boothTemplate, 'single', 'signature').signature : undefined, [boothTemplate]);
+  const boothPreview = useMemo(() => boothTemplate ? boothFrameFor(boothTemplate, boothLayout, 'signature', boothCopy) : undefined,
+    [boothTemplate, boothLayout, boothCopy]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -67,7 +82,14 @@ export function AdminGiftsPage() {
       setInterval(result.intervalSeconds);
       setCount(Math.min(8, result.maxVisible));
       setLetter(result.letterOverride);
-      setMemories(result.memories ?? { memoryWall: false, photoBooth: false });
+      setMemories({ memoryWall: Boolean(result.memories?.memoryWall), photoBooth: Boolean(result.memories?.photoBooth) });
+      const sample = result.memories?.booth;
+      const defaults = sample && boothFrameFor(sample.templateId, 'single', 'signature').signature;
+      setBoothCopy({
+        headline: result.memories?.boothCopy?.headline || defaults?.headline || '',
+        subtitle: result.memories?.boothCopy?.subtitle || defaults?.subtitle || '',
+      });
+      setBoothLayout('single');
     }).catch(error => { if (!controller.signal.aborted) setError(giftError(error)); });
     return () => controller.abort();
   }, [selected]);
@@ -97,8 +119,15 @@ export function AdminGiftsPage() {
     setError('');
     setNotice('');
     try {
-      const updated = await adminGift<MemoryFeatures>('memories-admin-save', { demoId: selected, ...memories });
+      const copy = normalizeBoothCopy(boothCopy);
+      if (!copy) throw new Error('Kiểm tra lại nội dung và giới hạn chữ trên khung.');
+      const override = {
+        headline: copy.headline === boothDefaults?.headline ? '' : copy.headline,
+        subtitle: copy.subtitle === boothDefaults?.subtitle ? '' : copy.subtitle,
+      };
+      const updated = await adminGift<MemoryFeatures>('memories-admin-save', { demoId: selected, ...memories, boothCopy: override });
       setMemories(updated);
+      setBoothCopy(copy);
       setNotice('Đã lưu Wedding Memories cho thiệp ' + config.invitation.slug + '.');
     } catch (error) {
       setError(giftError(error));
@@ -164,6 +193,34 @@ export function AdminGiftsPage() {
       <fieldset disabled={busy}>
         <label className="wg-checkbox"><input type="checkbox" checked={memories.photoBooth} onChange={event => setMemories(value => ({ ...value, photoBooth: event.target.checked }))}/> Photo Booth</label>
         <label className="wg-checkbox"><input type="checkbox" checked={memories.memoryWall} onChange={event => setMemories(value => ({ ...value, memoryWall: event.target.checked }))}/> Tường ảnh khách mời</label>
+        {booth && boothDefaults && boothPreview && <div className="wg-admin-booth">
+          <div className="wg-admin-booth__inputs">
+            <h3>Chữ trên khung Riêng mẫu thiệp</h3>
+            <label>Dòng đầu khung
+              <input maxLength={boothCopyLimits.headline} value={boothCopy.headline} placeholder={boothDefaults.headline}
+                onChange={event => setBoothCopy(value => ({ ...value, headline: event.target.value }))}/>
+            </label>
+            <label>Dòng phụ dưới tên cặp đôi
+              <input maxLength={boothCopyLimits.subtitle} value={boothCopy.subtitle} placeholder={boothDefaults.subtitle}
+                onChange={event => setBoothCopy(value => ({ ...value, subtitle: event.target.value }))}/>
+            </label>
+            <small>Để trống từng dòng để dùng chữ mặc định của mẫu. Tên cặp đôi và ngày cưới lấy từ thiệp.</small>
+            <div className="wg-actions">
+              <button type="button" onClick={() => setBoothCopy({ headline: boothDefaults.headline, subtitle: boothDefaults.subtitle })}>Dùng chữ mặc định</button>
+            </div>
+            <small>Có thể lưu nội dung khi Photo Booth đang tắt để chuẩn bị bàn giao.</small>
+          </div>
+          <div className="wg-admin-booth__preview">
+            <label>Bố cục xem trước
+              <select value={boothLayout} onChange={event => setBoothLayout(event.target.value as BoothLayout)}>
+                {Object.entries(boothLayouts).map(([key, layout]) => <option value={key} key={key}>{layout.label}</option>)}
+              </select>
+            </label>
+            <BoothFramePreview frame={boothPreview} names={booth.names} date={booth.date}
+              renderSlot={index => booth.cover ? <img src={booth.cover} alt=""/> :
+                <span className="wm-camera-placeholder">Ảnh {index + 1}</span>}/>
+          </div>
+        </div>}
       </fieldset>
       <p>Chủ thiệp lấy QR và duyệt ảnh trong tab Quà cưới của link theo dõi riêng.</p>
       <button className="wg-primary" disabled={busy} type="submit">Lưu Wedding Memories</button>

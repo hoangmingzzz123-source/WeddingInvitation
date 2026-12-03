@@ -61,6 +61,7 @@ export function AdminGiftGuideContent() {
     <AdminGuideStep {...sections[2]} image={memoriesImage} caption="Chọn Photo Booth, Tường ảnh khách mời hoặc cả hai rồi lưu Wedding Memories.">
       <li>Tích <strong>Photo Booth</strong> để khách mở camera hoặc chọn ảnh có sẵn và ghép khung của thiệp.</li>
       <li>Tích <strong>Tường ảnh khách mời</strong> để nhận và chiếu ảnh đã duyệt. Bật cả hai để khách có thể gửi ảnh đã ghép lên Tường ảnh ngay dưới khung.</li>
+      <li>Trong <strong>Chữ trên khung Riêng mẫu thiệp</strong>, sửa dòng đầu và dòng phụ rồi xem trước các bố cục. Có thể lưu chữ ngay khi Photo Booth còn tắt.</li>
       <li>Bấm <strong>Lưu Wedding Memories</strong>. Kiểm tra thông báo đã lưu rồi mở lại thiệp đã chọn để đối chiếu.</li>
     </AdminGuideStep>
 

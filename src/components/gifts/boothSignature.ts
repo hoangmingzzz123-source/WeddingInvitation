@@ -30,25 +30,22 @@ export interface BoothSignature {
   lettering: BoothLettering;
   surface: BoothSurface;
   art:
-    | { sheet: string; row: number }
+    | { sheet: string; parts: readonly OrnamentCrop[] }
     | { stickers: readonly [string, string] };
 }
 
-const tileWidth = 640;
-const tileHeight = 230;
-const rowsPerSheet = 7;
+// Corners run clockwise from top left. Each box is the visible artwork
+// inside its atlas tile, with a small allowance for translucent edges.
+type OrnamentCrop = readonly [x: number, y: number, width: number, height: number, corner: number];
+const ornamentAtlas = illustrations as unknown as Record<string, readonly [number, OrnamentCrop, OrnamentCrop]>;
 
 export function signatureDetails(templateId: string, design: TemplateDesign): BoothSignature & { ink: string } {
   const [paper, ink, accent, , support] = design.palette;
-  const order: Record<string, number> = illustrations;
-  const index = Object.hasOwn(order, templateId) ? order[templateId] : order['classic-minimalist'];
+  const [sheet, ...parts] = Object.hasOwn(ornamentAtlas, templateId) ? ornamentAtlas[templateId] : ornamentAtlas['classic-minimalist'];
   const profile = getSignatureEntrance(design.layout);
   const garden = stationeryScene(design, profile.mode) === 'garden';
   const trim = garden ? 'botanical' : trimByEntrance[profile.mode];
-  const art = {
-    sheet: `/images/photo-booth/signature/illustrations-${Math.floor(index / rowsPerSheet) + 1}.webp`,
-    row: (index % rowsPerSheet) * tileHeight,
-  };
+  const art = { sheet: `/images/photo-booth/signature/illustrations-${sheet}.webp`, parts };
   if (trim === 'doodle') return {
     paper: doodlePaper.paper, ink: doodlePaper.ink, accent: doodlePaper.ink, support: doodlePaper.edge,
     art: { stickers: [doodlePaper.rings, doodlePaper.toast] }, trim, lettering: 'doodle', surface: 'scrapbook',
@@ -89,6 +86,48 @@ function dotMargin(context: CanvasRenderingContext2D, width: number, height: num
   context.globalAlpha = 1;
 }
 
+let doodleGrain: HTMLCanvasElement | undefined;
+
+function drawDoodleStock(context: CanvasRenderingContext2D, wave: Path2D, width: number, height: number) {
+  context.save();
+  context.clip(wave);
+  for (const [x, y, hue] of [[.04, .14, '#e9ad9f'], [.93, .39, '#f2d095'], [.83, .92, '#e8b4ac']] as const) {
+    const radius = width * .73;
+    const wash = context.createRadialGradient(width * x, height * y, 0, width * x, height * y, radius);
+    wash.addColorStop(0, hue);
+    wash.addColorStop(1, 'transparent');
+    context.globalAlpha = .43;
+    context.fillStyle = wash;
+    context.fillRect(0, 0, width, height);
+  }
+  if (!doodleGrain) {
+    doodleGrain = context.canvas.ownerDocument.createElement('canvas');
+    doodleGrain.width = doodleGrain.height = 173;
+    const grain = doodleGrain.getContext('2d');
+    if (grain) {
+      const pixels = grain.createImageData(173, 173);
+      let seed = 1621;
+      for (let i = 0; i < pixels.data.length; i += 4) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const speck = seed >>> 24;
+        const light = speck > 127;
+        pixels.data[i] = light ? 255 : 104;
+        pixels.data[i + 1] = light ? 248 : 67;
+        pixels.data[i + 2] = light ? 226 : 47;
+        pixels.data[i + 3] = speck % 35;
+      }
+      grain.putImageData(pixels, 0, 0);
+    }
+  }
+  const grain = context.createPattern(doodleGrain, 'repeat');
+  if (grain) {
+    context.globalAlpha = .63;
+    context.fillStyle = grain;
+    context.fillRect(0, 0, width, height);
+  }
+  context.restore();
+}
+
 function drawTrim(context: CanvasRenderingContext2D, frame: BoothFrame, signature: BoothSignature, width: number, height: number) {
   const strip = frame.layout === 'strip';
   const inset = strip ? 27 : 36;
@@ -107,6 +146,7 @@ function drawTrim(context: CanvasRenderingContext2D, frame: BoothFrame, signatur
     const wave = new Path2D(wavyPaperPath(width, height, inset, strip ? 41 : 53, 8));
     context.fillStyle = paper;
     context.fill(wave);
+    drawDoodleStock(context, wave, width, height);
     context.stroke(wave);
     dotMargin(context, width, height);
     return;
@@ -246,7 +286,7 @@ export function drawSignaturePaper(context: CanvasRenderingContext2D, frame: Boo
   context.restore();
 }
 
-export function drawSignatureOrnaments(context: CanvasRenderingContext2D, frame: BoothFrame, width: number, images: (HTMLImageElement | null)[]) {
+export function drawSignatureOrnaments(context: CanvasRenderingContext2D, frame: BoothFrame, images: (HTMLImageElement | null)[]) {
   const art = frame.signature?.art;
   if (!art) return;
   const strip = frame.layout === 'strip';
@@ -268,18 +308,25 @@ export function drawSignatureOrnaments(context: CanvasRenderingContext2D, frame:
 
   const [sheet] = images;
   if (!sheet) return;
-  const half = tileWidth / 2;
-  const draw = (part: number, x: number, y: number, targetWidth: number) => {
-    context.drawImage(sheet, part * half, art.row, half, tileHeight, x, y, targetWidth, targetWidth * tileHeight / half);
-  };
-  if (strip) {
-    draw(0, 25, 107, 102);
-    draw(1, width - 132, 1146, 104);
-  } else if (frame.layout === 'grid') {
-    draw(0, 40, 1144, 175);
-    draw(1, width - 225, 59, 177);
-  } else {
-    draw(0, 44, 59, 187);
-    draw(1, width - 227, 1139, 183);
-  }
+  const limit = strip ? 93 : frame.layout === 'grid' ? 139 : 173;
+  const overhang = strip ? 10 : 20;
+  const first = frame.slots[0];
+  const last = frame.slots.at(-1)!;
+  art.parts.forEach(([srcX, srcY, srcWidth, srcHeight, sourceCorner], index) => {
+    const targetCorner = index * 2;
+    const turns = (targetCorner - sourceCorner + 4) % 4;
+    const scale = limit / Math.max(srcWidth, srcHeight);
+    const w = srcWidth * scale;
+    const h = srcHeight * scale;
+    const across = turns % 2 ? h : w;
+    const down = turns % 2 ? w : h;
+    const x = index ? last.x + last.width + overhang - across / 2 : first.x - overhang + across / 2;
+    const y = index ? last.y + last.height + overhang - down / 2 : first.y - overhang + down / 2;
+
+    context.save();
+    context.translate(x, y);
+    context.rotate(turns * Math.PI / 2);
+    context.drawImage(sheet, srcX, srcY, srcWidth, srcHeight, -w / 2, -h / 2, w, h);
+    context.restore();
+  });
 }

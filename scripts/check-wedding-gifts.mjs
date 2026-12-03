@@ -73,23 +73,20 @@ try {
       for (const src of art.stickers) assert((await sharp('public' + src).metadata()).hasAlpha, src);
       signatureArt.add(art.stickers.join(':'));
     } else {
-      assert(signatures.every(frame => frame.src === art.sheet && frame.signature.art.row === art.row), template.id);
+      assert(signatures.every(frame => frame.src === art.sheet && JSON.stringify(frame.signature.art.parts) === JSON.stringify(art.parts)), template.id);
       if (!signatureSheets.has(art.sheet)) {
         const sheet = await sharp('public' + art.sheet).metadata();
         assert(sheet.hasAlpha && sheet.format === 'webp' && sheet.width === 640, art.sheet);
         signatureSheets.set(art.sheet, sheet);
       }
-      assert(art.row >= 0 && art.row + 230 <= signatureSheets.get(art.sheet).height, template.id);
-      const location = art.sheet + ':' + art.row;
+      const location = art.sheet + ':' + art.parts[0][1];
       if (!signatureArt.has(location)) {
-        const { data, info } = await sharp('public' + art.sheet)
-          .extract({ left: 0, top: art.row, width: 640, height: 230 })
-          .extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
-        const visible = [0, 0];
-        for (const [i, value] of data.entries()) {
-          if (value > 32) visible[Number(i % info.width >= 320)]++;
+        for (const [left, top, width, height, corner] of art.parts) {
+          assert([0, 1, 2, 3].includes(corner));
+          assert(left >= 0 && left + width <= 640 && top >= 0 && top + height <= signatureSheets.get(art.sheet).height, template.id);
+          const alpha = await sharp('public' + art.sheet).extract({ left, top, width, height }).extractChannel('alpha').raw().toBuffer();
+          assert(alpha.reduce((n, pixel) => n + Number(pixel > 32), 0) > 1000, template.id + ' requires two visible ornaments');
         }
-        assert(visible.every(pixels => pixels > 1000), template.id + ' requires two visible ornaments');
         signatureArt.add(location);
       }
     }
@@ -412,12 +409,27 @@ try {
   const memoryScope = { slug: publication.slug };
   await call('memories-info', memoryScope, 410);
   await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: true }, 401);
+  const boothCopy = { headline: '  CHÚNG MÌNH  CƯỚI! ', subtitle: 'Cùng lưu ngày vui\n nhé.' };
+  await call('memories-admin-save', { demoId, photoBooth: false, memoryWall: true, boothCopy }, 401);
+  await call('memories-admin-save', { demoId, photoBooth: false, memoryWall: true, boothCopy: { ...boothCopy, headline: 'A'.repeat(57) } }, 400, true);
+  await call('memories-admin-save', { demoId, photoBooth: false, memoryWall: true, boothCopy }, 200, true);
+  assert.equal((await call('memories-info', memoryScope)).boothCopy, undefined, 'Draft copy stays private with Photo Booth disabled');
+  const savedBooth = (await call('admin-config', { demoId }, 200, true)).memories;
+  assert.equal(savedBooth.booth.templateId, 'sealed-with-love');
+  assert.deepEqual(savedBooth.boothCopy, { headline: 'CHÚNG MÌNH CƯỚI!', subtitle: 'Cùng lưu ngày vui nhé.' });
   assert.deepEqual(await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: true }, 200, true),
     { photoBooth: true, memoryWall: true });
   assert.equal((await call('owner-state', auth)).memoriesSlug, publication.slug);
   const memoryInfo = await call('memories-info', memoryScope);
   assert(memoryInfo.photoBooth);
   assert.equal(memoryInfo.cover, '/api/customer-media?action=invitation-photo&slug=fixture-wedding&photoId=' + uuid(4));
+  assert.deepEqual(memoryInfo.boothCopy, savedBooth.boothCopy, 'The existing save client also preserves the draft');
+  const customizedFrame = boothFrameFor(memoryInfo.templateId, 'grid', 'signature', memoryInfo.boothCopy);
+  assert.equal(customizedFrame.signature.headline, savedBooth.boothCopy.headline);
+  assert.equal(customizedFrame.signature.subtitle, savedBooth.boothCopy.subtitle);
+  assert.equal(boothCaption(customizedFrame, memoryInfo.names, memoryInfo.date).date, '14 · 02 · 2027');
+  await call('memories-admin-save', { demoId, photoBooth: true, memoryWall: true, boothCopy: { headline: '', subtitle: '' } }, 200, true);
+  assert.equal((await call('memories-info', memoryScope)).boothCopy, undefined, 'Reset restores the two template defaults');
   assert.deepEqual(await call('memories-owner-settings', auth), { autoApprove: false, autoApproveAvailable: false });
   await call('memories-owner-auto-approve', { token: trackingToken, enabled: true }, 403);
   await call('memories-owner-auto-approve', { ...auth, enabled: true }, 409);
@@ -500,7 +512,7 @@ try {
   const cameraControls = boothMarkup.indexOf('wm-booth__capture');
   const consentControl = boothMarkup.indexOf('Đồng ý chia sẻ ảnh và tên');
   assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
-  assert(boothMarkup.includes('wm-frame__ornaments') && boothMarkup.includes('SEALED WITH LOVE'));
+  assert(boothMarkup.includes('wm-frame__ornaments') && boothMarkup.includes(savedBooth.boothCopy.headline));
   assert(boothMarkup.includes('4 ảnh 2×2') && boothMarkup.includes('Riêng mẫu thiệp') && boothMarkup.includes('Theo chủ đề'));
   const introMarkup = renderToStaticMarkup(createElement(MemoriesIntro));
   assert(introMarkup.includes('3 ảnh dọc') && introMarkup.includes('2×2') && introMarkup.includes('Chủ đề thiệp'));

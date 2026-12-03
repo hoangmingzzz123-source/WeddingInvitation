@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { giftCoverLink, weddingMemoriesAction, weddingMemoryAccess } from '../server/weddingMemories.js';
+import { giftCoverLink, weddingMemoriesAction, weddingMemoryAccess, weddingMemoryConfig } from '../server/weddingMemories.js';
 import { MediaError, db, requireAdmin, supabase } from '../server/customerMedia.js';
 import { defaultGiftLetter, type GiftInvitation, type GiftWish, type LiveGiftSettings, type ReviewableGiftWish } from '../src/data/weddingGifts.js';
 
@@ -142,7 +142,7 @@ async function adminAction(request: Request, action: string, body: Record<string
     invitation: await invitationInfo(row),
     ...settings(row, grant),
     configured: Boolean(grant?.enabled),
-    memories: await weddingMemoryAccess(demoId),
+    memories: await weddingMemoryConfig(row),
     letterOverride: grant?.team_letter ?? '',
   });
 

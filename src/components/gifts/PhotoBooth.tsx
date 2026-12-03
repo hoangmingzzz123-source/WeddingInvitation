@@ -35,7 +35,7 @@ function saveToDevice(url: string) {
 export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo }) {
   const [layout, setLayout] = useState<BoothLayout>('single');
   const [frameSet, setFrameSet] = useState<BoothFrameSet>('signature');
-  const frame = useMemo(() => boothFrameFor(info.templateId, layout, frameSet), [info.templateId, layout, frameSet]);
+  const frame = useMemo(() => boothFrameFor(info.templateId, layout, frameSet, info.boothCopy), [info.templateId, info.boothCopy, layout, frameSet]);
   const [previews, setPreviews] = useState<string[]>([]);
   const photos = useRef<HTMLCanvasElement[]>([]);
   const required = boothLayouts[layout].count;

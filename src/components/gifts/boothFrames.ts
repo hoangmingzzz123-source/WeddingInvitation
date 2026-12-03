@@ -1,3 +1,4 @@
+import type { BoothCopy } from '../../data/boothCopy';
 import { getTemplateDesign, type DesignFamily } from '../../data/templateDesigns';
 import { weddingDateText } from './giftClient';
 import artwork from './boothFrameArtwork.json';
@@ -44,7 +45,7 @@ export type BoothFrame = {
   signature?: BoothSignature;
 };
 
-export function boothFrameFor(templateId: string, layout: BoothLayout, set: BoothFrameSet = 'themed'): BoothFrame {
+export function boothFrameFor(templateId: string, layout: BoothLayout, set: BoothFrameSet = 'themed', copy?: BoothCopy): BoothFrame {
   const design = getTemplateDesign(templateId);
   const theme = specialTheme[design.layout] ?? (design.motion === 'orbit' ? 'orbital' : familyTheme[design.family]);
   const { slots, ink, footer } = artwork[theme][layout];
@@ -53,11 +54,13 @@ export function boothFrameFor(templateId: string, layout: BoothLayout, set: Boot
     : `/images/photo-booth/layouts/${theme}-${layout}.webp`;
   if (set === 'signature') {
     const { ink: signatureInk, ...signature } = signatureDetails(templateId, design);
+    signature.headline = copy?.headline.trim() || signature.headline;
+    signature.subtitle = copy?.subtitle.trim() || signature.subtitle;
     const strip = layout === 'strip';
     return {
       theme, layout, src: 'sheet' in signature.art ? signature.art.sheet : signature.art.stickers[0],
       ink: signatureInk, signature, slots: signatureSlots(layout),
-      footer: [boothDimensions(layout).width / 2, 1275, 1408, strip ? 455 : 780],
+      footer: [boothDimensions(layout).width / 2, ...(signature.trim === 'doodle' ? [1297, 1428] : [1275, 1408]), strip ? 455 : 780],
     };
   }
   return { theme, layout, src, ink, footer, slots: slots.map(([x, y, width, height]) => ({ x, y, width, height })) };
@@ -192,11 +195,24 @@ function drawSignatureCaption(context: CanvasRenderingContext2D, frame: BoothFra
     lines.forEach((line, index) => context.fillText(line, center, firstNameY + index * lineSize * 1.09, caption.maxWidth));
   }
 
-  const subtitleSize = lettering.subtitle === 'script' ? (strip ? 43 : 57) : (strip ? 27 : 38);
+  let subtitleSize = lettering.subtitle === 'script' ? (strip ? 43 : 57) : (strip ? 27 : 38);
   context.font = letteringFont(lettering.subtitle, subtitleSize);
-  const subtitleWidth = context.measureText(signature.subtitle).width;
+  const words = signature.subtitle.split(/\s+/u);
+  const wrap = words.length > 1 && context.measureText(signature.subtitle).width > caption.maxWidth * 1.20;
+  let lines = [signature.subtitle];
+  if (wrap) {
+    // Split at the space closest to the visual center to leave both lines balanced.
+    const half = context.measureText(signature.subtitle).width / 2;
+    let split = 1;
+    while (split < words.length - 1 && context.measureText(words.slice(0, split + 1).join(' ')).width < half) split++;
+    lines = [words.slice(0, split).join(' '), words.slice(split).join(' ')];
+    subtitleSize = Math.min(subtitleSize, strip ? 30 : 34);
+    context.font = letteringFont(lettering.subtitle, subtitleSize);
+  }
+  const subtitleWidth = Math.max(...lines.map(line => context.measureText(line).width));
   context.font = letteringFont(lettering.subtitle, subtitleSize * Math.min(1, caption.maxWidth / subtitleWidth));
-  context.fillText(signature.subtitle, center, caption.date ? 1351 : 1370, caption.maxWidth);
+  const subtitleY = caption.dateY - (caption.date ? 57 : 38);
+  lines.forEach((line, i) => context.fillText(line, center, subtitleY + (i - (lines.length - 1) / 2) * subtitleSize, caption.maxWidth));
   if (caption.date) {
     context.font = letteringFont(lettering.date, caption.dateSize);
     drawLetterspaced(context, caption.date, center, caption.dateY, strip ? 1.55 : 2.35, caption.maxWidth);
@@ -215,7 +231,7 @@ export async function drawBoothSignatureFront(context: CanvasRenderingContext2D,
     ...Array.from(fonts, face => loadFrameFont(letteringFont(face, 32), 'Ảnh cưới Ắ & 20 · 11 · 2027')),
   ]);
   if (!isCurrent()) return;
-  drawSignatureOrnaments(context, frame, boothDimensions(frame.layout).width, images);
+  drawSignatureOrnaments(context, frame, images);
   drawSignatureCaption(context, frame, names, date);
 }
 
