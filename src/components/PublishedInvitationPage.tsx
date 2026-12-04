@@ -5,7 +5,7 @@ import { weddingTemplates } from '../data/templates';
 import { weddingMusicUrlForTrack } from '../data/weddingMusic';
 import { mediaRequest } from '../lib/customerPhotoUpload';
 import type { CustomInvitationTemplate, DemoPhoto, InvitationPayload, InvitationStudioConfig } from '../types/admin';
-import { orderedInvitationNames, resolveInvitationSide } from '../utils/invitationSide';
+import { configuredInvitationFamilies, orderedInvitationNames, resolveInvitationSide } from '../utils/invitationSide';
 import { SignatureDemo, type SignatureDemoCustomization, type SignatureRsvpPayload, type SignatureWishEntry, type SignatureWishPayload } from './demos/SignatureDemos';
 import { CustomTemplateRenderer } from './CustomTemplateRenderer';
 
@@ -105,6 +105,7 @@ export function PublishedInvitationPage({ slug }: { slug: string }) {
     city: studio?.city ?? 'Việt Nam',
     headerMonogramText: studio?.headerMonogramText,
     story: payload.message,
+    families: configuredInvitationFamilies(studio, payload),
     familyNote:studio?.familyNote,scheduleNote:studio?.scheduleNote,dressCode:studio?.dressCode,
     guestGuide:studio?.guestGuide,contactPhone:studio?.contactPhone,thankYouNote:studio?.thankYouNote,
     ceremonyTitle: familyVariant?.ceremonyTitle ?? studio?.ceremonyTitle,

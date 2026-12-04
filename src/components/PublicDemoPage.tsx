@@ -5,7 +5,7 @@ import { weddingTemplates } from '../data/templates';
 import { weddingMusicUrlForTrack } from '../data/weddingMusic';
 import { getPublicDemo } from '../lib/supabaseRest';
 import type { DemoPhoto, PublicInvitationDemo } from '../types/admin';
-import { orderedInvitationNames, resolveInvitationSide } from '../utils/invitationSide';
+import { configuredInvitationFamilies, orderedInvitationNames, resolveInvitationSide } from '../utils/invitationSide';
 import { CustomTemplateRenderer } from './CustomTemplateRenderer';
 import { SignatureDemo, type SignatureDemoCustomization } from './demos/SignatureDemos';
 
@@ -80,6 +80,7 @@ export function PublicDemoPage({ token }: { token: string }) {
     city: studio?.city ?? 'Việt Nam',
     headerMonogramText: studio?.headerMonogramText,
     story: payload?.message,
+    families: configuredInvitationFamilies(studio, payload),
     familyNote:studio?.familyNote,scheduleNote:studio?.scheduleNote,dressCode:studio?.dressCode,
     guestGuide:studio?.guestGuide,contactPhone:studio?.contactPhone,thankYouNote:studio?.thankYouNote,
     ceremonyTitle: familyVariant?.ceremonyTitle ?? studio?.ceremonyTitle,

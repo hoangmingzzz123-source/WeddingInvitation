@@ -1179,9 +1179,10 @@ export function InvitationCreatorPage() {
             {currentStep === 3 && (
               <div className="creator-fields">
                 <label>
-                  Lời nhắn gửi khách mời
-                  <textarea autoFocus rows={4} maxLength={180} value={draft.message} onChange={(event) => updateDraft('message', event.target.value)} placeholder="Viết vài dòng theo cách của hai bạn..." />
-                  <small>{draft.message.length}/180 ký tự</small>
+                  {selectedTemplate.id === 'thu-gui-ngay-xua' ? 'Lời mời và mốc kỷ niệm' : 'Lời nhắn gửi khách mời'}
+                  <textarea autoFocus rows={4} maxLength={selectedTemplate.id === 'thu-gui-ngay-xua' ? 1000 : 180} value={draft.message} onChange={(event) => updateDraft('message', event.target.value)} placeholder="Viết vài dòng theo cách của hai bạn..." />
+                  {selectedTemplate.id === 'thu-gui-ngay-xua' && <small>Nhập tối đa 3 dòng «Mốc | Tiêu đề | Lời kể». Ảnh được ghép theo thứ tự ảnh bìa rồi đến album.</small>}
+                  <small>{draft.message.length}/{selectedTemplate.id === 'thu-gui-ngay-xua' ? 1000 : 180} ký tự</small>
                 </label>
                 <details className="mp-extra-fields"><summary>Nội dung bổ sung cho khách mời (tùy chọn)</summary>
                   {([{key:'familyNote',label:'Hai bên gia đình'},{key:'scheduleNote',label:'Lịch trình · mỗi dòng một mốc'},{key:'dressCode',label:'Dress code'},{key:'guestGuide',label:'Hướng dẫn di chuyển / gửi xe'},{key:'thankYouNote',label:'Lời cảm ơn'}] as const).map(field=><label key={field.key}>{field.label}<textarea rows={2} maxLength={1000} value={draft[field.key]??''} onChange={e=>updateDraft(field.key,e.target.value)}/></label>)}

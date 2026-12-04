@@ -34,9 +34,9 @@ export function SectionIntro({ id, kicker, title, subtitle, design }: {
 }
 
 export type { AlbumPhoto } from '../../utils/invitationMedia';
-export function InvitationAlbum({ photos: sourcePhotos, couple, title, design, staticExport, slideshow = false, responsiveSamples=false }: {
+export function InvitationAlbum({ photos: sourcePhotos, couple, title, design, staticExport, slideshow = false, responsiveSamples=false, sectionId = 'album' }: {
   photos: AlbumPhoto[]; couple: string; title?: string; design: TemplateDesign; staticExport: boolean;
-  slideshow?: boolean; responsiveSamples?:boolean;
+  slideshow?: boolean; responsiveSamples?:boolean; sectionId?: string;
 }) {
   const photos = uniqueAlbumPhotos(sourcePhotos);
   const [selected, setSelected] = useState<number | null>(null);
@@ -70,7 +70,7 @@ export function InvitationAlbum({ photos: sourcePhotos, couple, title, design, s
   },[selected===null,running,reduced,photos.length]);
   const current = selected===null ? undefined : photos[selected];
   if (!photos.length) return null;
-  return <section className="signature-gallery experience-section experience-album" id="album" aria-labelledby="signature-gallery-title">
+  return <section className="signature-gallery experience-section experience-album" id={sectionId} aria-labelledby="signature-gallery-title">
     <SectionIntro id="signature-gallery-title" kicker="THE ALBUM / 03" title={title || 'Những khoảnh khắc thương'} subtitle="Chọn một khung hình để xem ảnh trọn vẹn." design={design} />
     <div className="experience-album__meta">
       <span><Image aria-hidden="true" /> {photos.length} {photos.length===1?'bức ảnh':'khoảnh khắc'}</span>

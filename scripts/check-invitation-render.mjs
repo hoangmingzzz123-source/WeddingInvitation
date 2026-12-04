@@ -14,6 +14,9 @@ try {
   const internal = weddingTemplates.filter(template => template.route?.startsWith('/demo/'));
   const { getStudioEdition } = await vite.ssrLoadModule('/src/data/studioEditions.ts');
   assert.equal(internal.filter(template => getStudioEdition(template.id)).length, 4);
+  const { studioJourneyId, STUDIO_JOURNEY_PRESENTATION, LATEST_PRESENTATION, publishedPresentation } = await vite.ssrLoadModule('/src/data/presentationVersions.ts');
+  assert.equal(publishedPresentation(STUDIO_JOURNEY_PRESENTATION), STUDIO_JOURNEY_PRESENTATION);
+
   const styles = new Set();
   const covers = new Set();
   // The submit button uses the validated foreground/background pair,
@@ -40,12 +43,20 @@ try {
     const studio = renderToStaticMarkup(createElement(SignatureDemo, { id, embedded: true }));
     assert(studio.includes('data-invitation-phase="open"') && !studio.includes('class="invitation-gate"'), `Gate obstructs studio: ${id}`);
     const html = renderSignatureInvitation(id, {}, []);
-    assert(html.includes(`data-cover-layout="${design.layout}"`), `Missing distinct cover: ${id}`);
+    const journey = studioJourneyId(id);
+    assert(html.includes(journey ? `data-edition-journey="${journey}"` : `data-cover-layout="${design.layout}"`), `Missing distinct cover: ${id}`);
+    if (journey) {
+      const archived = renderSignatureInvitation(id, {}, [], LATEST_PRESENTATION);
+      assert(!archived.includes('data-edition-journey') && archived.includes(`data-cover-layout="${design.layout}"`), `Handed over edition changed: ${id}`);
+      assert(html.includes(`data-presentation-version="${STUDIO_JOURNEY_PRESENTATION}"`));
+    }
     assert(html.includes('id="album"'), `Missing album: ${id}`);
     assert(html.includes('id="xac-nhan"'), `Missing RSVP: ${id}`);
     assert(/<button[^>]*class="experience-button experience-rsvp__submit"[^>]*type="submit"/.test(html) && html.includes('Gửi lời hồi đáp'), 'Missing labelled submit button: '+id);
     assert(html.includes('id="su-kien"') && html.includes('id="dia-diem"'), `Missing ceremony/venue: ${id}`);
-    assert(html.includes('wedding-date-calendar__selected'), `Missing calendar date: ${id}`);
+    if (journey === 'vuon-olive') assert(html.includes('studio-garden__timeline') && html.includes('Trao lời hẹn ước'));
+    else if (journey === 'lua-son') assert(html.includes('data-invite-side="groom"') && html.includes('data-invite-side="bride"'));
+    else assert(html.includes('wedding-date-calendar__selected'), `Missing calendar date: ${id}`);
     assert(html.includes('<audio') && !html.includes('class="invitation-gate"'), `Static export must remain accessible: ${id}`);
     if (template.tier === '199k') {
       for (const section of ['mung-cuoi', 'loi-chuc']) assert(html.includes(`id="${section}"`), `Missing premium section ${section}: ${id}`);
@@ -69,6 +80,41 @@ try {
     }
     console.log(`PASS ${id.padEnd(30)} ${style}`);
   }
+  const renderJourney = (id, data, options = {}) => renderToStaticMarkup(createElement(SignatureDemo, {
+    id, official: true, embedded: true, presentationVersion: STUDIO_JOURNEY_PRESENTATION,
+    customization: { bride: 'Tên cô dâu', groom: 'Tên chú rể', date: '2028-03-21', ...data }, ...options,
+  }));
+  const { configuredInvitationFamilies } = await vite.ssrLoadModule('/src/utils/invitationSide.ts');
+  const families = configuredInvitationFamilies({
+    groomWeddingDate: '2028-03-22', groomCeremonyTime: '13:30', groomAddress: 'Địa chỉ nhà trai kiểm thử',
+    brideWeddingDate: '2028-03-21', brideCeremonyTime: '09:30', brideAddress: 'Địa chỉ nhà gái kiểm thử',
+  });
+  const family = renderJourney('lua-son', { families }, { sideOverride: 'groom' });
+  assert(family.includes('22 · 03 · 2028') && family.includes('21 · 03 · 2028'));
+  assert(family.indexOf('data-invite-side="groom"') < family.indexOf('data-invite-side="bride"'));
+  const familyPrivate = renderJourney('lua-son', { families, hiddenSections: ['venue'] });
+  assert(!familyPrivate.includes('Địa chỉ nhà trai kiểm thử') && !familyPrivate.includes('id="dia-diem"'));
+  const familyOneSide = renderJourney('lua-son', { families: { bride: families.bride } });
+  assert(!familyOneSide.includes('data-invite-side="groom"') && !familyOneSide.includes('Sảnh Hoa Sen'));
+  const garden = renderJourney('vuon-olive', {
+    scheduleNote: '16:45 | Khách đến\n17:20 | Vào lễ', dressCode: 'Màu be', receptionAddress: 'Địa chỉ vườn thử',
+  });
+  assert.equal((garden.match(/Khách đến/g) || []).length, 1);
+  assert(garden.includes('Màu be') && garden.includes('Địa chỉ vườn thử') && !garden.includes('Trao lời hẹn ước'));
+  const gardenHidden = renderJourney('vuon-olive', {
+    scheduleNote: '17:20 | Vào lễ', dressCode: 'Màu be', hiddenSections: ['timeline'], receptionTime: '19:00',
+  });
+  assert(!gardenHidden.includes('Vào lễ') && gardenHidden.includes('Màu be') && gardenHidden.includes('19:00'));
+  const keepsakeData = {
+    story: 'Lời mời riêng\nMùa mưa | Một ngày gặp gỡ | Kỷ niệm đầu tiên',
+    hero: '/fixture/cover.jpg', gallery: ['/fixture/one.jpg', '/fixture/two.jpg', '/fixture/three.jpg'],
+  };
+  const keepsake = renderJourney('thu-gui-ngay-xua', keepsakeData);
+  assert(keepsake.includes('Lời mời riêng') && keepsake.includes('Một ngày gặp gỡ') && keepsake.includes('id="album-tiep"'));
+  assert.equal((keepsake.match(/id="album"/g) || []).length, 1);
+  const keepsakeNoAlbum = renderJourney('thu-gui-ngay-xua', { ...keepsakeData, hiddenSections: ['album'] });
+  assert(!keepsakeNoAlbum.includes('id="album"') && !keepsakeNoAlbum.includes('/fixture/one.jpg') && keepsakeNoAlbum.includes('Kỷ niệm đầu tiên'));
+  console.log('PASS: distinct Studio journeys, two family schedules, ordered guest sides and archived presentations.');
   const { InvitationAlbum,InvitationWishes }=await vite.ssrLoadModule('/src/components/demos/InvitationSections.tsx');
   const {uniqueAlbumPhotos,distinctWishes}=await vite.ssrLoadModule('/src/utils/invitationMedia.ts');
   const {ReviewExamples}=await vite.ssrLoadModule('/src/components/Testimonials.tsx');

@@ -1,8 +1,10 @@
+import { configuredInvitationFamilies } from '../src/utils/invitationSide.js';
+import type { InvitationStudioConfig } from '../src/types/admin.js';
 import { signatureStaticScript } from '../server/signatureStaticScript.js';
 import { randomUUID } from 'node:crypto';
 import { ASSETS, CUSTOM_TEMPLATES, EXPORTS, MediaError, db, selectedPhotos, signAsset, supabase, type PhotoRef } from '../server/customerMedia.js';
 import { renderSignatureInvitation } from '../server/signatureExport.js';
-import { LATEST_PRESENTATION, publishedPresentation, releasedTemplateProfile, type PresentationVersion } from '../src/data/presentationVersions.js';
+import { presentationForTemplate, publishedPresentation, releasedTemplateProfile, type PresentationVersion } from '../src/data/presentationVersions.js';
 import { presentationStylesHref } from '../src/data/presentationStyles.js';
 import { weddingTemplates } from '../src/data/templates.js';
 import { allWeddingMusicTracks } from '../src/data/weddingMusic.js';
@@ -252,6 +254,9 @@ async function buildSignatureTemplateFiles(customer: JsonRecord, demo: JsonRecor
     city: String(studio.city ?? 'Việt Nam'),
     headerMonogramText: typeof studio.headerMonogramText === 'string' ? studio.headerMonogramText : undefined,
     story: String(payload.message || customer.message || ''),
+    families: configuredInvitationFamilies(studio as Partial<InvitationStudioConfig>, {
+      weddingDate: dateValue, address: String(payload.address || customer.address || ''), venue: String(payload.venue || customer.venue || ''),
+    }),
     familyNote:typeof studio.familyNote==='string'?studio.familyNote:undefined,
     scheduleNote:typeof studio.scheduleNote==='string'?studio.scheduleNote:undefined,
     dressCode:typeof studio.dressCode==='string'?studio.dressCode:undefined,
@@ -608,7 +613,7 @@ export default {
       const customer = customers[0];
       const storedDemo = demos[0];
       const [handover] = await db<JsonRecord[]>(`published_invitations?demo_id=eq.${body.demoId}&customer_id=eq.${body.customerId}&select=*&limit=1`);
-      const presentationVersion = handover ? publishedPresentation(handover.presentation_version) : LATEST_PRESENTATION;
+      const presentationVersion = handover ? publishedPresentation(handover.presentation_version) : presentationForTemplate(String(storedDemo.template_id || customer.selected_template_id || ''));
       const demo = {...storedDemo,template_id:handover?.presentation_template_id || storedDemo.template_id,payload:{
         ...((storedDemo.payload??{}) as JsonRecord),
         ...(handover&&Object.hasOwn(handover,'presentation_custom_template_id')?{customTemplateId:handover.presentation_custom_template_id}:{}),

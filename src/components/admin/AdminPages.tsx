@@ -88,7 +88,7 @@ import type { AuthCallbackSession } from '../../lib/supabaseRest';
 import { mediaRequest, uploadCustomTemplate, uploadEditedInvitationZip } from '../../lib/customerPhotoUpload';
 import { CustomTemplateRenderer } from '../CustomTemplateRenderer';
 import { SignatureDemo, type SignatureDemoCustomization } from '../demos/SignatureDemos';
-import { resolveInvitationSide } from '../../utils/invitationSide';
+import { configuredInvitationFamilies, resolveInvitationSide } from '../../utils/invitationSide';
 import { CustomerPhotoLibrary } from './CustomerPhotoLibrary';
 
 const customerStatuses = Object.keys(customerStatusLabels) as CustomerStatus[];
@@ -343,7 +343,7 @@ function AdminStudioEditor({
   const sectionOptions: Array<{ id: InvitationHiddenSection; label: string; available: boolean }> = [
     { id: 'story', label: 'Câu chuyện', available: config.packageTier !== '109k' },
     { id: 'events', label: 'Lịch trình', available: true },
-    { id: 'timeline', label: 'Timeline đặc biệt', available: customer.selectedTemplateId === 'tui-minh-cuoi-roi' },
+    { id: 'timeline', label: 'Lịch trình chi tiết', available: ['tui-minh-cuoi-roi', 'vuon-olive'].includes(customer.selectedTemplateId) },
     { id: 'album', label: 'Album ảnh', available: true },
     { id: 'video', label: 'Video', available: config.packageTier === '199k' },
     { id: 'qr', label: 'QR mừng cưới', available: config.packageTier === '199k' },
@@ -473,7 +473,10 @@ function AdminStudioEditor({
           </div></fieldset>
         </div>}
         {step === 5 && <div className="admin-form-grid">
-          <label className="is-wide">Story / lời mời<textarea rows={5} value={customer.message} onChange={(event) => onCustomerChange('message', event.target.value)} /></label>
+          <label className="is-wide">{customer.selectedTemplateId === 'thu-gui-ngay-xua' ? 'Lời mời và mốc kỷ niệm' : 'Story / lời mời'}
+            <textarea rows={5} maxLength={1000} value={customer.message} onChange={(event) => onCustomerChange('message', event.target.value)} />
+            {customer.selectedTemplateId === 'thu-gui-ngay-xua' && <small>Nhập tối đa 3 dòng theo dạng «Mốc | Tiêu đề | Lời kể». Các ảnh đầu tiên được ghép theo thứ tự ảnh bìa, ảnh chính và album. Dòng văn bản thường hiển thị ở đầu album.</small>}
+          </label>
           <label>Tiêu đề lễ<input value={config.ceremonyTitle} onChange={(event) => updateConfig('ceremonyTitle', event.target.value)} /></label>
           <label>Tiêu đề tiệc<input value={config.receptionTitle} onChange={(event) => updateConfig('receptionTitle', event.target.value)} /></label>
           <details className="mp-extra-fields is-wide"><summary>Thông tin bổ sung dành cho khách mời (tùy chọn)</summary><div className="admin-form-grid">
@@ -1045,6 +1048,7 @@ export function AdminDashboardPage() {
     city: studioConfig.city,
     headerMonogramText: studioConfig.headerMonogramText,
     story: editor.message,
+    families: configuredInvitationFamilies(studioConfig, editor),
     familyNote:studioConfig.familyNote,scheduleNote:studioConfig.scheduleNote,dressCode:studioConfig.dressCode,
     guestGuide:studioConfig.guestGuide,contactPhone:studioConfig.contactPhone,thankYouNote:studioConfig.thankYouNote,
     hiddenSections: studioConfig.hiddenSections,

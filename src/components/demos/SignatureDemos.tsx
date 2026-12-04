@@ -12,6 +12,7 @@ import {
   Play,
   X,
 } from 'lucide-react';
+import { StudioJourney, gardenStops, keepsakeStory, sampleInvitationFamilies } from './StudioJourneys';
 import { CollectionCover } from './CollectionCover';
 import { InvitationPresentation } from './InvitationPresentation';
 import { InvitationChapterOrder, RefinedChapterKicker, RefinedFooterArt } from './RefinedChapters';
@@ -22,7 +23,7 @@ import { presentationStylesHref } from '../../data/presentationStyles';
 import { GuestQuickInfo } from './GuestQuickInfo';
 import { ConceptChapterArt, ConceptIllustration, hasIllustratedTheme } from './InvitationIllustrations';
 import { signaturePhotoStory } from '../../data/signaturePhotoStories';
-import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, ENTRANCE_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasTouchPresentation, LEGACY_PRESENTATION, LATEST_PRESENTATION, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
+import { hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasRefinedPresentation, hasExperiencePresentation, hasPhotoPresentation, ENTRANCE_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasTouchPresentation, LEGACY_PRESENTATION, STUDIO_JOURNEY_PRESENTATION, presentationForTemplate, studioJourneyId, releasedTemplateProfile, type PresentationVersion } from '../../data/presentationVersions';
 import { DoodlePaperBorder } from './InvitationMotifs';
 import { InvitationOpening } from './InvitationOpening';
 import { startInvitationMotion } from './invitationMotion';
@@ -36,7 +37,7 @@ import { InvitationAlbum, InvitationFilm, InvitationGifts, InvitationWishes, Inv
 import { weddingMusicTracks, allWeddingMusicTracks, isSupportedWeddingMusicUrl } from '../../data/weddingMusic';
 import { weddingTemplates, type TemplateTier } from '../../data/templates';
 import type { InvitationHiddenSection } from '../../types/admin';
-import { isGroomInvitationSide, orderedInvitationNames, currentInvitationSide } from '../../utils/invitationSide';
+import { isGroomInvitationSide, orderedInvitationNames, currentInvitationSide, type InvitationFamilies } from '../../utils/invitationSide';
 import { weddingQrAccountHasDetails, type WeddingQrAccount, type WeddingQrAccounts } from '../../data/vietQr';
 import {
   VIETNAM_WEDDING_THEMES,
@@ -50,6 +51,7 @@ export type SignatureRsvpQuestion = 'transport' | 'meal';
 
 export interface SignatureDemoCustomization extends GuestDetails {
   tier?: TemplateTier;
+  families?: InvitationFamilies;
   bride?: string;
   groom?: string;
   date?: string;
@@ -415,7 +417,12 @@ export function SignatureDemo({
   onRsvpSubmit,
   onWishSubmit,
 }: SignatureDemoProps) {
-  const release = presentationVersion ?? (official && !staticExport ? LEGACY_PRESENTATION : LATEST_PRESENTATION);
+  const release = presentationVersion ?? (official && !staticExport ? LEGACY_PRESENTATION : presentationForTemplate(id));
+  const journey = release === STUDIO_JOURNEY_PRESENTATION ? studioJourneyId(id) : undefined;
+  const gardenJourney = journey === 'vuon-olive';
+  const familyJourney = journey === 'lua-son';
+  const keepsakeJourney = journey === 'thu-gui-ngay-xua';
+  const sampleJourney = !official && !customization?.bride?.trim() && !customization?.groom?.trim();
   const revised = hasIllustratedPresentation(release);
   const artDirected = hasArtDirection(release);
   const rasterDirected = hasRasterPresentation(release);
@@ -513,8 +520,6 @@ export function SignatureDemo({
         thankYouNote:'Có bạn trong ngày vui là món quà ý nghĩa nhất.',
       } : undefined);
   const closingNote = doodleNotes ? configuredDetails?.thankYouNote?.trim() || 'Cảm ơn bạn đã đến chung vui cùng tụi mình.' : '';
-  const guestDetails = doodleNotes && configuredDetails ? { ...configuredDetails, thankYouNote: undefined } : configuredDetails;
-  const guestDetailsSection = guestDetails ? <WeddingGuestDetails details={guestDetails} design={design}/> : null;
   const qrSide = currentInvitationSide(sideOverride);
   const giftCards: Array<{ key: 'shared' | 'groom' | 'bride'; title: string; account?: WeddingQrAccount }> =
     customization?.qrSeparateSides
@@ -526,25 +531,53 @@ export function SignatureDemo({
         ]
       : [{ key: 'shared', title: 'Mã mừng cưới dùng chung', account: customization?.qrAccounts?.shared }];
   const showGifts = diamond && isSectionVisible('qr') && (!official || giftCards.some(card=>weddingQrAccountHasDetails(card.account)));
+  const showStory = premium && isSectionVisible('story');
+  const showEvents = isSectionVisible('events');
+  const showRsvp = isSectionVisible('rsvp');
+  const families = familyJourney ? customization?.families ?? (sampleJourney ? sampleInvitationFamilies(demo.date) : {}) : {};
+  const familyHasVenue = Object.values(families).some(family => family.venue || family.ceremonyAddress || family.receptionAddress);
+  const showVenue = familyJourney && showEvents && Object.keys(families).length
+    ? familyHasVenue && !customization?.hiddenSections?.includes('venue')
+    : isSectionVisible('venue');
+  const guestDetails = configuredDetails && (journey || doodleNotes) ? {
+    ...configuredDetails,
+    ...(doodleNotes ? { thankYouNote: undefined } : {}),
+    ...(gardenJourney ? { scheduleNote: undefined, dressCode: undefined, ...(showVenue ? { guestGuide: undefined } : {}) } : {}),
+    ...(familyJourney ? { familyNote: undefined, ...(showVenue && showEvents ? { guestGuide: undefined } : {}) } : {}),
+  } : configuredDetails;
+  const guestDetailsSection = guestDetails ? <WeddingGuestDetails details={guestDetails} design={design}/> : null;
+  const venueInJourney = gardenJourney || (familyJourney && showEvents);
+  const showAlbum = keepsakeJourney
+    ? !customization?.hiddenSections?.includes('album') && Boolean(albumPhotos.length || demo.hero || customization?.mainPhoto)
+    : isSectionVisible('album');
+  const keepsakePhotos = keepsakeJourney && showAlbum ? uniqueAlbumPhotos([
+    { src: demo.hero, position: customization?.heroPosition },
+    { src: customization?.mainPhoto || '', position: customization?.mainPhotoPosition },
+    ...albumPhotos,
+  ]) : [];
+  const extraKeepsakePhotos = keepsakePhotos.slice(3);
+  const keepsakes = keepsakeJourney && showStory ? keepsakeStory(demo.story, sampleJourney && !customization?.story) : undefined;
   const showPlayfulGuide = !official && demo.visualStyle === 'playful-handdrawn' && isSectionVisible('timeline');
   const showGuestDetails=Boolean(guestDetails&&hasWeddingGuestDetails(guestDetails));
   // Same sequence as the actual rendered chapters; no gaps for hidden,
   // unconfigured, lower-tier or guest-specific sections.
   const chapterOrder: string[] = [];
-  if (premium && isSectionVisible('story')) chapterOrder.push('story');
-  if (isSectionVisible('events')) chapterOrder.push('signature-events-title');
+  if (showStory && (!journey || keepsakeJourney)) chapterOrder.push('story');
+  if (keepsakeJourney && showAlbum) chapterOrder.push('keepsake-album');
+  if (showEvents) chapterOrder.push('signature-events-title');
+  if ((gardenJourney || familyJourney) && showStory) chapterOrder.push('story');
   if (showPlayfulGuide) chapterOrder.push('signature-playful-guide-title');
   if (illustratedJourney && showGuestDetails) chapterOrder.push('mp-wedding-details-title');
-  if (isSectionVisible('album')) chapterOrder.push('signature-gallery-title');
+  if (showAlbum && (!keepsakeJourney || extraKeepsakePhotos.length > 0)) chapterOrder.push('signature-gallery-title');
   if (diamond && videoLink && isSectionVisible('video')) chapterOrder.push('film-title');
   if (showGifts) chapterOrder.push('gift-title');
   if (diamond && isSectionVisible('guestbook')) chapterOrder.push('wish-title');
-  if (isSectionVisible('venue')) chapterOrder.push('venue');
+  if (showVenue) chapterOrder.push('venue');
   if (!illustratedJourney && showGuestDetails) chapterOrder.push('mp-wedding-details-title');
   if (isSectionVisible('rsvp')) chapterOrder.push('signature-rsvp-title');
   const stopsByChapter: Record<string,{label:string;href:string}> = {
     story:{label:'Câu chuyện',href:'#cau-chuyen'},'signature-events-title':{label:'Ngày vui',href:'#su-kien'},
-    'signature-gallery-title':{label:'Album',href:'#album'},'film-title':{label:'Thước phim',href:'#video'},
+    'keepsake-album':{label:'Album',href:'#album'},'signature-gallery-title':keepsakeJourney?{label:'Thêm ảnh',href:'#album-tiep'}:{label:'Album',href:'#album'},'film-title':{label:'Thước phim',href:'#video'},
     'wish-title':{label:'Lời chúc',href:'#loi-chuc'},venue:{label:'Địa điểm',href:'#dia-diem'},
     'signature-rsvp-title':{label:'Hồi âm',href:'#xac-nhan'},
   };
@@ -555,6 +588,23 @@ export function SignatureDemo({
         : isSectionVisible('venue') ? '#dia-diem' : isSectionVisible('rsvp') ? '#xac-nhan' : '#trang-chu';
   const ceremonyTitle = customization?.ceremonyTitle || 'Lễ thành hôn';
   const receptionTitle = customization?.receptionTitle || 'Tiệc mừng thân mật';
+  const greeting = guestName
+    ? `${guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} ${guestName} đến chung vui`
+    : 'Trân trọng kính mời bạn đến chung vui';
+  const disclaimer = showPhotoDisclaimer ? (customization
+    ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
+    : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined;
+  const journeyEvents = journey ? [
+    { title: ceremonyTitle, date: customization?.ceremonyDateLabel || (demo.date ? demo.dateLabel : ''), time: customization?.ceremonyTime || demo.time, address: customization?.ceremonyAddress || mapAddress },
+    { title: receptionTitle, date: customization?.receptionDateLabel || (demo.date ? demo.dateLabel : ''), time: customization?.receptionTime || demo.time, address: customization?.receptionAddress || mapAddress },
+  ] : [];
+  const schedule = gardenJourney && isSectionVisible('timeline')
+    ? gardenStops(customization?.scheduleNote || (sampleJourney ? `${demo.time} | Đón khách và chụp ảnh
+${timeAfter(demo.time, 30)} | Trao lời hẹn ước
+${timeAfter(demo.time, 60)} | Khai tiệc` : undefined))
+    : [];
+  const gardenSchedule = schedule.length ? schedule : journeyEvents.filter(event => event.time).map(event => ({ time: event.time, label: event.title }));
+
   const headerMonogramText = customization?.headerMonogramText?.trim();
   const orderedHeaderMonogramText = headerMonogramText && isGroomInvitationSide(sideOverride) && headerMonogramText.includes('&')
     ? (() => {
@@ -635,8 +685,8 @@ export function SignatureDemo({
         opening={phase === 'opening'} onOpen={openInvitation}
         portrait={experience || getStudioEdition(design.layout) ? demo.hero : undefined} secondPhoto={experience&&demo.gallery[0]!==demo.hero?demo.gallery[0]:undefined}
         hasOwnPortrait={hasOwnPhotos}
-        portraitPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION?(customization?.heroPosition || (!official&&!hasOwnPhotos?'center 25%':undefined)):undefined}
-        secondPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION?customization?.galleryPositions?.[0]:undefined}
+        portraitPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION||journey?(customization?.heroPosition || (!official&&!hasOwnPhotos?'center 25%':undefined)):undefined}
+        secondPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION||journey?customization?.galleryPositions?.[0]:undefined}
         withMusic={experience&&(!embedded||startMusicOnFirstInteraction)} />}
       {staticExport && <InvitationMusic key={id} track={track} customAllowed={premium} autoStart={false} staticExport pausedForVideo={videoPlaying} root={designRef} experience={experience} />}
 
@@ -649,20 +699,28 @@ export function SignatureDemo({
             : <><span className="signature-nav__monogram-text">{coupleNames[0].charAt(0)}</span><i>&amp;</i><span className="signature-nav__monogram-text">{coupleNames[1].charAt(0)}</span></>}
         </a>
         <div className="signature-nav__links">
-          {premium && isSectionVisible('story') && <a href="#cau-chuyen">Câu chuyện</a>}
+          {showStory && <a href="#cau-chuyen">Câu chuyện</a>}
           {isSectionVisible('events') && <a href="#su-kien">Ngày vui</a>}
-          {isSectionVisible('album') && <a href="#album">Album</a>}
-          {isSectionVisible('venue') && <a href="#dia-diem">Địa điểm</a>}
+          {showAlbum && <a href="#album">Album</a>}
+          {showVenue && <a href="#dia-diem">Địa điểm</a>}
         </div>
         {isSectionVisible('rsvp') && <a className="signature-nav__rsvp" href="#xac-nhan" aria-label="Hồi âm tham dự">Hồi âm</a>}
         {experience&&!staticExport&&<GuestQuickInfo couple={couple} date={demo.date} dateLabel={demo.dateLabel}
-          time={isSectionVisible('events')?customization?.receptionTime||demo.time:''} venue={demo.venue} address={mapAddress}
-          directionsHref={isSectionVisible('venue')&&mapAddress?directionsLink:undefined} showRsvp={isSectionVisible('rsvp')}/>}
+          time={isSectionVisible('events')?customization?.receptionTime||demo.time:''} venue={showVenue || !journey ? demo.venue : ''} address={showVenue || !journey ? mapAddress : ''}
+          directionsHref={showVenue&&mapAddress?directionsLink:undefined} showRsvp={isSectionVisible('rsvp')}/>}
         {!staticExport && (!embedded || showMusicPlayer || startMusicOnFirstInteraction) && <InvitationMusic key={id} track={track}
           customAllowed={premium} autoStart={!embedded || startMusicOnFirstInteraction} staticExport={false} pausedForVideo={videoPlaying} root={designRef} experience={experience} />}
       </nav>
 
-      <CollectionCover
+      {journey ? <StudioJourney variant={journey} couple={couple} date={demo.date}
+        dateLabel={demo.date ? demo.dateLabel : ''} greeting={greeting} hero={{ src: demo.hero, position: customization?.heroPosition }}
+        story={keepsakes?.note || ''} showStory={showStory} showEvents={showEvents} showVenue={showVenue} showRsvp={showRsvp}
+        albumTitle={customization?.albumTitle} venueLabel={customization?.venueLabel} venue={demo.venue}
+        address={mapAddress} directions={directionsLink} dressCode={customization?.dressCode || (sampleJourney ? 'Kem, be hoặc xanh ô liu.' : undefined)}
+        guestGuide={customization?.guestGuide} familyNote={customization?.familyNote} preferredSide={qrSide}
+        families={families} events={journeyEvents} stops={gardenSchedule} photos={keepsakePhotos.slice(0, 3)}
+        moments={keepsakes?.moments ?? []} disclaimer={disclaimer} useSampleImages={!official && !staticExport}/>
+        : <CollectionCover
         design={design}
         names={[coupleNames[0], coupleNames[1]]}
         label={customization?.heroKicker || demo.label}
@@ -672,27 +730,23 @@ export function SignatureDemo({
         hero={demo.hero}
         secondary={demo.gallery[0]}
         heroPosition={customization?.heroPosition || (photoRefresh && !official && !hasOwnPhotos ? 'center 25%' : undefined)}
-        greeting={guestName
-          ? `${guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} ${guestName} đến chung vui`
-          : 'Trân trọng kính mời bạn đến chung vui'}
+        greeting={greeting}
         firstSectionTarget={firstSectionTarget}
         showRsvp={isSectionVisible('rsvp')}
-        disclaimer={showPhotoDisclaimer ? (customization
-          ? 'Bản thiệp cá nhân hóa · Hình ảnh có thể thay đổi trước khi xuất bản'
-          : 'Ảnh minh họa · Tên và thông tin trong demo là hư cấu') : undefined}
+        disclaimer={disclaimer}
         optimizeImages={!staticExport}
         official={official}
         stops={experienceStops}
         illustratedDemo={revised && !photoRefresh && !official && !customization?.hero && !customization?.mainPhoto}
-      />
+      />}
 
-      {!premium && customization?.mainPhoto && (
+      {!keepsakeJourney && !premium && customization?.mainPhoto && (
         <section className="signature-main-photo" aria-label="Ảnh chính">
           <img src={customization.mainPhoto} alt={`Ảnh chính của ${couple}`} style={customization.mainPhotoPosition ? { objectPosition: customization.mainPhotoPosition } : undefined} />
         </section>
       )}
 
-      {premium && isSectionVisible('story') && (
+      {!keepsakeJourney && showStory && (
         <section className="signature-story" data-no-photo={official&&!customization?.mainPhoto&&!demo.gallery.length&&!demo.hero} id="cau-chuyen" aria-labelledby="signature-story-title">
           <div className="signature-story__copy">
             {refined?<RefinedChapterKicker chapter="story" label="OUR STORY" design={design}/>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="story"/>}<SmallLabel>OUR STORY</SmallLabel></>}
@@ -706,7 +760,7 @@ export function SignatureDemo({
         </section>
       )}
 
-      {isSectionVisible('events') && <section className="signature-events" id="su-kien" aria-labelledby="signature-events-title">
+      {!gardenJourney && !familyJourney && showEvents && <section className="signature-events" id="su-kien" aria-labelledby="signature-events-title">
         <SectionIntro id="signature-events-title" kicker="SAVE THE DATE / 02" title="Hẹn gặp bạn trong ngày vui" subtitle="Một ngày thật đẹp sẽ trọn vẹn hơn khi có bạn ở bên." design={design} />
         <div className="signature-save-date">
           <div className="mp-date-column"><WeddingDateCalendar date={demo.date} dateLabel={demo.dateLabel}/><WeddingCalendarActions date={demo.date} couple={couple} location={[demo.venue,mapAddress].filter(Boolean).join(", ")}/></div>
@@ -773,13 +827,15 @@ export function SignatureDemo({
       )}
 
       {illustratedJourney && guestDetailsSection}
-      {isSectionVisible('album') && <InvitationAlbum key={id+'-album'} photos={albumPhotos} couple={couple} title={customization?.albumTitle} design={design} staticExport={staticExport} responsiveSamples={hasTouchPresentation(release) && !official && !staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
+      {showAlbum && (!keepsakeJourney || extraKeepsakePhotos.length > 0) && <InvitationAlbum key={id+'-album'}
+        sectionId={keepsakeJourney ? 'album-tiep' : undefined} photos={keepsakeJourney ? extraKeepsakePhotos : albumPhotos} couple={couple}
+        title={keepsakeJourney ? 'Thêm ảnh kỷ niệm' : customization?.albumTitle} design={design} staticExport={staticExport} responsiveSamples={hasTouchPresentation(release) && !official && !staticExport} slideshow={diamond && !customization?.hiddenSections?.includes('video') && !videoLink} />}
       {diamond && videoLink && isSectionVisible('video') && <InvitationFilm key={id+'-film'} cover={customization?.videoBackground}
         position={customization?.videoBackgroundPosition} videoLink={videoLink} youtubeId={youtubeId} couple={couple} design={design} onVideoActive={setVideoPlaying} staticExport={staticExport} />}
       {showGifts && <InvitationGifts cards={official?giftCards.filter(c=>weddingQrAccountHasDetails(c.account)):giftCards} design={design} />}
       {diamond && isSectionVisible('guestbook') && <InvitationWishes key={id+'-wishes'} couple={couple} design={design} initialWishes={initialWishes} onSubmit={onWishSubmit} staticExport={staticExport} />}
 
-      {isSectionVisible('venue') && <section className="signature-venue" id="dia-diem" aria-labelledby="signature-venue-title">
+      {!venueInJourney && showVenue && <section className="signature-venue" id="dia-diem" aria-labelledby="signature-venue-title">
         <div>
           {refined?<RefinedChapterKicker chapter="venue" label={customization?.venueLabel || 'THE PLACE'} design={design}/>:<>{revised&&<ConceptChapterArt layout={design.layout} family={design.family} chapter="venue"/>}<SmallLabel>{customization?.venueLabel || 'THE PLACE'}</SmallLabel></>}
           <h2 id="signature-venue-title">Chúng mình đợi bạn tại đây</h2>
