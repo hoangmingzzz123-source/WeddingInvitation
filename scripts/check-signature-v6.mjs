@@ -87,7 +87,6 @@ try{
     }
   }
   assert.equal(renderedEffects.size,20);
-  assert.equal(templates.filter(t=>t.homepageFeatured).length,9);
   const audioHashes=new Set();
   for(const track of allWeddingMusicTracks){
     const wave=readFileSync('public'+track.url);

@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { navigateTo } from '../Router';
 import {
+  recommendedTemplates,
   templateTierLabels,
   weddingTemplates,
   type TemplateTier,
@@ -31,7 +32,7 @@ export function TemplateGallery() {
 
   const visibleTemplates = useMemo(() => {
     if (activeFilter === 'all') {
-      return weddingTemplates.filter((template) => template.homepageFeatured).slice(0, 9);
+      return recommendedTemplates;
     }
 
     return weddingTemplates.filter((template) => template.tier === activeFilter).slice(0, 6);

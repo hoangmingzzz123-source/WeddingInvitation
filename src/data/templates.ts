@@ -358,7 +358,8 @@ templateDetails.unshift(...Object.entries(studioEditions).map(([id, edition]) =>
 // User-curated picks: order is deliberate and shared by homepage and catalogue.
 export const CURATED_RECOMMENDED_IDS = [
   'little-big-day', 'the-wedding-journal', 'love-on-a-roll', 'sealed-with-love',
-  'tui-minh-cuoi-roi', 'afterglow-premiere', 'art-deco-royal', 'hy-su-do-son', 'summer-postcard',
+  'tui-minh-cuoi-roi', 'afterglow-premiere', 'art-deco-royal', 'summer-postcard',
+  'vuon-olive', 'lua-son', 'thu-gui-ngay-xua',
 ] as const;
 const curatedRank = new Map<string,number>(CURATED_RECOMMENDED_IDS.map((id,index)=>[id,index+1]));
 const refreshedIllustrationCovers = new Set(['little-big-day','velvet-nocturne','love-on-a-roll','garden-ballad']);

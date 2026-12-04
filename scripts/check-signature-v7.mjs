@@ -16,9 +16,18 @@ try {
   const {SignatureDemo}=await vite.ssrLoadModule('/src/components/demos/SignatureDemos.tsx');
   const {signatureV6Layouts,getSignatureInteraction}=await vite.ssrLoadModule('/src/data/signatureExperience.ts');
   const {renderSignatureInvitation}=await vite.ssrLoadModule('/server/signatureExport.tsx');
-  const recommended=['little-big-day','the-wedding-journal','love-on-a-roll','sealed-with-love','tui-minh-cuoi-roi','afterglow-premiere','art-deco-royal','hy-su-do-son','summer-postcard'];
+  const recommended=[
+    'little-big-day','the-wedding-journal','love-on-a-roll','sealed-with-love',
+    'tui-minh-cuoi-roi','afterglow-premiere','art-deco-royal','summer-postcard',
+    'vuon-olive','lua-son','thu-gui-ngay-xua',
+  ];
   assert.deepEqual(weddingTemplates.filter(t=>t.recommended).map(t=>t.id),recommended);
   assert.deepEqual(weddingTemplates.filter(t=>t.homepageFeatured).map(t=>t.id),recommended);
+  assert.equal(weddingTemplates.find(t=>t.id==='hy-su-do-son')?.route,'/demo/hy-su-do-son');
+  const {TemplateGallery}=await vite.ssrLoadModule('/src/components/TemplateGallery.tsx');
+  const gallery=renderToStaticMarkup(createElement(TemplateGallery));
+  const galleryIds=[...gallery.matchAll(/class="template-card__link" href="\/demo\/([^"]+)"/g)].map(([,id])=>id);
+  assert.deepEqual(galleryIds,recommended,'Homepage must render every recommendation in catalogue order');
   const {getStudioEdition}=await vite.ssrLoadModule('/src/data/studioEditions.ts');
   const internal=weddingTemplates.filter(t=>t.route&&!t.externalUrl&&!getStudioEdition(t.id));
   assert.equal(internal.length,56);
