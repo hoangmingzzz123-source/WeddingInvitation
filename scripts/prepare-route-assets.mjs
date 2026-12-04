@@ -10,11 +10,11 @@ export const routeStyleOrder=[
   'invitation-studio','invitation-typography','customer-media','invitation-polish',
   'collection-design','invitation-experience','site-refinement','invitation-opening',
   'service-content','new-concepts','invitation-album','invitation-motion',
-  'invitation-concepts-2027','catalog-art-direction-v3','signature-v6-tools'
+  'invitation-concepts-2027','catalog-art-direction-v3','signature-v6-tools','studio-editions'
 ];
 export const invitationOnlyStyles=new Set([
   'invitation-polish','invitation-experience','invitation-opening','new-concepts',
-  'invitation-motion','invitation-concepts-2027'
+  'invitation-motion','invitation-concepts-2027','studio-editions'
 ]);
 export async function prepareRouteAssets(){
   await mkdir('public/route-styles',{recursive:true});
@@ -48,9 +48,11 @@ export async function prepareRouteAssets(){
   const collections=await readdir('public/images/collection');
   const covers=(await readdir('public/images/releases/signature-v2')).filter(n=>n.startsWith('cover-'));
   const photos=await readdir('public/images/signature-v7/photos');
+  const editions=await readdir('public/images/studio-editions');
   const files=[
     ...collections.filter(n=>n.endsWith('.webp')).map(n=>['/images/collection/'+n,'catalogue-'+basename(n,'.webp')]),
     ...covers.filter(n=>n.endsWith('.webp')).map(n=>['/images/releases/signature-v2/'+n,'illustrated-'+basename(n,'.webp')]),
+    ...editions.filter(n=>/^(vuon-olive|lua-son|thu-gui-ngay-xua|anh-trang-lam)\.webp$/.test(n)).map(n=>['/images/studio-editions/'+n,'studio-'+basename(n,'.webp')]),
     ...photos.filter(n=>n.endsWith('.webp')).map(n=>['/images/signature-v7/photos/'+n,'photo-'+basename(n,'.webp')]),
   ];
   // Bounded concurrency avoids sharp memory spikes on small Vercel builders.

@@ -1,3 +1,5 @@
+import { getStudioEdition } from '../../data/studioEditions';
+import { StudioEditionCover } from './StudioEditionCover';
 import { ArrowRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
 import { hasReceiptPrintPresentation, hasUnifiedEntrancePresentation, hasRefinedEntrancePresentation, hasEntrancePresentation, hasArtDirection, hasIllustratedPresentation, hasRasterPresentation, hasExperiencePresentation, hasPhotoPresentation } from '../../data/presentationVersions';
@@ -29,6 +31,7 @@ export const openingStyles: Record<DesignLayout, OpeningStyle> = {
   magazine: 'book', 'cover-issue': 'book', 'wax-letter': 'envelope',
   'memory-journal': 'scrapbook', premiere: 'cinema', newsprint:'newsprint', 'popup-theatre':'popup',
   'doodle-card':'doodle', 'velvet-locket':'locket', 'receipt-roll':'receipt', 'garden-ballroom':'ballroom',
+  'vuon-olive':'botanical', 'lua-son':'ceremonial', 'thu-gui-ngay-xua':'scrapbook', 'anh-trang-lam':'cinema',
   'vellum-pearl':'envelope', 'embossed-atelier':'type', 'vietnamese-silk-brocade':'ceremonial', 'our-place':'botanical',
   'moonlit-chrome':'celestial', 'pressed-flower-diary':'book', 'love-in-six-scenes':'cinema', 'the-love-trail':'postcard',
 };
@@ -60,6 +63,12 @@ export function InvitationOpening({ design, names, date, dateLabel, guestName, g
   portrait?:string;secondPhoto?:string;portraitPosition?:string;secondPosition?:string;withMusic?:boolean;hasOwnPortrait?:boolean;
 }) {
   const release=useInvitationPresentation();
+  const edition = getStudioEdition(design.layout);
+  if (edition) return <StudioEditionCover design={design} edition={edition} names={names} date={date} dateLabel={dateLabel}
+    hero={portrait} heroPosition={portraitPosition} secondary={secondPhoto}
+    greeting={`${guestGreeting === 'friendly' ? 'Thân mời' : 'Trân trọng kính mời'} ${guestName || 'bạn và người thương'}`}
+    gate={{ opening, onOpen, withMusic, style: openingStyles[design.layout] }}/>;
+
   if (hasReceiptPrintPresentation(release) && design.layout === 'receipt-roll') {
     return <ReceiptPrintEntrance names={names} date={date} dateLabel={dateLabel} guestName={guestName}
       guestGreeting={guestGreeting} unified={hasUnifiedEntrancePresentation(release)} portrait={portrait} portraitPosition={portraitPosition} withMusic={withMusic}

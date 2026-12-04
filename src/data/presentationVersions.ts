@@ -1,6 +1,7 @@
 import { getSignatureV6Concept } from './signatureExperience.js';
 import manifest from './releases/signature-v1.json' with { type: 'json' };
-import type { TemplateDesign } from './templateDesigns';
+import { getTemplateDesign, type TemplateDesign } from './templateDesigns.js';
+import { getStudioEdition } from './studioEditions.js';
 import type { TemplateTier } from './templates';
 
 export const LEGACY_PRESENTATION = 'signature-v1' as const;
@@ -50,6 +51,8 @@ export function publishedPresentation(value: unknown): PresentationVersion {
  * immutable 48 profile definitions. Add a separate manifest for new profiles. */
 export function releasedTemplateProfile(id: string): ReleasedProfile | undefined {
   if (Object.prototype.hasOwnProperty.call(profiles,id)) return profiles[id];
+  const edition = getStudioEdition(id);
+  if (edition) return { tier: edition.tier, label: edition.name, design: getTemplateDesign(id), legacyRenderSha256: '' };
   const concept=getSignatureV6Concept(id);
   return concept ? {tier:concept.tier,label:concept.style.toLocaleUpperCase('vi'),design:concept.design,legacyRenderSha256:''} : undefined;
 }

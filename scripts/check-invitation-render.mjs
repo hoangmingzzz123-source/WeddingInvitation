@@ -12,6 +12,8 @@ try {
   const { getTemplateDesign } = await vite.ssrLoadModule('/src/data/templateDesigns.ts');
   const { renderSignatureInvitation } = await vite.ssrLoadModule('/server/signatureExport.tsx');
   const internal = weddingTemplates.filter(template => template.route?.startsWith('/demo/'));
+  const { getStudioEdition } = await vite.ssrLoadModule('/src/data/studioEditions.ts');
+  assert.equal(internal.filter(template => getStudioEdition(template.id)).length, 4);
   const styles = new Set();
   const covers = new Set();
   // The submit button uses the validated foreground/background pair,
@@ -33,7 +35,7 @@ try {
     const interactive = renderToStaticMarkup(createElement(SignatureDemo, { id }));
     assert(interactive.includes('data-invitation-phase="closed"'), `Gate missing: ${id}`);
     assert(interactive.includes(`data-opening-style="${style}"`), `Wrong gate style: ${id}`);
-    assert(interactive.includes(id === 'love-on-a-roll' ? 'mp-receipt-print__button' : 'mp-v9-open')&&!interactive.includes('invitation-gate__skip'), `Expected one opening touch: ${id}`);
+    assert(interactive.includes(getStudioEdition(id)?.action ?? (id === 'love-on-a-roll' ? 'mp-receipt-print__button' : 'mp-v9-open'))&&!interactive.includes('invitation-gate__skip'), `Expected one opening touch: ${id}`);
     assert(interactive.includes('class="invitation-music"'), `Missing music: ${id}`);
     const studio = renderToStaticMarkup(createElement(SignatureDemo, { id, embedded: true }));
     assert(studio.includes('data-invitation-phase="open"') && !studio.includes('class="invitation-gate"'), `Gate obstructs studio: ${id}`);
@@ -60,7 +62,7 @@ try {
       customization:{bride:'Cô dâu kiểm thử',groom:'Chú rể kiểm thử',gallery:[]}}));
     assert(!official.includes('id="album"') && !official.includes('id="video"') && !official.includes('id="dia-diem"'), `Official empty data rendered placeholder sections: ${id}`);
     assert(!/src="\/images\//.test(official), `Official invitation contains sample photos: ${id}`);
-    assert(official.includes('collection-cover__stationery'), `Missing photo-free fallback: ${id}`);
+    assert(official.includes(getStudioEdition(id) ? 'mp-edition__mark' : 'collection-cover__stationery'), `Missing photo-free fallback: ${id}`);
     assert(!official.includes('id="mung-cuoi"'), `Official invitation contains unconfigured QR: ${id}`);
     for (const markup of [interactive,studio,html,official]) {
       for (const section of ['album','video','loi-chuc','xac-nhan']) assert((markup.match(new RegExp('id="'+section+'"','g'))||[]).length<=1,`Repeated section ${section}: ${id}`);
@@ -144,7 +146,7 @@ try {
     const paper=block?.match(/--sig-paper:\s*(#[a-f0-9]{6})/i)?.[1],ink=block?.match(/--sig-ink:\s*(#[a-f0-9]{6})/i)?.[1];
     assert(paper&&ink&&contrast(paper,ink)>=4.5, 'Insufficient customized RSVP contrast: '+theme);
   }
-  console.log('PASS: four original covers/gates, demo-only guest guide, recommendation and 56 template palettes plus three custom themes.');
+  console.log('PASS: four original covers/gates, demo-only guest guide, recommendation, 60 template palettes, and three custom themes.');
   console.log(`Passed ${internal.length} templates in demo, studio and static-export modes; ${styles.size} entrance styles.`);
 } finally {
   await vite.close();

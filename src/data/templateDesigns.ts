@@ -1,4 +1,5 @@
-import { signatureV6Concepts, signatureV6Layouts, type SignatureV6Layout } from './signatureExperience';
+import { signatureV6Concepts, signatureV6Layouts, type SignatureV6Layout } from './signatureExperience.js';
+import type { StudioEditionId } from './studioEditions';
 import type { VietnamWeddingTheme } from './vietnamWeddingPhotos';
 
 export type ClassicDesignLayout =
@@ -10,7 +11,7 @@ export type ClassicDesignLayout =
   | 'monogram' | 'lace' | 'kinetic' | 'vinyl' | 'celestial' | 'magazine'
   | 'cover-issue' | 'wax-letter' | 'memory-journal' | 'premiere' | 'newsprint' | 'popup-theatre'
   | 'doodle-card' | 'velvet-locket' | 'receipt-roll' | 'garden-ballroom';
-export type DesignLayout = ClassicDesignLayout | SignatureV6Layout;
+export type DesignLayout = ClassicDesignLayout | SignatureV6Layout | StudioEditionId;
 export type DesignFamily = 'editorial' | 'heritage' | 'botanical' | 'cinema' | 'modern' | 'romantic' | 'playful' | 'destination';
 export type DesignMotion = 'unfold' | 'reveal' | 'drift' | 'shimmer' | 'film' | 'float' | 'orbit' | 'type' | 'spin' | 'ribbon';
 export type GalleryLayout = 'mosaic' | 'strip' | 'portrait' | 'postcards' | 'wide' | 'polaroid' | 'diptych';
@@ -103,6 +104,11 @@ export const templateDesigns: Record<string, TemplateDesign> = {
   'velvet-nocturne': design('velvet-locket','romantic',['#2e1424','#fff2dc','#d8b57b','#d8c0b0','#5c2941'],'italic','shimmer','diptych','✦','A love to keep','Một lời hẹn cất trong nhung.','modernCeremony',3,{isNew:true,recommendRank:2,cover:'/images/vietnam/wedding-19956232.webp'}),
   'love-on-a-roll': design('receipt-roll','modern',['#faf4e9','#302946','#5f5599','#665b76','#d8cff1'],'mono','unfold','strip','№','Receipt of happiness','Một chiếc vé, một đời yêu.','giaTien',1,{isNew:true,recommendRank:4,cover:'/images/vietnam/wedding-23369888.webp'}),
   'garden-ballad': design('garden-ballroom','botanical',['#faf6e9','#414c32','#9d4e68','#646b4f','#dbe2c6'],'italic','ribbon','postcards','❀','Khúc tình ca vườn hoa','Nở hoa vào đúng mùa yêu.','garden',2,{isNew:true,recommendRank:3,cover:'/images/vietnam/wedding-23369886.webp'}),
+
+  'vuon-olive': design('vuon-olive','botanical',['#f3f2e5','#2f3925','#677548','#576346','#cbd2af'],'serif','drift','portrait','❧','Hẹn nhau trong vườn','Một ngày xanh cho lời hẹn trăm năm.','garden',0,{isNew:true,cover:'/images/studio-editions/vuon-olive.webp'}),
+  'lua-son': design('lua-son','heritage',['#6f1728','#fff0d6','#edc88d','#f0cfd2','#90354b'],'classic','unfold','diptych','囍','Một lễ cưới, hai gia đình','Hai nhà sum họp, một lời hẹn dài lâu.','songHy',1,{isNew:true,cover:'/images/studio-editions/lua-son.webp'}),
+  'thu-gui-ngay-xua': design('thu-gui-ngay-xua','romantic',['#f7edda','#482b21','#925234','#785a46','#e1ba96'],'italic','float','polaroid','♡','Những điều mình muốn giữ','Giữ lại một ngày trong những tấm ảnh nhỏ.','heritage',2,{isNew:true,cover:'/images/studio-editions/thu-gui-ngay-xua.webp'}),
+  'anh-trang-lam': design('anh-trang-lam','cinema',['#141f32','#f4f2fc','#a9caff','#bac7d9','#293d58'],'serif','film','strip','✦','Hẹn nhau sau hoàng hôn','Một buổi tối dành cho những người thương.','modernCeremony',3,{isNew:true,cover:'/images/studio-editions/anh-trang-lam.webp'}),
 
   ...Object.fromEntries(signatureV6Layouts.map(id => [id,signatureV6Concepts[id].design])),
 

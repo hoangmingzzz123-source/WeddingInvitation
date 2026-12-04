@@ -1,3 +1,4 @@
+import type {StudioEditionId} from './studioEditions';
 import type {DesignLayout, TemplateDesign} from './templateDesigns';
 import { ENTRANCE_REFINEMENT_PRESENTATION, STATIONERY_ENTRANCE_PRESENTATION, hasPortraitEntrancePresentation, hasReceiptPrintPresentation, type PresentationVersion } from './presentationVersions';
 export type EntranceMode='envelope'|'wax'|'doors'|'scroll'|'ribbon'|'book'|'fold'|'postcard'|'passport'|'ticket'|'trail'|'sunset'|'curtain'|'shutter'|'filmstrip'|'projector'|'stack'|'doodle'|'arch'|'petals'|'leaf'|'wash'|'split'|'crystal'|'orbit'|'stars'|'chrome'|'type'|'grid'|'press'|'slide'|'vinyl'|'locket'|'receipt'|'popup'|'vellum'|'newspaper';
@@ -73,9 +74,19 @@ export const signatureEntranceProfiles={
   'pressed-flower-diary':p('book','garden','Pressed Flower Diary · A keepsake',1790,'portrait'),
   'love-in-six-scenes':p('filmstrip','ink','Six Scenes · A wedding film',1780,'panorama'),
   'the-love-trail':p('trail','kraft','The Love Trail · A place called us',1785),
-} satisfies Record<DesignLayout,EntranceProfile>;
+} satisfies Record<Exclude<DesignLayout, StudioEditionId>,EntranceProfile>;
+
+const studioEntranceProfiles = {
+  'vuon-olive': p('leaf', 'garden', 'Vườn Ô Liu', 950, 'portrait'),
+  'lua-son': p('doors', 'lacquer', 'Lụa Son', 1020, 'portrait'),
+  'thu-gui-ngay-xua': p('stack', 'kraft', 'Thư Gửi Ngày Xưa', 860, 'spread'),
+  'anh-trang-lam': p('shutter', 'blue', 'Ánh Trăng Lam', 910, 'panorama'),
+} satisfies Record<StudioEditionId,EntranceProfile>;
+
+const allSignatureEntranceProfiles: Record<DesignLayout, EntranceProfile> = { ...signatureEntranceProfiles, ...studioEntranceProfiles };
+
 export function getSignatureEntrance(layout: DesignLayout, release?: PresentationVersion): EntranceProfile {
-  const profile = signatureEntranceProfiles[layout];
+  const profile = allSignatureEntranceProfiles[layout];
   if (profile.mode === 'receipt') {
     if (release && hasReceiptPrintPresentation(release)) return { ...profile, duration: 5600 };
     if (release === ENTRANCE_REFINEMENT_PRESENTATION) return { ...profile, duration: 2880 };

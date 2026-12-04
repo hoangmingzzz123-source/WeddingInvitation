@@ -1,3 +1,5 @@
+import { StudioEditionCover } from './StudioEditionCover';
+import { getStudioEdition } from '../../data/studioEditions';
 import { optimizedImageSrcSet } from '../../data/optimizedImages.js';
 import { ArrowDown, ArrowUpRight, Flower2 } from 'lucide-react';
 import { useInvitationPresentation } from './InvitationPresentation';
@@ -38,6 +40,12 @@ export function CollectionCover({
   greeting, firstSectionTarget, showRsvp, disclaimer, optimizeImages = true, official = false, illustratedDemo = false, stops,
 }: CollectionCoverProps) {
   const release=useInvitationPresentation();
+  const edition = getStudioEdition(design.layout);
+  if (edition) return <StudioEditionCover design={design} edition={edition} names={names} label={label}
+    date={date} dateLabel={dateLabel} hero={hero} heroPosition={heroPosition} secondary={secondary}
+    greeting={greeting} firstSectionTarget={firstSectionTarget} showRsvp={showRsvp}
+    disclaimer={disclaimer} optimizeImages={optimizeImages && !official}/>;
+
   const liveSampleImages=hasTouchPresentation(release) && !official && optimizeImages;
   if (hasExperiencePresentation(release)&&getSignatureV6Concept(design.layout)) return <SignatureExperienceCover
     design={design} names={names} label={label} dateLabel={dateLabel} date={date} location={location} hero={hero}

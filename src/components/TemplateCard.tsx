@@ -1,3 +1,4 @@
+import {getStudioEdition} from '../data/studioEditions';
 import {latestEntranceLabel} from '../utils/entranceLabels';
 import {optimizedImageSrcSet} from '../data/optimizedImages';
 import {PackagePrice} from './PackagePrice';
@@ -30,6 +31,7 @@ export function TemplateCard({ template, priority = false, compare }: TemplateCa
   const design = !isExternal && template.route ? getTemplateDesign(template.id) : undefined;
   const identity = design ? getInvitationArt(design.layout) : undefined;
   const concept=getSignatureV6Concept(template.id);
+  const studioEdition = getStudioEdition(template.id);
   const action=design?getSignatureInteraction(design.layout):undefined;
   const [isFavorite, setIsFavorite] = useState(() => isTemplateFavorite(template.id));
 
@@ -54,7 +56,7 @@ export function TemplateCard({ template, priority = false, compare }: TemplateCa
   };
 
   return (
-    <article className={`template-card template-card--${template.tier}${template.realWedding ? ' template-card--real' : ''}`}>
+    <article className={`template-card template-card--${template.tier}${template.realWedding ? ' template-card--real' : ''}${studioEdition ? ' template-card--studio-edition' : ''}`}>
       <button
         type="button"
         className={`template-card__favorite${isFavorite ? ' is-active' : ''}`}

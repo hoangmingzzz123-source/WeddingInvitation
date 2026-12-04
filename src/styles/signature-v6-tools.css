@@ -77,3 +77,5 @@
   .mp-v6-compare-bar {bottom:max(.3rem,env(safe-area-inset-bottom))}
   .mp-v6-compare-grid {grid-auto-columns:minmax(13rem,79%)}
 }
+
+.template-card--studio-edition .template-card__image {object-fit:contain;padding:.6rem;max-height:100%}

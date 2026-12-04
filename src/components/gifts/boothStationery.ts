@@ -22,6 +22,10 @@ function stationery(headline: string, subtitle: string, surface: BoothSurface, l
 // Copy is part of the template artwork. The couple’s names and wedding date
 // are filled in separately when guests take or upload their photos.
 export const boothStationery: Readonly<Record<string, Stationery>> = {
+  'vuon-olive': stationery('VƯỜN Ô LIU', 'Hẹn nhau dưới tán ô liu', 'garden', 'editorial', ['#f3f2e5', '#2f3925', '#cbd2af']),
+  'lua-son': stationery('LỤA SON', 'Cùng bước qua cánh cửa ngày vui', 'brocade', 'formal', ['#6f1728', '#fff0d6', '#90354b']),
+  'thu-gui-ngay-xua': stationery('THƯ GỬI NGÀY XƯA', 'Tấm ảnh nhỏ của một ngày lớn', 'scrapbook', 'handwritten', ['#f7edda', '#482b21', '#e1ba96']),
+  'anh-trang-lam': stationery('ÁNH TRĂNG LAM', 'Một khung phim sau hoàng hôn', 'film', 'cinema', ['#141f32', '#f4f2fc', '#293d58']),
   'afterglow-premiere': stationery('AFTERGLOW PREMIERE', 'Một suất chiếu dành riêng cho ngày vui', 'spotlight', 'cinema', ['#213230', '#f7e9c9', '#53665a']),
   'art-deco-royal': stationery('OLIVE GARDEN', 'Một lời hẹn dưới tán ô liu', 'garden', 'editorial', ['#f2f1dd', '#34412a', '#9eab7f']),
   'art-deco-royal-basic': stationery('THE ART NOUVEAU EDIT', 'Một lời hẹn giữa những nét vòm', 'gold', 'formal', ['#f4e8d1', '#4c3447', '#c3a66b']),

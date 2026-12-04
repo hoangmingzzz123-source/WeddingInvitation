@@ -15,7 +15,8 @@ try{
   const {LATEST_PRESENTATION,publishedPresentation}=await vite.ssrLoadModule('/src/data/presentationVersions.ts');
  assert.equal(LATEST_PRESENTATION,'signature-v9.5');
   assert.equal(publishedPresentation('signature-v7'),'signature-v7');
-  const designs=weddingTemplates.filter(t=>t.route&&!t.externalUrl).map(t=>[t.id,getTemplateDesign(t.id)]);
+  const {getStudioEdition}=await vite.ssrLoadModule('/src/data/studioEditions.ts');
+  const designs=weddingTemplates.filter(t=>t.route&&!t.externalUrl&&!getStudioEdition(t.id)).map(t=>[t.id,getTemplateDesign(t.id)]);
   assert.equal(designs.length,56);
   const shapes=new Set();
   class El {

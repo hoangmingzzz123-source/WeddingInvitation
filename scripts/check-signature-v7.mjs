@@ -19,7 +19,8 @@ try {
   const recommended=['little-big-day','the-wedding-journal','love-on-a-roll','sealed-with-love','tui-minh-cuoi-roi','afterglow-premiere','art-deco-royal','hy-su-do-son','summer-postcard'];
   assert.deepEqual(weddingTemplates.filter(t=>t.recommended).map(t=>t.id),recommended);
   assert.deepEqual(weddingTemplates.filter(t=>t.homepageFeatured).map(t=>t.id),recommended);
-  const internal=weddingTemplates.filter(t=>t.route&&!t.externalUrl);
+  const {getStudioEdition}=await vite.ssrLoadModule('/src/data/studioEditions.ts');
+  const internal=weddingTemplates.filter(t=>t.route&&!t.externalUrl&&!getStudioEdition(t.id));
   assert.equal(internal.length,56);
   assert.deepEqual([...signaturePhotoStoryIds].sort(),internal.map(t=>t.id).sort());
   const photoHashes=new Set(),thumbnailHashes=new Set(),themes=new Set();

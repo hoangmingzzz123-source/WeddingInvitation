@@ -1,3 +1,4 @@
+import { getStudioEdition } from '../../data/studioEditions';
 import {getSignatureEntrance} from '../../data/signatureEntrance';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
@@ -429,7 +430,7 @@ export function SignatureDemo({
   const hasOwnPhotos = photoRefresh && Boolean(customization?.hero || customization?.mainPhoto || customization?.gallery?.some(Boolean));
   const demo: SignatureDemoContent = {
     ...baseDemo,
-    label: profile?.label ?? baseDemo.label,
+    label: profile?.label ?? getStudioEdition(id)?.name ?? baseDemo.label,
     tier: customization?.tier ?? profile?.tier ?? baseDemo.tier,
     bride: customization?.bride?.trim() || (official ? "Cô dâu" : baseDemo.bride),
     groom: customization?.groom?.trim() || (official ? "Chú rể" : baseDemo.groom),
@@ -449,7 +450,7 @@ export function SignatureDemo({
   const interaction=experience?getSignatureInteraction(design.layout):undefined;
   const [visibleMap,setVisibleMap]=useState<string>();
   const replayFocus=useRef(false);
-  const openingDuration = release === ENTRANCE_PRESENTATION ? getSignatureEntrance(design.layout).duration : interaction?.duration ?? identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
+  const openingDuration = getStudioEdition(design.layout) || release === ENTRANCE_PRESENTATION ? getSignatureEntrance(design.layout).duration : interaction?.duration ?? identity?.duration ?? (revised ? ({'receipt-roll':1450,'velvet-locket':1040,'garden-ballroom':920,'doodle-card':850}[design.layout] ?? 720) : 720);
   const openingEnabled = !staticExport && (!embedded || startMusicOnFirstInteraction || previewEntrance);
   const [entrance, setEntrance] = useState<{ id: string; phase: 'closed' | 'opening' | 'open' }>(() => ({ id, phase: typeof window !== 'undefined' && window.location.hash.length > 1 && window.location.hash !== '#trang-chu' ? 'open' : 'closed' }));
   const phase = !openingEnabled ? 'open' : entrance.id === id ? entrance.phase : 'closed';
@@ -632,7 +633,7 @@ export function SignatureDemo({
       {phase !== 'open' && <InvitationOpening design={design} names={[coupleNames[0], coupleNames[1]]}
         date={demo.date} dateLabel={demo.dateLabel} guestName={guestName} guestGreeting={guestGreeting}
         opening={phase === 'opening'} onOpen={openInvitation}
-        portrait={experience?demo.hero:undefined} secondPhoto={experience&&demo.gallery[0]!==demo.hero?demo.gallery[0]:undefined}
+        portrait={experience || getStudioEdition(design.layout) ? demo.hero : undefined} secondPhoto={experience&&demo.gallery[0]!==demo.hero?demo.gallery[0]:undefined}
         hasOwnPortrait={hasOwnPhotos}
         portraitPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION?(customization?.heroPosition || (!official&&!hasOwnPhotos?'center 25%':undefined)):undefined}
         secondPosition={release===ENTRANCE_PRESENTATION||release===STATIONERY_ENTRANCE_PRESENTATION?customization?.galleryPositions?.[0]:undefined}

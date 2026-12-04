@@ -1,3 +1,4 @@
+import {getStudioEdition} from '../data/studioEditions';
 import type {WeddingTemplate} from '../data/templates';
 import {getTemplateDesign} from '../data/templateDesigns';
 import {getSignatureEntrance,entranceModeLabels,stationeryScene} from '../data/signatureEntrance';
@@ -5,6 +6,8 @@ import {getSignatureEntrance,entranceModeLabels,stationeryScene} from '../data/s
 // Real/external templates keep their existing metadata.
 export function latestEntranceLabel(template:WeddingTemplate):string|undefined{
   if(!template.route||template.externalUrl)return template.motionEffect;
+  const edition=getStudioEdition(template.id);
+  if(edition)return edition.action;
   const design=getTemplateDesign(template.id);
   const {mode}=getSignatureEntrance(design.layout);
   const scene=stationeryScene(design,mode);

@@ -19,7 +19,8 @@ try{
   const {allWeddingMusicTracks}=await vite.ssrLoadModule('/src/data/weddingMusic.ts');
   const {getHandoverChecks}=await vite.ssrLoadModule('/src/utils/handoverChecks.ts');
   const {LATEST_PRESENTATION,publishedPresentation,releasedTemplateProfile}=await vite.ssrLoadModule('/src/data/presentationVersions.ts');
-  const templates=weddingTemplates.filter(item=>item.route&&!item.externalUrl);
+  const {getStudioEdition}=await vite.ssrLoadModule('/src/data/studioEditions.ts');
+  const templates=weddingTemplates.filter(item=>item.route&&!item.externalUrl&&!getStudioEdition(item.id));
   assert.equal(templates.length,56);
   assert.equal(signatureV6Layouts.length,8);
   assert.equal(LATEST_PRESENTATION,'signature-v9.5');

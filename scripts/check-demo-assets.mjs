@@ -52,8 +52,14 @@ for (const id of ['sen-ngoc','hy-su-do-son','pho-hoi']) {
   assert(catalogue.includes(`id: '${id}'`), `Missing catalogue entry ${id}`);
 }
 
+const editions = readFileSync('src/data/studioEditions.ts', 'utf8');
+const editionIds = [...editions.matchAll(/^  '([a-z-]+)': \{/gm)].map(([, id]) => id);
+assert.equal(editionIds.length, 4);
 const internalTemplateIds = [...catalogue.matchAll(/route: '\/demo\/([^']+)'/g)]
-  .map(([, id]) => id);
+  .map(([, id]) => id).concat(editionIds);
+for (const id of editionIds) for (const suffix of ['-details', '-venue']) {
+  assert(existsSync(`public/images/studio-editions/${id}${suffix}.webp`), `Missing album photo for ${id}`);
+}
 const designs = readFileSync('src/data/templateDesigns.ts', 'utf8');
 const responsive = readFileSync('src/data/responsiveWeddingImages.ts','utf8');
 for (const [src] of responsive.matchAll(/\/images\/mobile\/[\w-]+\.webp/g)) assert(existsSync(`public${src}`), `Missing responsive image ${src}`);

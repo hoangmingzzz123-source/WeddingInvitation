@@ -69,7 +69,8 @@ try{
  for(const match of entranceCss.matchAll(/(?:--v9-a|--v9-b|--v9-card-motion):(mp-v9-[\w-]+)/g))assert(frames.has(match[1]),'Undefined motion '+match[1]);
  assert(entranceCss.includes('prefers-reduced-motion:reduce'));
  assert(entranceCss.includes('@container(max-width:680px)')&&entranceCss.includes('min-height:48px'));
- const templates=weddingTemplates.filter(x=>x.route&&!x.externalUrl);
+ const {getStudioEdition}=await vite.ssrLoadModule('/src/data/studioEditions.ts');
+ const templates=weddingTemplates.filter(x=>x.route&&!x.externalUrl&&!getStudioEdition(x.id));
  const render=props=>withFrozenDate(()=>renderToStaticMarkup(createElement(SignatureDemo,props)));
  const extractGate=html=>html.slice(html.indexOf('class="invitation-gate '),html.indexOf('<nav class="signature-nav'));
  for(const template of templates){

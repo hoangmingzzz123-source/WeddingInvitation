@@ -1,3 +1,4 @@
+import { studioEditions } from './studioEditions';
 import { signatureV6Layouts, signatureV6Concepts, getSignatureV6Concept, getSignatureInteraction, paletteGroup } from './signatureExperience';
 import { getInvitationArt, ART_MOTION_LABELS } from './invitationArtDirection';
 import { getTemplateDesign, DESIGN_MOTION_LABELS, type DesignFamily } from './templateDesigns';
@@ -348,6 +349,11 @@ templateDetails.push(...signatureV6Layouts.map(id => {
     features: [...concept.features], route: '/demo/' + id, isNew: true,
   };
 }));
+
+templateDetails.unshift(...Object.entries(studioEditions).map(([id, edition]) => ({
+  id, name: edition.name, style: edition.style, description: edition.description, tier: edition.tier,
+  features: [...edition.features], route: '/demo/' + id, isNew: true,
+})));
 
 // User-curated picks: order is deliberate and shared by homepage and catalogue.
 export const CURATED_RECOMMENDED_IDS = [

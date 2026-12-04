@@ -1,3 +1,4 @@
+import { getStudioEdition } from './studioEditions';
 import type { DesignFamily, TemplateDesign } from './templateDesigns';
 
 /** Original full-colour fictional wedding shoots for the catalogue (V7 only).
@@ -34,6 +35,10 @@ const choices:Record<string,readonly [SignaturePhotoTheme,number]> = {
 };
 export const signaturePhotoStoryIds = Object.keys(choices);
 export function signaturePhotoStory(id:string, design:TemplateDesign) {
+  const edition = getStudioEdition(id);
+  if (edition && design.cover) {
+    return { hero: design.cover, gallery: [`/images/studio-editions/${id}-details.webp`, `/images/studio-editions/${id}-venue.webp`], theme: familyTheme[design.family] };
+  }
   const [theme,offset]=choices[id]??[familyTheme[design.family],design.photoOffset];
   const pictures=Array.from({length:4},(_,i)=>`/images/signature-v7/photos/${theme}-${(offset+i)%4}.webp`);
   const [hero,...gallery]=pictures;
