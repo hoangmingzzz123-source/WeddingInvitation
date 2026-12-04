@@ -1,3 +1,5 @@
+import { getStudioEdition } from '../data/studioEditions';
+import { signaturePhotoStory } from '../data/signaturePhotoStories';
 import {useDraftHistory} from '../utils/draftHistory';
 import {StudioDevicePreview} from './StudioDevicePreview';
 import {PackagePrice} from './PackagePrice';
@@ -136,6 +138,7 @@ const designCoverOptions = new Set([
 ]);
 function galleryForTemplate(templateId: string) {
   const design = getTemplateDesign(templateId);
+  if (getStudioEdition(templateId)) return signaturePhotoStory(templateId, design).gallery;
   const photos = VIETNAM_WEDDING_THEMES[design.photoTheme];
   return photos.map((_, index) => photos[(index + design.photoOffset) % photos.length]);
 }
