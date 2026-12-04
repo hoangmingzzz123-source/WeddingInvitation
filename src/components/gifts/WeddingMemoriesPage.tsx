@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Camera, Images } from 'lucide-react';
+import { ArrowLeft, BookOpen, Camera, ChevronDown, Images } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { giftGuidePath } from '../../data/weddingGifts';
 import { giftError, requestGift } from './giftClient';
@@ -57,9 +57,10 @@ export function WeddingMemoriesPage({ slug, view = 'tabs' }: {
     </header>
     {showBoard ? <MemoryWallBoard slug={slug} info={info}/>
       : info.photoBooth ? <PhotoBooth slug={slug} info={info}/>
-      : <div className="wm-library-share"><MemoryShareForm slug={slug}/></div>}
+      : <div className="wm-library-share"><h2>Gửi ảnh có sẵn</h2><MemoryShareForm slug={slug}/></div>}
     {!showBoard && info.photoBooth && info.memoryWall && <details className="wm-library-share wg-letter">
-      <summary>Gửi nhiều ảnh có sẵn từ thiết bị</summary>
+      <summary><Images size={18} aria-hidden="true"/> Gửi ảnh có sẵn <ChevronDown size={17} aria-hidden="true"/></summary>
+      <p className="wm-photo-note">Gửi ảnh từ thư viện trực tiếp lên Tường ảnh.</p>
       <MemoryShareForm slug={slug}/>
     </details>}
   </main>;

@@ -20,7 +20,7 @@ try {
   const { wishLayout, chooseWishPath, reconcileWishQueue, takeNextWish, scheduleWish, shortWishDuration } = await vite.ssrLoadModule('/src/components/gifts/liveWishQueue.ts');
   const { GiftQr, printableGiftQr } = await vite.ssrLoadModule('/src/components/gifts/GiftQr.tsx');
   const { boothCaption, boothDimensions, boothFrameFor, boothLayouts } = await vite.ssrLoadModule('/src/components/gifts/boothFrames.ts');
-  const { applyBoothNaturalFilter } = await vite.ssrLoadModule('/src/components/gifts/boothNaturalFilter.ts');
+  const { applyBoothNaturalFilter, boothPreviewFilter } = await vite.ssrLoadModule('/src/components/gifts/boothNaturalFilter.ts');
   const { memoriesPhotoDownloadPath } = await vite.ssrLoadModule('/src/components/gifts/memoriesClient.ts');
   const { boothStationery } = await vite.ssrLoadModule('/src/components/gifts/boothStationery.ts');
   const { weddingTemplates } = await vite.ssrLoadModule('/src/data/templates.ts');
@@ -33,6 +33,13 @@ try {
   const pixels = new Uint8ClampedArray([0, 0, 0, 50, 128, 128, 128, 100, 255, 255, 255, 255]);
   applyBoothNaturalFilter(pixels);
   assert.deepEqual([...pixels], [19, 19, 19, 50, 138, 138, 138, 100, 255, 255, 255, 255]);
+  const brightPixels = new Uint8ClampedArray([128, 128, 128, 100, 255, 255, 255, 255]);
+  applyBoothNaturalFilter(brightPixels, false, true);
+  assert.deepEqual([...brightPixels], [143, 143, 143, 100, 255, 255, 255, 255]);
+  applyBoothNaturalFilter(brightPixels, true, true);
+  assert(brightPixels[0] > 160 && brightPixels[3] === 100);
+  assert.equal(boothPreviewFilter(false, false), undefined);
+  assert.equal(boothPreviewFilter(false, true), 'brightness(1.12)');
   const editorial = boothFrameFor('the-wedding-journal', 'strip');
   const caption = boothCaption(editorial, [' Hải Yến ', 'Gia Huy'], '2027-11-20');
   assert.equal(caption.name, 'Hải Yến & Gia Huy');
@@ -538,7 +545,8 @@ try {
   const frameStart = boothMarkup.indexOf('wm-booth__view');
   const cameraControls = boothMarkup.indexOf('wm-booth__capture');
   const consentControl = boothMarkup.indexOf('Đồng ý và gửi ảnh này lên Tường ảnh');
-  assert(frameStart >= 0 && frameStart < cameraControls && cameraControls < consentControl);
+  assert(frameStart >= 0 && frameStart < cameraControls && consentControl === -1);
+  assert(boothMarkup.includes('Sáng hơn'));
   assert.match(boothMarkup, /role="switch" aria-checked="true" aria-label="Bộ lọc Tự nhiên"/);
   assert(!boothMarkup.includes('Tên của bạn') && !boothMarkup.includes('Ghi chú'));
   assert(boothMarkup.includes('wm-frame__ornaments') && boothMarkup.includes(savedBooth.boothCopy.headline));

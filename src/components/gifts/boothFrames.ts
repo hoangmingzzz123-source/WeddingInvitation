@@ -262,7 +262,7 @@ export async function wallUploadImage(file: File) {
   });
 }
 
-export function takeSnapshot(source: HTMLVideoElement | HTMLImageElement, mirror = false, natural = false) {
+export function takeSnapshot(source: HTMLVideoElement | HTMLImageElement, mirror = false, natural = false, bright = false) {
   const isVideo = source instanceof HTMLVideoElement;
   const sw = isVideo ? source.videoWidth : source.naturalWidth;
   const sh = isVideo ? source.videoHeight : source.naturalHeight;
@@ -271,13 +271,13 @@ export function takeSnapshot(source: HTMLVideoElement | HTMLImageElement, mirror
   const scale = Math.min(1, 1400 / Math.max(sw, sh));
   viewport.width = Math.max(1, Math.round(sw * scale));
   viewport.height = Math.max(1, Math.round(sh * scale));
-  const selected = viewport.getContext('2d', { alpha: false, willReadFrequently: natural });
+  const selected = viewport.getContext('2d', { alpha: false, willReadFrequently: natural || bright });
   if (!selected) throw new Error('Không thể ghép ảnh trên thiết bị này.');
   if (mirror) { selected.translate(viewport.width, 0); selected.scale(-1, 1); }
   selected.drawImage(source, 0, 0, viewport.width, viewport.height);
-  if (natural) {
+  if (natural || bright) {
     const snapshot = selected.getImageData(0, 0, viewport.width, viewport.height);
-    applyBoothNaturalFilter(snapshot.data);
+    applyBoothNaturalFilter(snapshot.data, natural, bright);
     selected.putImageData(snapshot, 0, 0);
   }
   return viewport;

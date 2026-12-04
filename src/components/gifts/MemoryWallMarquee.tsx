@@ -109,8 +109,6 @@ export function MemoryWallLane({ photos, available, ratios, width, height, cap, 
   }, [direction, distance, interacting, items, paused, photos, priorityId, reverse]);
 
   return <div className="wm-wall-lane" data-direction={reverse ? 'right' : 'left'} style={{ height: height + 26 }}
-    onPointerEnter={event => { if (event.pointerType === 'mouse') setInteracting(true); }}
-    onPointerLeave={() => setInteracting(false)}
     onFocus={event => { if (event.target.matches(':focus-visible')) setInteracting(true); }}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false); }}>
     <div className="wm-wall-lane__track" ref={track} style={{ gap }}>

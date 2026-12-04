@@ -1,6 +1,6 @@
-import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, Sparkles, SwitchCamera } from 'lucide-react';
+import { Camera, Download, ImagePlus, RefreshCcw, ScanLine, Sparkles, Sun, SwitchCamera } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
-import { naturalBoothPreview } from './boothNaturalFilter';
+import { boothPreviewFilter } from './boothNaturalFilter';
 import { createBoothFaceSession } from './boothFace';
 import { BoothFramePreview, BoothFrameSetPicker } from './BoothFramePreview';
 import { boothDimensions, boothFrameFor, boothLayouts, boothThumbnail, createBoothPhoto, takeSnapshot, withPhotoFile, type BoothFrameSet, type BoothLayout } from './boothFrames';
@@ -36,6 +36,7 @@ function saveToDevice(url: string) {
 
 export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo }) {
   const [naturalFilter, setNaturalFilter] = useState(true);
+  const [bright, setBright] = useState(false);
   const [layout, setLayout] = useState<BoothLayout>('single');
   const [frameSet, setFrameSet] = useState<BoothFrameSet>('signature');
   const frame = useMemo(() => boothFrameFor(info.templateId, layout, frameSet, info.boothCopy), [info.templateId, info.boothCopy, layout, frameSet]);
@@ -71,7 +72,7 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
   }
 
   async function capturePhoto(source: HTMLVideoElement | HTMLImageElement, mirror = false) {
-    const snapshot = takeSnapshot(source, mirror, naturalFilter);
+    const snapshot = takeSnapshot(source, mirror, naturalFilter, bright);
     if (naturalFilter) {
       warmBeautyFilter();
       await faceSession.current?.retouch(snapshot);
@@ -267,25 +268,31 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
             previews[index] ? <img src={previews[index]} alt={`Ảnh ${index + 1} đã chụp`}/> : <>
               {camera && index === previews.length
                 ? <video ref={video} className={mirrored ? 'wm-camera--mirror' : ''}
-                    style={naturalFilter ? { filter: naturalBoothPreview } : undefined} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
+                    style={{ filter: boothPreviewFilter(naturalFilter, bright) }} muted playsInline autoPlay onCanPlay={() => setReady(true)} aria-label="Xem trước từ camera"/>
                 : <div className="wm-camera-placeholder"><Camera aria-hidden="true"/><span>{required === 1 ? 'Camera sẽ hiển thị tại đây' : `Ảnh ${index + 1}`}</span></div>}
               {index === previews.length && countdown !== undefined && <span className="wm-countdown" role="status" aria-label={`Chụp sau ${countdown} giây`}>{countdown}</span>}
             </>
           }/>}
       </div>
-      {!result && <button className="wm-booth__filter" type="button" role="switch" aria-checked={naturalFilter}
-        aria-label="Bộ lọc Tự nhiên" disabled={busy || previews.length > 0}
-        title="Chỉnh tông khi xem trước. Làm mịn da và làm hồng nhẹ môi trên ảnh đã chụp."
-        onClick={() => {
-          if (naturalFilter) {
-            faceSession.current?.close();
-            faceSession.current = null;
-          }
-          setNaturalFilter(!naturalFilter);
-        }}>
-        <Sparkles size={16} aria-hidden="true"/><span>Tự nhiên</span>
-        <span aria-hidden="true" className="wm-booth__filter-status">{naturalFilter ? 'Bật' : 'Tắt'}</span>
-      </button>}
+      {!result && <div className="wm-booth__adjustments" role="group" aria-label="Chỉnh ảnh">
+        <button className="wm-booth__filter" type="button" role="switch" aria-checked={naturalFilter}
+          aria-label="Bộ lọc Tự nhiên" disabled={busy || previews.length > 0}
+          title="Chỉnh tông khi xem trước. Làm mịn da và làm hồng nhẹ môi trên ảnh đã chụp."
+          onClick={() => {
+            if (naturalFilter) {
+              faceSession.current?.close();
+              faceSession.current = null;
+            }
+            setNaturalFilter(!naturalFilter);
+          }}>
+          <Sparkles size={16} aria-hidden="true"/><span>Tự nhiên</span>
+          <span aria-hidden="true" className="wm-booth__filter-status">{naturalFilter ? 'Bật' : 'Tắt'}</span>
+        </button>
+        <button className="wm-booth__filter" type="button" aria-pressed={bright} disabled={busy || previews.length > 0}
+          onClick={() => setBright(value => !value)}>
+          <Sun size={16} aria-hidden="true"/> Sáng hơn
+        </button>
+      </div>}
       {!result ? <div className="wg-actions wm-booth__capture">
         {camera ? <>
           <button type="button" className="wg-primary" disabled={busy || !ready} onClick={shutter}><Camera size={18} aria-hidden="true"/> Chụp ảnh{required > 1 && ` ${previews.length + 1}`}</button>
@@ -296,22 +303,18 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
         <button className="wg-primary" type="button" onClick={() => void saveAgain()}><Download size={18} aria-hidden="true"/> Lưu ảnh</button>
         <button type="button" disabled={working || sharing} onClick={() => void retake()}><RefreshCcw size={17} aria-hidden="true"/> Chụp lại</button>
       </div>}
-      {info.memoryWall && <MemoryShareForm slug={slug} capture photo={result?.blob} onBusyChange={setSharing}/>}
+      {info.memoryWall && result && <MemoryShareForm slug={slug} capture photo={result.blob} onBusyChange={setSharing}/>}
       {error && <p className="wg-error" role="alert">{error}</p>}
       {working && <p role="status">Đang xử lý ảnh…</p>}
-    </div>
-    <div className="wm-booth__tools">
-      <p><strong>{boothLayouts[layout].label}</strong></p>
-      {!result && required > 1 && <p role="status">{previews.length}/{required} ảnh · Chụp từng ảnh hoặc chọn ảnh có sẵn.</p>}
-      {!result && <p className="wm-photo-note">Ảnh được lưu về thiết bị và có bản tạm 30 phút để tải qua QR.</p>}
+      {!result && required > 1 && <p className="wm-photo-note" role="status">Đã có {previews.length}/{required} ảnh</p>}
       {!result && previews.length > 0 && <div className="wg-actions"><button type="button" disabled={busy} onClick={() => {
         photos.current = [];
         setReady(false);
         setPreviews([]);
         setError('');
       }}>Làm lại lượt này</button></div>}
-      {result && <>
-        <p>Ảnh đã sẵn sàng. Nếu trình duyệt chưa tải ảnh, bấm Lưu ảnh.</p>
+    </div>
+    {result && <div className="wm-booth__tools">
         {qrError && <div className="wg-error" role="alert">{qrError} <button type="button" disabled={working} onClick={async () => {
           setWorking(true); await createTake(result.blob); if (mounted.current) setWorking(false);
         }}>Thử tạo lại QR</button></div>}
@@ -320,7 +323,6 @@ export function PhotoBooth({ slug, info }: { slug: string; info: MemoriesInfo })
           <div><strong><ScanLine size={17} aria-hidden="true"/> Quét để tải ảnh</strong><p>QR có hạn 30 phút và hết hiệu lực khi chụp lại.</p>
           <a href={take.download} className="wg-secondary"><Download size={17} aria-hidden="true"/> Tải JPG</a></div>
         </div>}
-      </>}
-    </div>
+    </div>}
   </section>;
 }

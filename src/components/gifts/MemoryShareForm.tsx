@@ -83,17 +83,18 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
   return <form className={`wg-fields wm-share-form${capture ? ' wm-share-form--capture' : ' wg-center__box'}`}
     aria-label="Chia sẻ ảnh lên Tường ảnh" onSubmit={submit}>
     {!capture && <>
-      <h2>Chia sẻ khoảnh khắc</h2>
-      <label className="wm-share__picker">
-        <span><ImagePlus size={18} aria-hidden="true"/> Chọn tối đa 5 ảnh mỗi lượt</span>
-        <input type="file" accept="image/*" multiple disabled={busy} onChange={event => {
+      <div className="wm-share__picker">
+        <label className="wg-secondary wm-file">
+          <span><ImagePlus size={18} aria-hidden="true"/> Chọn ảnh</span>
+          <input type="file" aria-label="Chọn ảnh gửi lên Tường ảnh" accept="image/*" multiple disabled={busy} onChange={event => {
           const incoming = Array.from(event.currentTarget.files ?? []);
           setError(incoming.length > 5 ? 'Chỉ chọn 5 ảnh mỗi lượt.' : '');
           setFiles(incoming.slice(0, 5));
           event.currentTarget.value = '';
         }}/>
-        {files.length > 0 && <small>Đã chọn {files.length} ảnh</small>}
-      </label>
+        </label>
+        <small aria-live="polite">{files.length ? `Đã chọn ${files.length}/5 ảnh` : 'Tối đa 5 ảnh mỗi lượt'}</small>
+      </div>
     </>}
     <label className="wg-checkbox wm-share__consent">
       <input type="checkbox" checked={consent} disabled={busy || (capture && !photo)} required
@@ -106,10 +107,13 @@ export function MemoryShareForm({ slug, capture = false, photo, onBusyChange }: 
     </label>
     {capture && busy && <p role="status">Đang gửi ảnh…</p>}
     {!capture && <>
-      <div className="wm-share__fields">
-        <label>Tên của bạn <span>(không bắt buộc)</span><input autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={60} disabled={busy}/></label>
-        <label>Ghi chú <span>(không bắt buộc)</span><input value={caption} onChange={event => setCaption(event.target.value)} maxLength={140} disabled={busy}/></label>
-      </div>
+      <details className="wm-share__extras">
+        <summary>Thêm tên hoặc ghi chú <small>Tùy chọn</small></summary>
+        <div className="wm-share__fields">
+          <label>Tên của bạn<input autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={60} disabled={busy}/></label>
+          <label>Ghi chú<input value={caption} onChange={event => setCaption(event.target.value)} maxLength={140} disabled={busy}/></label>
+        </div>
+      </details>
       <button className="wg-primary" type="submit" disabled={busy || !consent || (!capture && !files.length)}>
         <Share2 size={17} aria-hidden="true"/>{busy ? 'Đang gửi ảnh…' : 'Chia sẻ lên Tường ảnh'}
       </button>

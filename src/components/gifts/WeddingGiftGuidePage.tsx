@@ -91,7 +91,7 @@ export function WeddingGiftGuideContent() {
         <GuideSteps title="Khách mời chụp và tải ảnh">
           <li><strong>Mở trang chụp ảnh.</strong><p>Quét QR Wedding Memories hoặc QR trên Tường ảnh để vào thẳng trang chụp và chia sẻ. Nếu mở từ trang có hai tab, chọn <strong>Photo Booth</strong>.</p></li>
           <li><strong>Chọn khung và bố cục ảnh.</strong><p>Khung <strong>Riêng mẫu thiệp</strong> được chọn sẵn. Bạn có thể đổi sang <strong>Theo chủ đề</strong> rồi chọn <strong>1 ảnh</strong>, <strong>3 ảnh dọc</strong> hoặc <strong>4 ảnh 2×2</strong>. Tên cặp đôi và ngày cưới được ghép tự động.</p></li>
-          <li><strong>Chụp hoặc chọn ảnh có sẵn.</strong><p>Bấm <strong>Mở camera</strong> và cho phép dùng camera. Có thể bấm <strong>Đổi camera</strong>, rồi <strong>Chụp ảnh</strong> và đợi đếm ngược. Bộ lọc <strong>Tự nhiên</strong> bật sẵn, chỉnh sáng khi xem trước và làm mịn da, hồng nhẹ môi trên ảnh đã chụp ở thiết bị hỗ trợ. Bạn có thể tắt trước khi chụp. Chụp đủ số ô hoặc bấm <strong>Chọn ảnh</strong> để ghép từ thư viện.</p></li>
+          <li><strong>Chụp hoặc chọn ảnh có sẵn.</strong><p>Bấm <strong>Mở camera</strong> và cho phép dùng camera. Có thể bấm <strong>Đổi camera</strong>, rồi <strong>Chụp ảnh</strong> và đợi đếm ngược. Bộ lọc <strong>Tự nhiên</strong> bật sẵn, chỉnh sáng khi xem trước và làm mịn da, hồng nhẹ môi trên ảnh đã chụp ở thiết bị hỗ trợ. Bấm <strong>Sáng hơn</strong> để tăng sáng trước khi chụp hoặc chọn ảnh. Bạn có thể tắt <strong>Tự nhiên</strong> và dùng riêng mức sáng này. Chụp đủ số ô hoặc bấm <strong>Chọn ảnh</strong> để ghép từ thư viện.</p></li>
           <li><strong>Chia sẻ từ ngay dưới khung.</strong><p>Nếu thiệp có Tường ảnh, sau khi chụp xong hãy tích <strong>Đồng ý và gửi ảnh này lên Tường ảnh ngày cưới</strong> ngay dưới khung ảnh.</p></li>
           <li><strong>Lưu ảnh đã ghép.</strong><p>Ảnh sẽ được tải khi ghép xong nếu trình duyệt cho phép. Bạn cũng có thể bấm <strong>Lưu ảnh</strong>, <strong>Tải JPG</strong> hoặc quét mã QR bằng thiết bị khác. QR tải ảnh có hạn 30 phút và mã cũ hết hiệu lực khi chụp lại.</p></li>
         </GuideSteps>
@@ -110,7 +110,7 @@ export function WeddingGiftGuideContent() {
       <div className="gg-copy">
         <h2 id="gg-wall">Tường ảnh khách mời</h2>
         <GuideSteps title="Khách mời gửi ảnh">
-          <li><strong>Quét mã QR trên màn hình Tường ảnh.</strong><p>Bạn sẽ vào trang gửi ảnh. Nếu thiệp có Photo Booth, bạn có thể chụp tại đây hoặc mở <strong>Gửi nhiều ảnh có sẵn từ thiết bị</strong> để chọn tối đa 5 ảnh mỗi lượt.</p></li>
+          <li><strong>Quét mã QR trên màn hình Tường ảnh.</strong><p>Bạn sẽ vào trang gửi ảnh. Nếu thiệp có Photo Booth, bạn có thể chụp tại đây hoặc mở <strong>Gửi ảnh có sẵn</strong> để chọn tối đa 5 ảnh mỗi lượt.</p></li>
           <li><strong>Chia sẻ ảnh lên Tường ảnh.</strong><p>Ảnh Photo Booth gửi ngay khi khách tích đồng ý. Với ảnh chọn từ thiết bị, tên và ghi chú là tùy chọn. Ảnh được đăng ngay nếu chủ thiệp đã bật tự động duyệt, hoặc hiện sau khi chủ thiệp duyệt.</p></li>
         </GuideSteps>
         <GuideSteps title="Chủ thiệp duyệt và trình chiếu ảnh">
